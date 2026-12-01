@@ -25,6 +25,11 @@ downloaded at all with data saver or reduced motion on. Other pages still use th
   broken links, favicon, desktop-only hero video, noindex on utility pages). Safe to re-run.
 - `tools/seo_finalize.py --site-url https://your-domain`: run once the domain is known; makes canonical and
   Open Graph URLs absolute and writes `sitemap.xml` + `robots.txt`.
+- `tools/seo_monitor.py`: live audit of any published site, optionally against a competitor. Crawls the sitemap, checks
+  titles, templated patterns, homepage targeting, cannibalisation, internal-link distribution, anchors, click-to-call links,
+  alt text, schema, Business Profile and trust signals, redirects (301/307/meta refresh), URL variants, sitemap dates and
+  domain age, then writes a Today / This week / Next 30 days checklist. Read-only.
+  `python3 tools/seo_monitor.py https://example.ca --competitor https://rival.ca --keyword "plumber toronto" --out reports/example [--lighthouse]`
 - Re-audit any time: `python3 .claude/skills/local-service-site-builder/scripts/seo_audit.py . --site-url https://your-domain`
 
 ## Site builder skill
