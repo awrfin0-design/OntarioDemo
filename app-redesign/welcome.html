@@ -725,12 +725,84 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 <style>
-/* ===================== Welcome / first day (blue, dark blue and white only) ===================== */
-.scr.onboarding .content,.scr.onboarding .tabbar{visibility:hidden;opacity:0}
-.content.rookie,.scr .tabbar{transition:opacity .6s}
-.scr.revealed .rk{animation:riseIn .9s var(--ease) both;animation-delay:calc(var(--i,0) * 110ms + 120ms)}
+/* ===================== Project page: one clean path per project ===================== */
+@property --cam{syntax:'<length>';inherits:true;initial-value:0px}
+.pp-top{display:flex;align-items:center;justify-content:space-between}
+.pp-back{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 14px 0 8px;border-radius:99px;font-size:14.5px;font-weight:700;
+  background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background .2s}
+.pp-back:hover,.pp-icon:hover{background:rgba(255,255,255,.12)}
+.pp-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.pp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pp-title .h-xl{position:relative;display:inline-block;font-size:28px}
+.pp-title .badge{top:-8px;left:auto;right:-26px}
+.pp-title .sub{display:block;margin-top:3px;font-size:14px;color:var(--muted)}
+.pp-ring{width:56px;height:56px}
+.pp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pp-chips .chip{height:30px;padding:0 10px;font-size:12.5px}
+
+.pp-map{height:316px;margin:-4px -8px 0;outline:none;touch-action:none;cursor:grab}
+.pp-map:active{cursor:grabbing}
+.pp-map:focus-visible{box-shadow:0 0 0 3px rgba(94,148,250,.6);border-radius:20px}
+.pp-plane{bottom:auto;height:392px;transform-origin:50% 0;transform:translateY(var(--cam,0px)) scale(.8) rotateX(var(--px,22deg)) rotateY(var(--py,0deg));transition:--cam .7s var(--ease)}
+.pnode{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;cursor:pointer}
+.v3-plane .pnode{rotate:x calc(var(--px,22deg) * -1);translate:0 0 36px}
+.pnode .coin3d{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:900;color:#A9B8DA;
+  background:radial-gradient(circle at 35% 28%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 5px 0 #0A1330,0 12px 16px -8px rgba(0,0,0,.6);transition:transform .3s var(--spring)}
+.pnode:hover .coin3d{transform:translateY(-3px)}
+.pnode.todo .coin3d{animation:coinIdle 5s ease-in-out infinite}
+.pnode.next .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 26px rgba(47,111,237,.75);animation:bob 1.8s ease-in-out infinite}
+.pnode.met .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#C6F7D9,#3DD47A 45%,#16A34A);box-shadow:0 5px 0 #15803D,0 0 22px rgba(34,197,94,.55);animation:coinIn .9s var(--spring)}
+.pnode.missed .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#FFD0D0,#F25C5C 45%,#C62828);box-shadow:0 5px 0 #9F1D1D;animation:coinIn .9s var(--spring)}
+.pnode.next::before{content:"";position:absolute;left:50%;bottom:23px;width:40px;height:150px;margin-left:-20px;border-radius:50% 50% 0 0;pointer-events:none;z-index:-1;
+  background:linear-gradient(to top,rgba(95,215,246,.5),rgba(95,215,246,0));filter:blur(5px);animation:beam 2.2s ease-in-out infinite}
+.pnode.start .gl{width:58px;height:58px}
+.pnode.goal .gl{width:66px;height:66px}
+.pnode.sel::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2.5px solid #8DB8FF;box-shadow:0 0 18px rgba(141,184,255,.65);animation:selRing 1.8s ease-in-out infinite;pointer-events:none}
+.pnode.start.sel::after,.pnode.goal.sel::after{inset:-3px}
+@keyframes selRing{50%{transform:scale(1.08);opacity:.55}}
+
+/* the only label on the path: it follows the selected stop */
+.ptag{position:absolute;z-index:6;padding:6px 12px;border-radius:12px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none;
+  transform:translate(-50%,calc(-100% - 38px));rotate:x calc(var(--px,22deg) * -1);translate:0 0 60px;
+  background:rgba(13,23,52,.94);box-shadow:inset 0 0 0 1px rgba(141,184,255,.45),0 12px 22px -8px rgba(0,0,0,.7);
+  transition:left .55s var(--ease),top .55s var(--ease),transform .4s var(--ease)}
+.ptag::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:inherit;box-shadow:inset -1px -1px 0 rgba(141,184,255,.45)}
+.ptag.below{transform:translate(-50%,40px)}
+.ptag.below::after{bottom:auto;top:-6px;box-shadow:inset 1px 1px 0 rgba(141,184,255,.45)}
+.ptag.pop{animation:tagPop .45s var(--spring)}
+@keyframes tagPop{from{scale:.7;opacity:0}to{scale:1;opacity:1}}
+
+.pp-panel{padding:12px 12px 14px;display:flex;flex-direction:column;gap:12px}
+.pp-panel.shake{animation:shake .45s ease-in-out}
+.pp-sel{display:flex;align-items:center;gap:10px}
+.pp-arrow{flex-shrink:0;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background .2s,opacity .2s,transform .2s var(--spring)}
+.pp-arrow:hover:not(:disabled){background:rgba(255,255,255,.13)}
+.pp-arrow:active:not(:disabled){transform:scale(.92)}
+.pp-arrow:disabled{opacity:.28;cursor:default}
+.pp-info{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.pp-info b{font-size:18px;font-weight:800}
+.pp-info > span:last-child{font-size:13px;color:var(--muted)}
+.tag.green-tag{color:#BBF7D0;background:rgba(34,197,94,.25)}
+.tag.red-tag{color:#FECACA;background:rgba(239,68,68,.25)}
+.tag.gold-tag{color:#FDE68A;background:rgba(251,191,36,.22)}
+.pp-actions{display:flex;align-items:center;gap:10px;min-height:52px}
+.pp-actions .act{flex:1;width:auto;height:52px}
+.pp-actions .act .face{height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15.5px;font-weight:800}
+.pp-actions .act.x{flex:0 0 112px}
+.pp-actions .pill{height:28px;font-size:13px}
+.pp-actions .undo{margin-left:auto}
+.pp-note{flex:1;text-align:center;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.pp-note b{color:#fff}
+
+/* keep the panel actions clear of the + button */
+.content.pp{padding-bottom:132px}
+</style>
+<style>
+/* ===================== Welcome: seed -> sprout -> name -> home, with the project path (blue, dark blue and white only) ===================== */
 @keyframes riseIn{from{opacity:0;transform:perspective(900px) translateY(34px) rotateX(-24deg) scale(.97)}to{opacity:1;transform:none}}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes shake{0%,100%{translate:0 0}20%{translate:-7px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+@keyframes okPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.rk{animation:riseIn .9s var(--ease) both;animation-delay:calc(var(--i,0) * 110ms + 120ms)}
 
 /* keep the whole page in the blue family */
 .wtheme .aurora i:nth-child(2){background:radial-gradient(circle,rgba(141,184,255,.22),transparent 65%)}
@@ -744,140 +816,18 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .wtheme .mini-sprout path:nth-child(2){stroke:#9CC0FF}
 .wtheme .mini-sprout path:nth-child(3),.wtheme .mini-sprout path:nth-child(4){fill:#5E94FA}
 
-/* Scenes: one question each, 3D page turn between them */
-.wf{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;gap:14px;padding:60px 22px 30px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
-  opacity:0;visibility:hidden;pointer-events:none;transform:perspective(1300px) translateX(46px) rotateY(-14deg);transform-origin:0 50%;
-  transition:opacity .55s,transform .7s var(--ease),visibility 0s .7s}
-.wf::-webkit-scrollbar{display:none}
-.wf.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .55s .1s,transform .8s .05s var(--ease),visibility 0s}
-.wf.past{transform:perspective(1300px) translateX(-46px) rotateY(14deg);transform-origin:100% 50%}
-.wf > *{flex-shrink:0}
-.wf-top{display:flex;align-items:center;justify-content:space-between}
-.wf-h1{margin:4px 0 0;font-size:36px;line-height:1.06;font-weight:900;letter-spacing:-.035em}
-.grad{background:linear-gradient(90deg,#FFFFFF,#BFD5FF 40%,#5E94FA);-webkit-background-clip:text;background-clip:text;color:transparent}
-.wf-h2{margin:0;font-size:28px;line-height:1.12;font-weight:900;letter-spacing:-.03em}
-.wf-p{margin:-4px 0 0;font-size:15.5px;line-height:1.45;color:var(--muted)}
-.wf-p b{color:#fff}
-.wf-lbl,.wf-q{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
-.wf-lbl{margin:4px 2px -6px}
-.wf-cta{margin-top:auto}
-.wf-cta .face{height:56px;font-size:17px}
-.wf-cta.dim{filter:saturate(.4) brightness(.8)}
-.wf-ghost,.wf-link{height:44px;font-size:15px;font-weight:700;color:#BFD5FF;border-radius:12px}
-.wf-link{align-self:flex-start;height:36px;margin:-6px 0 -4px;padding:0 4px;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(191,213,255,.5)}
-.wf-ghost:hover,.wf-link:hover{background:rgba(255,255,255,.06)}
-.wf-nav{display:flex;align-items:center;justify-content:space-between}
-.wf-back{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-.wf-back:hover{background:rgba(255,255,255,.12)}
-.wf-navsp{width:44px}
-.wf-steps{display:flex;gap:6px}
-.wf-steps i{width:18px;height:6px;border-radius:99px;background:rgba(255,255,255,.14);transition:background .4s,width .4s var(--spring)}
-.wf-steps i.on{background:linear-gradient(90deg,#5E94FA,#BFD5FF);width:26px}
-.wf-note{margin:-2px 2px 0;font-size:13px;color:var(--faint)}
 
-/* text fields */
-.field{display:block}
-.field input{width:100%;height:58px;padding:0 18px;border-radius:18px;font:inherit;font-size:20px;font-weight:700;color:#fff;outline:none;
-  background:rgba(255,255,255,.07);border:1.5px solid rgba(141,184,255,.35);box-shadow:0 14px 28px -18px rgba(47,111,237,.9);transition:border-color .2s,box-shadow .2s}
-.field input::placeholder{color:#6F80A8;font-weight:600}
-.field input:focus{border-color:#8DB8FF;box-shadow:0 0 0 4px rgba(47,111,237,.3)}
-.field input.bad{border-color:#BFD5FF;animation:shake .45s}
-@keyframes shake{0%,100%{translate:0 0}20%{translate:-7px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+/* phases: the tab bar and the level ladder arrive with the home */
+.scr[data-phase="seed"] .tabbar,.scr[data-phase="name"] .tabbar{opacity:0;visibility:hidden;transform:translateY(30px)}
+.scr .tabbar{transition:opacity .6s,transform .7s var(--ease),visibility 0s}
+.scr:not([data-phase="home"]) .ladder,.scr:not([data-phase="home"]) .lvl-badge{display:none}
+.panel{animation:riseIn .7s var(--ease) both}
+.panel[hidden]{display:none}
 
-/* Welcome */
-.wf-stage{position:relative;height:170px;margin:0 0 -6px;display:grid;place-items:center}
-.wf-stage .gl{width:200px;height:170px;position:relative}
-.wf-glow{position:absolute;left:50%;bottom:6px;width:240px;height:90px;margin-left:-120px;border-radius:50%;background:radial-gradient(closest-side,rgba(94,148,250,.45),transparent);filter:blur(6px)}
-.quote{padding:16px 18px 14px;min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:10px;margin:0;perspective:600px}
-.quote blockquote{margin:0;font-size:17px;line-height:1.4;font-weight:700;letter-spacing:-.01em;transform-origin:50% 50%;transition:opacity .45s,transform .6s var(--ease)}
-.quote blockquote.out{opacity:0;transform:rotateX(70deg) translateY(-8px)}
-.quote blockquote.in{opacity:0;transform:rotateX(-70deg) translateY(8px);transition:none}
-.qdots{display:flex;gap:5px}
-.qdots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.2);transition:width .4s var(--spring),background .3s}
-.qdots i.on{width:16px;background:#8DB8FF}
-
-/* Goal */
-.goal-bubble{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:22px;text-align:left;
-  background:linear-gradient(135deg,rgba(47,111,237,.38),rgba(47,111,237,.12));box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.55),0 16px 30px -16px rgba(47,111,237,.8);
-  transition:transform .3s var(--spring);animation:bubbleFloat 4s ease-in-out infinite}
-.goal-bubble:hover{transform:translateY(-2px) scale(1.01)}
-.goal-bubble.swap .gb-ico{animation:icoFlip .6s var(--spring)}
-@keyframes icoFlip{from{transform:rotateY(-180deg) scale(.6)}to{transform:none}}
-@keyframes bubbleFloat{50%{translate:0 -3px}}
-.gb-ico{flex-shrink:0;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;color:#fff;
-  background:radial-gradient(circle at 35% 28%,#DCE8FF,#5E94FA 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 10px 18px -6px rgba(47,111,237,.8)}
-.gb-t{flex:1;min-width:0}
-.gb-t b{display:block;font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gb-t span{font-size:13.5px;color:#C9D6F5}
-.gb-ok{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#2F6FED;background:#fff;box-shadow:0 0 14px rgba(191,213,255,.7)}
-.goal-edit{display:flex;flex-direction:column;gap:10px;animation:riseIn .45s var(--ease)}
-.goal-edit[hidden]{display:none}
-.goal-edit .field input{height:50px;font-size:16px}
-.sugg{display:flex;flex-wrap:wrap;gap:6px}
-.sugg button{height:34px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:700;color:#DCE8FF;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(141,184,255,.3);transition:background .2s,transform .2s var(--spring)}
-.sugg button:hover{background:rgba(47,111,237,.3);transform:translateY(-1px)}
-.start-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.start-opts > *{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:62px;border-radius:16px;cursor:pointer;
-  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background .2s,box-shadow .2s,transform .25s var(--spring)}
-.start-opts b{font-size:14.5px;font-weight:800}
-.start-opts small{font-size:11.5px;font-weight:600;color:var(--muted)}
-.start-opts [aria-pressed="true"]{background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 10px 18px -8px rgba(47,111,237,.9);transform:translateY(-2px)}
-.start-opts [aria-pressed="true"] small{color:#DCE8FF}
-.start-opts .pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-
-/* Log today */
-.today3d{display:flex;justify-content:center;margin:2px 0 -2px}
-.today3d .cal3d{width:72px;height:80px}
-.today3d .cal3d .d{font-size:32px}
-.today3d .cal3d .m{font-size:12px}
-.logcard{padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
-.logcard .wf-q{align-self:flex-start}
-.dial{position:relative;width:150px;height:150px;transform:perspective(600px) rotateX(16deg);filter:drop-shadow(0 16px 18px rgba(0,0,0,.5))}
-.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
-.d-track{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.1);stroke-width:12}
-.d-val{fill:none;stroke:url(#gDial);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .45s var(--ease);filter:drop-shadow(0 0 8px rgba(141,184,255,.7))}
-.d-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.d-num b{font-size:46px;line-height:1;font-weight:900;letter-spacing:-.04em}
-.d-num b.tick{animation:numTick .3s var(--spring)}
-@keyframes numTick{40%{transform:scale(1.12)}}
-.d-num span{font-size:14px;font-weight:700;color:var(--muted)}
-.logcard input[type="range"]{width:100%;accent-color:#5E94FA}
-.logcard .opts{width:100%}
-.wtheme .opts button[aria-pressed="true"]{background:linear-gradient(180deg,#5E94FA,#2F6FED)}
-.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
-.yn-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:96px;border-radius:20px;font-size:15px;font-weight:800;
-  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);transition:all .3s var(--spring)}
-.yn-b[aria-pressed="true"]{color:#fff;background:radial-gradient(circle at 35% 20%,#8DB8FF,#2F6FED 60%,#1D4ED8);box-shadow:0 7px 0 #1B43A8,0 18px 28px -12px rgba(47,111,237,.9);transform:translateY(-4px)}
-.yn-b.no[aria-pressed="true"]{background:radial-gradient(circle at 35% 20%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 7px 0 #0A1330,inset 0 0 0 1.5px rgba(141,184,255,.4)}
-.yn-note{margin:0;min-height:20px;font-size:13.5px;color:var(--muted);text-align:center}
-
-/* Related goals */
-.wf-icons{display:flex;justify-content:center;gap:14px;padding:6px 0 2px;perspective:600px}
-.ic3d{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;color:#fff;animation:icFloat 4s ease-in-out infinite}
-.ic3d.a{background:radial-gradient(circle at 35% 28%,#DCE8FF,#5E94FA 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 12px 18px -8px rgba(47,111,237,.8)}
-.ic3d.b{color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 50%,#9DB2DA);box-shadow:0 5px 0 #6F86B8,0 12px 18px -8px rgba(191,213,255,.6);animation-delay:-1.3s}
-.ic3d.c{background:radial-gradient(circle at 35% 28%,#9DB8F0,#2E4F9E 50%,#162E6B);box-shadow:0 5px 0 #0E1F4F,0 12px 18px -8px rgba(29,78,216,.7);animation-delay:-2.6s}
-@keyframes icFloat{0%,100%{transform:translateY(0) rotateY(0)}50%{transform:translateY(-6px) rotateY(18deg)}}
-.gopts{display:flex;flex-direction:column;gap:10px}
-.gopt{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border-radius:20px;text-align:left;background:rgba(255,255,255,.06);
-  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1);transition:background .25s,box-shadow .25s,transform .3s var(--spring)}
-.gopt:hover{background:rgba(255,255,255,.09)}
-.gopt[aria-pressed="true"]{background:rgba(47,111,237,.22);box-shadow:inset 0 0 0 1.5px #8DB8FF,0 14px 26px -16px rgba(47,111,237,.9);transform:translateY(-2px)}
-.go-ico{flex-shrink:0;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;
-  background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 4px 0 #1B43A8}
-.go-t{flex:1;min-width:0}
-.go-t b{display:block;font-size:15.5px;font-weight:800}
-.go-t span{font-size:13px;color:var(--muted)}
-.go-check{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);transition:all .3s var(--spring)}
-.gopt[aria-pressed="true"] .go-check{color:#2F6FED;background:#fff;box-shadow:0 0 14px rgba(191,213,255,.7);transform:scale(1.08)}
-
-/* Grow game */
-.grow-stage{position:relative;height:270px;margin-top:4px}
-.grow-glow{position:absolute;left:50%;bottom:10px;width:250px;height:90px;margin-left:-125px;border-radius:50%;background:radial-gradient(closest-side,rgba(94,148,250,.4),transparent);filter:blur(6px)}
-.grow-stage .gl{position:absolute;left:50%;bottom:0;width:210px;height:200px;margin-left:-105px;transform:scale(var(--g,.55));transform-origin:50% 88%;transition:transform .9s var(--spring)}
-.drops{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.can{position:absolute;right:4px;top:6px;width:104px;height:80px;transform-origin:62% 70%;transition:transform .3s var(--spring);filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))}
-.can:hover{transform:rotate(-6deg) scale(1.04)}
+/* the stage: seed, watering can and drops */
+.sprout-stage{overflow:hidden}
+.drops{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.can{position:absolute;right:-6px;top:-4px;z-index:3;width:104px;height:80px;scale:.62;transform-origin:62% 70%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5));pointer-events:none;transition:opacity .5s,translate .6s var(--ease)}
 .can.pour{animation:canPour 1.2s var(--ease)}
 @keyframes canPour{0%{transform:none}25%,70%{transform:rotate(-40deg) translate(-6px,6px)}100%{transform:none}}
 .can.hint{animation:canHint 1.8s ease-in-out 3}
@@ -888,76 +838,24 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .can-handle{position:absolute;left:52px;top:8px;width:40px;height:34px;border:6px solid #2F6FED;border-bottom:0;border-radius:24px 24px 0 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
 .can-spout{position:absolute;left:2px;top:30px;width:44px;height:9px;border-radius:5px;background:linear-gradient(180deg,#8DB8FF,#1B43A8);transform:rotate(-32deg);transform-origin:100% 50%}
 .can-rose{position:absolute;left:-8px;top:-5px;width:16px;height:19px;border-radius:5px 3px 3px 5px;background:linear-gradient(90deg,#DCE8FF,#2F6FED)}
-.grow-dots{display:flex;justify-content:center;gap:8px}
+.can.hint{animation:canHint 1.8s ease-in-out infinite}
+.scr:not([data-phase="seed"]) .can{opacity:0;translate:40px -20px}
+.water-row{display:flex;align-items:center;gap:12px;margin-top:4px}
+.grow-dots{display:flex;gap:7px}
 .grow-dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.14);transition:all .4s var(--spring)}
 .grow-dots i.on{background:#fff;box-shadow:0 0 12px rgba(191,213,255,.9);transform:scale(1.15)}
-.grow-msg{margin:0;min-height:44px;text-align:center;font-size:15px;line-height:1.45;color:var(--muted)}
-.grow-msg b{color:#fff}
-
-/* ===================== Day-1 home ===================== */
-.rk-hero{padding:14px 16px 16px}
-.rk-top{display:flex;align-items:center;gap:12px}
-.rk-sprout{flex-shrink:0;width:84px;height:84px;border-radius:24px;background:radial-gradient(circle at 50% 80%,rgba(94,148,250,.35),transparent 70%)}
-.rk-sprout .gl{width:84px;height:84px}
-.rk-intro h3{margin:6px 0 2px;font-size:22px;font-weight:900;letter-spacing:-.02em}
-.rk-intro p{margin:0;font-size:14px;color:var(--muted);line-height:1.4}
-.rk-done{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
-.rk-done li{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 5px;border-radius:99px;font-size:13px;color:#C9D6F5;
-  background:rgba(47,111,237,.16);box-shadow:inset 0 0 0 1px rgba(141,184,255,.35)}
-.rk-done li b{color:#fff}
-.rk-done .ok{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#2F6FED;background:#fff;box-shadow:0 0 10px rgba(191,213,255,.6)}
-.scr.revealed .rk-done .ok{animation:okPop .5s var(--spring) both;animation-delay:calc(var(--k,0) * 150ms + 700ms)}
-@keyframes okPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
-.rk-done li.todo .ok{background:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);color:transparent}
-.rk-done .linkbtn{font:inherit;font-weight:800;color:#fff}
-.rk-tomorrow{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
-.rk-t-row{display:flex;align-items:center;gap:14px}
-.rk-t-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.rk-t-text b{font-size:16.5px;font-weight:800;line-height:1.25}
-.rk-t-text > span:nth-child(3){font-size:13.5px;color:var(--muted)}
-.rk-count{display:flex;align-items:center;align-self:flex-start;gap:6px;margin-top:8px;padding:6px 10px;border-radius:10px;font-size:12.5px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.05)}
-.rk-count b{color:#fff;font-variant-numeric:tabular-nums;font-size:12.5px}
-.rk-remind{display:flex;flex-direction:column;gap:8px}
-.rk-remind .lab{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
-.rk-remind .opts button{height:40px;font-size:13.5px}
-
-/* 3D gift cube in blue and white */
-.gift{flex-shrink:0;width:72px;height:72px;display:grid;place-items:center;perspective:400px;border-radius:18px;cursor:pointer}
-.cube{position:relative;width:44px;height:44px;transform-style:preserve-3d;animation:giftSpin 7s linear infinite}
-.cube i{position:absolute;inset:0;border-radius:6px;background:linear-gradient(135deg,#5E94FA,#1D4ED8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.cube i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:linear-gradient(90deg,#FFFFFF,#BFD5FF)}
-.cube .f{transform:translateZ(22px)}
-.cube .b{transform:rotateY(180deg) translateZ(22px)}
-.cube .l{transform:rotateY(-90deg) translateZ(22px);filter:brightness(.8)}
-.cube .r{transform:rotateY(90deg) translateZ(22px);filter:brightness(.8)}
-.cube .t{transform:rotateX(90deg) translateZ(22px);background:linear-gradient(135deg,#8DB8FF,#2F6FED);animation:lidHop 2.4s ease-in-out infinite}
-.cube .t::after{content:"";position:absolute;top:50%;left:0;right:0;height:8px;margin-top:-4px;background:linear-gradient(180deg,#FFFFFF,#BFD5FF)}
-@keyframes giftSpin{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
-@keyframes lidHop{0%,70%,100%{transform:rotateX(90deg) translateZ(22px)}80%{transform:rotateX(90deg) translateZ(30px)}}
-.gift.shake .cube{animation:giftSpin 7s linear infinite,giftShake .5s ease-in-out}
-@keyframes giftShake{25%{translate:-4px 0}75%{translate:4px 0}}
-
-/* commitment card with its road to the deadline */
-.commit.road{flex-direction:column;align-items:stretch;gap:12px}
-.commit-row{display:flex;align-items:center;gap:14px}
-.mini-road{display:flex;align-items:center;gap:5px;padding:0 2px}
-.mr-coin{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:900;color:#A9B8DA;
-  background:radial-gradient(circle at 35% 28%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 4px 0 #0A1330}
-.mr-coin.met{color:#2F6FED;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 4px 0 #6F86B8,0 0 14px rgba(191,213,255,.6)}
-.mr-coin.next{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 4px 0 #1B43A8,0 0 16px rgba(47,111,237,.6);animation:bob 1.8s ease-in-out infinite}
-.mr-coin.mr-goal{width:36px;height:36px;color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 50%,#9DB2DA);box-shadow:0 4px 0 #6F86B8,0 0 18px rgba(191,213,255,.5)}
-.mr-line{flex:1;min-width:6px;height:5px;border-radius:99px;background:rgba(255,255,255,.1)}
-.mr-line.on{background:linear-gradient(90deg,#FFFFFF,#8DB8FF);box-shadow:0 0 8px rgba(141,184,255,.6)}
-.road-sub{font-size:13px;font-weight:600;color:var(--muted)}
-.hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF}
+.water-msg{font-size:14px;font-weight:700;color:#BFD5FF}
 
 /* ---------- "My name is …" ---------- */
-.myname{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:6px;font-size:34px;line-height:1.25;font-weight:900;letter-spacing:-.03em;cursor:text}
+.myname{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:2px;font-size:30px;line-height:1.25;font-weight:900;letter-spacing:-.03em;cursor:text}
 .mn-blank{display:inline-flex;min-width:0;max-width:100%}
 .mn-blank input{min-width:3ch;max-width:100%;padding:0 2px 2px;font:inherit;color:#fff;background:none;border:0;border-bottom:3px dashed rgba(141,184,255,.6);border-radius:0;outline:none;caret-color:#8DB8FF;transition:border-color .2s}
 .mn-blank input::placeholder{color:#5D6F99}
 .mn-blank input:focus{border-bottom-style:solid;border-bottom-color:#8DB8FF}
 .mn-blank input.bad{animation:shake .45s}
+
+.wf-cta .face{height:54px;font-size:17px}
+.wf-cta.dim{filter:saturate(.4) brightness(.8)}
 
 /* ---------- Home (Screen A layout) ---------- */
 .wtheme .chip.blue-soft{color:#BFD5FF;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(141,184,255,.25)}
@@ -1013,43 +911,74 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .gift.mini .cube .t{transform:rotateX(90deg) translateZ(13px);animation:lidHopS 2.4s ease-in-out infinite}
 .gift.mini .cube .t::after{height:5px;margin-top:-2.5px}
 @keyframes lidHopS{0%,70%,100%{transform:rotateX(90deg) translateZ(13px)}80%{transform:rotateX(90deg) translateZ(18px)}}
-.streak-ico.unlit{color:#8DB8FF;background:rgba(47,111,237,.16);box-shadow:inset 0 0 0 1px rgba(141,184,255,.35)}
-.streak-ico.unlit svg{animation:unlit 2.6s ease-in-out infinite}
-@keyframes unlit{50%{transform:scale(1.1);filter:drop-shadow(0 0 6px rgba(141,184,255,.8))}}
-.streakrow .t .cd{display:inline;font-size:13px;color:#fff;font-variant-numeric:tabular-nums}
-.wtheme .streakrow .btn .face{gap:6px}
-.remind-row{margin-top:-6px;animation:riseIn .4s var(--ease)}
-.remind-row[hidden]{display:none}
-.remind-row .opts button{height:40px;font-size:13.5px}
-.wtheme .segbar i.on{background:linear-gradient(90deg,#5E94FA,#BFD5FF)}
-.wtheme .v1-focus .v1-meta b{color:#fff}
-.streakrow .t > span{white-space:nowrap}
-.scr.settled .step{animation-delay:calc(var(--k,0) * 70ms)}
+/* 3D gift cube in blue and white */
+.gift{flex-shrink:0;width:72px;height:72px;display:grid;place-items:center;perspective:400px;border-radius:18px;cursor:pointer}
+.cube{position:relative;width:44px;height:44px;transform-style:preserve-3d;animation:giftSpin 7s linear infinite}
+.cube i{position:absolute;inset:0;border-radius:6px;background:linear-gradient(135deg,#5E94FA,#1D4ED8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.cube i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:linear-gradient(90deg,#FFFFFF,#BFD5FF)}
+.cube .f{transform:translateZ(22px)}
+.cube .b{transform:rotateY(180deg) translateZ(22px)}
+.cube .l{transform:rotateY(-90deg) translateZ(22px);filter:brightness(.8)}
+.cube .r{transform:rotateY(90deg) translateZ(22px);filter:brightness(.8)}
+.cube .t{transform:rotateX(90deg) translateZ(22px);background:linear-gradient(135deg,#8DB8FF,#2F6FED);animation:lidHop 2.4s ease-in-out infinite}
+.cube .t::after{content:"";position:absolute;top:50%;left:0;right:0;height:8px;margin-top:-4px;background:linear-gradient(180deg,#FFFFFF,#BFD5FF)}
+@keyframes giftSpin{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
+@keyframes lidHop{0%,70%,100%{transform:rotateX(90deg) translateZ(22px)}80%{transform:rotateX(90deg) translateZ(30px)}}
+.gift.shake .cube{animation:giftSpin 7s linear infinite,giftShake .5s ease-in-out}
+@keyframes giftShake{25%{translate:-4px 0}75%{translate:4px 0}}
 
-/* ---------- Before onboarding: austere Screen A ---------- */
-.wf-home{padding:60px 20px 30px;gap:14px}
-.wf-home > *{flex-shrink:0;animation:riseIn .8s var(--ease) both;animation-delay:calc(var(--i,0) * 90ms + 100ms)}
-.wf-home .v1-focus{padding-bottom:20px}
-.wf-home .wf-seed{height:150px}
-.wf-home .wf-seed .gl{width:180px;height:150px}
-.wf-home .v1-body{gap:10px}
-.wf-home .v1-title{font-size:26px}
-.quote.wq{padding:0;min-height:62px;gap:8px;background:none;box-shadow:none}
-.quote.wq blockquote{font-size:16px;font-weight:600;color:#BFD5FF}
-.wf-home .wf-cta{margin-top:4px}
-.wf-home .quiet{opacity:.62}
-.wf-home .v1-stat{cursor:default}
+/* commitment card with its road to the deadline */
+.commit.road{flex-direction:column;align-items:stretch;gap:12px}
+.commit-row{display:flex;align-items:center;gap:14px}
+.mini-road{display:flex;align-items:center;gap:5px;padding:0 2px}
+.mr-coin{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:900;color:#A9B8DA;
+  background:radial-gradient(circle at 35% 28%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 4px 0 #0A1330}
+.mr-coin.met{color:#2F6FED;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 4px 0 #6F86B8,0 0 14px rgba(191,213,255,.6)}
+.mr-coin.next{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 4px 0 #1B43A8,0 0 16px rgba(47,111,237,.6);animation:bob 1.8s ease-in-out infinite}
+.mr-coin.mr-goal{width:36px;height:36px;color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 50%,#9DB2DA);box-shadow:0 4px 0 #6F86B8,0 0 18px rgba(191,213,255,.5)}
+.mr-line{flex:1;min-width:6px;height:5px;border-radius:99px;background:rgba(255,255,255,.1)}
+.mr-line.on{background:linear-gradient(90deg,#FFFFFF,#8DB8FF);box-shadow:0 0 8px rgba(141,184,255,.6)}
+.road-sub{font-size:13px;font-weight:600;color:var(--muted)}
+.hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF}
+
 .commit.pending{box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.28)}
 .commit.pending .ring b{color:var(--faint)}
-.add-first{display:flex;align-items:center;justify-content:center;gap:8px;height:58px;border-radius:20px;border:1.5px dashed rgba(141,184,255,.4);background:rgba(255,255,255,.03);
-  color:#BFD5FF;font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--spring)}
-.add-first:hover{background:rgba(141,184,255,.08);border-color:#8DB8FF;transform:translateY(-1px)}
-.add-first:active{transform:scale(.98)}
-.add-first:focus-visible{outline:2px solid #8DB8FF;outline-offset:3px}
-.goal-bubble.activated{animation:activate .9s var(--spring)}
-.goal-bubble.activated .gb-ok{animation:okPop .5s var(--spring) both}
-.goal-bubble.activated{box-shadow:0 0 0 2px #8DB8FF,0 0 34px rgba(141,184,255,.55),0 18px 40px -16px rgba(0,0,0,.6)}
-@keyframes activate{0%{transform:scale(1)}35%{transform:scale(.95) rotateX(10deg)}70%{transform:scale(1.04)}100%{transform:none}}
+.step.locked .step-dot{color:#8DB8FF;background:rgba(47,111,237,.14);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.4)}
+.step.locked b{color:#C9D6F5}
+
+/* ---------- Views: the path slides in over the home, Back slides it away ---------- */
+.content[data-view]{transition:opacity .45s,transform .6s var(--ease),visibility 0s}
+.content.view-path{opacity:0;visibility:hidden;pointer-events:none;transform:perspective(1300px) translateX(46px) rotateY(-12deg);transition:opacity .45s,transform .6s var(--ease),visibility 0s .6s}
+.scr.on-path .content.view-path{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .45s .05s,transform .6s var(--ease),visibility 0s}
+.scr.on-path .content[data-view="home"]{opacity:0;visibility:hidden;pointer-events:none;transform:perspective(1300px) translateX(-46px) rotateY(12deg);transition:opacity .45s,transform .6s var(--ease),visibility 0s .6s}
+
+/* ---------- The path in blue and white ---------- */
+.wtheme .pnode.met .coin3d{color:#2F6FED;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 5px 0 #6F86B8,0 0 22px rgba(191,213,255,.6)}
+.wtheme .pnode.missed .coin3d{color:#BFD5FF;background:radial-gradient(circle at 35% 28%,#2E406E,#18264B 60%,#101B38);box-shadow:0 5px 0 #0A1330,inset 0 0 0 2px rgba(141,184,255,.45)}
+.wtheme .pnode.next::before{background:linear-gradient(to top,rgba(141,184,255,.5),rgba(141,184,255,0))}
+.wtheme .tag.green-tag{color:#2F6FED;background:#fff}
+.wtheme .tag.red-tag{color:#BFD5FF;background:rgba(141,184,255,.16)}
+.wtheme .tag.gold-tag{color:#DCE8FF;background:rgba(47,111,237,.35)}
+.wtheme .chip.gold{color:#DCE8FF;background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4)}
+.wtheme .chip.gold .coin{color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA)}
+.wtheme .pill.met{color:#2F6FED;background:#fff}
+.wtheme .pill.missed{color:#BFD5FF;background:rgba(141,184,255,.16)}
+.wtheme .trail .lit{stroke:#8DB8FF}
+.wtheme .act{background:#1B43A8;box-shadow:0 10px 14px -10px rgba(47,111,237,.8)}
+.wtheme .act .face{background:linear-gradient(180deg,#8DB8FF,#2F6FED)}
+.wtheme .act.x{background:#0B1533;box-shadow:none}
+.wtheme .act.x .face{color:#BFD5FF;background:linear-gradient(180deg,#22325F,#1A2850);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.4)}
+.scr[data-phase="home"] .can,.scr[data-phase="home"] .sprout-hint{display:none}
+.wtheme .chip.gold .coin{box-shadow:0 1.5px 0 #6F86B8}
+.wtheme button.chip.gold:hover{background:rgba(47,111,237,.4)}
+
+/* ---------- The celebration in blue and white ---------- */
+.wtheme .cel-glow{background:radial-gradient(circle at 50% 44%,rgba(141,184,255,.55),rgba(47,111,237,.18) 30%,transparent 50%)}
+.wtheme .cel-rays{background:repeating-conic-gradient(from 0deg,rgba(191,213,255,.38) 0deg 6deg,rgba(191,213,255,0) 6deg 17deg)}
+.wtheme .env-seal{background:linear-gradient(180deg,#8DB8FF,#2F6FED)}
+.wtheme .letter .lc{color:#2F6FED;background:#EAF1FF;box-shadow:0 0 0 5px #F4F8FF,inset 0 0 0 2px #C9DAFB}
+.wtheme .letter .pl2{color:#1D4ED8;background:#EAF1FF}
+.wtheme .letter .btn{background:#1B43A8;box-shadow:0 16px 24px -12px rgba(47,111,237,.75)}
 </style>
 </head>
 <body>
@@ -1064,165 +993,102 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 </svg>
 
 <main class="solo" aria-label="Welcome">
-<div class="ph-wrap"><div class="ph"><div class="scr onboarding wtheme" id="wscr">
+<div class="ph-wrap"><div class="ph"><div class="scr wtheme" id="wscr" data-phase="seed">
     <div class="island" aria-hidden="true"></div>
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-    <!-- ===== Home after onboarding: Screen A layout, filled from what they told us ===== -->
-    <div class="content rookie">
+    <!-- ===== Home: starts as a seed, sprouts after three waterings, then asks your name ===== -->
+    <div class="content rookie" data-view="home">
       <div class="v1-head rk" style="--i:0">
-        <div><span class="hello" data-hello-home>Hi there</span><h2 class="h-xl">Today</h2><div class="h-date">Wednesday, Dec 2</div></div>
+        <div><span class="hello" data-hello-home>Welcome.</span><h1 class="h-xl">Today</h1><div class="h-date">Wednesday, Dec 2</div></div>
         <div class="v1-chips">
-          <span class="chip blue-soft" data-day-chip>Day 1</span>
-          <button class="chip blue" type="button" data-sprout-chip><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Level 1</button>
+          <button class="chip blue" type="button" data-sprout-chip><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg><span data-chip-lbl>Seed</span></button>
         </div>
       </div>
 
-      <section class="glass v1-focus rk tilt" style="--i:1" data-tilt aria-label="Your next steps">
+      <section class="glass v1-focus rk" style="--i:1" aria-label="Your goal">
         <span class="sheen" aria-hidden="true"></span>
-        <button class="v1-stage sprout-stage" type="button" data-sprout aria-label="Your sprout, level 1. Tap or drag to play with it.">
-          <span class="gl" data-gl="sprout-blue" data-interactive style="display:block"></span>
+        <button class="v1-stage sprout-stage" type="button" data-sprout aria-label="Your seed. Tap it to water it.">
+          <span class="gl" data-gl="sprout-blue" data-level="0" data-interactive style="display:block"></span>
+          <canvas class="drops" aria-hidden="true"></canvas>
+          <span class="can" aria-hidden="true"><span class="can-handle"></span><span class="can-spout"><span class="can-rose" data-rose></span></span><span class="can-body"></span></span>
           <span class="lvl-badge" data-lvl aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></svg>Level 1</span>
-          <span class="sprout-hint" data-sprout-hint aria-hidden="true">Tap or drag me</span>
+          <span class="sprout-hint" data-sprout-hint aria-hidden="true">Tap the seed</span>
         </button>
         <div class="ladder" data-ladder role="group" aria-label="How your sprout grows into a tree"></div>
-        <div class="v1-body">
-          <span><span class="tag" data-hero-tag>Day 1</span></span>
-          <h3 class="v1-title" data-hero-title>You're all set</h3>
+
+        <div class="v1-body panel" data-panel="seed">
+          <span><span class="tag">Your goal</span></span>
+          <h2 class="v1-title">Water your seed</h2>
+          <div class="v1-meta" data-goal-meta><b>Hit the gym</b> &middot; 3x a week &middot; $5 on the line</div>
+          <div class="water-row"><span class="grow-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="water-msg" data-water-msg aria-live="polite">Tap it 3 times to activate your goal</span></div>
+        </div>
+
+        <div class="v1-body panel" data-panel="name" hidden>
+          <span><span class="tag">Level 1 &middot; Sprout</span></span>
+          <h2 class="v1-title">Congrats, you have a sprout!</h2>
+          <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="…" autocomplete="given-name" maxlength="20" enterkeyhint="done" aria-label="Your first name"></span></label>
+          <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        </div>
+
+        <div class="v1-body panel" data-panel="home" hidden>
+          <span><span class="tag" data-hero-tag>Active</span></span>
+          <h2 class="v1-title" data-hero-title>Your goal is live</h2>
           <div class="v1-meta" data-hero-meta></div>
           <span class="steps-lbl">Your next steps</span>
           <ol class="steps" data-steps></ol>
         </div>
       </section>
 
-      <section class="glass streakrow rk" style="--i:2" aria-label="Streak">
-        <span class="streak-ico unlit" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-        <span class="t"><b data-streak-title>Your streak starts tomorrow</b><span><span data-count-lbl>Unlocks in</span> <b class="cd" data-countdown>--</b></span></span>
-        <button class="btn sm" type="button" data-remind-toggle aria-expanded="false" aria-controls="remindRow"><span class="face"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span data-remind-btn>Remind me</span></span></button>
-      </section>
-      <div class="remind-row" id="remindRow" data-remind-row hidden>
-        <div class="opts" data-remind role="group" aria-label="Reminder time">
-          <button type="button" data-time="7:00 AM" aria-pressed="false">7:00 AM</button>
-          <button type="button" data-time="12:30 PM" aria-pressed="false">12:30 PM</button>
-          <button type="button" data-time="6:00 PM" aria-pressed="false">6:00 PM</button>
+      <div class="sec rk" style="--i:2"><h3>Your commitments</h3><span data-active>1 waiting</span></div>
+      <div class="commit-list rk" style="--i:3" data-commit-list></div>
+    </div>
+
+    <!-- ===== The project path: opens over the home, Back returns to it ===== -->
+    <div class="content pp view-path" data-view="path" aria-hidden="true">
+      <div class="pp-top enter" style="--i:0">
+        <button class="pp-back" type="button" data-path-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Home</span></button>
+        <button class="pp-icon" type="button" data-open aria-label="All check-ins"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+      </div>
+      <div class="pp-head enter" style="--i:1">
+        <div class="pp-title"><h2 class="h-xl" data-pp-name>Hit the gym</h2><span class="sub" data-pp-sub>to feel good &middot; 3x a week</span></div>
+        <span class="ring pp-ring"><svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-ci-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-done>0/3</b></span>
+      </div>
+      <div class="pp-chips enter" style="--i:2"><button class="chip gold" type="button" data-info="deadline"><span class="coin">$</span>$5 on the line</button><span class="chip" data-pp-times>3 times per week</span></div>
+      <div class="v3-map pp-map enter" style="--i:3" data-pp-map data-commit="You committed to 3 sessions a week" tabindex="0" aria-label="Your path to Tue, Dec 15. Swipe or use the arrow keys to move between stops.">
+        <div class="v3-plane pp-plane">
+        <div class="v3-sparks" aria-hidden="true"></div>
+        <svg class="trail" viewBox="0 0 366 392" preserveAspectRatio="none" aria-hidden="true">
+          <path class="base" d="M183 368 C 60 340, 60 284, 150 262 S 320 210, 230 166 S 50 120, 120 80 S 262 34, 294 20"/>
+          <path class="lit" data-lit="1" d="M183 368 C 60 340, 60 284, 150 262"/>
+          <path class="pulse" data-pulse="1" pathLength="400" d="M183 368 C 60 340, 60 284, 150 262"/>
+          <path class="lit" data-lit="2" d="M150 262 C 240 244, 320 210, 230 166"/>
+          <path class="pulse" data-pulse="2" pathLength="400" d="M150 262 C 240 244, 320 210, 230 166"/>
+          <path class="lit" data-lit="3" d="M230 166 C 140 122, 50 120, 120 80"/>
+          <path class="pulse" data-pulse="3" pathLength="400" d="M230 166 C 140 122, 50 120, 120 80"/>
+          <path class="lit" data-lit="4" d="M120 80 C 190 40, 262 34, 294 20"/>
+          <path class="pulse" data-pulse="4" pathLength="400" d="M120 80 C 190 40, 262 34, 294 20"/>
+        </svg>
+        <button class="pnode start" type="button" data-stop="0" style="left:50%;top:368px" aria-label="Start, Wed Dec 2"><span class="gl" data-gl="sprout-sm-blue" style="display:block"></span></button>
+        <button class="pnode" type="button" data-stop="1" style="left:41%;top:262px" aria-label="Check-in 1 of 3"><span class="coin3d">1</span></button>
+        <button class="pnode" type="button" data-stop="2" style="left:62.8%;top:166px" aria-label="Check-in 2 of 3"><span class="coin3d">2</span></button>
+        <button class="pnode" type="button" data-stop="3" style="left:32.8%;top:80px" aria-label="Check-in 3 of 3"><span class="coin3d">3</span></button>
+        <button class="pnode goal" type="button" data-stop="4" style="left:80.3%;top:20px" aria-label="Deadline, Tue Dec 15"><span class="gl" data-gl="trophy-blue" style="display:block"></span></button>
+        <span class="ptag" data-ptag aria-hidden="true"></span>
         </div>
       </div>
-
-      <div class="v1-stats rk" style="--i:3">
-        <button class="glass v1-stat hov" type="button" data-tip="stake"><span class="num chrome">$5</span><span class="lbl" data-stake-lbl>On the line by Dec 15</span></button>
-        <button class="glass v1-stat hov" type="button" data-tip="met"><span class="num">0<span class="muted" style="font-size:18px"> / 1</span></span><span class="segbar" style="--n:1;margin:2px 0 8px"><i></i></span><span class="lbl">Deadlines met</span></button>
-      </div>
-
-      <div class="sec rk" style="--i:4"><h3>Your commitments</h3><span data-active>1 active</span></div>
-      <div class="commit-list rk" style="--i:5" data-commit-list></div>
+      <section class="glass pp-panel enter" style="--i:4" aria-live="polite" aria-label="Selected stop">
+        <div class="pp-sel">
+          <button class="pp-arrow" type="button" data-sel="-1" aria-label="Previous stop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <div class="pp-info"><span class="tag" data-sel-tag>Next up</span><b data-sel-title>Check-in 1 of 3</b><span data-sel-sub>Due by Tue, Dec 15</span></div>
+          <button class="pp-arrow" type="button" data-sel="1" aria-label="Next stop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="pp-actions" data-sel-actions></div>
+      </section>
     </div>
     <nav class="tabbar" aria-label="Main"></nav>
-
-    <!-- ===== Onboarding: one thing per step ===== -->
-    <!-- ===== Before onboarding: an austere Screen A with one thing to do ===== -->
-    <section class="wf on wf-home" data-scene="welcome" aria-label="Welcome">
-      <div class="v1-head" style="--i:0">
-        <div><span class="hello" data-welcome-h>Welcome.</span><h1 class="h-xl">Today</h1><div class="h-date">Wednesday, Dec 2</div></div>
-        <div class="v1-chips"><span class="chip blue-soft">Not active yet</span></div>
-      </div>
-
-      <section class="glass v1-focus" style="--i:1" aria-label="Your next step">
-        <span class="sheen" aria-hidden="true"></span>
-        <div class="v1-stage wf-seed" aria-hidden="true"><span class="gl" data-gl="sprout-blue" style="display:block"></span></div>
-        <div class="v1-body">
-          <h2 class="v1-title">Let's keep your word.</h2>
-          <figure class="quote wq">
-            <blockquote data-quote aria-live="polite">Small promises, kept daily, become who you are.</blockquote>
-            <span class="qdots" data-qdots aria-hidden="true"></span>
-          </figure>
-          <span class="steps-lbl">Your next step</span>
-          <ol class="steps">
-            <li class="step now"><span class="step-dot" aria-hidden="true">1</span>
-              <span class="step-t"><span class="step-when">Right now</span><b>Activate your goal</b><span>Hit the gym &middot; 3x a week &middot; $5 on the line</span></span></li>
-          </ol>
-          <button class="btn wf-cta" type="button" data-go="name"><span class="face">Activate my goal <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-        </div>
-      </section>
-
-      <div class="sec" style="--i:2"><h3>Your commitments</h3><span>1 waiting</span></div>
-      <button class="glass commit hov pending" type="button" data-go="name" style="--i:3" aria-label="Hit the gym, waiting to be activated">
-        <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/></svg><b>0/3</b></span>
-        <span class="t"><b>Hit the gym</b><span>Waiting to be activated</span></span>
-        <span class="r"><b>$5</b><span>3x a week</span></span>
-      </button>
-    </section>
-
-    <section class="wf" data-scene="name" aria-label="Your name">
-      <div class="wf-nav"><button class="wf-back" type="button" data-go="welcome" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="wf-navsp"></span></div>
-      <div class="wf-icons" aria-hidden="true"><span class="ic3d a"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span></div>
-      <h2 class="wf-h2">Who's making this promise?</h2>
-      <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="…" autocomplete="given-name" maxlength="20" enterkeyhint="next" aria-label="Your first name"></span></label>
-      <p class="wf-note">Your name goes on the goal you're about to activate.</p>
-      <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-    </section>
-
-    <section class="wf" data-scene="goal" aria-label="Your goal">
-      <div class="wf-nav"><button class="wf-back" type="button" data-go="name" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="wf-navsp"></span></div>
-      <h2 class="wf-h2" data-hi>Hi there.</h2>
-      <p class="wf-p">Your goal is ready. Check it, then choose when it goes live.</p>
-      <button class="goal-bubble" type="button" data-goal-bubble aria-describedby="goalMeta">
-        <span class="gb-ico" aria-hidden="true" data-goal-ico><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
-        <span class="gb-t"><b data-goal-name>Hit the gym</b><span id="goalMeta" data-goal-meta>3x a week &middot; $5 on the line</span></span>
-        <span class="gb-ok" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-      </button>
-      <button class="wf-link" type="button" data-change-goal aria-expanded="false">Working on something else?</button>
-      <div class="goal-edit" data-goal-edit hidden>
-        <label class="field"><span class="sr-only">Your goal</span><input type="text" data-goal-input placeholder="Type your goal, e.g. Quit smoking" maxlength="40" enterkeyhint="done"></label>
-        <div class="sugg" data-sugg role="group" aria-label="Examples"></div>
-      </div>
-      <span class="wf-lbl">When does it go live?</span>
-      <div class="start-opts" data-start role="group" aria-label="Start date">
-        <button type="button" data-start-v="0" aria-pressed="true"><b>Today</b><small>Wed, Dec 2</small></button>
-        <button type="button" data-start-v="1" aria-pressed="false"><b>Tomorrow</b><small>Thu, Dec 3</small></button>
-        <label class="pick" data-start-v="pick"><b>Pick a date</b><small data-pick-lbl>Choose</small><input type="date" data-date min="2026-12-02" max="2027-03-31" aria-label="Pick a start date"></label>
-      </div>
-      <button class="btn wf-cta" type="button" data-goal-next><span class="face"><span data-goal-cta>Activate today</span> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-    </section>
-
-    <section class="wf" data-scene="log" aria-label="Log today">
-      <div class="wf-nav"><button class="wf-back" type="button" data-go="goal" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="wf-navsp"></span></div>
-      <div class="today3d" aria-hidden="true"><span class="cal3d"><span class="m">Dec</span><span class="d">2</span><span class="w">Wed</span></span></div>
-      <h2 class="wf-h2">Activated.<br>Today, December 2, is Day 1.</h2>
-      <p class="wf-p">Your goal is live, <span data-name-inline>friend</span>. Already done some today? It counts.</p>
-      <div class="glass logcard" data-logcard></div>
-      <button class="btn wf-cta" type="button" data-log><span class="face" data-log-label>Log it</span></button>
-      <button class="wf-ghost" type="button" data-skip-log>Not yet today</button>
-    </section>
-
-    <section class="wf" data-scene="more" aria-label="Related goals">
-      <div class="wf-nav"><button class="wf-back" type="button" data-more-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="wf-navsp"></span></div>
-      <div class="wf-icons" data-more-icons aria-hidden="true"></div>
-      <h2 class="wf-h2">Activate goals that help</h2>
-      <p class="wf-p" data-more-p></p>
-      <div class="gopts" data-gopts></div>
-      <p class="wf-note">Each one goes live with $5 on the line. You can change it anytime.</p>
-      <button class="btn wf-cta" type="button" data-more-next><span class="face" data-more-label>Skip for now</span></button>
-    </section>
-
-    <section class="wf" data-scene="grow" aria-label="Grow your sprout">
-      <div class="wf-nav"><button class="wf-back" type="button" data-go="more" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="wf-navsp"></span></div>
-      <h2 class="wf-h2">Last thing: plant it</h2>
-      <p class="wf-p" data-grow-p>Your goal is active. Water your sprout three times to plant it.</p>
-      <div class="grow-stage">
-        <span class="grow-glow" aria-hidden="true"></span>
-        <span class="gl" data-gl="sprout-blue" style="display:block"></span>
-        <canvas class="drops" aria-hidden="true"></canvas>
-        <button class="can" type="button" data-water aria-label="Water your sprout">
-          <span class="can-handle"></span><span class="can-spout"><span class="can-rose" data-rose></span></span><span class="can-body"></span>
-        </button>
-      </div>
-      <div class="grow-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <p class="grow-msg" data-grow-msg aria-live="polite">Your sprout grows every time you keep your word.</p>
-      <button class="btn wf-cta" type="button" data-finish hidden><span class="face">Go to my home <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-    </section>
 </div></div></div>
 </main>
-
 
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60" aria-hidden="true"></canvas>
 <script>
@@ -1949,7 +1815,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   }
   function mount(host) {
     const T3 = window.THREE, blue = /-blue$/.test(host.dataset.gl), kind = host.dataset.gl.replace(/-blue$/, ''), W = host.clientWidth, H = host.clientHeight;
-    const PAL = blue ? { soil: 0x16264f, stem: 0x9cc0ff, leaf: 0x4f86f7, coin: 0xdfe8ff, bloom: 0xffffff, bloomGlow: 0x2f6fed } : { soil: 0x6e3b1f, stem: 0x6b4a2b, leaf: 0x5cc94a, coin: 0xf6c544, bloom: 0xfff1f6, bloomGlow: 0x553344 };
+    const PAL = blue ? { soil: 0x16264f, stem: 0x9cc0ff, leaf: 0x4f86f7, coin: 0xdfe8ff, bloom: 0xffffff, bloomGlow: 0x2f6fed, seed: 0xe6eeff } : { soil: 0x6e3b1f, stem: 0x6b4a2b, leaf: 0x5cc94a, coin: 0xf6c544, bloom: 0xfff1f6, bloomGlow: 0x553344 };
     if (!W || !H) return;
     host.dataset.mounted = '1';
     const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
@@ -1984,7 +1850,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       update = (s2, dt) => { cxp += (tx - cxp) * .08; spin += dt * (1.1 + Math.abs(cxp) * 6); root.rotation.y = spin; root.position.y = Math.sin(s2 * 1.5) * .08; root.rotation.x = Math.sin(s2 * .8) * .15; };
     } else if (kind === 'trophy') {
       camera.position.set(0, .15, 5); camera.lookAt(0, .1, 0);
-      const gold = new T3.MeshStandardMaterial({ color: col(0xf6c544), metalness: 1, roughness: .16, side: T3.DoubleSide });
+      const gold = new T3.MeshStandardMaterial({ color: col(blue ? 0xdfe8ff : 0xf6c544), metalness: 1, roughness: .16, side: T3.DoubleSide });
       const profile = [[0, -1], [.58, -1], [.58, -.86], [.2, -.78], [.13, -.5], [.11, -.22], [.26, -.06], [.6, .24], [.72, .72], [.76, 1], [.68, 1], [.63, .74], [.52, .32], [.22, .06], [0, .03]]
         .map(p => new T3.Vector2(p[0], p[1]));
       root.add(new T3.Mesh(new T3.LatheGeometry(profile, 56), gold));
@@ -1992,7 +1858,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const hd = new T3.Mesh(new T3.TorusGeometry(.26, .055, 12, 32, Math.PI), gold);
         hd.position.set(sd * .74, .56, 0); hd.rotation.z = -sd * Math.PI / 2; root.add(hd);
       });
-      const star = new T3.Mesh(new T3.OctahedronGeometry(.16, 0), new T3.MeshStandardMaterial({ color: col(0xfff2b0), metalness: .6, roughness: .2, emissive: col(0x7a5200) }));
+      const star = new T3.Mesh(new T3.OctahedronGeometry(.16, 0), new T3.MeshStandardMaterial({ color: col(blue ? 0xffffff : 0xfff2b0), metalness: .6, roughness: .2, emissive: col(blue ? 0x1d4ed8 : 0x7a5200) }));
       star.position.y = 1.3; root.add(star);
       root.scale.setScalar(.82);
       update = s2 => {
@@ -2001,15 +1867,17 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         star.rotation.y = -s2 * 2.4; star.position.y = 1.3 + Math.sin(s2 * 2.2) * .06;
       };
     } else {
-      // The plant grows with your level: 1 sprout, 2 seedling, 3 sapling, 4 young tree, 5 tree in bloom.
-      const small = kind === 'sprout-sm';
-      let stage = Math.max(1, Math.min(5, +host.dataset.level || 1)), stageT = stage;
+      // The plant grows with your level: 0 seed, 1 sprout, 2 seedling, 3 sapling, 4 young tree, 5 tree in bloom.
+      const small = kind === 'sprout-sm', lv0 = host.dataset.level;
+      let stage = Math.max(0, Math.min(5, lv0 != null && lv0 !== '' ? +lv0 : 1)), stageT = stage;
       const mat = (c, o) => new T3.MeshStandardMaterial(Object.assign({ color: col(c), roughness: .5, envMapIntensity: .6 }, o || {}));
       const soil = new T3.Mesh(new T3.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), mat(PAL.soil, { roughness: 1, envMapIntensity: .3 }));
       soil.scale.set(.9, .42, .9); root.add(soil);
       const plant = new T3.Group(); plant.position.y = .3; root.add(plant);
       const bark = mat(PAL.stem, { roughness: .55 });
       const trunk = new T3.Mesh(new T3.CylinderGeometry(.055, .085, 1, 14), bark); plant.add(trunk);
+      const seed = new T3.Mesh(new T3.SphereGeometry(.26, 36, 24), new T3.MeshPhysicalMaterial({ color: col(PAL.seed || PAL.stem), roughness: .3, clearcoat: 1, clearcoatRoughness: .15, envMapIntensity: .9 }));
+      plant.add(seed);
       const leafMat = new T3.MeshPhysicalMaterial({ color: col(PAL.leaf), roughness: .4, clearcoat: .8, clearcoatRoughness: .25, envMapIntensity: .7 });
       const leafGeo = new T3.SphereGeometry(1, 32, 16);
       const mkLeaf = (side, turn) => {
@@ -2042,10 +1910,16 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       const tiny = v => Math.max(.001, v);
       let topY = 1.6;
       function shape(st) {
-        const h = 1.15 + (st - 1) * .5, rf = 1 + (st - 1) * .7;
-        trunk.scale.set(rf, h, rf); trunk.position.y = h / 2;
+        const shoot = smooth(ramp(st, .05, .9));                          // below 1 the seed swells, cracks and sends up a shoot
+        const h = st >= 1 ? 1.15 + (st - 1) * .5 : 1.15 * shoot, rf = st >= 1 ? 1 + (st - 1) * .7 : .75 + .25 * shoot;
+        const seedK = 1 - smooth(ramp(st, .62, 1)), swell = 1 + Math.min(st, .62) * .35;
+        const lift = .5 * seedK;                                         // the shoot pushes out of the top of the seed
+        trunk.scale.set(rf, tiny(h), rf); trunk.position.y = lift + h / 2;
+        seed.scale.set(tiny(seedK * swell), tiny(seedK * swell * 1.25), tiny(seedK * swell)); seed.position.y = .24 - (1 - seedK) * .14;
+        seed.rotation.z = Math.min(st, .62) * .5;
         const sprout = 1 - smooth(ramp(st, 2.7, 3.5));                 // the first two leaves give way to the crown
-        [L, R].forEach(p => { p.position.set(0, h, 0); p.scale.setScalar(tiny(sprout * (1 + (st - 1) * .2))); });
+        const open = smooth(ramp(st, .5, 1));                           // the first leaves unfold as it sprouts
+        [L, R].forEach(p => { p.position.set(0, h + lift, 0); p.scale.setScalar(tiny(open * sprout * (1 + Math.max(0, st - 1) * .2))); });
         const leaves = smooth(ramp(st, 1.3, 2.2)) * (1 - smooth(ramp(st, 3.6, 4.4)));   // more leaves along the stem
         mid.forEach((p, i) => { p.position.set(0, h * (.42 + i * .1), 0); p.scale.setScalar(tiny(leaves * .78)); });
         const br = smooth(ramp(st, 2.4, 3.4));                          // branches
@@ -2054,9 +1928,9 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         crown.position.y = h + .2 * cr; crown.scale.setScalar(tiny(cr * (.78 + Math.max(0, st - 3) * .2)));
         const bl = smooth(ramp(st, 4.4, 5));                            // blossoms at the top level
         blooms.forEach((m, i) => m.scale.setScalar(tiny(bl * (.8 + (i % 3) * .2))));
-        topY = .3 + h + Math.max(.35 * sprout, 1.35 * cr * (.78 + Math.max(0, st - 3) * .2));
+        topY = .3 + Math.max(h + lift, .6) + Math.max(.35 * sprout * open, 1.35 * cr * (.78 + Math.max(0, st - 3) * .2));
       }
-      host._setStage = v => { stageT = Math.max(1, Math.min(5, v)); };
+      host._setStage = v => { stageT = Math.max(0, Math.min(5, v)); };
       host._getStage = () => stageT;
       let spin = 0, spinV = 0, hop = 0, growAt = 0, nowS = 0, dragX = null;
       if (host.hasAttribute('data-interactive')) {
@@ -2080,11 +1954,12 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         L.rotation.z = Math.sin(s2 * (1.7 + jump * 14)) * flap; R.rotation.z = -Math.sin(s2 * (1.7 + jump * 14) + .6) * flap;
         crown.rotation.z = Math.sin(s2 * 1.1) * .03 + jump * .08 * Math.sin(s2 * 20); crown.rotation.x = Math.sin(s2 * .9) * .025;
         // keep the whole plant in frame as it grows
-        const vis = Math.max(3.3, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1), look = Math.max(.62, topY * .8 * .47);
+        const kz = Math.min(1, stage);                                  // closer in while it's still a seed
+        const vis = Math.max(2.3 + kz, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1), look = Math.max(.4 + .22 * kz, topY * .8 * .47);
         camera.position.set(0, look + .28, d); camera.lookAt(0, look, 0);
         coins.forEach((kk, i) => {
-          const a2 = s2 * .8 + kk.ph, rr = .85 + (stage - 1) * .28, yy = .85 + (stage - 1) * .45;
-          kk.g.position.set(Math.cos(a2) * rr, yy + Math.sin(a2 * 1.3) * .25, Math.sin(a2) * rr); kk.g.rotation.y = s2 * 2.2 + kk.ph; kk.g.scale.setScalar(Math.max(.01, g));
+          const sg = Math.max(1, stage), a2 = s2 * .8 + kk.ph, rr = .85 + (sg - 1) * .28, yy = .85 + (sg - 1) * .45;
+          kk.g.position.set(Math.cos(a2) * rr, yy + Math.sin(a2 * 1.3) * .25, Math.sin(a2) * rr); kk.g.rotation.y = s2 * 2.2 + kk.ph; kk.g.scale.setScalar(Math.max(.01, g * smooth(ramp(stage, .8, 1))));
         });
       };
     }
@@ -2109,8 +1984,124 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 })();
 </script>
 <script>
-/* First-day flow: welcome -> name -> goal + start date -> log today -> related goals -> grow your sprout -> Day 1 home.
-   Everything after the name adapts to the goal: how it's tracked, what we ask today, and which goals we suggest. */
+/* Project page: an uncluttered path. Pick a stop (tap, swipe, arrows), act on it in the panel below. */
+(() => {
+  // runs on its own page (#pscr) or as the path view inside the welcome page (#wscr)
+  const scr = document.getElementById('pscr') || (document.querySelector('#wscr [data-pp-map]') && document.getElementById('wscr'));
+  if (!scr || !scr.__app) return;
+  const app = scr.__app, items = app.items, UI = window.LeverageUI || {};
+  const q = s => scr.querySelector(s), qa = s => [...scr.querySelectorAll(s)];
+  const map = q('[data-pp-map]'), plane = q('.pp-plane'), tag = q('[data-ptag]');
+  const CHK = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  const XX = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+  const LAST = 4;
+  const nextItem = () => items.find(i => i.status === 'ongoing');
+  const firstOpenStop = () => { const it = nextItem(); return it ? it.id : LAST; };
+  let sel = firstOpenStop();
+
+  function stateOf(s) {
+    if (s === 0) return 'start';
+    if (s === LAST) return 'goal';
+    const it = items[s - 1];
+    return it.status === 'ongoing' ? (it === nextItem() ? 'next' : 'todo') : it.status;
+  }
+  const TAG = { start: ['Start', 'soft'], goal: ['Deadline', 'gold-tag'], next: ['Next up', ''], todo: ['Upcoming', 'soft'], met: ['Done', 'green-tag'], missed: ['Missed', 'red-tag'] };
+  const title = s => (s === 0 ? 'Started Wed, Dec 2' : s === LAST ? 'Tue, Dec 15' : `Check-in ${s} of 3`);
+  const sub = (s, st) => ({
+    start: map.dataset.commit || 'You committed to 3 sessions a week', goal: 'Next deadline in 13 days · $5 on the line',
+    next: 'Due by Tue, Dec 15', todo: 'Due by Tue, Dec 15', met: 'You kept your word', missed: 'Marked as missed'
+  }[st]);
+
+  function actions(s, st) {
+    if (st === 'start') return `<p class="pp-note">Every check-in moves you up the path. <b>Swipe</b> or use the arrows to look ahead.</p>`;
+    if (st === 'goal') {
+      const done = items.filter(i => i.status === 'met').length;
+      return `<p class="pp-note"><b>${done} of 3</b> done. Hit all 3 by Tue, Dec 15 and your <b>$5 stays yours</b>.</p>`;
+    }
+    if (st === 'met' || st === 'missed') {
+      return `<span class="pill ${st}">${st === 'met' ? CHK(12) + ' Done' : XX(11) + ' Missed'}</span><span class="pp-note" style="text-align:left">${st === 'met' ? 'Logged on the path' : 'Counts against this deadline'}</span><button class="undo" type="button" data-pp="undo">Undo</button>`;
+    }
+    return `<button class="act x" type="button" data-pp="missed" aria-label="Mark check-in ${s} as missed"><span class="face">${XX(16)} Missed</span></button>
+      <button class="act" type="button" data-pp="met" aria-label="Mark check-in ${s} as done"><span class="face">${CHK(18)} Done</span></button>`;
+  }
+
+  function render(moved) {
+    qa('[data-stop]').forEach(b => {
+      const s = +b.dataset.stop, st = stateOf(s);
+      b.classList.remove('next', 'todo', 'met', 'missed', 'sel');
+      if (s > 0 && s < LAST) {
+        b.classList.add(st);
+        const face = b.querySelector('.coin3d'), want = st === 'met' ? 'met' : st === 'missed' ? 'missed' : String(s);
+        if (face.dataset.face !== want) { face.dataset.face = want; face.innerHTML = st === 'met' ? CHK(20) : st === 'missed' ? XX(16) : s; }
+      }
+      b.classList.toggle('sel', s === sel);
+      b.setAttribute('aria-pressed', String(s === sel));
+    });
+    const node = q(`[data-stop="${sel}"]`), st = stateOf(sel);
+    tag.style.left = node.style.left; tag.style.top = node.style.top;
+    tag.classList.toggle('below', parseFloat(node.style.top) < 70);
+    tag.textContent = TAG[st][0] + ' · ' + (sel === 0 ? 'Today' : sel === LAST ? 'Dec 15' : `#${sel}`);
+    if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
+    const t = q('[data-sel-tag]'); t.className = 'tag ' + TAG[st][1]; t.textContent = TAG[st][0];
+    q('[data-sel-title]').textContent = title(sel);
+    q('[data-sel-sub]').textContent = sub(sel, st);
+    q('[data-sel-actions]').innerHTML = actions(sel, st);
+    q('[data-sel="-1"]').disabled = sel <= 0;
+    q('[data-sel="1"]').disabled = sel >= LAST;
+    // gentle camera: lean the board toward the selected stop
+    plane.style.setProperty('--cam', Math.max(-22, Math.min(22, (196 - parseFloat(node.style.top)) * .12)) + 'px');
+  }
+  function move(dir) { const n = Math.max(0, Math.min(LAST, sel + dir)); if (n !== sel) { sel = n; render(true); } }
+
+  async function act(kind, btn) {
+    if (sel < 1 || sel >= LAST) return;
+    const it = items[sel - 1];
+    if (kind === 'met') {
+      const r = btn.getBoundingClientRect(), origin = { getBoundingClientRect: () => r };
+      it.status = 'met'; app.update();
+      sel = firstOpenStop(); render(true);
+      app.celebrate(origin);
+    } else if (kind === 'missed') {
+      const panel = q('.pp-panel'); panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake');
+      await new Promise(res => setTimeout(res, UI.reduce ? 0 : 420));
+      it.status = 'missed'; app.update(); app.onMiss(it);
+      sel = firstOpenStop(); render(true);
+    } else {
+      it.status = 'ongoing'; app.update();
+      if (!app.maybeRestore()) app.toast(`Check-in ${it.id} moved back to ongoing.`);
+      render(true);
+    }
+  }
+
+  scr.addEventListener('click', e => {
+    if (swiped) { swiped = false; return; }
+    const t = e.target; let el;
+    if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
+    if ((el = t.closest('[data-stop]'))) { const s = +el.dataset.stop; if (s !== sel) { sel = s; render(true); } return; }
+    if ((el = t.closest('[data-pp]'))) { act(el.dataset.pp, el); }
+  });
+  // swipe along the path: up or left goes forward, down or right goes back
+  let p0 = null, swiped = false;
+  map.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY }; swiped = false; });
+  map.addEventListener('pointerup', e => {
+    if (!p0) return;
+    const dx = e.clientX - p0.x, dy = e.clientY - p0.y; p0 = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 36) return;
+    swiped = true; move((Math.abs(dy) > Math.abs(dx) ? dy : dx) < 0 ? 1 : -1);
+  });
+  map.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); move(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); move(-1); }
+  });
+  // stay in step with changes made from the full check-ins list
+  const done = q('.pp-ring [data-done]');
+  if (done) new MutationObserver(() => render(false)).observe(done, { childList: true, characterData: true, subtree: true });
+  render(false);
+})();
+</script>
+<script>
+/* Welcome: you land on your home with a seed. Water it three times, it sprouts and your goal goes live,
+   tell us your name, and the home fills in. Tap your goal to open its path; Back brings you home. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   const app = scr.__app, UI = window.LeverageUI || {};
@@ -2146,218 +2137,58 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
   };
   const ic = (k, n = 22, w = 2.2) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.star}</svg>`;
-  const R = (name, desc, times, icon) => ({ name, desc, times, icon });
+  P.lock = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
 
-  /* ---------- The goal brain: what kind of goal is it, how do we track it, what helps it ---------- */
-  // metric types: 'duration' (minutes), 'count' (a number with a unit), 'abstain' (did you stay free today?), 'done' (did you do it?)
+  /* ---------- The goal comes from app onboarding (Hit the gym by default; try ?goal=Quit%20smoking).
+     The app reads what kind of goal it is so it counts progress in the right unit. ---------- */
   const TYPES = [
-    { id: 'smoke', re: /smok|cigar|vap(e|ing)|nicotine|tobacco/i, icon: 'nosmoke', times: 7, noun: 'smoke-free days',
-      metric: { type: 'abstain', q: 'Smoke-free today?', yes: 'Yes, smoke-free', no: 'I slipped' },
-      related: [R('Clean up your diet', 'Whole foods, less sugar', 5, 'food'), R('Cut back on drinking', 'Alcohol-free weeknights', 5, 'noglass'),
-        R('Cardio 3x a week', 'Rebuild your lungs, 20 minutes', 3, 'run'), R('Talk to a therapist', 'Calm the anxiety behind cravings', 2, 'chat')] },
-    { id: 'drink', re: /alcohol|beer|wine|sober|booze|drinking|\bquit drink/i, icon: 'noglass', times: 7, noun: 'alcohol-free days',
-      metric: { type: 'abstain', q: 'Alcohol-free today?', yes: 'Yes, alcohol-free', no: 'I slipped' },
-      related: [R('Sleep 7+ hours', 'In bed by 11 pm', 5, 'moon'), R('Evening walk', '20 minutes after dinner', 5, 'walk'),
-        R('Find a support group', 'Meet people on the same path', 1, 'chat'), R('Cook at home', 'Fewer nights out', 4, 'food')] },
-    { id: 'climb', re: /climb|mountain|hik(e|ing)|trek|summit|everest|kilimanjaro|peak|trail/i, icon: 'mountain', times: 4, noun: 'training sessions',
-      metric: { type: 'duration', q: 'How long did you train for it today?', unit: 'min', def: 45, max: 240, step: 5, chips: [30, 45, 60, 90, 120] },
-      related: [R('Cardio 4x a week', 'Stairs or incline walking', 4, 'run'), R('Leg strength 2x a week', 'Squats, lunges, step-ups', 2, 'dumbbell'),
-        R('Weekend practice hike', 'Carry your full pack', 1, 'mountain'), R('Build your gear checklist', 'One item a week', 1, 'list')] },
-    { id: 'run', re: /\brun|jog|marathon|\b(5|10)k\b|cycl|bik(e|ing)|swim|cardio/i, icon: 'run', times: 3, noun: 'runs',
-      metric: { type: 'count', q: 'How far did you go today?', unit: 'km', def: 5, max: 42, step: 1, chips: [3, 5, 8, 10, 21] },
-      related: [R('Strength train 2x a week', 'Fewer injuries, faster times', 2, 'dumbbell'), R('Sleep 7+ hours', 'In bed by 11 pm', 5, 'moon'),
-        R('Mobility 10 minutes', 'Hips, calves, ankles', 4, 'stretch'), R('Drink 2L of water', 'Every day', 7, 'drop')] },
-    { id: 'gym', re: /gym|work ?out|lift|weights|strength|muscle|fitness|crossfit|train|exercise/i, icon: 'dumbbell', times: 3, noun: 'sessions',
-      metric: { type: 'duration', q: 'How long did you train today?', unit: 'min', def: 40, max: 180, step: 5, chips: [15, 30, 45, 60, 90] },
-      related: [R('Dial in your nutrition', 'Protein with every meal', 5, 'food'), R('Sleep 7+ hours', 'In bed by 11 pm', 5, 'moon'),
-        R('Walk 8,000 steps', 'On rest days too', 7, 'walk'), R('Stretch 10 minutes', 'Recover faster', 3, 'stretch')] },
-    { id: 'sleep', re: /sleep|bed ?time|insomnia|wake up|rest/i, icon: 'moon', times: 7, noun: 'good nights',
-      metric: { type: 'count', q: 'How many hours did you sleep last night?', unit: 'h', def: 7, max: 12, step: .5, chips: [5, 6, 7, 8, 9] },
-      related: [R('No screens after 10 pm', 'Phone out of the bedroom', 5, 'phone'), R('No caffeine after 2 pm', 'Easier to fall asleep', 5, 'drop'),
-        R('Morning sunlight walk', '10 minutes outside', 5, 'sun'), R('Exercise 3x a week', 'Deeper sleep', 3, 'dumbbell')] },
-    { id: 'mind', re: /meditat|anxi|stress|therap|journal|mindful|mental|calm|breath/i, icon: 'heart', times: 5, noun: 'sessions',
-      metric: { type: 'duration', q: 'How long did you practice today?', unit: 'min', def: 10, max: 60, step: 5, chips: [5, 10, 15, 20, 30] },
-      related: [R('Journal 5 minutes', 'Clear your head', 5, 'book'), R('See a therapist', 'Twice a month', 1, 'chat'),
-        R('Walk outside daily', '20 minutes', 7, 'walk'), R('Sleep 7+ hours', 'In bed by 11 pm', 5, 'moon')] },
-    { id: 'diet', re: /diet|weight|eat|nutrition|sugar|calori|meal|food|vegan|keto|protein/i, icon: 'food', times: 5, noun: 'on-plan days',
-      metric: { type: 'done', q: 'Did you stick to your plan today?', yes: 'Yes, on plan', no: 'Not today' },
-      related: [R('Walk 8,000 steps', 'Every day', 7, 'walk'), R('Meal prep on Sundays', 'Plan the week ahead', 1, 'list'),
-        R('Drink 2L of water', 'Every day', 7, 'drop'), R('Sleep 7+ hours', 'Fewer cravings', 5, 'moon')] },
-    { id: 'learn', re: /read|book|study|learn|language|spanish|french|german|course|exam|school|degree/i, icon: 'book', times: 5, noun: 'study sessions',
-      metric: { type: 'duration', q: 'How long did you study today?', unit: 'min', def: 30, max: 180, step: 5, chips: [15, 30, 45, 60, 90] },
-      related: [R('No phone for the first hour', 'Start the day focused', 5, 'phone'), R('Flashcards 10 minutes', 'Remember more', 5, 'list'),
-        R('Sleep 7+ hours', 'Memory needs it', 5, 'moon'), R('Teach someone weekly', 'Explain what you learned', 1, 'chat')] },
-    { id: 'money', re: /sav(e|ing)|money|budget|debt|invest|spend|financ/i, icon: 'wallet', times: 7, noun: 'saving days',
-      metric: { type: 'count', q: 'How much did you set aside today?', unit: '$', def: 10, max: 500, step: 5, chips: [5, 10, 20, 50, 100] },
-      related: [R('Track spending daily', '2 minutes each night', 7, 'list'), R('No-spend weekends', 'Twice a month', 1, 'wallet'),
-        R('Cook at home', '5 nights a week', 5, 'food'), R('Review your budget', 'Every Sunday', 1, 'clock')] },
-    { id: 'create', re: /writ|code|coding|business|side project|startup|music|guitar|piano|paint|draw|practice|launch|design/i, icon: 'bolt', times: 5, noun: 'sessions',
-      metric: { type: 'duration', q: 'How long did you work on it today?', unit: 'min', def: 45, max: 240, step: 5, chips: [15, 30, 45, 60, 120] },
-      related: [R('Protect a focus hour', 'No notifications', 5, 'clock'), R('Sleep 7+ hours', 'Sharper ideas', 5, 'moon'),
-        R('Weekly review', 'Every Sunday', 1, 'list'), R('Share progress with a friend', 'Once a week', 1, 'chat')] }
+    { id: 'smoke', re: /smok|cigar|vap(e|ing)|nicotine|tobacco/i, times: 7, noun: ['smoke-free day', 'smoke-free days'] },
+    { id: 'drink', re: /alcohol|beer|wine|sober|booze|drinking/i, times: 7, noun: ['alcohol-free day', 'alcohol-free days'] },
+    { id: 'climb', re: /climb|mountain|hik(e|ing)|trek|summit|peak|trail/i, times: 4, noun: ['training session', 'training sessions'] },
+    { id: 'run', re: /\brun|jog|marathon|\b(5|10)k\b|cycl|bik(e|ing)|swim|cardio/i, times: 3, noun: ['run', 'runs'] },
+    { id: 'gym', re: /gym|work ?out|lift|weights|strength|fitness|exercise|train/i, times: 3, noun: ['session', 'sessions'] },
+    { id: 'sleep', re: /sleep|bed ?time|insomnia|wake up/i, times: 7, noun: ['good night', 'good nights'] },
+    { id: 'mind', re: /meditat|anxi|stress|journal|mindful|calm|breath/i, times: 5, noun: ['session', 'sessions'] },
+    { id: 'diet', re: /diet|weight|eat|nutrition|sugar|calori|meal|food/i, times: 5, noun: ['on-plan day', 'on-plan days'] },
+    { id: 'learn', re: /read|book|study|learn|language|spanish|french|course|exam/i, times: 5, noun: ['study session', 'study sessions'] },
+    { id: 'money', re: /sav(e|ing)|money|budget|debt|invest|spend/i, times: 7, noun: ['saving day', 'saving days'] },
+    { id: 'create', re: /writ|code|coding|business|music|guitar|piano|paint|draw|practice|design/i, times: 5, noun: ['session', 'sessions'] }
   ];
-  const DEFAULT = { id: 'other', icon: 'star', times: 3, noun: 'check-ins',
-    metric: { type: 'done', q: 'Did you make progress today?', yes: 'Yes, I did', no: 'Not yet' },
-    related: [R('Sleep 7+ hours', 'Energy for everything else', 5, 'moon'), R('Walk 20 minutes daily', 'Clear your head', 7, 'walk'),
-      R('Weekly review', 'Every Sunday', 1, 'list'), R('Tell a friend your goal', 'Accountability works', 1, 'chat')] };
+  const DEFAULT = { id: 'other', times: 3, noun: ['check-in', 'check-ins'] };
   const classify = text => TYPES.find(t => t.re.test(text)) || DEFAULT;
-  const SUGGEST = ['Hit the gym', 'Quit smoking', 'Climb a mountain', 'Read more', 'Sleep better', 'Save money', 'Learn Spanish', 'Meditate daily'];
 
   /* ---------- Dates (the prototype's "today" is Wed, Dec 2) ---------- */
   const TODAY = new Date(2026, 11, 2);
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const fmt = d => `${DAYS[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`;
-  const dayDiff = (a, b) => Math.round((b - a) / 86400000);
-
-  /* ---------- State ---------- */
-  const state = { name: '', goal: 'Hit the gym', why: 'to feel good', type: TYPES.find(t => t.id === 'gym'), times: 3, start: 0,
-    value: null, logged: false, slipped: false, yes: true, picks: [], waters: 0 };
   const timesLabel = t => (t >= 7 ? 'Every day' : `${t}x a week`);
 
-  /* ---------- Scenes ---------- */
-  const ORDER = ['welcome', 'name', 'goal', 'log', 'more', 'grow'];
-  function go(step) {
-    const cur = q('.wf.on'), next = q(`.wf[data-scene="${step}"]`);
-    if (!next || cur === next) return;
-    const fwd = ORDER.indexOf(step) > ORDER.indexOf(cur.dataset.scene);
-    cur.classList.remove('on'); cur.classList.toggle('past', fwd);
-    next.style.transition = 'none'; next.classList.toggle('past', !fwd); void next.offsetWidth;
-    next.style.transition = ''; next.classList.remove('past'); next.classList.add('on');
-    next.scrollTop = 0;
-    onEnter(step);
-  }
-  let congrats = false;
-  function onEnter(step) {
-    if (step === 'name') setTimeout(() => q('[data-name]').focus({ preventScroll: true }), reduce ? 0 : 500);
-    if (step === 'goal') {
-      q('[data-hi]').textContent = `Hi there, ${state.name}.`;
-      q('[data-goal-bubble]').classList.remove('activated');
-      q('[data-goal-meta]').innerHTML = `${timesLabel(state.times)} &middot; $5 on the line`;
-    }
-    if (step === 'log') { buildLog(); if (!congrats) { congrats = true; setTimeout(() => UI.burst && UI.burst(q('.today3d .cal3d'), 70, 10), reduce ? 0 : 450); } }
-    if (step === 'more') buildMore();
-    if (step === 'grow' && state.waters < 3) { const c = q('[data-water]'); c.classList.remove('hint'); void c.offsetWidth; c.classList.add('hint'); }
-  }
+  /* ---------- State: nothing is remembered between visits ---------- */
+  let goalText = 'Hit the gym';
+  try { const g = new URLSearchParams(location.search).get('goal'); if (g && g.trim()) goalText = g.trim().slice(0, 40).replace(/^./, c => c.toUpperCase()); } catch (e) {}
+  const type = classify(goalText);
+  const state = { name: '', goal: goalText, type, times: type.times, why: /^hit the gym$/i.test(goalText) ? 'to feel good' : 'Just started', waters: 0, phase: 'seed' };
+  const noun = n => type.noun[n === 1 ? 0 : 1];
 
-  /* ---------- Welcome: rotating motivation ---------- */
-  const QUOTES = ['Small promises, kept daily, become who you are.', "You don't need more motivation. You need a promise you keep.",
-    'Show up today. Future you is counting on it.', 'Your word is the strongest thing you own.', 'Start small. Start today. Keep going.'];
-  const bq = q('[data-quote]'), dots = q('[data-qdots]');
-  dots.innerHTML = QUOTES.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('');
-  let qi = 0;
-  if (!reduce) setInterval(() => {
-    if (document.hidden || !q('.wf[data-scene="welcome"].on')) return;
-    bq.classList.add('out');
-    setTimeout(() => {
-      qi = (qi + 1) % QUOTES.length; bq.textContent = QUOTES[qi];
-      [...dots.children].forEach((d, i) => d.classList.toggle('on', i === qi));
-      bq.classList.remove('out'); bq.classList.add('in'); void bq.offsetWidth; bq.classList.remove('in');
-    }, 460);
-  }, 4600);
+  /* ---------- Fill in the goal everywhere it shows ---------- */
+  const meta = `<b>${esc(state.goal)}</b> &middot; ${timesLabel(state.times).toLowerCase()} &middot; $5 on the line`;
+  q('[data-goal-meta]').innerHTML = meta;
+  q('[data-pp-name]').textContent = state.goal;
+  q('[data-pp-sub]').innerHTML = `${esc(state.why)} &middot; ${timesLabel(state.times).toLowerCase()}`;
+  q('[data-pp-times]').textContent = state.times >= 7 ? 'Every day' : `${state.times} times per week`;
+  q('[data-pp-map]').dataset.commit = `You committed to ${state.times >= 7 ? 'every day' : state.times + ' ' + noun(state.times) + ' a week'}`;
+  document.title = 'Welcome';
+  const n7 = Math.min(7, state.times);
+  function pendingCard(sub) {
+    q('[data-commit-list]').innerHTML = `<button class="glass commit hov pending" type="button" data-pending>
+      <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/></svg><b>0/${n7}</b></span>
+      <span class="t"><b>${esc(state.goal)}</b><span>${sub}</span></span>
+      <span class="r"><b>$5</b><span>${timesLabel(state.times)}</span></span></button>`;
+  }
+  pendingCard('Waiting to be activated');
 
-  /* ---------- Name ---------- */
-  const nameIn = q('[data-name]');
-  const cleanName = v => v.trim().replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
-  const syncName = () => q('[data-name-next]').classList.toggle('dim', !cleanName(nameIn.value));
-  const fitName = () => { nameIn.style.width = Math.max(3, nameIn.value.length + 1) + 'ch'; };
-  nameIn.addEventListener('input', () => { syncName(); fitName(); });
-  nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitName(); } });
-  function submitName() {
-    const n = cleanName(nameIn.value);
-    if (!n) { nameIn.classList.remove('bad'); void nameIn.offsetWidth; nameIn.classList.add('bad'); nameIn.focus(); return; }
-    state.name = n;
-    qa('[data-name-inline]').forEach(e => { e.textContent = n; });
-    go('goal');
-  }
-
-  /* ---------- Goal + start date ---------- */
-  function setGoal(text) {
-    const t = classify(text);
-    state.goal = text; state.type = t; state.times = t.times;
-    state.why = /^hit the gym$/i.test(text) ? 'to feel good' : 'Just started';
-    q('[data-goal-name]').textContent = text;
-    q('[data-goal-meta]').innerHTML = `${timesLabel(t.times)} &middot; $5 on the line`;
-    q('[data-goal-ico]').innerHTML = ic(t.icon, 24, 2.4);
-    const b = q('[data-goal-bubble]'); b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap');
-  }
-  q('[data-sugg]').innerHTML = SUGGEST.map(s => `<button type="button" data-sugg-v="${esc(s)}">${esc(s)}</button>`).join('');
-  const goalIn = q('[data-goal-input]');
-  goalIn.addEventListener('input', () => { const v = goalIn.value.trim(); if (v.length > 1) setGoal(v.replace(/^./, c => c.toUpperCase())); });
-  goalIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goalIn.blur(); } });
-  function setStart(v, label) {
-    state.start = v;
-    qa('[data-start] [data-start-v]').forEach(b => b.setAttribute('aria-pressed', String(
-      (b.dataset.startV === 'pick' && v > 1) || String(v) === b.dataset.startV)));
-    if (label) q('[data-pick-lbl]').textContent = label;
-    const d = addDays(TODAY, v);
-    q('[data-goal-cta]').textContent = v === 0 ? 'Activate today' : v === 1 ? 'Activate from tomorrow' : `Activate from ${MON[d.getMonth()]} ${d.getDate()}`;
-  }
-  q('[data-date]').addEventListener('change', e => {
-    if (!e.target.value) return;
-    const [y, m, d] = e.target.value.split('-').map(Number), dt = new Date(y, m - 1, d);
-    const diff = Math.max(0, dayDiff(TODAY, dt));
-    if (diff <= 1) { setStart(diff); q('[data-pick-lbl]').textContent = 'Choose'; } else setStart(diff, fmt(dt));
-  });
-
-  /* ---------- Log today: the question depends on the goal ---------- */
-  function buildLog() {
-    const m = state.type.metric, card = q('[data-logcard]');
-    if (m.type === 'duration' || m.type === 'count') {
-      if (state.value == null) state.value = m.def;
-      card.innerHTML = `<span class="wf-q">${esc(m.q)}</span>
-        <div class="dial" aria-hidden="true"><svg viewBox="0 0 160 160"><defs><linearGradient id="gDial" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFD5FF"/><stop offset="1" stop-color="#2F6FED"/></linearGradient></defs>
-          <circle class="d-track" cx="80" cy="80" r="66"/><circle class="d-val" data-dial cx="80" cy="80" r="66" pathLength="100" stroke-dasharray="0 100"/></svg>
-          <span class="d-num"><b class="chrome" data-val></b><span>${m.unit === '$' ? 'dollars' : m.unit === 'h' ? 'hours' : m.unit}</span></span></div>
-        <input type="range" min="${m.step}" max="${m.max}" step="${m.step}" value="${state.value}" data-val-range aria-label="${esc(m.q)}">
-        <div class="opts" role="group" aria-label="Quick picks">${m.chips.map(c => `<button type="button" data-v="${c}">${m.unit === '$' ? '$' + c : c}</button>`).join('')}</div>`;
-      card.querySelector('[data-val-range]').addEventListener('input', e => setVal(+e.target.value));
-      setVal(state.value, true);
-    } else {
-      card.innerHTML = `<span class="wf-q">${esc(m.q)}</span>
-        <div class="yn" role="group" aria-label="${esc(m.q)}">
-          <button class="yn-b" type="button" data-yn="1" aria-pressed="${state.yes}">${ic('check', 22, 3)}<span>${esc(m.yes)}</span></button>
-          <button class="yn-b no" type="button" data-yn="0" aria-pressed="${!state.yes}"><span>${esc(m.no)}</span></button>
-        </div>
-        <p class="yn-note" data-yn-note></p>`;
-      setYes(state.yes);
-    }
-  }
-  const valText = v => { const u = state.type.metric.unit; return u === '$' ? `$${v}` : u === 'h' ? `${v} h` : `${v} ${u}`; };
-  function setVal(v, quiet) {
-    const m = state.type.metric; state.value = v;
-    const n = q('[data-val]'); n.textContent = m.unit === '$' ? '$' + v : v;
-    if (!quiet) { n.classList.remove('tick'); void n.offsetWidth; n.classList.add('tick'); }
-    q('[data-dial]').setAttribute('stroke-dasharray', `${Math.min(100, v / m.max * 100)} 100`);
-    q('[data-val-range]').value = v;
-    qa('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === v)));
-    q('[data-log-label]').textContent = `Log ${valText(v)}`;
-  }
-  function setYes(y) {
-    const m = state.type.metric; state.yes = y;
-    qa('[data-yn]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.yn === '1') === y)));
-    q('[data-yn-note]').textContent = y ? '' : (m.type === 'abstain' ? "That's okay. Logging it honestly is the first step." : 'No problem. Day one is about starting.');
-    q('[data-log-label]').textContent = y ? 'Log today' : 'Log it honestly';
-  }
-
-  /* ---------- Related goals: suggested from the goal itself ---------- */
-  function buildMore() {
-    const t = state.type;
-    q('[data-more-p]').innerHTML = `<b>${esc(state.goal)}</b> is ${state.start === 0 ? 'live' : 'activated'}. These make it easier. Want to activate any of them too?`;
-    q('[data-more-icons]').innerHTML = [t.icon, t.related[0].icon, t.related[1].icon].map((k, i) => `<span class="ic3d ${'abc'[i]}">${ic(k, 24, 2.3)}</span>`).join('');
-    q('[data-gopts]').innerHTML = t.related.map((r, i) => `<button class="gopt" type="button" aria-pressed="${state.picks.includes(i)}" data-rel="${i}">
-        <span class="go-ico" aria-hidden="true">${ic(r.icon, 22, 2.3)}</span>
-        <span class="go-t"><b>${esc(r.name)}</b><span>${esc(r.desc)} &middot; ${timesLabel(r.times)}</span></span>
-        <span class="go-check" aria-hidden="true">${ic('check', 15, 3.4)}</span></button>`).join('');
-    syncPicks();
-  }
-  function syncPicks() {
-    state.picks = qa('.gopt[aria-pressed="true"]').map(b => +b.dataset.rel);
-    const n = state.picks.length;
-    q('[data-more-label]').textContent = n ? `Activate ${n} more and continue` : 'Skip for now';
-  }
-
-  /* ---------- Grow your sprout (tap the can 3 times) ---------- */
+  /* ---------- Water drops from the can ---------- */
   const cv = q('.drops'), g = cv.getContext('2d');
   let drops = [], dropRaf = 0;
   function pour(ms) {
@@ -2386,83 +2217,61 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     drops = drops.filter(d => d.life > 0 && d.y < H + 10);
     dropRaf = drops.length ? requestAnimationFrame(tick) : 0;
   }
-  async function water(can) {
+
+  /* ---------- 1. Water the seed three times: it sprouts and the goal goes live ---------- */
+  const sproutGl = () => q('[data-sprout] .gl');
+  const setPhase = p => { state.phase = p; scr.dataset.phase = p; };
+  const showPanel = p => qa('[data-panel]').forEach(el => { el.hidden = el.dataset.panel !== p; });
+  const can = q('.can');
+  can.classList.add('hint');
+  async function water() {
     if (state.waters >= 3) return;
     const n = ++state.waters;
+    q('[data-sprout-hint]').classList.add('gone');
     can.classList.remove('hint', 'pour'); void can.offsetWidth; can.classList.add('pour');
     pour(700);
     qa('.grow-dots i').forEach((d, i) => d.classList.toggle('on', i < n));
+    const gl = sproutGl(), msg = q('[data-water-msg]');
     await wait(650);
-    q('.grow-stage .gl').style.setProperty('--g', String(.55 + n * .15));
-    const msg = q('[data-grow-msg]');
-    if (n === 1) msg.textContent = 'Nice. Again!';
-    if (n === 2) msg.textContent = 'Almost there...';
-    if (n === 3) {
-      msg.innerHTML = `<b>Planted. Level 1 unlocked.</b> ${esc(state.goal)} is ${state.start === 0 ? 'live' : 'set to go live ' + fmt(addDays(TODAY, state.start)).split(',')[0]}. Your sprout grows every time you keep your word.`;
-      UI.burst && UI.burst(q('.grow-stage .gl'), 90, 11);
-      can.disabled = true;
-      const f = q('[data-finish]'); f.hidden = false;
-      f.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: reduce ? 1 : 500, easing: 'ease-out' });
+    if (n < 3) {
+      gl && gl._setStage && gl._setStage(n === 1 ? .3 : .6);
+      gl && gl._poke && gl._poke(false);
+      msg.textContent = n === 1 ? 'Nice. Two more' : 'One more...';
+      setTimeout(() => can.classList.remove('pour'), reduce ? 0 : 700);
+      return;
     }
-    setTimeout(() => can.classList.remove('pour'), reduce ? 0 : 1200);
+    // third drop: it sprouts
+    gl && gl._setStage && gl._setStage(1);
+    gl && gl._poke && gl._poke(true);
+    msg.innerHTML = '<b>It sprouted!</b>';
+    setTimeout(() => can.classList.remove('pour'), reduce ? 0 : 700);
+    q('[data-chip-lbl]').textContent = 'Level 1';
+    q('[data-sprout]').setAttribute('aria-label', 'Your sprout, level 1. Tap or drag to play with it.');
+    setTimeout(() => UI.burst && UI.burst(q('[data-sprout]'), 90, 11), reduce ? 0 : 350);
+    pendingCard('Activated &middot; add your name to finish');
+    await wait(1500);
+    setPhase('name'); showPanel('name');
+    setTimeout(() => nameIn.focus({ preventScroll: true }), reduce ? 0 : 400);
   }
 
-  /* ---------- Day-1 home, built from everything they told us ---------- */
-  const OK = `<span class="ok" aria-hidden="true">${ic('check', 12, 3.6)}</span>`;
-  function buildHome() {
-    const t = state.type, start = addDays(TODAY, state.start), deadline = addDays(start, 13), today = state.start === 0;
-    const done = today && state.logged ? 1 : 0, n = Math.min(7, state.times), left = n - done;
-    const firstDay = today ? addDays(TODAY, 1) : start, firstWord = state.start <= 1 ? 'tomorrow' : fmt(firstDay).split(',')[0];
-    q('[data-hello-home]').textContent = `Hi there, ${state.name}`;
-    q('[data-day-chip]').textContent = today ? 'Day 1' : `Starts ${fmt(start).split(',')[0]}`;
-    q('[data-hero-tag]').textContent = today ? (state.logged ? 'Active · Day 1 complete' : 'Active · Day 1') : `Activated · live ${fmt(start)}`;
-    q('[data-hero-title]').textContent = today ? `Your goal is live, ${state.name}` : `Activated, ${state.name}`;
-    q('[data-hero-meta]').innerHTML = `<b>${esc(state.goal)}</b> &middot; ${timesLabel(state.times).toLowerCase()} &middot; $5 on the line`;
-
-    // next steps: what's done, what's next, and the deadline
-    const steps = [];
-    if (today && state.logged) steps.push({ st: 'done', when: 'Today', title: `Logged ${esc(t.metric.type === 'duration' || t.metric.type === 'count' ? valText(state.value) : 'Day 1')}`, sub: 'Day 1 is in the books' });
-    else if (today) steps.push({ st: 'now', when: 'Today', title: 'Log today', sub: esc(t.metric.q), action: '<button class="step-btn" type="button" data-quicklog>Log it</button>' });
-    else steps.push({ st: 'done', when: 'Today', title: 'Activated', sub: `${esc(state.goal)} goes live ${fmt(start)}` });
-    steps.push({ st: today && !state.logged ? 'later' : 'next', when: state.start <= 1 ? `Tomorrow, ${fmt(firstDay)}` : fmt(firstDay),
-      title: today ? 'Check in to light your streak' : `Day 1 of ${esc(state.goal)}`, sub: today ? 'and open your Day 2 gift' : 'Log it to light your streak and open your first gift',
-      action: '<button class="gift mini" type="button" data-gift aria-label="Your next gift"><span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></button>' });
-    steps.push({ st: 'later', when: `By ${fmt(deadline)}`, title: `${left} more ${esc(t.noun)}`, sub: 'Keep your word and your $5 stays yours' });
-    q('[data-steps]').innerHTML = steps.map((x, i) => `<li class="step ${x.st}" style="--k:${i}">
-        <span class="step-dot" aria-hidden="true">${x.st === 'done' ? ic('check', 13, 3.4) : i + 1}</span>
-        <span class="step-t"><span class="step-when">${x.when}</span><b>${x.title}</b><span>${x.sub}</span></span>${x.action || ''}</li>`).join('');
-
-    // streak row + stats
-    q('[data-streak-title]').textContent = `Your streak starts ${firstWord}`;
-    q('[data-count-lbl]').textContent = today ? 'Unlocks in' : 'Starts in';
-    q('[data-stake-lbl]').textContent = `On the line by ${MON[deadline.getMonth()]} ${deadline.getDate()}`;
-    countdownDays = Math.max(0, state.start - 1);
-
-    // commitments: the main goal (with its road to the deadline) plus any related goals they added
-    const coins = Array.from({ length: n }, (_, i) => `<i class="mr-coin${i < done ? ' met' : i === done ? ' next' : ''}">${i < done ? '✓' : i + 1}</i>`)
-      .join('<i class="mr-line"></i>').replace(/(<i class="mr-coin met">✓<\/i>)<i class="mr-line"><\/i>/g, '$1<i class="mr-line on"></i>');
-    const isDemoGym = t.id === 'gym' && /^hit the gym$/i.test(state.goal);
-    let html = `<button class="glass commit road hov" type="button" ${isDemoGym ? 'data-href="project.html"' : 'data-goal-open'}>
-        <span class="commit-row">
-          <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="${done / n * 100} 100"/></svg><b>${done}/${n}</b></span>
-          <span class="t"><b>${esc(state.goal)}</b><span>${esc(state.why)}</span></span>
-          <span class="r"><b>$5 <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></b><span>${timesLabel(state.times)}</span></span>
-        </span>
-        <span class="mini-road" aria-hidden="true">${coins}<i class="mr-line"></i><i class="mr-coin mr-goal">${ic('star', 16, 2.4)}</i></span>
-        <span class="road-sub">${left} more ${esc(t.noun)} by ${fmt(deadline)} &middot; $5 stays yours</span>
-      </button>`;
-    state.picks.forEach(i => {
-      const r = t.related[i];
-      html += `<button class="glass commit hov" type="button" data-info="new"><span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/></svg><b>0/${Math.min(7, r.times)}</b></span><span class="t"><b>${esc(r.name)}</b><span>${esc(r.desc)}</span></span><span class="r"><b>$5</b><span>${timesLabel(r.times)}</span></span></button>`;
-    });
-    q('[data-commit-list]').innerHTML = html;
-    q('[data-active]').textContent = `${1 + state.picks.length} active`;
-    buildLadder();
+  /* ---------- 2. Your name ---------- */
+  const nameIn = q('[data-name]');
+  const cleanName = v => v.trim().replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
+  const syncName = () => q('[data-name-next]').classList.toggle('dim', !cleanName(nameIn.value));
+  const fitName = () => { nameIn.style.width = Math.max(3, nameIn.value.length + 1) + 'ch'; };
+  nameIn.addEventListener('input', () => { syncName(); fitName(); });
+  nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitName(); } });
+  function submitName() {
+    const n = cleanName(nameIn.value);
+    if (!n) { nameIn.classList.remove('bad'); void nameIn.offsetWidth; nameIn.classList.add('bad'); nameIn.focus(); return; }
+    state.name = n; nameIn.blur();
+    reveal();
   }
 
-  /* ---------- Growth: the sprout becomes a tree as the goal matures ----------
-     Every goal grows on its own clock, counted in its own unit: a smoke-free day, a gym session, a study session. */
+  /* ---------- 3. The home: what's next, and what you unlock as you grow ---------- */
   const STAGES = ['Sprout', 'Seedling', 'Sapling', 'Young tree', 'Tree'];
+  const UNLOCK = ['', 'your streak', 'more goals', 'your stats', 'full bloom'];
+  const UNLOCK_SHORT = ['Now', 'Streak', 'More goals', 'Stats', 'Full bloom'];
   const STAGE_IC = [
     '<path d="M12 21v-7"/><path d="M12 14c-1-3-4-4-7-3 1 3 4 4 7 3zM12 13c1-3 4-5 7-4-1 3-4 5-7 4z"/>',
     '<path d="M12 21V9"/><path d="M12 13c-1-2-4-3-6-2 1 2 4 3 6 2zM12 11c1-2 4-4 6-3-1 2-4 4-6 3zM12 9c-1-2-1-4 0-6 1 2 1 4 0 6z"/>',
@@ -2470,20 +2279,51 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     '<path d="M12 21v-7M12 17l-3-2M12 16l3-2"/><path d="M7 14a4 4 0 0 1-1-7 5 5 0 0 1 9-2 4 4 0 0 1 3 7 4 4 0 0 1-5 2 4 4 0 0 1-6 0z"/>',
     '<path d="M12 21v-6M12 18l-3-2M12 17l3-2"/><path d="M6 15a4 4 0 0 1-2-6 5 5 0 0 1 6-5 5 5 0 0 1 8 2 4 4 0 0 1 1 7 4 4 0 0 1-6 2 4 4 0 0 1-7 0z"/><circle cx="9" cy="9" r=".9" fill="currentColor"/><circle cx="14" cy="8" r=".9" fill="currentColor"/><circle cx="16" cy="12" r=".9" fill="currentColor"/>'
   ];
-  // checkpoints in the goal's own unit: one week, the first deadline (two weeks), one month, three months
+  // levels are earned by keeping pledges, counted in the goal's own unit
   function growPlan() {
-    const t = state.type, w = Math.min(7, state.times);
-    const at = [0, w, w * 2, w * 4, w * 12];
-    const when = ['Today', 'Week 1', 'First deadline', 'Month 1', 'Month 3'];
-    return STAGES.map((name, i) => ({ name, n: at[i], when: when[i], req: i ? `${at[i]} ${t.noun}` : 'Your first step' }));
+    const at = [0, 2, 6, 14, 30];
+    return STAGES.map((name, i) => ({ name, n: at[i], req: i ? `${at[i]} ${noun(at[i])} kept` : 'Your first step', unlock: UNLOCK[i], short: UNLOCK_SHORT[i] }));
   }
-  function growth() {   // 1 = sprout … 5 = tree; fractional while you work toward the next level
-    const plan = growPlan(), have = state.start === 0 && state.logged ? 1 : 0;
-    let lv = 1; while (lv < 5 && have >= plan[lv].n) lv++;
-    const next = plan[lv] || plan[4], prev = plan[lv - 1];
-    const frac = lv >= 5 ? 0 : Math.min(.95, (have - prev.n) / Math.max(1, next.n - prev.n));
-    return { lv, frac, have, plan };
+  const growth = () => ({ lv: 1, frac: 0, plan: growPlan() });
+  function buildHome() {
+    const tomorrow = addDays(TODAY, 1), plan = growPlan();
+    q('[data-hello-home]').textContent = `Hi there, ${state.name}`;
+    q('[data-hero-tag]').textContent = 'Active · Day 1';
+    q('[data-hero-title]').textContent = `Your goal is live, ${state.name}`;
+    q('[data-hero-meta]').innerHTML = meta;
+    const steps = [
+      { st: 'done', when: 'Today', title: 'Sprout planted', sub: `${esc(state.goal)} is live` },
+      { st: 'next', when: `Tomorrow, ${fmt(tomorrow)}`, title: 'Keep your first pledge', sub: 'Check in to grow your sprout',
+        action: '<button class="gift mini" type="button" data-gift aria-label="Your next gift"><span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></button>' },
+      { st: 'locked', when: 'Level 2', title: `Keep ${plan[1].n} pledges`, sub: 'Unlocks your daily streak' }
+    ];
+    q('[data-steps]').innerHTML = steps.map((x, i) => `<li class="step ${x.st}" style="--k:${i}">
+        <span class="step-dot" aria-hidden="true">${x.st === 'done' ? ic('check', 13, 3.4) : x.st === 'locked' ? ic('lock', 13, 2.6) : i + 1}</span>
+        <span class="step-t"><span class="step-when">${x.when}</span><b>${x.title}</b><span>${x.sub}</span></span>${x.action || ''}</li>`).join('');
+    const coins = Array.from({ length: n7 }, (_, i) => `<i class="mr-coin${i === 0 ? ' next' : ''}">${i + 1}</i>`).join('<i class="mr-line"></i>');
+    q('[data-commit-list]').innerHTML = `<button class="glass commit road hov" type="button" data-open-path aria-label="Open the path for ${esc(state.goal)}">
+        <span class="commit-row">
+          <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b>0/${n7}</b></span>
+          <span class="t"><b>${esc(state.goal)}</b><span>${esc(state.why)}</span></span>
+          <span class="r"><b>$5 <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></b><span>${timesLabel(state.times)}</span></span>
+        </span>
+        <span class="mini-road" aria-hidden="true">${coins}<i class="mr-line"></i><i class="mr-coin mr-goal">${ic('star', 16, 2.4)}</i></span>
+        <span class="road-sub">First check-in tomorrow &middot; tap to see your path</span>
+      </button>`;
+    q('[data-active]').textContent = '1 active';
+    buildLadder();
   }
+  function reveal() {
+    buildHome();
+    setPhase('home'); showPanel('home');
+    scr.classList.add('revealed');
+    setTimeout(() => { UI.rain && UI.rain(scr, 120); }, reduce ? 0 : 250);
+    setTimeout(levelUp, reduce ? 0 : 700);
+    setTimeout(() => scr.classList.add('settled'), reduce ? 0 : 2200);
+    app && setTimeout(() => app.toast(`Welcome, ${state.name}. Your goal is live.`), reduce ? 0 : 900);
+  }
+
+  /* ---------- Growth ladder: preview each level on the 3D plant ---------- */
   let peekTimer = 0, lapseTimers = [];
   function setBadge(lv, label) {
     const b = q('[data-lvl]'), svg = b.querySelector('svg').outerHTML;
@@ -2493,30 +2333,25 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const gl = sproutGl(); if (gl) { gl.dataset.level = v; gl._setStage && gl._setStage(v); }
     const lv = Math.max(1, Math.min(5, Math.floor(v + .001)));
     setBadge(lv, label);
-    scr.querySelectorAll('.rung').forEach((r, i) => r.classList.toggle('peek', label != null && i === lv - 1));
+    qa('.rung').forEach((r, i) => r.classList.toggle('peek', label != null && i === lv - 1));
   }
-  function restStage() { const g = growth(); showStage(g.lv + g.frac); }
+  const restStage = () => showStage(1);
   function buildLadder() {
     const g = growth(), box = q('[data-ladder]');
-    box.innerHTML = g.plan.map((p, i) => `<button class="rung${i + 1 === g.lv ? ' now' : ''}" type="button" data-stage="${i + 1}" aria-label="Level ${i + 1}, ${p.name}: ${p.req}">
-        <span class="rung-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STAGE_IC[i]}</svg></span><b>${p.name}</b><small>${i ? p.when : 'Now'}</small></button>`).join('');
-    box.style.setProperty('--fill', ((g.lv - 1 + g.frac) / 4).toFixed(3));
-    q('[data-sprout]').setAttribute('aria-label', `Your plant, level ${g.lv}, ${STAGES[g.lv - 1].toLowerCase()}. Tap or drag to play with it.`);
-    q('[data-sprout-chip]').lastChild.textContent = `Level ${g.lv}`;
+    box.innerHTML = g.plan.map((p, i) => `<button class="rung${i + 1 === g.lv ? ' now' : ''}" type="button" data-stage="${i + 1}" aria-label="Level ${i + 1}, ${p.name}: ${p.req}${p.unlock ? ', unlocks ' + p.unlock : ''}">
+        <span class="rung-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STAGE_IC[i]}</svg></span><b>${p.name}</b><small>${p.short}</small></button>`).join('');
+    box.style.setProperty('--fill', '0');
     restStage();
   }
   function stopLapse() { lapseTimers.forEach(clearTimeout); lapseTimers = []; clearTimeout(peekTimer); }
-  function peek(k) {           // preview a level on the real 3D plant, then grow back to where you are
+  function peek(k) {
     stopLapse(); q('[data-sprout-hint]').classList.add('gone');
-    const p = growPlan()[k - 1], g = growth();
-    showStage(k, k === g.lv ? `Level ${k}` : `Level ${k} preview`);
-    const msg = k === 1 ? `Level 1 · Sprout. This is where every goal starts, ${state.name}.`
-      : k <= g.lv ? `Level ${k} · ${p.name}. You're here.`
-      : `Level ${k} · ${p.name}: ${p.req}. ${k === 5 ? 'Your tree blossoms.' : 'Keep your word to get here.'}`;
-    app && app.toast(msg);
+    const p = growPlan()[k - 1];
+    showStage(k, k === 1 ? 'Level 1' : `Level ${k} preview`);
+    app && app.toast(k === 1 ? `Level 1 · Sprout. You're here, ${state.name}.` : `Level ${k} · ${p.name}: ${p.req}. Unlocks ${p.unlock}.`);
     peekTimer = setTimeout(restStage, reduce ? 1500 : 3400);
   }
-  function timelapse() {       // the whole journey in a few seconds: sprout → tree → back to today
+  function timelapse() {
     stopLapse(); q('[data-sprout-hint]').classList.add('gone');
     const step = reduce ? 500 : 1100;
     [2, 3, 4, 5].forEach((k, i) => lapseTimers.push(setTimeout(() => {
@@ -2524,126 +2359,67 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       if (k === 5) UI.burst && UI.burst(q('[data-sprout]'), 70, 10);
     }, i * step)));
     lapseTimers.push(setTimeout(() => { restStage(); levelUp(); }, 4 * step + (reduce ? 400 : 1400)));
-    const plan = growPlan();
-    app && app.toast(`Keep your word and your sprout grows into a tree, ${state.name}. ${plan[4].req} gets you there.`);
+    app && app.toast(`Keep your word and your sprout grows into a tree, ${state.name}.`);
   }
-
-  /* ---------- The sprout: levels up when you arrive, and plays when you tap or drag it ---------- */
-  const sproutGl = () => q('[data-sprout] .gl');
-  let pokes = 0, downAt = null, moved = false;
   function levelUp() {
     const gl = sproutGl(); if (gl && gl._levelUp) gl._levelUp();
     const badge = q('[data-lvl]'); badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
     setTimeout(() => { UI.burst && UI.burst(q('[data-sprout]'), 80, 10); }, reduce ? 0 : 700);
   }
-  function pokeSprout(big) {
-    const gl = sproutGl(); if (gl && gl._poke) gl._poke(big);
-    UI.burst && UI.burst(q('[data-sprout]'), big ? 40 : 18, big ? 8 : 6);
-    q('[data-sprout-hint]').classList.add('gone');
+  let pokes = 0, downAt = null, moved = false;
+  function pokeSprout() {
+    const gl = sproutGl(); if (gl && gl._poke) gl._poke(false);
+    UI.burst && UI.burst(q('[data-sprout]'), 18, 6);
     pokes++;
-    const g = growth(), nx = g.plan[Math.min(4, g.lv)];
-    const lines = [`Level ${g.lv} · ${STAGES[g.lv - 1]}. ${nx.req} and it becomes a ${nx.name.toLowerCase()}, ${state.name}.`, 'Wheee!', `Every one of your ${state.type.noun} grows it a little.`, 'It likes you.'];
+    const nx = growPlan()[1];
+    const lines = [`Level 1 · Sprout. Keep ${nx.n} pledges and it becomes a seedling.`, 'Wheee!', 'It likes you.', `Every ${noun(1)} you keep grows it a little.`];
     if (pokes === 1 || pokes % 4 === 0) app && app.toast(lines[pokes === 1 ? 0 : (pokes / 4) % lines.length | 0]);
   }
   q('[data-sprout]').addEventListener('pointerdown', e => { downAt = e.clientX; moved = false; });
-  q('[data-sprout]').addEventListener('pointermove', e => { if (downAt != null && Math.abs(e.clientX - downAt) > 8) { moved = true; q('[data-sprout-hint]').classList.add('gone'); } });
+  q('[data-sprout]').addEventListener('pointermove', e => { if (downAt != null && Math.abs(e.clientX - downAt) > 8) moved = true; });
   q('[data-sprout]').addEventListener('pointerup', () => { downAt = null; });
 
-  let countdownDays = 0, countdownTimer = 0;
-  function startCountdown() {
-    const el = q('[data-countdown]');
-    const draw = () => {
-      const now = new Date(), target = new Date(now); target.setHours(24, 0, 0, 0); target.setDate(target.getDate() + countdownDays);
-      let s = Math.max(0, Math.floor((target - now) / 1000));
-      const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
-      el.textContent = `${d ? d + 'd ' : ''}${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
-    };
-    draw(); clearInterval(countdownTimer); countdownTimer = setInterval(draw, 1000);
+  /* ---------- The project path: opens in place, Back returns home with everything as it was ---------- */
+  const homeView = q('[data-view="home"]'), pathView = q('[data-view="path"]');
+  function openPath() {
+    scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
+    pathView.scrollTop = 0;
+    setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
   }
-  function reveal() {
-    buildHome();
-    const cur = q('.wf.on'); if (cur) { cur.classList.remove('on'); cur.classList.add('past'); }
-    scr.classList.remove('onboarding'); scr.classList.add('revealed');
-    q('.content').scrollTop = 0;
-    setTimeout(() => { UI.rain && UI.rain(scr, 120); }, reduce ? 0 : 400);
-    setTimeout(levelUp, reduce ? 0 : 900);
-    setTimeout(() => scr.classList.add('settled'), reduce ? 0 : 2200);
-    startCountdown();
+  function closePath() {
+    scr.classList.remove('on-path'); pathView.setAttribute('aria-hidden', 'true'); homeView.setAttribute('aria-hidden', 'false');
   }
 
   /* ---------- Clicks ---------- */
   scr.addEventListener('click', e => {
     const t = e.target; let el;
-    if ((el = t.closest('[data-go]'))) { go(el.dataset.go); return; }
+    if ((el = t.closest('[data-path-close]'))) { closePath(); return; }
+    if (scr.classList.contains('on-path')) { if (t.closest('.tabbar .tab:first-child')) closePath(); return; }
     if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
-    if ((el = t.closest('[data-change-goal]'))) {
-      const box = q('[data-goal-edit]'), open = box.hidden;
-      box.hidden = !open; el.setAttribute('aria-expanded', String(open));
-      if (open) setTimeout(() => goalIn.focus({ preventScroll: true }), 50);
-      return;
-    }
-    if ((el = t.closest('[data-sugg-v]'))) { goalIn.value = el.dataset.suggV; setGoal(el.dataset.suggV); return; }
-    if ((el = t.closest('[data-goal-bubble]'))) { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); return; }
-    if ((el = t.closest('[data-start-v]'))) {
-      if (el.dataset.startV === 'pick') { const d = q('[data-date]'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }
-      setStart(+el.dataset.startV); q('[data-pick-lbl]').textContent = 'Choose'; return;
-    }
-    if ((el = t.closest('[data-goal-next]'))) {   // the activation moment: stamp the goal, then move on
-      state.value = null; state.yes = true; state.logged = false; state.slipped = false; state.picks = [];
-      const bub = q('[data-goal-bubble]'); bub.classList.remove('activated'); void bub.offsetWidth; bub.classList.add('activated');
-      q('[data-goal-meta]').textContent = state.start === 0 ? 'Activated · live today' : `Activated · goes live ${fmt(addDays(TODAY, state.start))}`;
-      UI.burst && UI.burst(bub, 70, 10);
-      setTimeout(() => go(state.start === 0 ? 'log' : 'more'), reduce ? 0 : 900);
-      return;
-    }
-    if ((el = t.closest('[data-v]'))) { setVal(+el.dataset.v); return; }
-    if ((el = t.closest('[data-yn]'))) { setYes(el.dataset.yn === '1'); return; }
-    if ((el = t.closest('[data-log]'))) {
-      const m = state.type.metric;
-      state.logged = (m.type === 'duration' || m.type === 'count') ? true : state.yes;
-      state.slipped = !state.logged;
-      if (state.logged) UI.burst && UI.burst(el, 70, 10);
-      setTimeout(() => go('more'), reduce ? 0 : 450);
-      return;
-    }
-    if ((el = t.closest('[data-skip-log]'))) { state.logged = false; state.slipped = false; go('more'); return; }
-    if ((el = t.closest('[data-more-back]'))) { go(state.start === 0 ? 'log' : 'goal'); return; }
-    if ((el = t.closest('.gopt'))) { el.setAttribute('aria-pressed', String(el.getAttribute('aria-pressed') !== 'true')); syncPicks(); return; }
-    if ((el = t.closest('[data-more-next]'))) { go('grow'); return; }
-    if ((el = t.closest('[data-water]'))) { water(el); return; }
-    if ((el = t.closest('[data-finish]'))) { reveal(); return; }
-    if ((el = t.closest('[data-quicklog]'))) {
-      const m = state.type.metric; state.logged = true; state.slipped = false;
-      if (state.value == null) state.value = m.def;
-      UI.burst && UI.burst(el, 50, 8); buildHome();
-      const gl = sproutGl(); gl && gl._poke && gl._poke(true);
-      app && app.toast(`Logged for today. Your sprout grew a little, ${state.name}.`); return;
-    }
-    if ((el = t.closest('[data-goal-open]'))) { app && app.toast(`Your ${state.goal} path fills in as you log each day.`); return; }
     if ((el = t.closest('[data-stage]'))) { peek(+el.dataset.stage); return; }
     if ((el = t.closest('[data-lvl]'))) { timelapse(); moved = false; return; }
-    if ((el = t.closest('[data-sprout]'))) { if (!moved) pokeSprout(false); moved = false; return; }
-    if ((el = t.closest('[data-sprout-chip]'))) { timelapse(); return; }
-    if ((el = t.closest('[data-remind-toggle]'))) {
-      const row = q('[data-remind-row]'), open = row.hidden; row.hidden = !open; el.setAttribute('aria-expanded', String(open)); return;
-    }
-    if ((el = t.closest('[data-tip]'))) {
-      const dl = addDays(addDays(TODAY, state.start), 13);
-      app && app.toast(el.dataset.tip === 'stake' ? `Keep your word by ${fmt(dl)} and your $5 stays yours.` : `Your first deadline is ${fmt(dl)}. Meet it to score your first one.`);
+    if ((el = t.closest('[data-sprout]'))) {
+      if (moved) { moved = false; return; }
+      if (state.phase === 'seed') water(); else pokeSprout();
       return;
     }
+    if ((el = t.closest('[data-sprout-chip]'))) {
+      if (state.phase === 'home') timelapse();
+      else app && app.toast(state.phase === 'seed' ? 'Tap the seed 3 times to water it.' : 'Add your name to finish.');
+      return;
+    }
+    if ((el = t.closest('[data-pending]'))) {
+      app && app.toast(state.phase === 'seed' ? `Water your seed to activate ${state.goal}.` : 'Add your name to finish.');
+      if (state.phase === 'name') nameIn.focus({ preventScroll: true });
+      return;
+    }
+    if ((el = t.closest('[data-open-path]'))) { openPath(); return; }
     if ((el = t.closest('[data-gift]'))) {
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-      app && app.toast(state.start === 0 ? 'Your Day 2 gift unlocks tomorrow. Check in to open it.' : 'Your first gift unlocks after your first check-in.');
-      return;
-    }
-    if ((el = t.closest('[data-time]'))) {
-      qa('[data-time]').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
-      q('[data-remind-btn]').textContent = el.dataset.time;
-      setTimeout(() => { q('[data-remind-row]').hidden = true; q('[data-remind-toggle]').setAttribute('aria-expanded', 'false'); }, reduce ? 0 : 700);
-      app && app.toast(`We'll nudge you at ${el.dataset.time}, ${state.name}.`);
+      app && app.toast('Your first gift unlocks tomorrow. Check in to open it.');
     }
   });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && scr.classList.contains('on-path')) closePath(); });
   syncName(); fitName();
 })();
 </script>

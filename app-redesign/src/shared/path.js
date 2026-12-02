@@ -1,6 +1,8 @@
 /* Project page: an uncluttered path. Pick a stop (tap, swipe, arrows), act on it in the panel below. */
 (() => {
-  const scr = document.getElementById('pscr'); if (!scr || !scr.__app) return;
+  // runs on its own page (#pscr) or as the path view inside the welcome page (#wscr)
+  const scr = document.getElementById('pscr') || (document.querySelector('#wscr [data-pp-map]') && document.getElementById('wscr'));
+  if (!scr || !scr.__app) return;
   const app = scr.__app, items = app.items, UI = window.LeverageUI || {};
   const q = s => scr.querySelector(s), qa = s => [...scr.querySelectorAll(s)];
   const map = q('[data-pp-map]'), plane = q('.pp-plane'), tag = q('[data-ptag]');
@@ -20,7 +22,7 @@
   const TAG = { start: ['Start', 'soft'], goal: ['Deadline', 'gold-tag'], next: ['Next up', ''], todo: ['Upcoming', 'soft'], met: ['Done', 'green-tag'], missed: ['Missed', 'red-tag'] };
   const title = s => (s === 0 ? 'Started Wed, Dec 2' : s === LAST ? 'Tue, Dec 15' : `Check-in ${s} of 3`);
   const sub = (s, st) => ({
-    start: 'You committed to 3 sessions a week', goal: 'Next deadline in 13 days · $5 on the line',
+    start: map.dataset.commit || 'You committed to 3 sessions a week', goal: 'Next deadline in 13 days · $5 on the line',
     next: 'Due by Tue, Dec 15', todo: 'Due by Tue, Dec 15', met: 'You kept your word', missed: 'Marked as missed'
   }[st]);
 
