@@ -348,23 +348,6 @@ a{-webkit-tap-highlight-color:transparent}
 .btn3d.wide{display:block;width:100%}
 .btn3d.wide .face{justify-content:center;height:50px;font-size:17px}
 
-/* ---------- Look switch (Classic / 3D) ---------- */
-.look{position:fixed;top:20px;left:24px;z-index:100;display:flex;align-items:center;gap:10px}
-.look-label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#64748B}
-.look-track{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:99px;background:rgba(255,255,255,.75);
-  box-shadow:0 1px 0 #fff inset,0 10px 24px -12px rgba(15,23,42,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.look-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:linear-gradient(180deg,#1D3C80,#0B1835);
-  box-shadow:0 4px 10px -3px rgba(8,19,45,.5);transition:transform .5s var(--spring)}
-.is-3d .look-thumb{transform:translateX(100%)}
-.look-track button{position:relative;z-index:1;min-width:76px;height:36px;padding:0 14px;border-radius:99px;font-size:13.5px;font-weight:700;color:#475569;transition:color .3s}
-.look-track button[aria-pressed="true"]{color:#fff}
-@media (max-width:500px){
-  .look{top:max(10px,env(safe-area-inset-top));left:auto;right:12px}
-  .scroll{padding-top:calc(max(10px,env(safe-area-inset-top)) + 52px)}
-  .look-label{display:none}
-  .look-track button{min-width:56px;height:32px;padding:0 10px;font-size:12.5px}
-}
-
 /* ---------- Living background ---------- */
 .aurora{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .aurora i{position:absolute;width:380px;height:380px;border-radius:50%;animation:drift 18s ease-in-out infinite alternate;transition:opacity .8s}
@@ -443,11 +426,6 @@ a{-webkit-tap-highlight-color:transparent}
 .is-3d .hero.has-3d .sprout{visibility:hidden}
 
 html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A1430 60%,#050B1C 100%)}
-.is-3d .look-label{color:#8FA5D6}
-.is-3d .look-track{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.is-3d .look-thumb{background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 4px 14px -2px rgba(47,111,237,.7)}
-.is-3d .look-track button{color:#A9B8D8}
-.is-3d .look-track button[aria-pressed="true"]{color:#fff}
 .is-3d .screen{background:#060D22;color:#EAF0FF}
 .is-3d .aurora i:nth-child(1){background:radial-gradient(circle,rgba(47,111,237,.55),transparent 65%)}
 .is-3d .aurora i:nth-child(2){background:radial-gradient(circle,rgba(95,215,246,.32),transparent 65%)}
@@ -506,6 +484,180 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
   background-image:linear-gradient(180deg,#FFFFFF 0%,#DCE6FF 36%,#7C92C9 50%,#EEF3FF 64%,#B4C4EA 100%);background-size:100% 220%;animation:chromeText 5s ease-in-out infinite}
 @keyframes chromeText{0%,100%{background-position:0 0}50%{background-position:0 100%}}
 
+/* ---------- Page: always scrollable, device sized to fit ---------- */
+html,body{height:auto;min-height:100%}
+body{overflow:auto;display:flex;min-height:100vh;box-sizing:border-box;padding:20px 12px}
+.device{margin:auto;flex-shrink:0;width:390px;height:844px}
+.phone{transform-origin:0 0}
+@media (max-width:500px){
+  body{display:block;padding:0;min-height:0;overflow:hidden}
+  .device{width:100%;height:100vh;height:100dvh}
+}
+
+/* ---------- Variants panel ---------- */
+.lab{position:fixed;top:20px;left:20px;z-index:100}
+.lab-toggle{display:none;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:99px;font-size:13.5px;font-weight:700;color:#0F172A;
+  background:rgba(255,255,255,.85);box-shadow:0 1px 0 #fff inset,0 10px 24px -12px rgba(15,23,42,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.lab-panel{display:flex;flex-direction:column;gap:14px;width:236px;padding:16px;border-radius:22px;background:rgba(255,255,255,.78);
+  box-shadow:0 1px 0 #fff inset,0 18px 44px -20px rgba(15,23,42,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lab-title{font-size:13px;font-weight:800;color:#0F172A}
+.lab-group{display:flex;flex-direction:column;gap:7px}
+.lab-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#64748B}
+.lab-seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:rgba(15,23,42,.06)}
+.lab-seg button{flex:1 1 auto;height:34px;padding:0 10px;border-radius:10px;font-size:13px;font-weight:700;color:#475569;transition:background .25s,color .25s,box-shadow .25s}
+.lab-seg button[aria-pressed="true"]{background:#fff;color:#0F172A;box-shadow:0 2px 8px -2px rgba(15,23,42,.3)}
+.is-3d .lab-toggle{color:#EAF0FF;background:rgba(20,32,66,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.is-3d .lab-panel{background:rgba(14,24,54,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 18px 44px -20px rgba(0,0,0,.7)}
+.is-3d .lab-title{color:#fff}
+.is-3d .lab-label{color:#8FA5D6}
+.is-3d .lab-seg{background:rgba(255,255,255,.06)}
+.is-3d .lab-seg button{color:#A9B8D8}
+.is-3d .lab-seg button[aria-pressed="true"]{background:linear-gradient(180deg,#5E94FA,#2F6FED);color:#fff}
+@media (max-width:920px){
+  .lab-toggle{display:flex}
+  .lab-panel{display:none;position:absolute;top:48px;left:0}
+  .lab.open .lab-panel{display:flex}
+}
+@media (max-width:500px){
+  .lab{top:max(10px,env(safe-area-inset-top));left:auto;right:12px}
+  .lab-panel{left:auto;right:0}
+  .scroll{padding-top:calc(max(10px,env(safe-area-inset-top)) + 54px)}
+}
+
+/* ---------- Shared bits for the new views ---------- */
+.settle .act .face{filter:saturate(.5) brightness(1.2)}
+.srow.shake,.pcard.shake,.rrow.shake{animation:shake .45s ease-in-out}
+.dc-tag.soft{background:#F1F4F9;color:var(--muted)}
+.is-3d .dc-tag.soft{background:rgba(255,255,255,.08);color:#A9B8DA}
+
+/* Carousel (coverflow) */
+.deck.cover{height:166px;perspective:900px;touch-action:pan-y}
+.deck.cover .dcard{left:15%;right:15%;height:150px;display:grid;grid-template-columns:52px 1fr 1fr;grid-template-areas:"d t t" "x o o";
+  align-content:center;align-items:center;gap:14px 10px;padding:14px;transform-origin:50% 50%}
+.deck.cover .mini-date{grid-area:d}
+.deck.cover .dc-text{grid-area:t}
+.deck.cover .act.x{grid-area:x;width:auto}
+.deck.cover .act:not(.x){grid-area:o;width:auto}
+.deck.cover .dcard:not(.front) > *{opacity:.55}
+.deck.cover .dcard:not(.front){cursor:pointer}
+.deck.cover .dcard:not(.front) button{pointer-events:none}
+.deck.cover.hint .dcard.front{animation:peekX 1.6s 1s ease-in-out}
+@keyframes peekX{25%{translate:-16px 0}50%{translate:3px 0}70%{translate:-6px 0}100%{translate:0 0}}
+
+/* Path (3D coins on a track) */
+.path3d{margin-top:24px;perspective:700px}
+.path-plane{position:relative;height:92px;margin:0 26px;transform:rotateX(26deg);transform-style:preserve-3d;transform-origin:50% 100%}
+.path-track{position:absolute;left:0;right:0;top:19px;height:12px;border-radius:99px;background:#E3E8F0;box-shadow:inset 0 2px 3px rgba(15,23,42,.14),0 1px 0 #fff}
+.path-fill{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:linear-gradient(90deg,#22C55E,#5EE08C);box-shadow:0 0 14px rgba(34,197,94,.55);transition:width 1s var(--ease-out)}
+.token{position:absolute;left:var(--x);top:0;width:56px;margin-left:-28px;display:flex;flex-direction:column;align-items:center;gap:8px;
+  transform:rotateX(-26deg);transform-origin:50% 100%}
+.coin3d{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:17px;font-weight:900;color:#64748B;
+  background:radial-gradient(circle at 35% 28%,#FFFFFF,#E9EEF6 55%,#D3DBE8);box-shadow:0 5px 0 #C2CCDB,0 12px 16px -8px rgba(15,23,42,.4),inset 0 -3px 6px rgba(15,23,42,.08);
+  transition:transform .3s var(--spring)}
+.token:hover .coin3d{transform:translateY(-3px)}
+.token.next .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 14px 20px -8px rgba(47,111,237,.65);animation:bob 1.8s ease-in-out infinite}
+.token.met .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#C6F7D9,#3DD47A 45%,#16A34A);box-shadow:0 5px 0 #15803D,0 12px 16px -8px rgba(22,163,74,.6)}
+.token.missed .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#FFD0D0,#F25C5C 45%,#C62828);box-shadow:0 5px 0 #9F1D1D,0 12px 16px -8px rgba(220,38,38,.55)}
+.coin3d.trophy{color:#8A4B08;background:radial-gradient(circle at 35% 28%,#FFF6C4,#FBBF24 50%,#D97706);box-shadow:0 5px 0 #A15C07,0 14px 20px -8px rgba(217,119,6,.6)}
+.token.finish .coin3d{animation:trophyTurn 5s ease-in-out infinite}
+@keyframes trophyTurn{0%,70%,100%{transform:rotateY(0)}85%{transform:rotateY(360deg)}}
+.token.sel .coin3d::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2.5px solid var(--blue);animation:selRing 1.8s ease-in-out infinite}
+@keyframes selRing{50%{transform:scale(1.08);opacity:.55}}
+.token.flip .coin3d{animation:coinIn .9s var(--spring)}
+@keyframes coinIn{from{transform:rotateY(-540deg) scale(.5)}to{transform:none}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.token-label{font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+.token.next .token-label{color:var(--blue)}
+.path-panel{margin-top:8px}
+.path-panel > *{animation:panelIn .5s var(--ease-out) both;transform-origin:50% 0}
+@keyframes panelIn{from{opacity:0;transform:perspective(600px) rotateX(-55deg)}to{opacity:1;transform:none}}
+.pcard{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:#fff;border:1px solid #E6EBF2;box-shadow:0 3px 0 #E1E7F0,0 14px 24px -16px rgba(15,23,42,.3)}
+.is-3d .path-track{background:rgba(255,255,255,.09);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+.is-3d .coin3d:not(.trophy){color:#A9B8DA;background:radial-gradient(circle at 35% 28%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 5px 0 #0A1330,0 12px 16px -8px rgba(0,0,0,.6)}
+.is-3d .token.next .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 24px rgba(47,111,237,.7)}
+.is-3d .token.met .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#C6F7D9,#3DD47A 45%,#16A34A);box-shadow:0 5px 0 #15803D,0 0 20px rgba(34,197,94,.55)}
+.is-3d .token.missed .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#FFD0D0,#F25C5C 45%,#C62828);box-shadow:0 5px 0 #9F1D1D}
+.is-3d .token.sel .coin3d::after{border-color:#8DB8FF}
+.is-3d .token.next .token-label{color:#8DB8FF}
+.is-3d .pcard{background:#15254D;border-color:#2B3F72;box-shadow:0 3px 0 #0A1533,0 18px 30px -16px rgba(0,0,0,.8)}
+
+/* Sheet (bottom sheet + swipe rows) */
+.sheet{position:absolute;inset:0;z-index:32}
+.sheet[hidden]{display:none}
+.sheet-scrim{position:absolute;inset:0;background:rgba(8,13,28,.45);opacity:0;transition:opacity .45s}
+.sheet.open .sheet-scrim{opacity:1}
+.sheet-panel{position:absolute;left:0;right:0;bottom:0;max-height:84%;overflow-y:auto;overscroll-behavior:contain;outline:none;
+  padding:6px 18px calc(30px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:#fff;
+  box-shadow:0 -24px 60px -24px rgba(8,19,45,.55);transform:translateY(105%);transition:transform .6s cubic-bezier(.22,1.12,.36,1)}
+.sheet.open .sheet-panel{transform:translateY(0)}
+.sheet-panel.dragging{transition:none}
+.sheet-grab{display:flex;justify-content:center;padding:8px 0 12px;cursor:grab;touch-action:none}
+.sheet-grab span{width:44px;height:5px;border-radius:99px;background:#CBD3E0}
+.sheet-head{display:flex;align-items:center;gap:12px;padding:0 2px;touch-action:none;cursor:grab}
+.sheet-head .ch-title{margin:0}
+.sheet-close{flex-shrink:0;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);background:#F1F4F9}
+.sheet .expand-pad{margin:0;padding:0;border-top:0}
+.scroll{transition:transform .6s cubic-bezier(.22,1,.36,1),border-radius .6s,filter .5s;transform-origin:50% 0}
+.sheet-open .scroll{transform:perspective(1200px) translateY(16px) scale(.92) rotateX(4deg);border-radius:30px;filter:saturate(.85) brightness(.97)}
+.srows{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.srow{position:relative;border-radius:20px;perspective:700px}
+.srow-bg{position:absolute;inset:0;border-radius:20px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;
+  font-size:14px;font-weight:800;color:#fff;background:#E3E8F0;transition:background .2s}
+.srow-bg span{display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .2s}
+.srow[data-dir="done"] .srow-bg{background:linear-gradient(90deg,#16A34A,#4ADE80)}
+.srow[data-dir="done"] .bg-done,.srow[data-dir="miss"] .bg-miss{opacity:1}
+.srow[data-dir="miss"] .srow-bg{background:linear-gradient(270deg,#DC2626,#F87171)}
+.srow-face{position:relative;display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:#fff;border:1px solid #E6EBF2;
+  box-shadow:0 3px 0 #E1E7F0;transition:transform .45s var(--spring);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.srow.deal{animation:deal .6s var(--ease-out) both;animation-delay:calc(var(--i,0) * 80ms)}
+.srow-hint{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 0;font-size:12.5px;font-weight:600;color:#8A96AA}
+.is-3d .sheet-panel{background:rgba(13,23,52,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 -24px 60px -20px rgba(0,0,0,.8)}
+.is-3d .sheet-grab span{background:rgba(255,255,255,.25)}
+.is-3d .sheet-close{background:rgba(255,255,255,.08);color:#EAF0FF}
+.is-3d .srow-bg{background:rgba(255,255,255,.06)}
+.is-3d .srow-face{background:#15254D;border-color:#2B3F72;box-shadow:0 3px 0 #0A1533}
+.is-3d .sheet-head .ch-title,.is-3d .sheet-head .ch-amt{color:#fff}
+
+/* 3D chrome envelope canvases */
+.env-c{position:absolute;left:-50px;top:-120px;width:340px;height:320px;pointer-events:none;display:none}
+.env-c.back{z-index:1}
+.env-c.front{z-index:4}
+.env.has-3d .env-c{display:block}
+.env.has-3d .env-back,.env.has-3d .env-front,.env.has-3d .env-flap{visibility:hidden}
+.env.has-3d::after{content:"";position:absolute;left:8%;right:8%;bottom:-26px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);z-index:0}
+.lab{transition:opacity .3s,transform .3s}
+.lab.away{opacity:0;transform:translateY(-8px);pointer-events:none}
+
+/* ---------- Compact layout ---------- */
+.compact .scroll{gap:14px}
+.compact .hero{padding:14px 16px 16px 12px;gap:12px}
+.compact .hero-left{width:72px}
+.compact .sprout{width:62px;height:56px}
+.compact .sprout3d{transform:scale(.82);transform-origin:50% 62%}
+.compact .money{font-size:36px}
+.compact .money .cur{font-size:21px}
+.compact .deadline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"cal text text" "prog prog prog" "streak streak btn";gap:12px;padding:14px 14px 14px 16px}
+.compact .dl-top,.compact .dl-foot{display:contents}
+.compact .cal3d{grid-area:cal;width:54px;height:62px}
+.compact .cal-day{font-size:22px}
+.compact .dl-text{grid-area:text}
+.compact .dl-when{font-size:23px}
+.compact .dl-progress{grid-area:prog;padding:0;gap:8px;background:none;box-shadow:none}
+.compact .streak{grid-area:streak}
+.compact .streak .flame{width:30px;height:30px;border-radius:10px}
+.compact #checkin{grid-area:btn}
+.compact .section-h{margin-top:2px}
+.compact .commit-head{padding-top:14px;padding-bottom:14px}
+
+
+/* ---------- No-overlap guards for check-in cards ---------- */
+.dcard,.pcard,.srow-face,.rrow{gap:10px}
+.mini-date{width:48px}
+.act{width:44px}
+.dc-text{overflow:hidden}
+.dc-title,.dc-sub{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dc-title{font-size:15px}
+.deck.cover .dcard{grid-template-columns:48px 1fr 1fr}
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
@@ -515,14 +667,22 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
 </style>
 </head>
 <body>
-<div class="look" role="group" aria-label="Choose a look">
-  <span class="look-label">Look</span>
-  <span class="look-track">
-    <span class="look-thumb" aria-hidden="true"></span>
-    <button type="button" data-look="classic" aria-pressed="true">Classic</button>
-    <button type="button" data-look="3d" aria-pressed="false">3D</button>
-  </span>
+<div class="lab" id="lab">
+  <button class="lab-toggle" id="labToggle" type="button" aria-expanded="false" aria-controls="labPanel">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    Variants
+  </button>
+  <div class="lab-panel" id="labPanel">
+    <span class="lab-title">Design variants</span>
+    <div class="lab-group"><span class="lab-label" id="lbLook">Look</span>
+      <div class="lab-seg" data-key="look" role="group" aria-labelledby="lbLook"><button type="button" data-val="classic">Classic</button><button type="button" data-val="3d">3D</button></div></div>
+    <div class="lab-group"><span class="lab-label" id="lbView">Check-ins</span>
+      <div class="lab-seg" data-key="view" role="group" aria-labelledby="lbView"><button type="button" data-val="stack">Stack</button><button type="button" data-val="cover">Carousel</button><button type="button" data-val="path">Path</button><button type="button" data-val="sheet">Sheet</button></div></div>
+    <div class="lab-group"><span class="lab-label" id="lbLayout">Layout</span>
+      <div class="lab-seg" data-key="layout" role="group" aria-labelledby="lbLayout"><button type="button" data-val="roomy">Roomy</button><button type="button" data-val="compact">Compact</button></div></div>
+  </div>
 </div>
+<div class="device" id="device">
 <div class="phone" id="phone">
   <div class="screen" id="screen">
     <div class="island" aria-hidden="true"></div>
@@ -649,7 +809,7 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
         </button>
         <div class="expand" id="commitBody">
           <div class="expand-inner">
-            <div class="expand-pad">
+            <div class="expand-pad" id="expandPad">
               <div class="seg" id="seg" role="tablist" data-active="ongoing">
                 <span class="seg-thumb" aria-hidden="true"></span>
                 <button type="button" role="tab" aria-selected="true" data-tab="ongoing">Ongoing</button>
@@ -695,6 +855,20 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
       </button>
     </nav>
 
+    <!-- Check-ins bottom sheet (Sheet variant) -->
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet-scrim" id="sheetScrim"></div>
+      <div class="sheet-panel" id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+        <div class="sheet-grab" id="sheetGrab" aria-hidden="true"><span></span></div>
+        <div class="sheet-head">
+          <span class="ch-main"><h3 class="ch-title" id="sheetTitle">Hit the gym</h3><span class="ch-sub">to feel good</span></span>
+          <span class="ch-right"><span class="ch-amt">$5</span><span class="ch-sub">3x streaks</span></span>
+          <button class="sheet-close" id="sheetClose" type="button" aria-label="Close check-ins"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <div class="sheet-body" id="sheetBody"></div>
+      </div>
+    </div>
+
     <!-- Deadline met celebration -->
     <div class="celebrate" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celTitle" hidden>
       <div class="cel-dim"></div>
@@ -703,6 +877,7 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
       <div class="cel-ring" aria-hidden="true"></div>
       <div class="env" id="env">
         <div class="env-back"></div>
+        <canvas class="env-c back" aria-hidden="true"></canvas>
         <div class="env-slot">
           <div class="letter" id="letter">
             <div class="letter-check">
@@ -717,6 +892,7 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
         </div>
         <div class="env-front"><i class="tri-l"></i><i class="tri-r"></i><i class="tri-b"></i></div>
         <div class="env-flap" id="flap"><i></i></div>
+        <canvas class="env-c front" aria-hidden="true"></canvas>
         <div class="env-seal" id="seal" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
         </div>
@@ -726,6 +902,7 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
     <canvas id="fx" aria-hidden="true"></canvas>
   </div>
 </div>
+</div>
 
 <script>
 (() => {
@@ -733,11 +910,13 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
   const $ = (s, r = document) => r.querySelector(s);
   const phone = $('#phone'), screenEl = $('#screen');
 
-  /* ---------- Fit the device to the window (desktop) ---------- */
+  /* ---------- Fit the device to the window (desktop); the page scrolls if it is still taller ---------- */
+  const device = $('#device');
   function fit() {
-    if (innerWidth <= 500) { phone.style.transform = ''; return; }
-    const s = Math.min(1, (innerHeight - 40) / 844, (innerWidth - 24) / 390);
+    if (innerWidth <= 500) { phone.style.transform = ''; device.style.width = device.style.height = ''; sizeFx(); return; }
+    const s = Math.max(.6, Math.min(1, (innerHeight - 40) / 844, (innerWidth - 24) / 390));
     phone.style.transform = `scale(${s})`;
+    device.style.width = 390 * s + 'px'; device.style.height = 844 * s + 'px';
     sizeFx();
   }
   addEventListener('resize', fit);
@@ -863,12 +1042,23 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
   const miniDate = it => `<div class="mini-date"><span class="md-by">By ${it.by}</span><span class="md-mon">${it.mon}</span><span class="md-day">${it.day}</span></div>`;
   const title = it => `Check-in ${it.id} of ${items.length}`;
 
+  let view = 'stack', pick = null, justFlipped = null;
+  const firstOngoing = () => items.find(i => i.status === 'ongoing');
+  const ICON_CHECK_S = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const ICON_X_S = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const ICON_TROPHY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3.2 4M16.5 6h3a3 3 0 0 1-3.2 4M12 14v4M8 21h8M9.5 18h5"/></svg>';
+  const ICON_SWIPE_H = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>';
+  const due = it => `Due by ${it.dow}, ${it.mon} ${it.day}`;
+  const actButtons = it => {
+    const label = `${title(it)}, ${due(it).toLowerCase()}`;
+    return `<button class="act x" type="button" data-act="missed" aria-label="Mark ${label} as missed"><span class="face">${ICON_X}</span></button>
+      <button class="act" type="button" data-act="met" aria-label="Mark ${label} as done"><span class="face">${ICON_CHECK}</span></button>`;
+  };
+
   function cardHTML(it) {
-    const label = `${title(it)}, due by ${it.dow} ${it.mon} ${it.day}`;
     return `<div class="dcard" data-id="${it.id}">${miniDate(it)}
-      <div class="dc-text"><span class="dc-tag">Next up</span><span class="dc-title">${title(it)}</span><span class="dc-sub">Due by ${it.dow}, ${it.mon} ${it.day}</span></div>
-      <button class="act x" type="button" data-act="missed" aria-label="Mark ${label} as missed"><span class="face">${ICON_X}</span></button>
-      <button class="act" type="button" data-act="met" aria-label="Mark ${label} as done"><span class="face">${ICON_CHECK}</span></button></div>`;
+      <div class="dc-text"><span class="dc-tag">Next up</span><span class="dc-title">${title(it)}</span><span class="dc-sub">${due(it)}</span></div>
+      ${actButtons(it)}</div>`;
   }
   function rrowHTML(it, i) {
     const met = it.status === 'met';
@@ -879,33 +1069,45 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
 
   function render() {
     $('#dots').innerHTML = '';
+    list.dataset.view = view;
     if (tab === 'resolved') {
       const shown = items.filter(i => i.status !== 'ongoing');
       list.innerHTML = shown.length ? `<div class="rlist">${shown.map(rrowHTML).join('')}</div>` : EMPTY.resolved;
       return;
     }
+    if (view === 'path') { renderPath(); return; }
     const shown = ongoing(), n = shown.length;
     if (!n) { list.innerHTML = EMPTY.ongoing; return; }
+    if (view === 'sheet') { renderRows(shown); return; }
     if (cur >= n) cur = 0;
-    list.innerHTML = `<div class="deck intro${n > 1 && !hinted ? ' hint' : ''}" id="deck" tabindex="0" aria-roledescription="carousel" aria-label="Upcoming check-ins. Swipe or use the arrow keys to browse.">${shown.map(cardHTML).join('')}</div>`;
+    const cover = view === 'cover';
+    list.innerHTML = `<div class="deck intro${cover ? ' cover' : ''}${n > 1 && !hinted ? ' hint' : ''}" id="deck" tabindex="0" aria-roledescription="carousel" aria-label="Upcoming check-ins. Swipe or use the arrow keys to browse.">${shown.map(cardHTML).join('')}</div>`;
     if (n > 1) hinted = true;
     $('#dots').innerHTML = n > 1 ? shown.map((it, i) => `<button class="dot" type="button" data-go="${i}" aria-label="Show check-in ${it.id}"></button>`).join('') : '';
     layoutDeck();
     bindDeck();
   }
 
-  // Place cards in the 3D stack: the "next up" card in front, the rest receding behind it
+  /* Stack + Carousel share one deck: the stack recedes in depth, the carousel fans out sideways */
+  const signed = (rel, n) => (rel > n / 2 ? rel - n : rel);
   function layoutDeck(skip) {
-    const cards = [...list.querySelectorAll('.dcard')], n = cards.length;
+    const cards = [...list.querySelectorAll('.dcard')], n = cards.length, cover = view === 'cover';
     cards.forEach((c, i) => {
       const rel = (i - cur + n) % n, r = Math.min(rel, 3);
       c.classList.toggle('front', rel === 0);
       c.setAttribute('aria-hidden', String(rel !== 0));
       c.querySelectorAll('button').forEach(b => b.tabIndex = rel ? -1 : 0);
       if (c === skip) return;
-      c.style.zIndex = n - rel;
-      c.style.transform = `translate3d(0px,${r * 15}px,${-r * 60}px) rotateX(${-r * 4}deg)`;
-      c.style.opacity = rel > 2 ? 0 : 1;
+      if (cover) {
+        const d = signed(rel, n), a = Math.abs(d);
+        c.style.zIndex = 10 - a;
+        c.style.transform = `translate3d(${d * 60}%,0px,${-a * 120}px) rotateY(${-d * 40}deg)`;
+        c.style.opacity = a > 1 ? 0 : 1;
+      } else {
+        c.style.zIndex = n - rel;
+        c.style.transform = `translate3d(0px,${r * 15}px,${-r * 60}px) rotateX(${-r * 4}deg)`;
+        c.style.opacity = rel > 2 ? 0 : 1;
+      }
     });
     document.querySelectorAll('#dots .dot').forEach((d, i) => d.setAttribute('aria-current', String(i === cur)));
   }
@@ -913,9 +1115,22 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
   function step(dir) {
     const cards = [...list.querySelectorAll('.dcard')], n = cards.length;
     if (n < 2) { layoutDeck(); return; }
+    if (view === 'cover') {
+      const before = cards.map((c, i) => signed((i - cur + n) % n, n));
+      cur = (cur + dir + n) % n;
+      cards.forEach((c, i) => {
+        const d = signed((i - cur + n) % n, n);
+        if (Math.abs(d - before[i]) > 1) {   // card wrapping round the back: re-enter from the far side
+          c.style.transition = 'none';
+          c.style.transform = `translate3d(${(d + Math.sign(d)) * 60}%,0px,-240px) rotateY(${-d * 60}deg)`;
+          c.style.opacity = 0; void c.offsetWidth; c.style.transition = '';
+        }
+      });
+      layoutDeck();
+      return;
+    }
     const FLY = 'translate3d(0px,-80px,60px) rotateX(30deg)';
     if (dir > 0) {
-      // Front card flicks up and away, then tucks in at the back
       const out = cards[cur];
       out.style.transition = `transform ${T(220)}ms cubic-bezier(.4,0,1,1),opacity ${T(220)}ms`;
       out.style.transform = FLY; out.style.opacity = 0;
@@ -923,7 +1138,6 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
       layoutDeck(out);
       setTimeout(() => { out.style.transition = ''; layoutDeck(); }, T(230));
     } else {
-      // Previous card drops back in from above
       cur = (cur - 1 + n) % n;
       const inc = cards[cur];
       inc.style.transition = 'none'; inc.style.transform = FLY; inc.style.opacity = 0; inc.style.zIndex = n + 1;
@@ -934,40 +1148,165 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
 
   function bindDeck() {
     const deck = $('#deck'); if (!deck) return;
-    let y0 = null, dy = 0, front = null;
+    const cover = view === 'cover';
+    let p0 = null, d = 0, front = null, moved = false;
     deck.addEventListener('pointerdown', e => {
       if (e.target.closest('button') || ongoing().length < 2) return;
-      y0 = e.clientY; dy = 0; front = deck.querySelector('.dcard.front');
+      p0 = cover ? e.clientX : e.clientY; d = 0; moved = false; front = deck.querySelector('.dcard.front');
       front.style.transition = 'none';
       deck.setPointerCapture(e.pointerId);
     });
     deck.addEventListener('pointermove', e => {
-      if (y0 == null) return;
-      dy = (e.clientY - y0) / phoneK();
-      const d = Math.max(-120, Math.min(120, dy));
-      front.style.transform = `translate3d(0px,${d * .6}px,${Math.abs(d) * .3}px) rotateX(${-d * .18}deg)`;
+      if (p0 == null) return;
+      d = ((cover ? e.clientX : e.clientY) - p0) / phoneK();
+      if (Math.abs(d) > 4) moved = true;
+      const k = Math.max(-120, Math.min(120, d));
+      front.style.transform = cover
+        ? `translate3d(${k * .6}px,0px,0px) rotateY(${k * .15}deg)`
+        : `translate3d(0px,${k * .6}px,${Math.abs(k) * .3}px) rotateX(${-k * .18}deg)`;
     });
-    const end = () => {
-      if (y0 == null) return;
-      y0 = null; front.style.transition = '';
-      if (dy < -34) step(1); else if (dy > 34) step(-1); else layoutDeck();
+    const end = e => {
+      if (p0 == null) return;
+      p0 = null; front.style.transition = '';
+      if (d < -34) step(1); else if (d > 34) step(-1);
+      else if (!moved && cover) {            // tap on a side card brings it to the front
+        const c = e.target.closest && e.target.closest('.dcard');
+        if (c && !c.classList.contains('front')) {
+          const cards = [...deck.querySelectorAll('.dcard')], n = cards.length;
+          step(signed((cards.indexOf(c) - cur + n) % n, n) > 0 ? 1 : -1);
+        } else layoutDeck();
+      } else layoutDeck();
     };
     deck.addEventListener('pointerup', end);
     deck.addEventListener('pointercancel', end);
     deck.addEventListener('wheel', e => {
       if (ongoing().length < 2) return;
+      const delta = cover ? (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0) : e.deltaY;
+      if (!delta) return;
       e.preventDefault();
-      if (wheelLock || Math.abs(e.deltaY) < 6) return;
+      if (wheelLock || Math.abs(delta) < 6) return;
       wheelLock = true; setTimeout(() => { wheelLock = false; }, 450);
-      step(e.deltaY > 0 ? 1 : -1);
+      step(delta > 0 ? 1 : -1);
     }, { passive: false });
     deck.addEventListener('keydown', e => {
-      if (e.key === 'ArrowDown') { e.preventDefault(); step(1); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+      const nextKey = cover ? 'ArrowRight' : 'ArrowDown', prevKey = cover ? 'ArrowLeft' : 'ArrowUp';
+      if (e.key === nextKey) { e.preventDefault(); step(1); }
+      else if (e.key === prevKey) { e.preventDefault(); step(-1); }
     });
   }
 
+  /* Path: check-ins as 3D coins along a track to the deadline trophy */
+  function renderPath() {
+    const next = firstOngoing(), n = items.length;
+    if (!pick || !items.some(i => i.id === pick)) pick = next ? next.id : items[n - 1].id;
+    const sel = items.find(i => i.id === pick);
+    const resolvedN = items.filter(i => i.status !== 'ongoing').length;
+    const tokens = items.map((it, i) => {
+      const st = it.status === 'ongoing' ? (it === next ? 'next' : 'todo') : it.status;
+      const face = it.status === 'met' ? ICON_CHECK_S : it.status === 'missed' ? ICON_X_S : it.id;
+      const stateWord = it.status === 'met' ? 'done' : it.status === 'missed' ? 'missed' : it === next ? 'next up' : 'upcoming';
+      return `<button class="token ${st}${it.id === pick ? ' sel' : ''}${it.id === justFlipped ? ' flip' : ''}" type="button" data-pick="${it.id}" style="--x:${i / n * 100}%" aria-pressed="${it.id === pick}" aria-label="${title(it)}, ${stateWord}">
+        <span class="coin3d"><span class="coin-face">${face}</span></span><span class="token-label">#${it.id}</span></button>`;
+    }).join('');
+    list.innerHTML = `<div class="path3d"><div class="path-plane">
+        <div class="path-track"><span class="path-fill" style="width:${resolvedN / n * 100}%"></span></div>
+        ${tokens}
+        <div class="token finish" style="--x:100%"><span class="coin3d trophy">${ICON_TROPHY}</span><span class="token-label">${sel.mon} ${sel.day}</span></div>
+      </div></div>
+      <div class="path-panel">${panelHTML(sel, next)}</div>`;
+    justFlipped = null;
+  }
+  function panelHTML(it, next) {
+    if (it.status === 'ongoing') {
+      return `<div class="pcard" data-id="${it.id}">${miniDate(it)}
+        <div class="dc-text"><span class="dc-tag${it === next ? '' : ' soft'}">${it === next ? 'Next up' : 'Upcoming'}</span><span class="dc-title">${title(it)}</span><span class="dc-sub">${due(it)}</span></div>
+        ${actButtons(it)}</div>`;
+    }
+    return rrowHTML(it, 0).replace('rrow deal', 'rrow pcard-r');
+  }
+
+  /* Sheet: swipe rows inside a bottom sheet */
+  function renderRows(shown) {
+    const next = shown[0];
+    list.innerHTML = `<div class="srows">${shown.map((it, i) => `<div class="srow deal" style="--i:${i}" data-id="${it.id}">
+        <div class="srow-bg" aria-hidden="true"><span class="bg-done">${ICON_CHECK_S} Done</span><span class="bg-miss">Missed ${ICON_X_S}</span></div>
+        <div class="srow-face">${miniDate(it)}
+          <div class="dc-text">${it === next ? '<span class="dc-tag">Next up</span>' : ''}<span class="dc-title">${title(it)}</span><span class="dc-sub">${due(it)}</span></div>
+          ${actButtons(it)}</div></div>`).join('')}</div>
+      <p class="srow-hint">${ICON_SWIPE_H}Swipe right if done, left if missed</p>`;
+    list.querySelectorAll('.srow').forEach(row => {
+      const face = row.querySelector('.srow-face');
+      let x0 = null, dx = 0;
+      face.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) return;
+        x0 = e.clientX; dx = 0; face.style.transition = 'none'; face.setPointerCapture(e.pointerId);
+      });
+      face.addEventListener('pointermove', e => {
+        if (x0 == null) return;
+        dx = (e.clientX - x0) / phoneK();
+        const d = Math.max(-170, Math.min(170, dx));
+        face.style.transform = `translateX(${d}px) rotateY(${d * .05}deg)`;
+        row.dataset.dir = d > 18 ? 'done' : d < -18 ? 'miss' : '';
+      });
+      const end = () => {
+        if (x0 == null) return;
+        x0 = null; face.style.transition = '';
+        if (dx > 90) act(row, 'met', row.querySelector('[data-act="met"]'));
+        else if (dx < -90) act(row, 'missed');
+        else { face.style.transform = ''; row.dataset.dir = ''; }
+      };
+      face.addEventListener('pointerup', end);
+      face.addEventListener('pointercancel', end);
+    });
+  }
+
+  /* Bottom sheet container */
+  const sheet = $('#sheet'), sheetPanel = $('#sheetPanel'), sheetBody = $('#sheetBody'), expandPad = $('#expandPad'), expandInner = expandPad.parentElement;
+  let sheetOpen = false;
+  function openSheet() {
+    if (sheetOpen) return;
+    sheetOpen = true;
+    sheetBody.appendChild(expandPad);
+    sheet.hidden = false; void sheet.offsetWidth;
+    sheet.classList.add('open'); screenEl.classList.add('sheet-open');
+    head.setAttribute('aria-expanded', 'true');
+    render();
+    setTimeout(() => sheetPanel.focus({ preventScroll: true }), 60);
+  }
+  function closeSheet(instant) {
+    if (!sheetOpen) return;
+    sheetOpen = false;
+    sheet.classList.remove('open'); screenEl.classList.remove('sheet-open');
+    sheetPanel.style.transform = '';
+    head.setAttribute('aria-expanded', 'false');
+    const done = () => { if (!sheetOpen) { sheet.hidden = true; expandInner.appendChild(expandPad); } };
+    if (instant) done(); else setTimeout(done, T(480));
+  }
+  $('#sheetScrim').addEventListener('click', () => closeSheet());
+  $('#sheetClose').addEventListener('click', () => closeSheet());
+  sheet.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  (() => {   // drag the sheet down by its handle or header to dismiss
+    let y0 = null, dy = 0;
+    const start = e => { if (e.target.closest('button')) return; y0 = e.clientY; dy = 0; sheetPanel.classList.add('dragging'); e.currentTarget.setPointerCapture(e.pointerId); };
+    const move = e => { if (y0 == null) return; dy = (e.clientY - y0) / phoneK(); sheetPanel.style.transform = `translateY(${dy > 0 ? dy : dy * .25}px)`; };
+    const end = () => { if (y0 == null) return; y0 = null; sheetPanel.classList.remove('dragging'); if (dy > 110) closeSheet(); else sheetPanel.style.transform = ''; };
+    [$('#sheetGrab'), $('.sheet-head')].forEach(h => {
+      h.addEventListener('pointerdown', start); h.addEventListener('pointermove', move);
+      h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+    });
+  })();
+
+  function setView(v) {
+    if (v === view) return;
+    if (sheetOpen) closeSheet(true);
+    const wasOpen = commit.classList.contains('open');
+    if (v === 'sheet' && wasOpen) { commit.classList.remove('open'); head.setAttribute('aria-expanded', 'false'); }
+    view = v; pick = null; cur = 0; hinted = false;
+    if (commit.classList.contains('open')) render();
+  }
+
   head.addEventListener('click', () => {
+    if (view === 'sheet') { openSheet(); return; }
     const open = !commit.classList.contains('open');
     commit.classList.toggle('open', open);
     head.setAttribute('aria-expanded', String(open));
@@ -977,7 +1316,9 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
   $('#dots').addEventListener('click', e => {
     const d = e.target.closest('[data-go]'); if (!d) return;
     const to = +d.dataset.go; if (to === cur) return;
-    if (to === (cur + 1) % ongoing().length) { step(1); return; }
+    const n = ongoing().length;
+    if (to === (cur + 1) % n) { step(1); return; }
+    if (to === (cur - 1 + n) % n) { step(-1); return; }
     cur = to; layoutDeck();
   });
 
@@ -996,7 +1337,7 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
     ], { duration: reduce ? 1 : 480, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }).finished;
   }
   function throwCard(card, dir) {
-    const to = dir === 'left' ? 'translate3d(-115%,10px,0px) rotateZ(-10deg)' : 'translate3d(0px,-20px,0px) scale(.5)';
+    const to = dir === 'left' ? 'translate3d(-115%,10px,0px) rotateZ(-10deg)' : dir === 'right' ? 'translate3d(115%,10px,0px) rotateZ(10deg)' : 'translate3d(0px,-20px,0px) scale(.5)';
     return card.animate([{ transform: card.style.transform, opacity: 1 }, { transform: to, opacity: 0 }],
       { duration: T(420), easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }).finished;
   }
@@ -1054,6 +1395,7 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
   async function celebrate(fromEl) {
     resetCelebration();
     const { dx, dy } = offsetFromEnvCenter(fromEl);
+    const e3 = envGL(); if (e3) { e3.reset(); e3.start(); }
     cel.hidden = false;
     anim(dim, [{ opacity: 0 }, { opacity: 1 }], 450);
     setTimeout(() => cel.classList.add('glow'), T(650));
@@ -1069,6 +1411,7 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
 
     // 2. Flap opens (drops behind the letter halfway through)
     setTimeout(() => { flap.style.zIndex = 1; }, T(270));
+    if (e3) e3.flap(true, 540);
     await anim(flap, [{ transform: FLAP_SHUT }, { transform: FLAP_OPEN }], 540, { easing: IN_OUT });
 
     // 3. Letter rises out, envelope drops, rays + confetti
@@ -1089,6 +1432,7 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
     anim(env, [{ transform: 'translate(0px,150px)' }, { transform: 'translate(0px,0px)' }], 650, { easing: IN_OUT });
     await anim(letter, [{ transform: LETTER_OUT }, { transform: LETTER_IN }], 650, { easing: IN_OUT });
     setTimeout(() => { flap.style.zIndex = 4; }, T(230));
+    if (env3d) env3d.flap(false, 460);
     await anim(flap, [{ transform: FLAP_OPEN }, { transform: FLAP_SHUT }], 460, { easing: IN_OUT });
     seal.classList.add('on');
     burst(seal, 24, 5, ['#22C55E', '#5EE08C', '#FDE68A']);
@@ -1107,42 +1451,52 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
     target.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: T(400), easing: 'cubic-bezier(.34,1.56,.64,1)' });
 
     cel.hidden = true;
+    if (env3d) env3d.stop();
     resetCelebration();
     const res = closeResolver; closeResolver = null; res();
   }
   doneBtn.addEventListener('click', closeCelebration);
   cel.addEventListener('keydown', e => { if (e.key === 'Escape') closeCelebration(); });
 
-  list.addEventListener('click', async e => {
-    const nav = e.target.closest('[data-nav]');
-    if (nav) { step(+nav.dataset.nav); return; }
+  let acting = false;
+  list.addEventListener('click', e => {
+    const tok = e.target.closest('[data-pick]');
+    if (tok) { pick = +tok.dataset.pick; renderPath(); return; }
     const btn = e.target.closest('[data-act]'); if (!btn) return;
-    const card = btn.closest('[data-id]'), it = items.find(x => x.id === +card.dataset.id);
-    card.querySelectorAll('button').forEach(b => b.disabled = true);
-    const act = btn.dataset.act;
-    if (act === 'met') {
-      btn.classList.add('pop'); card.classList.add('settle');
-      it.status = 'met'; updateProgress(true);
-      await wait(380);
-      const done = celebrate(card);
-      await throwCard(card, 'up');
-      render();
-      await done;
-      return;
-    }
-    if (act === 'missed') {
-      card.classList.add('shake'); await wait(460);
-      it.status = 'missed'; updateProgress(true);
-      await throwCard(card, 'left');
-      render();
-      return;
-    }
-    // undo
-    it.status = 'ongoing';
-    updateProgress(true);
-    await collapse(card);
-    render();
+    act(btn.closest('[data-id]'), btn.dataset.act, btn);
   });
+
+  async function act(card, action, btn) {
+    if (acting || !card) return;
+    acting = true;
+    try {
+      const it = items.find(x => x.id === +card.dataset.id);
+      const onPath = view === 'path' && tab === 'ongoing';
+      card.querySelectorAll('button').forEach(b => b.disabled = true);
+      if (action === 'met') {
+        if (btn) btn.classList.add('pop');
+        card.classList.add('settle');
+        it.status = 'met'; updateProgress(true);
+        await wait(380);
+        const done = celebrate(card);
+        if (onPath) { justFlipped = it.id; pick = null; await wait(250); render(); }
+        else { await throwCard(card, view === 'sheet' ? 'right' : 'up'); render(); }
+        acting = false;
+        await done;
+        return;
+      }
+      if (action === 'missed') {
+        card.classList.add('shake'); await wait(460);
+        it.status = 'missed'; updateProgress(true);
+        if (onPath) { justFlipped = it.id; pick = null; render(); return; }
+        await throwCard(card, 'left'); render();
+        return;
+      }
+      it.status = 'ongoing'; updateProgress(true);
+      if (onPath) { pick = it.id; render(); return; }
+      await collapse(card); render();
+    } finally { acting = false; }
+  }
 
   /* ---------- Tab bar ---------- */
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
@@ -1172,12 +1526,10 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
   function setLook(look, save) {
     const is3d = look === '3d';
     root.classList.toggle('is-3d', is3d);
-    document.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.look === (is3d ? '3d' : 'classic'))));
     $('meta[name="theme-color"]').content = is3d ? '#060D22' : '#EDF1F7';
     if (save) { try { localStorage.setItem('look', is3d ? '3d' : 'classic'); } catch (e) {} }
-    if (is3d) startHero3D(); else stopHero3D();
+    if (is3d) startHero3D(); else { stopHero3D(); if (env3d) env3d.stop(); }
   }
-  document.querySelectorAll('[data-look]').forEach(b => b.addEventListener('click', () => setLook(b.dataset.look, true)));
 
   // Real-time 3D sprout with orbiting gold coins (WebGL via three.js), shown in the 3D look
   async function startHero3D() {
@@ -1279,10 +1631,126 @@ html.is-3d body{background:radial-gradient(1200px 700px at 50% 0%,#1A2B55 0%,#0A
   }
   function stopHero3D() { if (hero3d) { hero3d.stop(); hero3d = null; } }
 
+  /* ---------- WebGL chrome envelope (3D look) ----------
+     One offscreen renderer draws two passes: the back of the envelope (below the letter)
+     and the front pocket + closed flap (above the letter), so the DOM letter slides between them. */
+  let env3d = null;
+  function buildStudio(T3, renderer) {
+    const env = new T3.Scene();
+    const sky = new T3.SphereGeometry(10, 32, 16);
+    const cols = [], pos = sky.attributes.position, c = new T3.Color(), lo = new T3.Color(0x050b1c), hi = new T3.Color(0xbcd4ff);
+    for (let i = 0; i < pos.count; i++) { c.copy(lo).lerp(hi, (pos.getY(i) / 10 + 1) / 2); cols.push(c.r, c.g, c.b); }
+    sky.setAttribute('color', new T3.Float32BufferAttribute(cols, 3));
+    env.add(new T3.Mesh(sky, new T3.MeshBasicMaterial({ vertexColors: true, side: T3.BackSide })));
+    [[0, 6, 4, 8, 3, 0xffffff], [-6, 2, 3, 2.5, 6, 0x8fc4ff], [6, 1, -2, 2.5, 5, 0xffe2a8], [0, -3, 6, 6, 1.2, 0x5fd7f6], [0, 1.2, 7, 12, .5, 0xffffff], [0, -.6, 7, 12, .35, 0xdbe8ff], [5, 4, 5, 1.2, 4, 0xffffff]].forEach(([x, y, z, w, h, col]) => {
+      const m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: col, side: T3.DoubleSide }));
+      m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
+    });
+    const pmrem = new T3.PMREMGenerator(renderer);
+    return pmrem.fromScene(env, 0.02).texture;
+  }
+  function envGL() {
+    if (reduce || !root.classList.contains('is-3d') || !window.THREE) return null;
+    if (env3d) return env3d;
+    const T3 = window.THREE, W = 340, H = 320, PR = Math.min(2, window.devicePixelRatio || 1);
+    let renderer;
+    try { renderer = new T3.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); } catch (e) { return null; }
+    renderer.setPixelRatio(PR); renderer.setSize(W, H, false);
+    renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping;
+    const col = h => new T3.Color(h).convertSRGBToLinear();
+    const scene = new T3.Scene();
+    scene.environment = buildStudio(T3, renderer);
+    const key = new T3.DirectionalLight(0xffffff, 1.3); key.position.set(2, 3, 4);
+    const rim = new T3.DirectionalLight(0x8fd6ff, 1); rim.position.set(-3, 1, 2);
+    const hemi = new T3.HemisphereLight(0xcfe3ff, 0x0b1530, .35);
+    [key, rim, hemi].forEach(l => { l.layers.enableAll(); scene.add(l); });
+    const camera = new T3.PerspectiveCamera(30, W / H, .1, 50);
+    camera.position.set(0, 0, 1.6 / Math.tan(15 * Math.PI / 180));   // 100 px per world unit
+
+    const g = new T3.Group(); g.position.y = -.4; scene.add(g);
+    const chrome = (hex, rough) => new T3.MeshStandardMaterial({ color: col(hex), metalness: 1, roughness: rough });
+    const poly = pts => { const s = new T3.Shape(); s.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(p => s.lineTo(p[0], p[1])); s.closePath(); return s; };
+    const rrect = (w, h, r) => {
+      const s = new T3.Shape(), x = -w / 2, y = -h / 2;
+      s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+    };
+    const ext = (shape, depth, bevel) => new T3.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 8 });
+    const add = (geo, mat, layer, z, parent = g) => { const m = new T3.Mesh(geo, mat); m.position.z = z; m.layers.set(layer); parent.add(m); return m; };
+
+    add(ext(rrect(2.4, 1.6, .12), .04, .015), chrome(0x5b7fd6, .22), 1, 0);                       // back
+    add(new T3.ShapeGeometry(rrect(2.3, 1.5, .1)), new T3.MeshStandardMaterial({ color: col(0x0a173d), roughness: .85 }), 1, .062); // inside
+    const L = add(ext(poly([[-1.2, .8], [-1.2, -.8], [0, -.1]]), .02, .012), chrome(0x86a8f5, .07), 2, .1);
+    const R = add(ext(poly([[1.2, .8], [0, -.1], [1.2, -.8]]), .02, .012), chrome(0x86a8f5, .07), 2, .1);
+    const B = add(ext(poly([[-1.2, -.8], [1.2, -.8], [0, .1]]), .02, .012), chrome(0xb4cbff, .05), 2, .13);
+    L.rotation.y = .12; R.rotation.y = -.12; B.rotation.x = -.1;     // faceted folds catch the light differently
+    const pivot = new T3.Group(); pivot.position.set(0, .8, .17); g.add(pivot);
+    const flap = add(ext(poly([[-1.2, 0], [0, -.98], [1.2, 0]]), .02, .012), chrome(0x9cb9fa, .06), 2, 0, pivot);
+
+    const canvases = [...document.querySelectorAll('#env .env-c')];
+    canvases.forEach(cv2 => { cv2.width = W * PR; cv2.height = H * PR; });
+    const ctxs = canvases.map(cv2 => cv2.getContext('2d'));
+    let theta = 0, tw = null, raf = 0, t0 = 0;
+    const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const frame = t => {
+      if (!t0) t0 = t;
+      const s = (t - t0) / 1000;
+      if (tw) { const k = Math.min(1, (t - tw.start) / tw.ms); theta = tw.from + (tw.to - tw.from) * ease(Math.max(0, k)); if (k >= 1) tw = null; }
+      pivot.rotation.x = theta;
+      flap.layers.set(theta < -Math.PI / 2 ? 1 : 2);
+      g.rotation.y = Math.sin(s * .9) * .08; g.rotation.x = Math.sin(s * .6) * .04;
+      key.position.x = 2 + Math.sin(s * 1.3) * 3;            // sweeping highlight across the chrome
+      [1, 2].forEach((layer, i) => {
+        camera.layers.set(layer);
+        renderer.render(scene, camera);
+        ctxs[i].clearRect(0, 0, W * PR, H * PR);
+        ctxs[i].drawImage(renderer.domElement, 0, 0);
+      });
+      raf = requestAnimationFrame(frame);
+    };
+    env3d = {
+      start() { if (raf) return; env.classList.add('has-3d'); t0 = 0; raf = requestAnimationFrame(frame); },
+      stop() { cancelAnimationFrame(raf); raf = 0; env.classList.remove('has-3d'); },
+      flap(open, ms) { tw = { from: theta, to: open ? -Math.PI : 0, start: performance.now(), ms: T(ms) }; },
+      reset() { tw = null; theta = 0; }
+    };
+    return env3d;
+  }
+
+  /* ---------- Variants panel ---------- */
+  const OPTS = { look: ['classic', '3d'], view: ['stack', 'cover', 'path', 'sheet'], layout: ['roomy', 'compact'] };
+  function applyOpt(key, val, save) {
+    if (!OPTS[key].includes(val)) val = OPTS[key][0];
+    document.querySelectorAll(`.lab-seg[data-key="${key}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === val)));
+    if (key === 'look') setLook(val);
+    else if (key === 'view') setView(val);
+    else root.classList.toggle('compact', val === 'compact');
+    if (save) { try { localStorage.setItem('opt-' + key, val); } catch (e) {} }
+  }
+  document.querySelectorAll('.lab-seg').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('[data-val]'); if (b) applyOpt(g.dataset.key, b.dataset.val, true);
+  }));
+  const lab = $('#lab'), labToggle = $('#labToggle');
+  $('#scroll').addEventListener('scroll', e => {   // on phones the panel floats over the app: tuck it away while scrolling
+    if (innerWidth > 500) return;
+    const away = e.target.scrollTop > 12;
+    lab.classList.toggle('away', away);
+    if (away) { lab.classList.remove('open'); labToggle.setAttribute('aria-expanded', 'false'); }
+  }, { passive: true });
+  labToggle.addEventListener('click', () => {
+    const open = !lab.classList.contains('open');
+    lab.classList.toggle('open', open); labToggle.setAttribute('aria-expanded', String(open));
+  });
+
   /* ---------- Boot ---------- */
-  let initial = new URLSearchParams(location.search).get('look');
-  if (!initial) { try { initial = localStorage.getItem('look'); } catch (e) {} }
-  setLook(initial === '3d' ? '3d' : 'classic', false);
+  const qs = new URLSearchParams(location.search);
+  Object.keys(OPTS).forEach(k => {
+    let v = qs.get(k);
+    if (!v) { try { v = localStorage.getItem('opt-' + k); } catch (e) {} }
+    applyOpt(k, v, false);
+  });
   fit(); sizeFx();
   requestAnimationFrame(() => {
     document.body.classList.add('ready');
