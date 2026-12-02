@@ -703,4 +703,9 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .v4-dl .cal3d .d{font-size:20px}
 .v4-dl .t{flex:1;min-width:0}
 
+
+/* ---------- Page transitions ---------- */
+.scr.leaving .content{transform:perspective(1200px) translateX(-36px) rotateY(10deg);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
+.scr.leaving-back .content{transform:perspective(1200px) translateX(36px) rotateY(-10deg);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}

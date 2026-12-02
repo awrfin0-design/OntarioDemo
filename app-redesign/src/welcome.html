@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Welcome</title>
+<meta name="theme-color" content="#060D22">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308132D'/%3E%3Cpath d='M12 52c1-10 39-10 40 0q-20 6-40 0z' fill='%238a4f2c'/%3E%3Cpath d='M32 47V30' stroke='%2366C25C' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M32 32C25 20 13 20 9 27c7 10 18 10 23 5z' fill='%235cc94a'/%3E%3Cpath d='M32 30c6-12 18-14 23-7-6 11-17 12-23 7z' fill='%237bd66f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/screens.css">
+<link rel="stylesheet" href="shared/welcome.css">
+</head>
+<body>
+<!-- Shared gradients -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#EA580C"/><stop offset="1" stop-color="#FBBF24"/></linearGradient>
+    <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EE08C"/><stop offset="1" stop-color="#16A34A"/></linearGradient>
+    <linearGradient id="gTrail" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5FD7F6"/><stop offset="1" stop-color="#2F6FED"/></linearGradient>
+    <linearGradient id="gNext" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8DB8FF"/><stop offset="1" stop-color="#5FD7F6"/></linearGradient>
+  </defs>
+</svg>
+
+<main class="solo" aria-label="Welcome">
+<div class="ph-wrap"><div class="ph"><div class="scr onboarding" id="wscr">
+    <div class="island" aria-hidden="true"></div>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <!-- ===== Day-1 home, revealed after onboarding ===== -->
+    <div class="content rookie">
+      <div class="v1-head rk" style="--i:0">
+        <div><h2 class="h-xl">Day 1</h2><div class="h-date">Wednesday, Dec 2</div></div>
+        <div class="v1-chips"><button class="chip green" type="button" data-info="level"><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Level 1</button></div>
+      </div>
+
+      <section class="glass rk-hero rk tilt" style="--i:1" data-tilt aria-label="Today">
+        <span class="sheen" aria-hidden="true"></span>
+        <div class="rk-top">
+          <span class="rk-sprout"><span class="gl" data-gl="sprout" style="display:block"></span></span>
+          <span class="rk-intro"><span class="tag green-tag">Day 1 complete</span><h3>You're all set</h3><p>You showed up. That's the hardest part.</p></span>
+        </div>
+        <ul class="rk-done" aria-label="Done today">
+          <li data-logged><span class="ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b data-logged-min>40 min</b> logged</span></li>
+          <li data-added hidden><span class="ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b data-added-list></b> added</span></li>
+          <li><span class="ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Sprout <b>Level 1</b></span></li>
+        </ul>
+      </section>
+
+      <div class="sec rk" style="--i:2"><h3>Up next</h3><span>Tomorrow</span></div>
+      <section class="glass rk-tomorrow rk" style="--i:3" aria-label="Tomorrow">
+        <div class="rk-t-row">
+          <button class="gift" type="button" data-gift aria-label="Day 2 gift, unlocks tomorrow">
+            <span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span>
+          </button>
+          <span class="rk-t-text">
+            <span class="eyebrow">Thu, Dec 3</span>
+            <b>Check in to light your first streak</b>
+            <span>and open your Day 2 gift</span>
+            <span class="rk-count"><span class="flame out" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span>Unlocks in <b data-countdown>--</b></span>
+          </span>
+        </div>
+        <div class="rk-remind">
+          <span class="lab"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span data-remind-lab>Remind me tomorrow</span></span>
+          <div class="opts" data-remind role="group" aria-label="Reminder time">
+            <button type="button" data-time="7:00 AM" aria-pressed="false">7:00 AM</button>
+            <button type="button" data-time="12:30 PM" aria-pressed="false">12:30 PM</button>
+            <button type="button" data-time="6:00 PM" aria-pressed="false">6:00 PM</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="sec rk" style="--i:4"><h3>Your commitments</h3><span data-active>1 active</span></div>
+      <div class="commit-list rk" style="--i:5" data-commit-list>
+        <button class="glass commit road hov" type="button" data-href="project.html">
+          <span class="commit-row">
+            <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-ci-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-done>0/3</b></span>
+            <span class="t"><b>Hit the gym</b><span>to feel good</span></span>
+            <span class="r"><b>$5 <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></b><span>3x a week</span></span>
+          </span>
+          <span class="mini-road" aria-hidden="true">
+          <i class="mr-coin" data-mr="1">1</i><i class="mr-line"></i><i class="mr-coin" data-mr="2">2</i><i class="mr-line"></i><i class="mr-coin" data-mr="3">3</i><i class="mr-line"></i><i class="mr-coin mr-goal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3.2 4M16.5 6h3a3 3 0 0 1-3.2 4M12 14v4M8 21h8M9.5 18h5"/></svg></i>
+        </span>
+          <span class="road-sub"><span data-left-n>2</span>&nbsp;more sessions by Tue, Dec 15 &middot; $5 stays yours</span>
+        </button>
+      </div>
+    </div>
+    <nav class="tabbar" aria-label="Main"></nav>
+
+    <!-- ===== Onboarding: one question per step ===== -->
+    <section class="wf on" data-scene="welcome" aria-label="Welcome">
+      <div class="wf-top"><span class="eyebrow">Wednesday &middot; December 2</span><span class="chip green"><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Day 1</span></div>
+      <h1 class="wf-h1">Welcome.<br><span class="grad">Day one starts now.</span></h1>
+      <div class="wf-stage" aria-hidden="true"><span class="wf-glow"></span><span class="gl" data-gl="sprout" style="display:block"></span></div>
+      <figure class="quote glass">
+        <blockquote data-quote aria-live="polite">Small promises, kept daily, become who you are.</blockquote>
+        <span class="qdots" data-qdots aria-hidden="true"></span>
+      </figure>
+      <span class="wf-lbl">Your first commitment</span>
+      <button class="goal-bubble" type="button" data-go="log">
+        <span class="gb-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
+        <span class="gb-t"><b>Hit the gym</b><span>3x a week &middot; $5 on the line</span></span>
+        <span class="gb-ok" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      </button>
+      <button class="btn wf-cta" type="button" data-go="log"><span class="face">Get started <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+    </section>
+
+    <section class="wf" data-scene="log" aria-label="Log today">
+      <div class="wf-nav"><button class="wf-back" type="button" data-go="welcome" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-label="Step 1 of 3"><i class="on"></i><i></i><i></i></span><span class="wf-navsp"></span></div>
+      <div class="today3d" aria-hidden="true"><span class="cal3d"><span class="m">Dec</span><span class="d">2</span><span class="w">Wed</span></span></div>
+      <h2 class="wf-h2">Today, December 2,<br>you're getting started.</h2>
+      <p class="wf-p">Congrats on getting started. Let's log day one.</p>
+      <div class="glass logcard">
+        <span class="wf-q">How much did you train today?</span>
+        <div class="dial" aria-hidden="true">
+          <svg viewBox="0 0 160 160"><defs><linearGradient id="gDial" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FD7F6"/><stop offset="1" stop-color="#2F6FED"/></linearGradient></defs>
+            <circle class="d-track" cx="80" cy="80" r="66"/><circle class="d-val" data-dial cx="80" cy="80" r="66" pathLength="100" stroke-dasharray="33 100"/></svg>
+          <span class="d-num"><b class="chrome" data-min>40</b><span>min</span></span>
+        </div>
+        <input type="range" min="5" max="120" step="5" value="40" data-min-range aria-label="Minutes trained today">
+        <div class="opts" data-min-chips role="group" aria-label="Quick picks">
+          <button type="button" data-m="15">15</button><button type="button" data-m="30">30</button><button type="button" data-m="45">45</button><button type="button" data-m="60">60</button><button type="button" data-m="90">90</button>
+        </div>
+      </div>
+      <button class="btn wf-cta" type="button" data-log><span class="face">Log <span data-min-btn>40</span> min</span></button>
+      <button class="wf-ghost" type="button" data-skip-log>I haven't trained yet</button>
+    </section>
+
+    <section class="wf" data-scene="more" aria-label="Related goals">
+      <div class="wf-nav"><button class="wf-back" type="button" data-go="log" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-label="Step 2 of 3"><i class="on"></i><i class="on"></i><i></i></span><span class="wf-navsp"></span></div>
+      <div class="wf-icons" aria-hidden="true"><span class="ic3d a"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span><span class="ic3d b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 3 3v7M10 3v8M4 3v8a3 3 0 0 0 3 3M17 3c-2 2-3 5-3 8h3v10"/></svg></span><span class="ic3d c"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span></div>
+      <h2 class="wf-h2">Make every session count</h2>
+      <p class="wf-p">Training goes further with good fuel and real rest. Want us to keep you accountable on these too?</p>
+      <div class="gopts">
+        <button class="gopt" type="button" aria-pressed="false" data-goal="Nutrition" data-desc="Protein with every meal" data-times="5">
+          <span class="go-ico food" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 3 3v7M10 3v8M4 3v8a3 3 0 0 0 3 3M17 3c-2 2-3 5-3 8h3v10"/></svg></span>
+          <span class="go-t"><b>Dial in your nutrition</b><span>Protein with every meal &middot; 5x a week</span></span>
+          <span class="go-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        </button>
+        <button class="gopt" type="button" aria-pressed="false" data-goal="Sleep" data-desc="In bed by 11 pm" data-times="5">
+          <span class="go-ico sleep" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+          <span class="go-t"><b>Sleep 7+ hours</b><span>In bed by 11 pm &middot; 5x a week</span></span>
+          <span class="go-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        </button>
+      </div>
+      <p class="wf-note">Each one starts with $5 on the line. You can change it anytime.</p>
+      <button class="btn wf-cta" type="button" data-more-next><span class="face" data-more-label>Skip for now</span></button>
+    </section>
+
+    <section class="wf" data-scene="grow" aria-label="Grow your sprout">
+      <div class="wf-nav"><button class="wf-back" type="button" data-go="more" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-label="Step 3 of 3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="wf-navsp"></span></div>
+      <h2 class="wf-h2">Last thing: grow your sprout</h2>
+      <p class="wf-p">Tap the watering can three times.</p>
+      <div class="grow-stage">
+        <span class="grow-glow" aria-hidden="true"></span>
+        <span class="gl" data-gl="sprout" style="display:block"></span>
+        <canvas class="drops" aria-hidden="true"></canvas>
+        <button class="can" type="button" data-water aria-label="Water your sprout">
+          <span class="can-handle"></span><span class="can-spout"><span class="can-rose" data-rose></span></span><span class="can-body"></span>
+        </button>
+      </div>
+      <div class="grow-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="grow-msg" data-grow-msg aria-live="polite">Your sprout grows every time you keep your word.</p>
+      <button class="btn wf-cta" type="button" data-finish hidden><span class="face">See my home <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+    </section>
+</div></div></div>
+</main>
+
+
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60" aria-hidden="true"></canvas>
+<script src="shared/fire.js"></script>
+<script src="shared/screens.js"></script>
+<script src="shared/welcome.js"></script>
+</body>
+</html>

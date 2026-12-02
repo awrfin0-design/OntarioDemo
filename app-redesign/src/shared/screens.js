@@ -502,6 +502,15 @@
     scr.addEventListener('click', e => {
       const t = e.target; let el;
       if ((el = t.closest('[data-cel-done]'))) { closeCelebration(); return; }
+      if ((el = t.closest('[data-href]'))) {
+        const to = el.dataset.href; scr.classList.add('leaving');
+        setTimeout(() => { location.href = to; }, T(260)); return;
+      }
+      if ((el = t.closest('[data-back]'))) {
+        scr.classList.add('leaving-back');
+        setTimeout(() => { if (document.referrer && history.length > 1) history.back(); else location.href = el.dataset.back || 'screen-a.html'; }, T(260));
+        return;
+      }
       if ((el = t.closest('[data-sheet-close]'))) { closeSheet(); return; }
       if ((el = t.closest('[data-pledge]'))) { submitPledge(el); return; }
       if ((el = t.closest('[data-step]'))) { pl.times = Math.max(1, Math.min(7, pl.times + +el.dataset.step)); drawPledge(); return; }
@@ -554,6 +563,8 @@
 
     update();
     mountFires(scr); setStreak();
+    scr.__app = { items, update, celebrate, onMiss, maybeRestore, toast, openSheet, closeSheet, moment, mountFires, setStreak,
+      get streakLost() { return streakLost; } };
   }
   $$('.scr').forEach(App);
 
@@ -697,5 +708,6 @@
     requestAnimationFrame(frame);
   }
   mountGL(document);
+  window.LeverageUI = { burst, rain, mountGL, reduce };
   fit();
 })();

@@ -715,6 +715,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .v4-dl .cal3d .d{font-size:20px}
 .v4-dl .t{flex:1;min-width:0}
 
+
+/* ---------- Page transitions ---------- */
+.scr.leaving .content{transform:perspective(1200px) translateX(-36px) rotateY(10deg);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
+.scr.leaving-back .content{transform:perspective(1200px) translateX(36px) rotateY(-10deg);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -752,7 +757,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         </span>
       </button>
       <div class="v5-what enter" style="--i:2">
-        <button class="v5-whatbtn" type="button" data-open><h3>Hit the gym<span class="badge" aria-label="1 update">1</span></h3><span class="v5-sub">to feel good <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button class="v5-whatbtn" type="button" data-href="project.html"><h3>Hit the gym<span class="badge" aria-label="1 update">1</span></h3><span class="v5-sub">to feel good <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <div class="meta"><button class="chip gold" type="button" data-info="deadline"><span class="coin">$</span>$5 on the line</button><span class="chip" data-done-text="chk">0 of 3 check-ins</span><span class="chip">3x streaks</span></div>
       </div>
       <div class="enter" style="--i:3"><div class="glass nextup" data-next-strip>
@@ -1379,6 +1384,15 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     scr.addEventListener('click', e => {
       const t = e.target; let el;
       if ((el = t.closest('[data-cel-done]'))) { closeCelebration(); return; }
+      if ((el = t.closest('[data-href]'))) {
+        const to = el.dataset.href; scr.classList.add('leaving');
+        setTimeout(() => { location.href = to; }, T(260)); return;
+      }
+      if ((el = t.closest('[data-back]'))) {
+        scr.classList.add('leaving-back');
+        setTimeout(() => { if (document.referrer && history.length > 1) history.back(); else location.href = el.dataset.back || 'screen-a.html'; }, T(260));
+        return;
+      }
       if ((el = t.closest('[data-sheet-close]'))) { closeSheet(); return; }
       if ((el = t.closest('[data-pledge]'))) { submitPledge(el); return; }
       if ((el = t.closest('[data-step]'))) { pl.times = Math.max(1, Math.min(7, pl.times + +el.dataset.step)); drawPledge(); return; }
@@ -1431,6 +1445,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 
     update();
     mountFires(scr); setStreak();
+    scr.__app = { items, update, celebrate, onMiss, maybeRestore, toast, openSheet, closeSheet, moment, mountFires, setStreak,
+      get streakLost() { return streakLost; } };
   }
   $$('.scr').forEach(App);
 
@@ -1574,6 +1590,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     requestAnimationFrame(frame);
   }
   mountGL(document);
+  window.LeverageUI = { burst, rain, mountGL, reduce };
   fit();
 })();
 </script>
