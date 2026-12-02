@@ -342,6 +342,75 @@
     });
     q('[data-commit-list]').innerHTML = html;
     q('[data-active]').textContent = `${1 + state.picks.length} active`;
+    buildLadder();
+  }
+
+  /* ---------- Growth: the sprout becomes a tree as the goal matures ----------
+     Every goal grows on its own clock, counted in its own unit: a smoke-free day, a gym session, a study session. */
+  const STAGES = ['Sprout', 'Seedling', 'Sapling', 'Young tree', 'Tree'];
+  const STAGE_IC = [
+    '<path d="M12 21v-7"/><path d="M12 14c-1-3-4-4-7-3 1 3 4 4 7 3zM12 13c1-3 4-5 7-4-1 3-4 5-7 4z"/>',
+    '<path d="M12 21V9"/><path d="M12 13c-1-2-4-3-6-2 1 2 4 3 6 2zM12 11c1-2 4-4 6-3-1 2-4 4-6 3zM12 9c-1-2-1-4 0-6 1 2 1 4 0 6z"/>',
+    '<path d="M12 21v-9M12 15l-4-3M12 13l4-3"/><circle cx="12" cy="8" r="4"/>',
+    '<path d="M12 21v-7M12 17l-3-2M12 16l3-2"/><path d="M7 14a4 4 0 0 1-1-7 5 5 0 0 1 9-2 4 4 0 0 1 3 7 4 4 0 0 1-5 2 4 4 0 0 1-6 0z"/>',
+    '<path d="M12 21v-6M12 18l-3-2M12 17l3-2"/><path d="M6 15a4 4 0 0 1-2-6 5 5 0 0 1 6-5 5 5 0 0 1 8 2 4 4 0 0 1 1 7 4 4 0 0 1-6 2 4 4 0 0 1-7 0z"/><circle cx="9" cy="9" r=".9" fill="currentColor"/><circle cx="14" cy="8" r=".9" fill="currentColor"/><circle cx="16" cy="12" r=".9" fill="currentColor"/>'
+  ];
+  // checkpoints in the goal's own unit: one week, the first deadline (two weeks), one month, three months
+  function growPlan() {
+    const t = state.type, w = Math.min(7, state.times);
+    const at = [0, w, w * 2, w * 4, w * 12];
+    const when = ['Today', 'Week 1', 'First deadline', 'Month 1', 'Month 3'];
+    return STAGES.map((name, i) => ({ name, n: at[i], when: when[i], req: i ? `${at[i]} ${t.noun}` : 'Your first step' }));
+  }
+  function growth() {   // 1 = sprout … 5 = tree; fractional while you work toward the next level
+    const plan = growPlan(), have = state.start === 0 && state.logged ? 1 : 0;
+    let lv = 1; while (lv < 5 && have >= plan[lv].n) lv++;
+    const next = plan[lv] || plan[4], prev = plan[lv - 1];
+    const frac = lv >= 5 ? 0 : Math.min(.95, (have - prev.n) / Math.max(1, next.n - prev.n));
+    return { lv, frac, have, plan };
+  }
+  let peekTimer = 0, lapseTimers = [];
+  function setBadge(lv, label) {
+    const b = q('[data-lvl]'), svg = b.querySelector('svg').outerHTML;
+    b.innerHTML = `${svg}${label || 'Level ' + lv}<span class="lvl-name">&nbsp;&middot; ${STAGES[lv - 1]}</span>`;
+  }
+  function showStage(v, label) {
+    const gl = sproutGl(); if (gl) { gl.dataset.level = v; gl._setStage && gl._setStage(v); }
+    const lv = Math.max(1, Math.min(5, Math.floor(v + .001)));
+    setBadge(lv, label);
+    scr.querySelectorAll('.rung').forEach((r, i) => r.classList.toggle('peek', label != null && i === lv - 1));
+  }
+  function restStage() { const g = growth(); showStage(g.lv + g.frac); }
+  function buildLadder() {
+    const g = growth(), box = q('[data-ladder]');
+    box.innerHTML = g.plan.map((p, i) => `<button class="rung${i + 1 === g.lv ? ' now' : ''}" type="button" data-stage="${i + 1}" aria-label="Level ${i + 1}, ${p.name}: ${p.req}">
+        <span class="rung-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STAGE_IC[i]}</svg></span><b>${p.name}</b><small>${i ? p.when : 'Now'}</small></button>`).join('');
+    box.style.setProperty('--fill', ((g.lv - 1 + g.frac) / 4).toFixed(3));
+    q('[data-sprout]').setAttribute('aria-label', `Your plant, level ${g.lv}, ${STAGES[g.lv - 1].toLowerCase()}. Tap or drag to play with it.`);
+    q('[data-sprout-chip]').lastChild.textContent = `Level ${g.lv}`;
+    restStage();
+  }
+  function stopLapse() { lapseTimers.forEach(clearTimeout); lapseTimers = []; clearTimeout(peekTimer); }
+  function peek(k) {           // preview a level on the real 3D plant, then grow back to where you are
+    stopLapse(); q('[data-sprout-hint]').classList.add('gone');
+    const p = growPlan()[k - 1], g = growth();
+    showStage(k, k === g.lv ? `Level ${k}` : `Level ${k} preview`);
+    const msg = k === 1 ? `Level 1 · Sprout. This is where every goal starts, ${state.name}.`
+      : k <= g.lv ? `Level ${k} · ${p.name}. You're here.`
+      : `Level ${k} · ${p.name}: ${p.req}. ${k === 5 ? 'Your tree blossoms.' : 'Keep your word to get here.'}`;
+    app && app.toast(msg);
+    peekTimer = setTimeout(restStage, reduce ? 1500 : 3400);
+  }
+  function timelapse() {       // the whole journey in a few seconds: sprout → tree → back to today
+    stopLapse(); q('[data-sprout-hint]').classList.add('gone');
+    const step = reduce ? 500 : 1100;
+    [2, 3, 4, 5].forEach((k, i) => lapseTimers.push(setTimeout(() => {
+      showStage(k, `Level ${k}`);
+      if (k === 5) UI.burst && UI.burst(q('[data-sprout]'), 70, 10);
+    }, i * step)));
+    lapseTimers.push(setTimeout(() => { restStage(); levelUp(); }, 4 * step + (reduce ? 400 : 1400)));
+    const plan = growPlan();
+    app && app.toast(`Keep your word and your sprout grows into a tree, ${state.name}. ${plan[4].req} gets you there.`);
   }
 
   /* ---------- The sprout: levels up when you arrive, and plays when you tap or drag it ---------- */
@@ -357,7 +426,8 @@
     UI.burst && UI.burst(q('[data-sprout]'), big ? 40 : 18, big ? 8 : 6);
     q('[data-sprout-hint]').classList.add('gone');
     pokes++;
-    const lines = [`Level 1. Your sprout grows every time you keep your word, ${state.name}.`, 'Wheee!', 'Keep your word and it grows a new leaf.', 'It likes you.'];
+    const g = growth(), nx = g.plan[Math.min(4, g.lv)];
+    const lines = [`Level ${g.lv} · ${STAGES[g.lv - 1]}. ${nx.req} and it becomes a ${nx.name.toLowerCase()}, ${state.name}.`, 'Wheee!', `Every one of your ${state.type.noun} grows it a little.`, 'It likes you.'];
     if (pokes === 1 || pokes % 4 === 0) app && app.toast(lines[pokes === 1 ? 0 : (pokes / 4) % lines.length | 0]);
   }
   q('[data-sprout]').addEventListener('pointerdown', e => { downAt = e.clientX; moved = false; });
@@ -427,11 +497,14 @@
       const m = state.type.metric; state.logged = true; state.slipped = false;
       if (state.value == null) state.value = m.def;
       UI.burst && UI.burst(el, 50, 8); buildHome();
-      app && app.toast(`Logged for today. Nice work, ${state.name}.`); return;
+      const gl = sproutGl(); gl && gl._poke && gl._poke(true);
+      app && app.toast(`Logged for today. Your sprout grew a little, ${state.name}.`); return;
     }
     if ((el = t.closest('[data-goal-open]'))) { app && app.toast(`Your ${state.goal} path fills in as you log each day.`); return; }
+    if ((el = t.closest('[data-stage]'))) { peek(+el.dataset.stage); return; }
+    if ((el = t.closest('[data-lvl]'))) { timelapse(); moved = false; return; }
     if ((el = t.closest('[data-sprout]'))) { if (!moved) pokeSprout(false); moved = false; return; }
-    if ((el = t.closest('[data-sprout-chip]'))) { levelUp(); app && app.toast(`Level 1. Keep your word and your sprout keeps growing, ${state.name}.`); return; }
+    if ((el = t.closest('[data-sprout-chip]'))) { timelapse(); return; }
     if ((el = t.closest('[data-remind-toggle]'))) {
       const row = q('[data-remind-row]'), open = row.hidden; row.hidden = !open; el.setAttribute('aria-expanded', String(open)); return;
     }

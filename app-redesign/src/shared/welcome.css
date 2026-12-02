@@ -246,6 +246,20 @@
   background:rgba(13,23,52,.7);box-shadow:inset 0 0 0 1px rgba(141,184,255,.3);transition:opacity .4s;animation:hintPulse 2.4s ease-in-out infinite;pointer-events:none}
 .sprout-hint.gone{opacity:0;animation:none}
 @keyframes hintPulse{50%{transform:translateX(-50%) translateY(-3px)}}
+.ladder{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 14px 12px;padding:0}
+.ladder::before{content:"";position:absolute;left:10%;right:10%;top:15px;height:3px;border-radius:3px;background:rgba(141,184,255,.16)}
+.ladder::after{content:"";position:absolute;left:10%;top:15px;height:3px;border-radius:3px;width:calc(80% * var(--fill,0));background:linear-gradient(90deg,#8DB8FF,#fff);box-shadow:0 0 10px rgba(141,184,255,.7);transition:width .9s var(--ease)}
+.rung{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:0 0 2px;border:0;background:none;color:var(--faint);font:inherit;cursor:pointer;text-align:center}
+.rung-dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#7F93C2;
+  background:radial-gradient(circle at 35% 28%,#2E406E,#18264B 60%,#101B38);box-shadow:0 3px 0 #0A1330,inset 0 0 0 1px rgba(141,184,255,.18);transition:transform .35s var(--spring),box-shadow .3s}
+.rung-dot svg{width:18px;height:18px}
+.rung b{font-size:11px;font-weight:800;color:#A9B8DA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rung small{font-size:10px;font-weight:700;line-height:1.2;color:var(--faint);overflow-wrap:anywhere}
+.rung.now .rung-dot{color:#2F6FED;background:radial-gradient(circle at 35% 25%,#fff,#DCE6FA 60%,#BFD0F2);box-shadow:0 3px 0 #6F86B8,0 0 16px rgba(191,213,255,.65);animation:bob 1.8s ease-in-out infinite}
+.rung.now b{color:#fff}
+.rung.peek .rung-dot{transform:translateY(-4px) scale(1.12);box-shadow:0 5px 0 #1B43A8,0 0 18px rgba(47,111,237,.85);color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6)}
+.rung:focus-visible{outline:2px solid #8DB8FF;outline-offset:2px;border-radius:12px}
+.lvl-badge .lvl-name{font-weight:700;opacity:.75}
 .steps-lbl{display:block;margin-top:6px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 .step{position:relative;display:flex;align-items:center;gap:12px;padding:8px 0}
