@@ -526,6 +526,76 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
 .letter .bd{margin:12px 4px 18px;font-size:14.5px;line-height:1.45;color:#64748B}
 .letter .btn{width:100%}
 
+/* ---------- Compartments (one screen per section) ---------- */
+[hidden]{display:none!important}
+.top{max-width:1120px}
+.keeps{margin-top:18px}
+.keeps-t{display:block;margin-bottom:8px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.keeps ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.keeps li{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:99px;font-size:12.5px;font-weight:600;color:#C9D6F5;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.keeps li::before{content:"";width:6px;height:6px;border-radius:50%;background:#5EE08C;box-shadow:0 0 6px #5EE08C}
+.jump{position:sticky;top:0;z-index:70;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:22px;padding:10px 16px;
+  background:rgba(6,12,30,.75);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-block:1px solid rgba(255,255,255,.06)}
+.jump a{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 6px;border-radius:99px;font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.06);transition:background .2s}
+.jump a:hover,.jump a.on{background:rgba(47,111,237,.38)}
+.jump a b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:12.5px;background:linear-gradient(180deg,var(--blue-hi),var(--blue))}
+.row{display:flex;flex-direction:column;align-items:stretch;gap:44px;max-width:1120px;margin:0 auto;padding:36px 24px 96px;overflow:visible;scroll-snap-type:none}
+.row::after{display:none}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:56px;padding:44px 52px;border-radius:40px;scroll-margin-top:84px;
+  background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 60%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 50px 90px -50px rgba(0,0,0,.8)}
+.item:nth-child(even){grid-template-columns:auto minmax(0,1fr)}
+.item:nth-child(even) .label{order:2}
+.item .label{width:auto;max-width:460px}
+.label .num{display:inline-grid;place-items:center;width:44px;height:44px;margin:0 0 16px;border-radius:14px;font-size:20px;font-weight:900;background:linear-gradient(180deg,var(--blue-hi),var(--blue));box-shadow:0 12px 24px -10px rgba(47,111,237,.8)}
+.item .label h2{display:block;font-size:40px;line-height:1.05;letter-spacing:-.03em}
+.item .label p{margin:12px 0 0;font-size:16.5px;line-height:1.55}
+.try{margin:20px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.try li{position:relative;padding-left:20px;font-size:14.5px;line-height:1.45;color:#C9D6F5}
+.try li::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:var(--blue-hi);box-shadow:0 0 8px var(--blue-hi)}
+.label .try b{display:inline;width:auto;height:auto;margin:0;border-radius:0;background:none;font-size:inherit;color:#fff;vertical-align:baseline}
+@media (max-width:900px){
+  .item,.item:nth-child(even){grid-template-columns:1fr;justify-items:center;gap:28px;padding:28px 18px}
+  .item:nth-child(even) .label{order:0}
+  .item .label{max-width:none;justify-self:stretch}
+  .item .label h2{font-size:32px}
+  .row{padding:24px 14px 80px}
+}
+
+/* ---------- Restored controls ---------- */
+.quick{display:flex;gap:10px;margin-top:4px}
+.quick .act.x{width:52px;height:52px}
+.quick .act.x .face{height:48px}
+.act.wide{flex:1;width:auto;height:52px}
+.act.wide .face{height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:800}
+.act.sm{width:40px;height:42px;border-radius:13px}
+.act.sm .face{height:38px;border-radius:13px}
+.jpair{display:flex;gap:6px}
+.nextup{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px}
+.nextup .rtext{border-radius:10px}
+.nextup.none .act,.quick.none .act{display:none}
+.quick.none::after{content:"All 3 check-ins resolved for this deadline";flex:1;display:grid;place-items:center;height:52px;border-radius:15px;font-size:14px;font-weight:700;color:#86EFAC;background:rgba(34,197,94,.12)}
+.nextup.shake,.quick.shake,.jpair.shake{animation:shake .45s ease-in-out}
+.streakrow{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px}
+.streak-ico{flex-shrink:0;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,rgba(249,115,22,.28),rgba(249,115,22,.12));box-shadow:inset 0 0 0 1px rgba(249,115,22,.35)}
+.streakrow .t{flex:1;min-width:0}
+.streakrow .t b{display:block;font-size:15px;font-weight:800}
+.streakrow .t span{font-size:13px;color:var(--muted)}
+.v1-stat{position:relative}
+.tile-chev{position:absolute;top:12px;right:12px;color:var(--faint)}
+.chev{vertical-align:-3px;color:var(--faint);transition:transform .3s var(--spring)}
+button:hover .chev{transform:translateX(3px)}
+.ocard .chev,.commit .r .chev{color:currentColor;opacity:.7}
+.mini-sprout{flex-shrink:0}
+.v2-st{position:relative}
+.big-flame-btn{position:absolute;top:8px;right:8px;width:60px;height:60px;display:grid;place-items:center;border-radius:16px}
+.v2-st .big-flame-btn .big-flame{position:static;width:50px;height:50px}
+.v3-foot{display:flex;flex-direction:column;gap:10px;padding:14px 16px}
+.v3-foot .rowx{display:flex;align-items:center;justify-content:space-between;width:100%}
+.v3-streak{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.v5-sub{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
+.flame.boost{animation:boost .8s var(--spring),flicker 1.4s .8s ease-in-out infinite}
+@keyframes boost{40%{transform:scale(1.9)}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -543,16 +613,23 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
 <header class="top">
   <div>
     <h1>Home screen: 5 directions</h1>
-    <p>You pledge money on your word, and keep it by keeping your word. All five screens show the same information (Level 1, $15 kept, 3 of 5 deadlines met, next deadline in 13 days, 1-day streak, and "Hit the gym" with $5 on the line), each arranged around a different idea. Every screen is fully interactive: tap anything.</p>
+    <p>You pledge money on your word, and keep it by keeping your word. Each direction below is a complete, interactive home screen. Tap anything.</p>
+    <div class="keeps"><span class="keeps-t">Every screen keeps all the original features</span><ul><li>Level 1 &amp; sprout</li><li>$15 lifetime leverage won</li><li>3 of 5 deadlines met</li><li>Next deadline in 13 days</li><li>Check in</li><li>Keep your 1-day streak going</li><li>Hit the gym &middot; to feel good</li><li>$5 &middot; 3x streaks</li><li>Update badge</li><li>Check-ins: By Tue Dec 15, ✓ and ✕</li><li>Ongoing / Resolved</li><li>3 times per week</li><li>Deadline met envelope</li><li>Home &middot; Co-op &middot; + &middot; Progress &middot; Settings</li></ul></div>
   </div>
   <a class="back" href="index.html">&larr; Interactive prototype</a>
 </header>
-
+<nav class="jump" aria-label="Jump to a screen">
+  <a href="#d1"><b>1</b>Focus</a><a href="#d2"><b>2</b>Bento</a><a href="#d3"><b>3</b>Journey</a><a href="#d4"><b>4</b>Wallet</a><a href="#d5"><b>5</b>Countdown</a>
+</nav>
 <main class="row" id="row">
 
 <!-- ===================== 1 · FOCUS ===================== -->
-<section class="item">
-  <div class="label"><b>1</b><h2>Focus</h2><p>One hero: your next action. The sprout is the star, the check-in is the only big button, and your totals drop into a quiet row.</p></div>
+<section class="item" id="d1">
+  <div class="label">
+    <span class="num">1</span><h2>Focus</h2>
+    <p>One hero: your next check-in, with its ✓ and ✕ right there. The daily Check in and streak get their own row, and your totals sit quietly underneath.</p>
+    <ul class="try"><li>Tap <b>Mark done</b> or <b>✕</b> on the next check-in</li><li>Tap <b>Check in</b> to keep your streak</li><li>Tap the commitment for every check-in, Ongoing and Resolved</li></ul>
+  </div>
   <div class="ph-wrap"><div class="ph"><div class="scr">
     <div class="island" aria-hidden="true"></div>
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -561,7 +638,7 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
         <div><h2 class="h-xl">Today</h2><div class="h-date">Wednesday, Dec 2</div></div>
         <div class="v1-chips">
           <button class="chip" type="button" data-info="streak" aria-label="1-day streak"><span class="flame"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span>1</button>
-          <button class="chip green" type="button" data-info="level">Level 1</button>
+          <button class="chip green" type="button" data-info="level"><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Level 1</button>
         </div>
       </div>
       <section class="glass v1-focus enter tilt" style="--i:1" data-tilt aria-label="Next up">
@@ -570,22 +647,29 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
         <div class="v1-body">
           <span><span class="tag">Next up</span></span>
           <h3 class="v1-title" data-next>Check-in 1 of 3</h3>
-          <button class="v1-meta linkish" type="button" data-info="deadline"><b>Hit the gym</b> &middot; deadline in <b>13 days</b> (Tue, Dec 15)</button>
+          <button class="v1-meta linkish" type="button" data-info="deadline"><b>Hit the gym</b> &middot; next deadline <b>in 13 days</b> (Tue, Dec 15)</button>
           <button class="v1-prog" type="button" data-open aria-label="See all check-ins"><span class="segbar" data-ci-bar><i></i><i></i><i></i></span><span data-done-text="slash">0 / 3 done</span></button>
-          <button class="btn" type="button" data-checkin><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="tick" d="M8.2 12.4l2.6 2.6 5-5.2"/></svg><span data-label>Check in</span></span></button>
-          <div class="v1-streak"><span class="flame"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span>Keep your 1&#8209;day streak going</div>
+          <div class="quick" data-next-strip>
+            <button class="act x" type="button" data-quick="missed" aria-label="Mark the next check-in as missed"><span class="face"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
+            <button class="act wide" type="button" data-quick="met" aria-label="Mark the next check-in as done"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Mark done</span></button>
+          </div>
         </div>
       </section>
-      <div class="v1-stats enter" style="--i:2">
-        <button class="glass v1-stat hov" type="button" data-info="leverage"><span class="num chrome" data-count="15" data-prefix="$">$15</span><span class="lbl">Lifetime leverage won</span></button>
-        <button class="glass v1-stat hov" type="button" data-info="met"><span class="num"><span data-met-n>3</span><span class="muted" style="font-size:18px"> / 5</span></span><span class="segbar" data-met-bar style="--n:5;margin:2px 0 8px"><i></i><i></i><i></i><i></i><i></i></span><span class="lbl">Deadlines met</span></button>
+      <section class="glass streakrow enter" style="--i:2" aria-label="Daily check-in">
+        <button class="streak-ico" type="button" data-info="streak" aria-label="1-day streak"><span class="flame"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span></button>
+        <span class="t"><b>1-day streak</b><span>Keep your 1&#8209;day streak going</span></span>
+        <button class="btn sm" type="button" data-checkin aria-pressed="false"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="tick" d="M8.2 12.4l2.6 2.6 5-5.2"/></svg><span data-label>Check in</span></span></button>
+      </section>
+      <div class="v1-stats enter" style="--i:3">
+        <button class="glass v1-stat hov" type="button" data-info="leverage"><span class="num chrome" data-count="15" data-prefix="$">$15</span><span class="lbl">Lifetime leverage won</span><span class="tile-chev"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button class="glass v1-stat hov" type="button" data-info="met"><span class="num"><span data-met-n>3</span><span class="muted" style="font-size:18px"> / 5</span></span><span class="segbar" data-met-bar style="--n:5;margin:2px 0 8px"><i></i><i></i><i></i><i></i><i></i></span><span class="lbl"><span data-met-n>3</span> of 5 deadlines met</span></button>
       </div>
-      <div class="sec enter" style="--i:3"><h3>Commitments</h3><span data-active>1 active</span></div>
-      <div class="commit-list enter" style="--i:4" data-commit-list>
+      <div class="sec enter" style="--i:4"><h3>Commitments</h3><span data-active>1 active</span></div>
+      <div class="commit-list enter" style="--i:5" data-commit-list>
         <button class="glass commit hov" type="button" data-open><span class="badge" aria-label="1 update">1</span>
           <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-ci-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-done>0/3</b></span>
           <span class="t"><b>Hit the gym</b><span>to feel good</span></span>
-          <span class="r"><b>$5</b><span>3x streaks</span></span></button>
+          <span class="r"><b>$5 <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></b><span>3x streaks</span></span></button>
       </div>
     </div>
     <nav class="tabbar" aria-label="Main"></nav>
@@ -593,8 +677,12 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
 </section>
 
 <!-- ===================== 2 · BENTO ===================== -->
-<section class="item">
-  <div class="label"><b>2</b><h2>Bento</h2><p>A tidy dashboard of tiles. Every fact gets its own sized tile, so the screen reads at a glance, like Apple's widgets.</p></div>
+<section class="item" id="d2">
+  <div class="label">
+    <span class="num">2</span><h2>Bento</h2>
+    <p>A tidy dashboard of tiles, like Apple's widgets. Every fact gets its own sized tile, so the whole screen reads at a glance.</p>
+    <ul class="try"><li>Use <b>✓</b> / <b>✕</b> on the Next up tile</li><li><b>Check in</b> lives on the streak tile</li><li>Every tile opens a short explainer</li></ul>
+  </div>
   <div class="ph-wrap"><div class="ph"><div class="scr">
     <div class="island" aria-hidden="true"></div>
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -604,7 +692,7 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
         <button class="glass v2-tile v2-wide v2-lev enter tilt" style="--i:1" type="button" data-tilt data-info="leverage">
           <span class="sheen" aria-hidden="true"></span>
           <span class="txt">
-            <span class="eyebrow">Lifetime leverage won</span>
+            <span class="eyebrow">Lifetime leverage won <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
             <span class="money chrome"><small>$</small><span data-count="15">15</span></span>
             <span class="segbar" data-met-bar style="--n:5"><i></i><i></i><i></i><i></i><i></i></span>
             <span class="muted" style="font-size:13px;font-weight:600"><span data-met-n>3</span> of 5 deadlines met</span>
@@ -614,26 +702,29 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
         <button class="glass v2-tile v2-dl hov enter" style="--i:2" type="button" data-info="deadline">
           <span class="eyebrow">Next deadline</span>
           <span class="v2-numrow"><span class="v2-big chrome">13</span><span class="cal3d" aria-hidden="true"><span class="m">Dec</span><span class="d">15</span></span></span>
-          <span class="v2-unit">days &middot; Tue, Dec 15</span>
+          <span class="v2-unit">In 13 days &middot; Tue, Dec 15</span>
         </button>
-        <button class="glass v2-tile v2-st hov enter" style="--i:3" type="button" data-info="streak">
-          <svg class="big-flame flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg>
+        <section class="glass v2-tile v2-st enter" style="--i:3" aria-label="Streak">
+          <button class="big-flame-btn" type="button" data-info="streak" aria-label="1-day streak"><svg class="big-flame flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></button>
           <span class="eyebrow">Streak</span>
           <span class="v2-big">1</span>
           <span class="v2-unit">day</span>
           <span class="cap">Keep your 1&#8209;day streak going</span>
-        </button>
-        <section class="glass v2-tile v2-wide v2-action enter" style="--i:4" aria-label="Next up">
-          <button class="btn" type="button" data-checkin><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="tick" d="M8.2 12.4l2.6 2.6 5-5.2"/></svg><span data-label>Check in</span></span></button>
-          <button class="txt linkish" type="button" data-open><b>Next up: <span data-next-lc>check-in 1 of 3</span></b><span>Hit the gym &middot; <span data-done-text="of">0 of 3 done</span></span></button>
+          <button class="btn sm" type="button" data-checkin aria-pressed="false" style="margin-top:10px"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="tick" d="M8.2 12.4l2.6 2.6 5-5.2"/></svg><span data-label>Check in</span></span></button>
         </section>
+        <div class="v2-wide enter" style="--i:4"><div class="glass nextup" data-next-strip>
+          <span class="mini-date" aria-hidden="true"><span class="b">By Tue</span><span class="m">Dec</span><span class="d">15</span></span>
+          <button class="rtext linkish" type="button" data-open><span class="tag">Next up</span><b data-next>Check-in 1 of 3</b><span class="s">Due by Tue, Dec 15</span></button>
+          <button class="act x" type="button" data-quick="missed" aria-label="Mark the next check-in as missed"><span class="face"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
+          <button class="act" type="button" data-quick="met" aria-label="Mark the next check-in as done"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+        </div></div>
       </div>
       <div class="sec enter" style="--i:5"><h3>Commitments</h3><span data-active>1 active</span></div>
       <div class="commit-list enter" style="--i:6" data-commit-list>
         <button class="glass commit hov" type="button" data-open><span class="badge" aria-label="1 update">1</span>
           <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-ci-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-done>0/3</b></span>
           <span class="t"><b>Hit the gym</b><span>to feel good</span></span>
-          <span class="r"><b>$5</b><span>3x streaks</span></span></button>
+          <span class="r"><b>$5 <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></b><span>3x streaks</span></span></button>
       </div>
     </div>
     <nav class="tabbar" aria-label="Main"></nav>
@@ -641,19 +732,23 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
 </section>
 
 <!-- ===================== 3 · JOURNEY ===================== -->
-<section class="item">
-  <div class="label"><b>3</b><h2>Journey</h2><p>The commitment is a quest. A glowing trail climbs from today to the trophy on Dec 15, and the check-in button rides along to whichever stop is next.</p></div>
+<section class="item" id="d3">
+  <div class="label">
+    <span class="num">3</span><h2>Journey</h2>
+    <p>The commitment is a quest. A glowing trail climbs from today to the trophy on Dec 15. The ✓ / ✕ pair rides along to whichever stop is next, and each coin flips green or red.</p>
+    <ul class="try"><li>Use <b>✓</b> / <b>✕</b> under the glowing coin</li><li>Tap any coin for the full check-in list</li><li><b>Check in</b> sits with your streak at the bottom</li></ul>
+  </div>
   <div class="ph-wrap"><div class="ph"><div class="scr">
     <div class="island" aria-hidden="true"></div>
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="content">
       <div class="glass v3-strip enter" style="--i:0">
-        <button type="button" data-info="level"><b>Level 1</b><span>Your sprout</span></button>
+        <button type="button" data-info="level"><b><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Level 1</b><span>Your sprout</span></button>
         <button type="button" data-info="leverage"><b class="chrome" data-count="15" data-prefix="$">$15</b><span>Leverage won</span></button>
         <button type="button" data-info="streak"><b><span class="flame"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span>1-day</b><span>Streak</span></button>
       </div>
       <div class="v3-goal enter" style="--i:1">
-        <button class="v3-goalbtn" type="button" data-open><h2 class="h-xl">Hit the gym<span class="badge" aria-label="1 update">1</span></h2><span class="sub" style="display:block">to feel good &middot; 3x streaks</span></button>
+        <button class="v3-goalbtn" type="button" data-open><h2 class="h-xl">Hit the gym<span class="badge" aria-label="1 update">1</span></h2><span class="sub" style="display:block;white-space:nowrap">to feel good &middot; 3x streaks <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <div class="right"><button class="chip gold" type="button" data-info="deadline"><span class="coin">$</span>$5 on the line</button><span>3 times per week</span></div>
       </div>
       <div class="v3-map enter" style="--i:2">
@@ -665,24 +760,32 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
           <path class="lit" data-lit="4" d="M120 80 C 190 40, 250 40, 270 30"/>
         </svg>
         <div class="node start" style="left:50%;top:368px"><span class="gl" data-gl="sprout-sm" style="display:block"></span><div class="lbl"><b>Today</b><span>Wed, Dec 2</span></div></div>
-        <div class="node" data-node="1" style="left:41%;top:256px"><button class="coin3d" type="button" data-open aria-label="Check-in 1 of 3">1</button><div class="lbl"><b>Check-in 1 of 3</b><span>Next up</span>
-          <button class="btn sm" type="button" data-checkin data-journey-btn><span class="face"><span data-label>Check in</span></span></button></div></div>
+        <div class="node" data-node="1" style="left:41%;top:256px"><button class="coin3d" type="button" data-open aria-label="Check-in 1 of 3">1</button><div class="lbl"><b>Check-in 1 of 3</b><span>Next up</span></div>
+          <div class="jpair" data-journey-btn>
+            <button class="act x sm" type="button" data-quick="missed" aria-label="Mark the next check-in as missed"><span class="face"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
+            <button class="act sm" type="button" data-quick="met" aria-label="Mark the next check-in as done"><span class="face"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+          </div></div>
         <div class="node left" data-node="2" style="left:62.8%;top:166px"><button class="coin3d" type="button" data-open aria-label="Check-in 2 of 3">2</button><div class="lbl"><b>Check-in 2 of 3</b><span>Upcoming</span></div></div>
         <div class="node" data-node="3" style="left:32.8%;top:80px"><button class="coin3d" type="button" data-open aria-label="Check-in 3 of 3">3</button><div class="lbl"><b>Check-in 3 of 3</b><span>Upcoming</span></div></div>
-        <div class="node goal left" style="left:73.8%;top:30px"><button class="coin3d" type="button" data-info="deadline" aria-label="Deadline, Tuesday December 15"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3.2 4M16.5 6h3a3 3 0 0 1-3.2 4M12 14v4M8 21h8M9.5 18h5"/></svg></button><div class="lbl"><b>Tue, Dec 15</b><span>Deadline in 13 days</span></div></div>
+        <div class="node goal left" style="left:73.8%;top:30px"><button class="coin3d" type="button" data-info="deadline" aria-label="Next deadline in 13 days, Tuesday December 15"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3.2 4M16.5 6h3a3 3 0 0 1-3.2 4M12 14v4M8 21h8M9.5 18h5"/></svg></button><div class="lbl"><b>Tue, Dec 15</b><span>Next deadline in 13 days</span></div></div>
       </div>
-      <button class="glass v3-foot hov enter" style="--i:3" type="button" data-info="met">
-        <span class="rowx"><span><b><span data-met-n>3</span> of 5</b> deadlines met</span><span><span class="flame"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span> Keep your 1&#8209;day streak going</span></span>
+      <div class="glass v3-foot enter" style="--i:3">
+        <button class="rowx linkish" type="button" data-info="met"><span><b><span data-met-n>3</span> of 5</b> deadlines met</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <span class="segbar" data-met-bar style="--n:5"><i></i><i></i><i></i><i></i><i></i></span>
-      </button>
+        <div class="v3-streak"><span><span class="flame"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span> Keep your 1&#8209;day streak going</span><button class="btn sm" type="button" data-checkin aria-pressed="false"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="tick" d="M8.2 12.4l2.6 2.6 5-5.2"/></svg><span data-label>Check in</span></span></button></div>
+      </div>
     </div>
     <nav class="tabbar" aria-label="Main"></nav>
   </div></div></div>
 </section>
 
 <!-- ===================== 4 · WALLET ===================== -->
-<section class="item">
-  <div class="label"><b>4</b><h2>Wallet</h2><p>A premium money app. The balance is money you've kept by keeping your word, and each commitment is a 3D card showing what's on the line.</p></div>
+<section class="item" id="d4">
+  <div class="label">
+    <span class="num">4</span><h2>Wallet</h2>
+    <p>A premium money app. The balance is money you've kept by keeping your word, and each commitment is a 3D card showing what's on the line.</p>
+    <ul class="try"><li>Tap the card for every check-in</li><li>Use <b>✓</b> / <b>✕</b> on the Next up row</li><li>Tap <b>+</b> to pledge a new commitment</li></ul>
+  </div>
   <div class="ph-wrap"><div class="ph"><div class="scr">
     <div class="island" aria-hidden="true"></div>
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -690,11 +793,11 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
       <div class="v4-top enter" style="--i:0">
         <button class="v4-hero" type="button" data-info="leverage">
           <span class="gl" data-gl="coin" style="display:block"></span>
-          <span class="eyebrow">Lifetime leverage won</span>
+          <span class="eyebrow">Lifetime leverage won <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
           <span class="money chrome gold"><small>$</small><span data-count="15">15</span></span>
         </button>
         <div class="v4-chips">
-          <button class="chip green" type="button" data-info="level">Level 1</button>
+          <button class="chip green" type="button" data-info="level"><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Level 1</button>
           <button class="chip" type="button" data-info="met"><span><span data-met-n>3</span> of 5 deadlines met</span></button>
           <button class="chip" type="button" data-info="streak"><span class="flame"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span>1-day streak</button>
         </div>
@@ -705,38 +808,48 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
           <span class="sheen" aria-hidden="true"></span>
           <span class="badge" aria-label="1 update">1</span>
           <span class="chipset" aria-hidden="true"></span>
-          <span class="ttl">Hit the gym</span>
+          <span class="ttl">Hit the gym <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
           <span class="sub">to feel good</span>
           <span class="amt"><b>$5</b><span>3x streaks<br>3 times per week</span></span>
           <span class="segbar" data-ci-bar role="img" aria-label="Check-ins"><i></i><i></i><i></i></span>
         </button>
       </div>
-      <section class="glass v4-dl enter" style="--i:3" aria-label="Next deadline">
+      <div class="enter" style="--i:3"><div class="glass nextup" data-next-strip>
+          <span class="mini-date" aria-hidden="true"><span class="b">By Tue</span><span class="m">Dec</span><span class="d">15</span></span>
+          <button class="rtext linkish" type="button" data-open><span class="tag">Next up</span><b data-next>Check-in 1 of 3</b><span class="s">Due by Tue, Dec 15</span></button>
+          <button class="act x" type="button" data-quick="missed" aria-label="Mark the next check-in as missed"><span class="face"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
+          <button class="act" type="button" data-quick="met" aria-label="Mark the next check-in as done"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+        </div></div>
+      <section class="glass v4-dl enter" style="--i:4" aria-label="Next deadline">
         <button class="v4-dl-info" type="button" data-info="deadline">
           <span class="cal3d" aria-hidden="true"><span class="m">Dec</span><span class="d">15</span><span class="w">Tue</span></span>
-          <span class="t"><span class="eyebrow">Next deadline</span><b>In 13 days</b><span data-next>Check-in 1 of 3</span></span>
+          <span class="t"><span class="eyebrow">Next deadline</span><b>In 13 days</b><span>Tue, Dec 15</span></span>
         </button>
-        <button class="btn sm" type="button" data-checkin><span class="face"><span data-label>Check in</span></span></button>
+        <button class="btn sm" type="button" data-checkin aria-pressed="false"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="tick" d="M8.2 12.4l2.6 2.6 5-5.2"/></svg><span data-label>Check in</span></span></button>
       </section>
-      <div class="v4-streak enter" style="--i:4"><span class="flame"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span>Keep your 1&#8209;day streak going</div>
+      <div class="v4-streak enter" style="--i:5"><span class="flame"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span>Keep your 1&#8209;day streak going</div>
     </div>
     <nav class="tabbar" aria-label="Main"></nav>
   </div></div></div>
 </section>
 
 <!-- ===================== 5 · COUNTDOWN ===================== -->
-<section class="item">
-  <div class="label"><b>5</b><h2>Countdown</h2><p>Time-first. A 3D dial counts down to the deadline, its three arcs are your check-ins, and a day strip shows the runway.</p></div>
+<section class="item" id="d5">
+  <div class="label">
+    <span class="num">5</span><h2>Countdown</h2>
+    <p>Time-first. A 3D dial counts down to the deadline, its three arcs are your check-ins, and a strip of days shows the runway.</p>
+    <ul class="try"><li>Tap the dial for every check-in</li><li>Use <b>✓</b> / <b>✕</b> on Next up; the arcs light up</li><li>Tap any day to see how far it is from the deadline</li></ul>
+  </div>
   <div class="ph-wrap"><div class="ph"><div class="scr">
     <div class="island" aria-hidden="true"></div>
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="content">
       <div class="v5-head enter" style="--i:0">
-        <button class="chip green" type="button" data-info="level">Level 1</button>
+        <button class="chip green" type="button" data-info="level"><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Level 1</button>
         <span class="eyebrow">Next deadline</span>
         <button class="chip" type="button" data-info="streak"><span class="flame"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span>1-day</button>
       </div>
-      <button class="v5-orb enter" style="--i:1" type="button" data-open aria-label="13 days until Tuesday, December 15. See check-ins.">
+      <button class="v5-orb enter" style="--i:1" type="button" data-open aria-label="Next deadline in 13 days, Tuesday December 15. See check-ins.">
         <span class="disc">
           <svg viewBox="0 0 268 268" aria-hidden="true">
             <circle class="track" cx="134" cy="134" r="118"/>
@@ -749,15 +862,21 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
         </span>
       </button>
       <div class="v5-what enter" style="--i:2">
-        <button class="v5-whatbtn" type="button" data-open><h3>Hit the gym<span class="badge" aria-label="1 update">1</span></h3></button>
+        <button class="v5-whatbtn" type="button" data-open><h3>Hit the gym<span class="badge" aria-label="1 update">1</span></h3><span class="v5-sub">to feel good <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
         <div class="meta"><button class="chip gold" type="button" data-info="deadline"><span class="coin">$</span>$5 on the line</button><span class="chip" data-done-text="chk">0 of 3 check-ins</span><span class="chip">3x streaks</span></div>
       </div>
-      <div class="enter" style="--i:3"><button class="btn" type="button" data-checkin style="width:100%"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="tick" d="M8.2 12.4l2.6 2.6 5-5.2"/></svg><span data-label>Check in</span></span></button></div>
-      <div class="v4-streak enter" style="--i:3"><span class="flame"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span>Keep your 1&#8209;day streak going</div>
-      <div class="v5-days enter" style="--i:4" data-days role="group" aria-label="Days until the deadline"></div>
-      <div class="v5-stats enter" style="--i:5">
+      <div class="enter" style="--i:3"><div class="glass nextup" data-next-strip>
+          <span class="mini-date" aria-hidden="true"><span class="b">By Tue</span><span class="m">Dec</span><span class="d">15</span></span>
+          <button class="rtext linkish" type="button" data-open><span class="tag">Next up</span><b data-next>Check-in 1 of 3</b><span class="s">Due by Tue, Dec 15</span></button>
+          <button class="act x" type="button" data-quick="missed" aria-label="Mark the next check-in as missed"><span class="face"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
+          <button class="act" type="button" data-quick="met" aria-label="Mark the next check-in as done"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+        </div></div>
+      <div class="enter" style="--i:4"><button class="btn" type="button" data-checkin aria-pressed="false" style="width:100%"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="tick" d="M8.2 12.4l2.6 2.6 5-5.2"/></svg><span data-label>Check in</span></span></button></div>
+      <div class="v4-streak enter" style="--i:4"><span class="flame"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span>Keep your 1&#8209;day streak going</div>
+      <div class="v5-days enter" style="--i:5" data-days role="group" aria-label="Days until the deadline"></div>
+      <div class="v5-stats enter" style="--i:6">
         <button class="glass hov" type="button" data-info="leverage"><span class="gl" data-gl="sprout-sm" style="display:block"></span><span><span class="num chrome" data-count="15" data-prefix="$" style="display:block">$15</span><span class="lbl">Lifetime leverage won</span></span></button>
-        <button class="glass hov" type="button" data-info="met"><span class="ring" role="img" aria-label="Deadlines met"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-met-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="60 100"/></svg><b><span data-met-n>3</span>/5</b></span><span class="lbl">Deadlines met</span></button>
+        <button class="glass hov" type="button" data-info="met"><span class="ring" role="img" aria-label="Deadlines met"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-met-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="60 100"/></svg><b><span data-met-n>3</span>/5</b></span><span class="lbl"><span data-met-n>3</span> of 5 deadlines met</span></button>
       </div>
     </div>
     <nav class="tabbar" aria-label="Main"></nav>
@@ -765,6 +884,7 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
 </section>
 
 </main>
+
 
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60" aria-hidden="true"></canvas>
 
@@ -782,8 +902,8 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
 
   /* ---------- Size the phones to the window; the page scrolls if needed ---------- */
   function fit() {
-    const narrow = innerWidth <= 760;
-    const s = narrow ? Math.min(1, (innerWidth - 32) / 390) : Math.max(.55, Math.min(1, (innerHeight - 200) / 844));
+    const narrow = innerWidth <= 900;
+    const s = narrow ? Math.min(1, (innerWidth - 64) / 390) : Math.max(.6, Math.min(1, (innerHeight - 120) / 844));
     document.documentElement.style.setProperty('--s', s.toFixed(3));
     sizeFx();
   }
@@ -898,7 +1018,7 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
     const q = s => scr.querySelector(s), qa = s => [...scr.querySelectorAll(s)];
     scr.insertAdjacentHTML('beforeend', OVERLAYS);
     const items = [1, 2, 3].map(id => ({ id, status: 'ongoing' }));
-    let tab = 'ongoing', sheetKind = null, active = 1, busy = false, toastTimer = 0;
+    let tab = 'ongoing', sheetKind = null, active = 1, busy = false, toastTimer = 0, checked = false;
     const sheet = q('.sheet'), panel = q('.sheet-panel'), body = q('.sheet-body'), toastEl = q('.toast');
     const cel = q('.cel'), env = q('.env'), flap = q('.env-flap'), letter = q('.letter'), seal = q('.env-seal'), dim = q('.cel-dim');
     const k = () => scr.getBoundingClientRect().width / scr.clientWidth;   // phone scale
@@ -945,11 +1065,7 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
         a.classList.remove('next', 'todo', 'met', 'missed');
         a.classList.add(it.status === 'ongoing' ? (it === nx ? 'next' : 'todo') : it.status);
       });
-      qa('[data-checkin]').forEach(b => {
-        const lbl = b.querySelector('[data-label]');
-        b.classList.toggle('done', !nx); b.classList.toggle('alldone', !nx);
-        if (lbl) lbl.textContent = nx ? 'Check in' : 'All done';
-      });
+      qa('[data-next-strip]').forEach(sx => sx.classList.toggle('none', !nx));
       if (sheetKind === 'checkins') renderCheckins();
     }
 
@@ -1207,12 +1323,32 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
       if ((el = t.closest('[data-w]'))) { pl.weeks = +el.dataset.w; drawPledge(); return; }
       if ((el = t.closest('[data-ci-tab]'))) { tab = el.dataset.ciTab; renderCheckins(); return; }
       if ((el = t.closest('[data-act]'))) { act(el.closest('[data-id]'), el.dataset.act, el); return; }
-      if ((el = t.closest('[data-checkin]'))) {
-        const nx = next();
-        if (!nx) { toast('All 3 check-ins are done for this deadline. Nice work.'); return; }
-        if (busy) return;
-        nx.status = 'met'; update(); el.classList.add('done');
-        celebrate(el);
+      if ((el = t.closest('[data-quick]'))) {      // ✓ / ✕ on the next check-in
+        const nx = next(); if (!nx || busy) return;
+        const r = el.getBoundingClientRect(), origin = { getBoundingClientRect: () => r };
+        const box = el.closest('[data-next-strip], .jpair') || el;
+        busy = true;
+        if (el.dataset.quick === 'met') {
+          el.classList.add('pop');
+          setTimeout(() => { el.classList.remove('pop'); nx.status = 'met'; update(); busy = false; celebrate(origin); }, T(220));
+        } else {
+          box.classList.add('shake');
+          setTimeout(() => { box.classList.remove('shake'); nx.status = 'missed'; update(); busy = false;
+            toast(`${XX(16)}Check-in ${nx.id} marked as missed. Being honest is what makes the pledge work.`); }, T(450));
+        }
+        return;
+      }
+      if ((el = t.closest('[data-checkin]'))) {    // daily Check in keeps the streak (separate from ✓ / ✕)
+        checked = !checked;
+        qa('[data-checkin]').forEach(b => {
+          b.classList.toggle('done', checked); b.setAttribute('aria-pressed', String(checked));
+          const l = b.querySelector('[data-label]'); if (l) l.textContent = checked ? 'Checked in' : 'Check in';
+        });
+        if (checked) {
+          burst(el, 80, 10);
+          qa('.flame').forEach(f => { f.classList.remove('boost'); void f.offsetWidth; f.classList.add('boost'); });
+          toast(`${FLAME(16)} Checked in for today. Keep your 1-day streak going.`);
+        } else toast("Today's check-in undone.");
         return;
       }
       if ((el = t.closest('[data-open]'))) { openSheet('checkins'); return; }
@@ -1234,6 +1370,11 @@ input[type="range"]{width:100%;accent-color:#FBBF24;height:28px;cursor:pointer}
     update();
   }
   $$('.scr').forEach(App);
+  const links = $$('.jump a');
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  $$('.item').forEach(it => io.observe(it));
 
   /* ---------- Live 3D (three.js): sprout with orbiting coins, and a chrome gold coin ---------- */
   const SPROUT_SVG = '<svg class="fallback" viewBox="0 0 80 72" aria-hidden="true"><ellipse cx="40" cy="66" rx="30" ry="4" fill="rgba(0,0,0,.35)"/><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#5cc94a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#7bd66f"/></svg>';
