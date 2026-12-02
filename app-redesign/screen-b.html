@@ -681,6 +681,40 @@ button:hover .chev{transform:translateX(3px)}
 .node.goal{transform:translate(calc(-100% + 32px),-32px)}
 .node.goal .lbl{padding-top:16px}
 
+
+/* ---------- Screen B: balanced tiles ---------- */
+.v2-lev{min-height:140px}
+.v2-tile{min-height:0}
+.v2-tophead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:36px}
+.v2-dl .cal3d.sm{width:40px;height:44px;margin:-4px -2px 0 0}
+.cal3d.sm .m{font-size:8.5px;padding:3px 0 2px}
+.cal3d.sm .d{font-size:17px}
+.v2-tile .v2-numrow{display:flex;align-items:baseline;justify-content:flex-start;gap:6px;margin-top:4px}
+.v2-tile .v2-big{margin:0;font-size:50px;line-height:1}
+.v2-tile .v2-unit{margin:0;font-size:16px}
+.v2-sub{margin-top:4px;font-size:13px;font-weight:600;line-height:1.35;color:var(--muted)}
+.v2-mini{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.v2-mini .segbar{flex:1}
+.v2-st .cap{margin-top:4px}
+.v2-st .btn{margin-top:auto;padding-top:0}
+.v2-st .cap + .btn{margin-top:12px}
+.v2-st .big-flame-btn{position:relative;top:auto;right:auto;width:36px;height:36px;margin:-4px -2px 0 0;border-radius:12px;flex-shrink:0}
+.v2-st .big-flame-btn .big-flame{width:30px;height:30px}
+
+/* ---------- Screen D: tighter top, deadline row, streak row ---------- */
+.v4-top{padding-top:0}
+.v4-top .gl{width:72px;height:62px}
+.v4-top .money{font-size:48px;margin:0 0 8px}
+.v4-chips{flex-wrap:nowrap}
+.ocard{height:142px;padding:15px 18px}
+.ocard .segbar{margin-top:12px}
+.ocard .amt b{font-size:36px}
+button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px 12px 14px;text-align:left}
+.v4-dl .cal3d{width:48px;height:54px}
+.v4-dl .cal3d .m{font-size:9.5px;padding:4px 0 2px}
+.v4-dl .cal3d .d{font-size:20px}
+.v4-dl .t{flex:1;min-width:0}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -713,17 +747,16 @@ button:hover .chev{transform:translateX(3px)}
           <span class="side"><span class="gl" data-gl="sprout" style="display:block"></span><span class="chip green" style="height:26px;font-size:12px">Level 1</span></span>
         </button>
         <button class="glass v2-tile v2-dl hov enter" style="--i:2" type="button" data-info="deadline">
-          <span class="eyebrow">Next deadline</span>
-          <span class="v2-numrow"><span class="v2-big chrome">13</span><span class="cal3d" aria-hidden="true"><span class="m">Dec</span><span class="d">15</span></span></span>
-          <span class="v2-unit">In 13 days &middot; Tue, Dec 15</span>
+          <span class="v2-tophead"><span class="eyebrow">Next deadline</span></span>
+          <span class="v2-numrow"><span class="v2-big chrome">13</span> <span class="v2-unit">days</span></span>
+          <span class="v2-sub">Tue, Dec 15</span>
+          <span class="v2-mini"><span class="segbar" data-ci-bar><i></i><i></i><i></i></span><span data-done-text="of">0 of 3 done</span></span>
         </button>
         <section class="glass v2-tile v2-st enter" style="--i:3" aria-label="Streak">
-          <button class="big-flame-btn" type="button" data-fire data-fire-tall="1.5" data-info="streak" aria-label="1-day streak"><svg class="big-flame flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></button>
-          <span class="eyebrow">Streak</span>
-          <span class="v2-big" data-streak-n>1</span>
-          <span class="v2-unit">day</span>
+          <span class="v2-tophead"><span class="eyebrow">Streak</span><button class="big-flame-btn" type="button" data-fire data-fire-tall="1.7" data-info="streak" aria-label="1-day streak"><svg class="big-flame flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></button></span>
+          <span class="v2-numrow"><span class="v2-big" data-streak-n>1</span> <span class="v2-unit">day</span></span>
           <span class="cap"><span data-streak-copy>Keep your 1&#8209;day streak going</span></span>
-          <button class="btn sm" type="button" data-checkin aria-pressed="false" style="margin-top:10px"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="tick" d="M8.2 12.4l2.6 2.6 5-5.2"/></svg><span data-label>Check in</span></span></button>
+          <button class="btn sm" type="button" data-checkin aria-pressed="false"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="tick" d="M8.2 12.4l2.6 2.6 5-5.2"/></svg><span data-label>Check in</span></span></button>
         </section>
         <div class="v2-wide enter" style="--i:4"><div class="glass nextup" data-next-strip>
           <span class="mini-date" aria-hidden="true"><span class="b">By Tue</span><span class="m">Dec</span><span class="d">15</span></span>
