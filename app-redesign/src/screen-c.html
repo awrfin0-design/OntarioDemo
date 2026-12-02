@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Screen C</title>
+<meta name="theme-color" content="#060D22">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308132D'/%3E%3Cpath d='M12 52c1-10 39-10 40 0q-20 6-40 0z' fill='%238a4f2c'/%3E%3Cpath d='M32 47V30' stroke='%2366C25C' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M32 32C25 20 13 20 9 27c7 10 18 10 23 5z' fill='%235cc94a'/%3E%3Cpath d='M32 30c6-12 18-14 23-7-6 11-17 12-23 7z' fill='%237bd66f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/screens.css">
+</head>
+<body>
+<!-- Shared gradients -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gFlame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#EA580C"/><stop offset="1" stop-color="#FBBF24"/></linearGradient>
+    <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EE08C"/><stop offset="1" stop-color="#16A34A"/></linearGradient>
+    <linearGradient id="gTrail" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5FD7F6"/><stop offset="1" stop-color="#2F6FED"/></linearGradient>
+    <linearGradient id="gNext" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8DB8FF"/><stop offset="1" stop-color="#5FD7F6"/></linearGradient>
+  </defs>
+</svg>
+
+<main class="solo" aria-label="Screen C">
+<div class="ph-wrap"><div class="ph"><div class="scr">
+    <div class="island" aria-hidden="true"></div>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="content">
+      <div class="glass v3-strip enter" style="--i:0">
+        <button type="button" data-info="level"><b><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Level 1</b><span>Your sprout</span></button>
+        <button type="button" data-info="leverage"><b class="chrome" data-count="15" data-prefix="$">$15</b><span>Leverage won</span></button>
+        <button type="button" data-info="streak"><b><span class="flame"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span><span class="nw"><span data-streak-n>1</span>-day</span></b><span>Streak</span></button>
+      </div>
+      <div class="v3-goal enter" style="--i:1">
+        <button class="v3-goalbtn" type="button" data-open><h2 class="h-xl">Hit the gym<span class="badge" aria-label="1 update">1</span></h2><span class="sub" style="display:block;white-space:nowrap">to feel good &middot; 3x streaks <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <div class="right"><button class="chip gold" type="button" data-info="deadline"><span class="coin">$</span>$5 on the line</button><span>3 times per week</span></div>
+      </div>
+      <div class="v3-map enter" style="--i:2">
+        <div class="v3-plane">
+        <div class="v3-sparks" aria-hidden="true"></div>
+        <svg class="trail" viewBox="0 0 366 392" preserveAspectRatio="none" aria-hidden="true">
+          <path class="base" d="M183 368 C 60 340, 60 284, 150 262 S 320 210, 230 166 S 50 120, 120 80 S 262 34, 294 20"/>
+          <path class="lit" data-lit="1" d="M183 368 C 60 340, 60 284, 150 262"/>
+          <path class="pulse" data-pulse="1" pathLength="400" d="M183 368 C 60 340, 60 284, 150 262"/>
+          <path class="lit" data-lit="2" d="M150 262 C 240 244, 320 210, 230 166"/>
+          <path class="pulse" data-pulse="2" pathLength="400" d="M150 262 C 240 244, 320 210, 230 166"/>
+          <path class="lit" data-lit="3" d="M230 166 C 140 122, 50 120, 120 80"/>
+          <path class="pulse" data-pulse="3" pathLength="400" d="M230 166 C 140 122, 50 120, 120 80"/>
+          <path class="lit" data-lit="4" d="M120 80 C 190 40, 262 34, 294 20"/>
+          <path class="pulse" data-pulse="4" pathLength="400" d="M120 80 C 190 40, 262 34, 294 20"/>
+        </svg>
+        <div class="node start" style="left:50%;top:368px"><span class="gl" data-gl="sprout-sm" style="display:block"></span><div class="lbl"><b>Today</b><span>Wed, Dec 2</span></div></div>
+        <div class="node" data-node="1" style="left:41%;top:256px"><button class="coin3d" type="button" data-open aria-label="Check-in 1 of 3">1</button><div class="lbl"><b>Check-in 1 of 3</b><span>Next up</span></div>
+          <div class="jpair" data-journey-btn>
+            <button class="act x sm" type="button" data-quick="missed" aria-label="Mark the next check-in as missed"><span class="face"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
+            <button class="act sm" type="button" data-quick="met" aria-label="Mark the next check-in as done"><span class="face"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+          </div></div>
+        <div class="node left" data-node="2" style="left:62.8%;top:166px"><button class="coin3d" type="button" data-open aria-label="Check-in 2 of 3">2</button><div class="lbl"><b>Check-in 2 of 3</b><span>Upcoming</span></div></div>
+        <div class="node" data-node="3" style="left:32.8%;top:80px"><button class="coin3d" type="button" data-open aria-label="Check-in 3 of 3">3</button><div class="lbl"><b>Check-in 3 of 3</b><span>Upcoming</span></div></div>
+        <div class="node goal left" style="left:80.3%;top:20px"><button class="trophy3d" type="button" data-info="deadline" aria-label="Next deadline in 13 days, Tuesday December 15"><span class="gl" data-gl="trophy" style="display:block"></span></button><div class="lbl"><b>Tue, Dec 15</b><span>Next deadline in 13 days</span></div></div>
+        </div>
+      </div>
+      <div class="glass v3-foot enter" style="--i:3">
+        <button class="rowx linkish" type="button" data-info="met"><span><b><span data-met-n>3</span> of 5</b> deadlines met</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <span class="segbar" data-met-bar style="--n:5"><i></i><i></i><i></i><i></i><i></i></span>
+        <div class="v3-streak"><span><span class="firebox" data-fire><span class="flame"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span></span> <span data-streak-copy>Keep your 1&#8209;day streak going</span></span><button class="btn sm" type="button" data-checkin aria-pressed="false"><span class="face"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="tick" d="M8.2 12.4l2.6 2.6 5-5.2"/></svg><span data-label>Check in</span></span></button></div>
+      </div>
+    </div>
+    <nav class="tabbar" aria-label="Main"></nav>
+  </div></div></div>
+</main>
+
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60" aria-hidden="true"></canvas>
+<script src="shared/fire.js"></script>
+<script src="shared/screens.js"></script>
+</body>
+</html>
