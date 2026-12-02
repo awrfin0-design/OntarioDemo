@@ -772,9 +772,8 @@
     requestAnimationFrame(frame);
   }
   mountGL(document);
-  let savedName = '';
-  try { savedName = localStorage.getItem('lv-name') || ''; } catch (e) {}
-  if (savedName) $$('[data-hello]').forEach(el => { el.textContent = `Hi there, ${savedName}`; el.hidden = false; });
+  // Every page starts from scratch: nothing about the user is remembered (and any name older versions saved is cleared).
+  try { localStorage.removeItem('lv-name'); } catch (e) {}
   // pages can swap the confetti palette (the welcome flow stays in blue and white)
   const palette = arr => { COLORS.splice(0, COLORS.length, ...arr); };
   window.LeverageUI = { burst, rain, mountGL, reduce, palette };

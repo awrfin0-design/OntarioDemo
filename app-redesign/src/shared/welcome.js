@@ -100,8 +100,7 @@
   const dayDiff = (a, b) => Math.round((b - a) / 86400000);
 
   /* ---------- State ---------- */
-  let savedName = ''; try { savedName = localStorage.getItem('lv-name') || ''; } catch (e) {}
-  const state = { name: savedName, goal: 'Hit the gym', why: 'to feel good', type: TYPES.find(t => t.id === 'gym'), times: 3, start: 0,
+  const state = { name: '', goal: 'Hit the gym', why: 'to feel good', type: TYPES.find(t => t.id === 'gym'), times: 3, start: 0,
     value: null, logged: false, slipped: false, yes: true, picks: [], waters: 0 };
   const timesLabel = t => (t >= 7 ? 'Every day' : `${t}x a week`);
 
@@ -145,7 +144,6 @@
       bq.classList.remove('out'); bq.classList.add('in'); void bq.offsetWidth; bq.classList.remove('in');
     }, 460);
   }, 4600);
-  if (savedName) { q('[data-welcome-h]').textContent = `Welcome back, ${savedName}.`; q('[data-name]').value = savedName; }
 
   /* ---------- Name ---------- */
   const nameIn = q('[data-name]');
@@ -157,7 +155,7 @@
   function submitName() {
     const n = cleanName(nameIn.value);
     if (!n) { nameIn.classList.remove('bad'); void nameIn.offsetWidth; nameIn.classList.add('bad'); nameIn.focus(); return; }
-    state.name = n; try { localStorage.setItem('lv-name', n); } catch (e) {}
+    state.name = n;
     qa('[data-name-inline]').forEach(e => { e.textContent = n; });
     go('goal');
   }
