@@ -120,7 +120,11 @@
   let congrats = false;
   function onEnter(step) {
     if (step === 'name') setTimeout(() => q('[data-name]').focus({ preventScroll: true }), reduce ? 0 : 500);
-    if (step === 'goal') q('[data-hi]').textContent = `Hi there, ${state.name}.`;
+    if (step === 'goal') {
+      q('[data-hi]').textContent = `Hi there, ${state.name}.`;
+      q('[data-goal-bubble]').classList.remove('activated');
+      q('[data-goal-meta]').innerHTML = `${timesLabel(state.times)} &middot; $5 on the line`;
+    }
     if (step === 'log') { buildLog(); if (!congrats) { congrats = true; setTimeout(() => UI.burst && UI.burst(q('.today3d .cal3d'), 70, 10), reduce ? 0 : 450); } }
     if (step === 'more') buildMore();
     if (step === 'grow' && state.waters < 3) { const c = q('[data-water]'); c.classList.remove('hint'); void c.offsetWidth; c.classList.add('hint'); }
@@ -177,6 +181,8 @@
     qa('[data-start] [data-start-v]').forEach(b => b.setAttribute('aria-pressed', String(
       (b.dataset.startV === 'pick' && v > 1) || String(v) === b.dataset.startV)));
     if (label) q('[data-pick-lbl]').textContent = label;
+    const d = addDays(TODAY, v);
+    q('[data-goal-cta]').textContent = v === 0 ? 'Activate today' : v === 1 ? 'Activate from tomorrow' : `Activate from ${MON[d.getMonth()]} ${d.getDate()}`;
   }
   q('[data-date]').addEventListener('change', e => {
     if (!e.target.value) return;
@@ -228,7 +234,7 @@
   /* ---------- Related goals: suggested from the goal itself ---------- */
   function buildMore() {
     const t = state.type;
-    q('[data-more-p]').innerHTML = `Because you're working on <b>${esc(state.goal)}</b>, these make it easier. Want us to keep you accountable on any of them too?`;
+    q('[data-more-p]').innerHTML = `<b>${esc(state.goal)}</b> is ${state.start === 0 ? 'live' : 'activated'}. These make it easier. Want to activate any of them too?`;
     q('[data-more-icons]').innerHTML = [t.icon, t.related[0].icon, t.related[1].icon].map((k, i) => `<span class="ic3d ${'abc'[i]}">${ic(k, 24, 2.3)}</span>`).join('');
     q('[data-gopts]').innerHTML = t.related.map((r, i) => `<button class="gopt" type="button" aria-pressed="${state.picks.includes(i)}" data-rel="${i}">
         <span class="go-ico" aria-hidden="true">${ic(r.icon, 22, 2.3)}</span>
@@ -239,7 +245,7 @@
   function syncPicks() {
     state.picks = qa('.gopt[aria-pressed="true"]').map(b => +b.dataset.rel);
     const n = state.picks.length;
-    q('[data-more-label]').textContent = n ? `Add ${n} goal${n > 1 ? 's' : ''} and continue` : 'Skip for now';
+    q('[data-more-label]').textContent = n ? `Activate ${n} more and continue` : 'Skip for now';
   }
 
   /* ---------- Grow your sprout (tap the can 3 times) ---------- */
@@ -283,7 +289,7 @@
     if (n === 1) msg.textContent = 'Nice. Again!';
     if (n === 2) msg.textContent = 'Almost there...';
     if (n === 3) {
-      msg.innerHTML = '<b>Level 1 unlocked.</b> Your sprout grows every time you keep your word.';
+      msg.innerHTML = `<b>Planted. Level 1 unlocked.</b> ${esc(state.goal)} is ${state.start === 0 ? 'live' : 'set to go live ' + fmt(addDays(TODAY, state.start)).split(',')[0]}. Your sprout grows every time you keep your word.`;
       UI.burst && UI.burst(q('.grow-stage .gl'), 90, 11);
       can.disabled = true;
       const f = q('[data-finish]'); f.hidden = false;
@@ -300,15 +306,15 @@
     const firstDay = today ? addDays(TODAY, 1) : start, firstWord = state.start <= 1 ? 'tomorrow' : fmt(firstDay).split(',')[0];
     q('[data-hello-home]').textContent = `Hi there, ${state.name}`;
     q('[data-day-chip]').textContent = today ? 'Day 1' : `Starts ${fmt(start).split(',')[0]}`;
-    q('[data-hero-tag]').textContent = today ? (state.logged ? 'Day 1 complete' : 'Day 1') : `Starts ${fmt(start)}`;
-    q('[data-hero-title]').textContent = `You're all set, ${state.name}`;
+    q('[data-hero-tag]').textContent = today ? (state.logged ? 'Active · Day 1 complete' : 'Active · Day 1') : `Activated · live ${fmt(start)}`;
+    q('[data-hero-title]').textContent = today ? `Your goal is live, ${state.name}` : `Activated, ${state.name}`;
     q('[data-hero-meta]').innerHTML = `<b>${esc(state.goal)}</b> &middot; ${timesLabel(state.times).toLowerCase()} &middot; $5 on the line`;
 
     // next steps: what's done, what's next, and the deadline
     const steps = [];
     if (today && state.logged) steps.push({ st: 'done', when: 'Today', title: `Logged ${esc(t.metric.type === 'duration' || t.metric.type === 'count' ? valText(state.value) : 'Day 1')}`, sub: 'Day 1 is in the books' });
     else if (today) steps.push({ st: 'now', when: 'Today', title: 'Log today', sub: esc(t.metric.q), action: '<button class="step-btn" type="button" data-quicklog>Log it</button>' });
-    else steps.push({ st: 'done', when: 'Today', title: "You're set up", sub: `${esc(state.goal)}, ${timesLabel(state.times).toLowerCase()}` });
+    else steps.push({ st: 'done', when: 'Today', title: 'Activated', sub: `${esc(state.goal)} goes live ${fmt(start)}` });
     steps.push({ st: today && !state.logged ? 'later' : 'next', when: state.start <= 1 ? `Tomorrow, ${fmt(firstDay)}` : fmt(firstDay),
       title: today ? 'Check in to light your streak' : `Day 1 of ${esc(state.goal)}`, sub: today ? 'and open your Day 2 gift' : 'Log it to light your streak and open your first gift',
       action: '<button class="gift mini" type="button" data-gift aria-label="Your next gift"><span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></button>' });
@@ -473,9 +479,13 @@
       if (el.dataset.startV === 'pick') { const d = q('[data-date]'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }
       setStart(+el.dataset.startV); q('[data-pick-lbl]').textContent = 'Choose'; return;
     }
-    if ((el = t.closest('[data-goal-next]'))) {
+    if ((el = t.closest('[data-goal-next]'))) {   // the activation moment: stamp the goal, then move on
       state.value = null; state.yes = true; state.logged = false; state.slipped = false; state.picks = [];
-      go(state.start === 0 ? 'log' : 'more'); return;
+      const bub = q('[data-goal-bubble]'); bub.classList.remove('activated'); void bub.offsetWidth; bub.classList.add('activated');
+      q('[data-goal-meta]').textContent = state.start === 0 ? 'Activated · live today' : `Activated · goes live ${fmt(addDays(TODAY, state.start))}`;
+      UI.burst && UI.burst(bub, 70, 10);
+      setTimeout(() => go(state.start === 0 ? 'log' : 'more'), reduce ? 0 : 900);
+      return;
     }
     if ((el = t.closest('[data-v]'))) { setVal(+el.dataset.v); return; }
     if ((el = t.closest('[data-yn]'))) { setYes(el.dataset.yn === '1'); return; }

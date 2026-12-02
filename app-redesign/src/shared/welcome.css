@@ -298,3 +298,28 @@
 .wtheme .v1-focus .v1-meta b{color:#fff}
 .streakrow .t > span{white-space:nowrap}
 .scr.settled .step{animation-delay:calc(var(--k,0) * 70ms)}
+
+/* ---------- Before onboarding: austere Screen A ---------- */
+.wf-home{padding:60px 20px 30px;gap:14px}
+.wf-home > *{flex-shrink:0;animation:riseIn .8s var(--ease) both;animation-delay:calc(var(--i,0) * 90ms + 100ms)}
+.wf-home .v1-focus{padding-bottom:20px}
+.wf-home .wf-seed{height:150px}
+.wf-home .wf-seed .gl{width:180px;height:150px}
+.wf-home .v1-body{gap:10px}
+.wf-home .v1-title{font-size:26px}
+.quote.wq{padding:0;min-height:62px;gap:8px;background:none;box-shadow:none}
+.quote.wq blockquote{font-size:16px;font-weight:600;color:#BFD5FF}
+.wf-home .wf-cta{margin-top:4px}
+.wf-home .quiet{opacity:.62}
+.wf-home .v1-stat{cursor:default}
+.commit.pending{box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.28)}
+.commit.pending .ring b{color:var(--faint)}
+.add-first{display:flex;align-items:center;justify-content:center;gap:8px;height:58px;border-radius:20px;border:1.5px dashed rgba(141,184,255,.4);background:rgba(255,255,255,.03);
+  color:#BFD5FF;font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--spring)}
+.add-first:hover{background:rgba(141,184,255,.08);border-color:#8DB8FF;transform:translateY(-1px)}
+.add-first:active{transform:scale(.98)}
+.add-first:focus-visible{outline:2px solid #8DB8FF;outline-offset:3px}
+.goal-bubble.activated{animation:activate .9s var(--spring)}
+.goal-bubble.activated .gb-ok{animation:okPop .5s var(--spring) both}
+.goal-bubble.activated{box-shadow:0 0 0 2px #8DB8FF,0 0 34px rgba(141,184,255,.55),0 18px 40px -16px rgba(0,0,0,.6)}
+@keyframes activate{0%{transform:scale(1)}35%{transform:scale(.95) rotateX(10deg)}70%{transform:scale(1.04)}100%{transform:none}}

@@ -1025,6 +1025,31 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .wtheme .v1-focus .v1-meta b{color:#fff}
 .streakrow .t > span{white-space:nowrap}
 .scr.settled .step{animation-delay:calc(var(--k,0) * 70ms)}
+
+/* ---------- Before onboarding: austere Screen A ---------- */
+.wf-home{padding:60px 20px 30px;gap:14px}
+.wf-home > *{flex-shrink:0;animation:riseIn .8s var(--ease) both;animation-delay:calc(var(--i,0) * 90ms + 100ms)}
+.wf-home .v1-focus{padding-bottom:20px}
+.wf-home .wf-seed{height:150px}
+.wf-home .wf-seed .gl{width:180px;height:150px}
+.wf-home .v1-body{gap:10px}
+.wf-home .v1-title{font-size:26px}
+.quote.wq{padding:0;min-height:62px;gap:8px;background:none;box-shadow:none}
+.quote.wq blockquote{font-size:16px;font-weight:600;color:#BFD5FF}
+.wf-home .wf-cta{margin-top:4px}
+.wf-home .quiet{opacity:.62}
+.wf-home .v1-stat{cursor:default}
+.commit.pending{box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.28)}
+.commit.pending .ring b{color:var(--faint)}
+.add-first{display:flex;align-items:center;justify-content:center;gap:8px;height:58px;border-radius:20px;border:1.5px dashed rgba(141,184,255,.4);background:rgba(255,255,255,.03);
+  color:#BFD5FF;font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:background .2s,border-color .2s,transform .2s var(--spring)}
+.add-first:hover{background:rgba(141,184,255,.08);border-color:#8DB8FF;transform:translateY(-1px)}
+.add-first:active{transform:scale(.98)}
+.add-first:focus-visible{outline:2px solid #8DB8FF;outline-offset:3px}
+.goal-bubble.activated{animation:activate .9s var(--spring)}
+.goal-bubble.activated .gb-ok{animation:okPop .5s var(--spring) both}
+.goal-bubble.activated{box-shadow:0 0 0 2px #8DB8FF,0 0 34px rgba(141,184,255,.55),0 18px 40px -16px rgba(0,0,0,.6)}
+@keyframes activate{0%{transform:scale(1)}35%{transform:scale(.95) rotateX(10deg)}70%{transform:scale(1.04)}100%{transform:none}}
 </style>
 </head>
 <body>
@@ -1094,30 +1119,62 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     <nav class="tabbar" aria-label="Main"></nav>
 
     <!-- ===== Onboarding: one thing per step ===== -->
-    <section class="wf on" data-scene="welcome" aria-label="Welcome">
-      <div class="wf-top"><span class="eyebrow">Wednesday &middot; December 2</span></div>
-      <h1 class="wf-h1"><span data-welcome-h>Welcome.</span><br><span class="grad">Let's keep your word.</span></h1>
-      <div class="wf-stage" aria-hidden="true"><span class="wf-glow"></span><span class="gl" data-gl="sprout-blue" style="display:block"></span></div>
-      <figure class="quote glass">
-        <blockquote data-quote aria-live="polite">Small promises, kept daily, become who you are.</blockquote>
-        <span class="qdots" data-qdots aria-hidden="true"></span>
-      </figure>
-      <button class="btn wf-cta" type="button" data-go="name"><span class="face">Get started <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+    <!-- ===== Before onboarding: an austere Screen A with one thing to do ===== -->
+    <section class="wf on wf-home" data-scene="welcome" aria-label="Welcome">
+      <div class="v1-head" style="--i:0">
+        <div><span class="hello" data-welcome-h>Welcome.</span><h1 class="h-xl">Today</h1><div class="h-date">Wednesday, Dec 2</div></div>
+        <div class="v1-chips"><span class="chip blue-soft">Not active yet</span></div>
+      </div>
+
+      <section class="glass v1-focus" style="--i:1" aria-label="Your next step">
+        <span class="sheen" aria-hidden="true"></span>
+        <div class="v1-stage wf-seed" aria-hidden="true"><span class="gl" data-gl="sprout-blue" style="display:block"></span></div>
+        <div class="v1-body">
+          <h2 class="v1-title">Let's keep your word.</h2>
+          <figure class="quote wq">
+            <blockquote data-quote aria-live="polite">Small promises, kept daily, become who you are.</blockquote>
+            <span class="qdots" data-qdots aria-hidden="true"></span>
+          </figure>
+          <span class="steps-lbl">Your next step</span>
+          <ol class="steps">
+            <li class="step now"><span class="step-dot" aria-hidden="true">1</span>
+              <span class="step-t"><span class="step-when">Right now</span><b>Activate your goal</b><span>Hit the gym &middot; 3x a week &middot; $5 on the line</span></span></li>
+          </ol>
+          <button class="btn wf-cta" type="button" data-go="name"><span class="face">Activate my goal <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        </div>
+      </section>
+
+      <section class="glass streakrow quiet" style="--i:2" aria-label="Streak">
+        <span class="streak-ico unlit" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+        <span class="t"><b>No streak yet</b><span>It lights up once your goal is active</span></span>
+      </section>
+
+      <div class="v1-stats quiet" style="--i:3">
+        <div class="glass v1-stat"><span class="num">$5</span><span class="lbl">Pledged when you activate</span></div>
+        <div class="glass v1-stat"><span class="num">0</span><span class="lbl">Deadlines met</span></div>
+      </div>
+
+      <div class="sec" style="--i:4"><h3>Your commitments</h3><span>1 waiting</span></div>
+      <button class="glass commit hov pending" type="button" data-go="name" style="--i:5" aria-label="Hit the gym, waiting to be activated">
+        <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/></svg><b>0/3</b></span>
+        <span class="t"><b>Hit the gym</b><span>Waiting to be activated</span></span>
+        <span class="r"><b>$5</b><span>3x a week</span></span>
+      </button>
     </section>
 
     <section class="wf" data-scene="name" aria-label="Your name">
       <div class="wf-nav"><button class="wf-back" type="button" data-go="welcome" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="wf-navsp"></span></div>
       <div class="wf-icons" aria-hidden="true"><span class="ic3d a"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span></div>
-      <h2 class="wf-h2">Let's make this yours.</h2>
+      <h2 class="wf-h2">Who's making this promise?</h2>
       <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="…" autocomplete="given-name" maxlength="20" enterkeyhint="next" aria-label="Your first name"></span></label>
-      <p class="wf-note">We'll greet you by name every time you open the app.</p>
+      <p class="wf-note">Your name goes on the goal you're about to activate.</p>
       <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
     </section>
 
     <section class="wf" data-scene="goal" aria-label="Your goal">
       <div class="wf-nav"><button class="wf-back" type="button" data-go="name" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="wf-navsp"></span></div>
       <h2 class="wf-h2" data-hi>Hi there.</h2>
-      <p class="wf-p">Here's the goal you set up. Let's start tracking it.</p>
+      <p class="wf-p">Your goal is ready. Check it, then choose when it goes live.</p>
       <button class="goal-bubble" type="button" data-goal-bubble aria-describedby="goalMeta">
         <span class="gb-ico" aria-hidden="true" data-goal-ico><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
         <span class="gb-t"><b data-goal-name>Hit the gym</b><span id="goalMeta" data-goal-meta>3x a week &middot; $5 on the line</span></span>
@@ -1128,20 +1185,20 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         <label class="field"><span class="sr-only">Your goal</span><input type="text" data-goal-input placeholder="Type your goal, e.g. Quit smoking" maxlength="40" enterkeyhint="done"></label>
         <div class="sugg" data-sugg role="group" aria-label="Examples"></div>
       </div>
-      <span class="wf-lbl">When do you start?</span>
+      <span class="wf-lbl">When does it go live?</span>
       <div class="start-opts" data-start role="group" aria-label="Start date">
         <button type="button" data-start-v="0" aria-pressed="true"><b>Today</b><small>Wed, Dec 2</small></button>
         <button type="button" data-start-v="1" aria-pressed="false"><b>Tomorrow</b><small>Thu, Dec 3</small></button>
         <label class="pick" data-start-v="pick"><b>Pick a date</b><small data-pick-lbl>Choose</small><input type="date" data-date min="2026-12-02" max="2027-03-31" aria-label="Pick a start date"></label>
       </div>
-      <button class="btn wf-cta" type="button" data-goal-next><span class="face">Start tracking <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <button class="btn wf-cta" type="button" data-goal-next><span class="face"><span data-goal-cta>Activate today</span> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
     </section>
 
     <section class="wf" data-scene="log" aria-label="Log today">
       <div class="wf-nav"><button class="wf-back" type="button" data-go="goal" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="wf-navsp"></span></div>
       <div class="today3d" aria-hidden="true"><span class="cal3d"><span class="m">Dec</span><span class="d">2</span><span class="w">Wed</span></span></div>
-      <h2 class="wf-h2">Today, December 2,<br>you're getting started.</h2>
-      <p class="wf-p">Congrats on getting started, <span data-name-inline>friend</span>.</p>
+      <h2 class="wf-h2">Activated.<br>Today, December 2, is Day 1.</h2>
+      <p class="wf-p">Your goal is live, <span data-name-inline>friend</span>. Already done some today? It counts.</p>
       <div class="glass logcard" data-logcard></div>
       <button class="btn wf-cta" type="button" data-log><span class="face" data-log-label>Log it</span></button>
       <button class="wf-ghost" type="button" data-skip-log>Not yet today</button>
@@ -1150,17 +1207,17 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     <section class="wf" data-scene="more" aria-label="Related goals">
       <div class="wf-nav"><button class="wf-back" type="button" data-more-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="wf-navsp"></span></div>
       <div class="wf-icons" data-more-icons aria-hidden="true"></div>
-      <h2 class="wf-h2">Goals that help</h2>
+      <h2 class="wf-h2">Activate goals that help</h2>
       <p class="wf-p" data-more-p></p>
       <div class="gopts" data-gopts></div>
-      <p class="wf-note">Each one starts with $5 on the line. You can change it anytime.</p>
+      <p class="wf-note">Each one goes live with $5 on the line. You can change it anytime.</p>
       <button class="btn wf-cta" type="button" data-more-next><span class="face" data-more-label>Skip for now</span></button>
     </section>
 
     <section class="wf" data-scene="grow" aria-label="Grow your sprout">
       <div class="wf-nav"><button class="wf-back" type="button" data-go="more" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="wf-navsp"></span></div>
-      <h2 class="wf-h2">Last thing: grow your sprout</h2>
-      <p class="wf-p">Tap the watering can three times.</p>
+      <h2 class="wf-h2">Last thing: plant it</h2>
+      <p class="wf-p" data-grow-p>Your goal is active. Water your sprout three times to plant it.</p>
       <div class="grow-stage">
         <span class="grow-glow" aria-hidden="true"></span>
         <span class="gl" data-gl="sprout-blue" style="display:block"></span>
@@ -1171,7 +1228,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       </div>
       <div class="grow-dots" aria-hidden="true"><i></i><i></i><i></i></div>
       <p class="grow-msg" data-grow-msg aria-live="polite">Your sprout grows every time you keep your word.</p>
-      <button class="btn wf-cta" type="button" data-finish hidden><span class="face">See my home <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <button class="btn wf-cta" type="button" data-finish hidden><span class="face">Go to my home <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
     </section>
 </div></div></div>
 </main>
@@ -2185,7 +2242,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   let congrats = false;
   function onEnter(step) {
     if (step === 'name') setTimeout(() => q('[data-name]').focus({ preventScroll: true }), reduce ? 0 : 500);
-    if (step === 'goal') q('[data-hi]').textContent = `Hi there, ${state.name}.`;
+    if (step === 'goal') {
+      q('[data-hi]').textContent = `Hi there, ${state.name}.`;
+      q('[data-goal-bubble]').classList.remove('activated');
+      q('[data-goal-meta]').innerHTML = `${timesLabel(state.times)} &middot; $5 on the line`;
+    }
     if (step === 'log') { buildLog(); if (!congrats) { congrats = true; setTimeout(() => UI.burst && UI.burst(q('.today3d .cal3d'), 70, 10), reduce ? 0 : 450); } }
     if (step === 'more') buildMore();
     if (step === 'grow' && state.waters < 3) { const c = q('[data-water]'); c.classList.remove('hint'); void c.offsetWidth; c.classList.add('hint'); }
@@ -2242,6 +2303,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     qa('[data-start] [data-start-v]').forEach(b => b.setAttribute('aria-pressed', String(
       (b.dataset.startV === 'pick' && v > 1) || String(v) === b.dataset.startV)));
     if (label) q('[data-pick-lbl]').textContent = label;
+    const d = addDays(TODAY, v);
+    q('[data-goal-cta]').textContent = v === 0 ? 'Activate today' : v === 1 ? 'Activate from tomorrow' : `Activate from ${MON[d.getMonth()]} ${d.getDate()}`;
   }
   q('[data-date]').addEventListener('change', e => {
     if (!e.target.value) return;
@@ -2293,7 +2356,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   /* ---------- Related goals: suggested from the goal itself ---------- */
   function buildMore() {
     const t = state.type;
-    q('[data-more-p]').innerHTML = `Because you're working on <b>${esc(state.goal)}</b>, these make it easier. Want us to keep you accountable on any of them too?`;
+    q('[data-more-p]').innerHTML = `<b>${esc(state.goal)}</b> is ${state.start === 0 ? 'live' : 'activated'}. These make it easier. Want to activate any of them too?`;
     q('[data-more-icons]').innerHTML = [t.icon, t.related[0].icon, t.related[1].icon].map((k, i) => `<span class="ic3d ${'abc'[i]}">${ic(k, 24, 2.3)}</span>`).join('');
     q('[data-gopts]').innerHTML = t.related.map((r, i) => `<button class="gopt" type="button" aria-pressed="${state.picks.includes(i)}" data-rel="${i}">
         <span class="go-ico" aria-hidden="true">${ic(r.icon, 22, 2.3)}</span>
@@ -2304,7 +2367,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   function syncPicks() {
     state.picks = qa('.gopt[aria-pressed="true"]').map(b => +b.dataset.rel);
     const n = state.picks.length;
-    q('[data-more-label]').textContent = n ? `Add ${n} goal${n > 1 ? 's' : ''} and continue` : 'Skip for now';
+    q('[data-more-label]').textContent = n ? `Activate ${n} more and continue` : 'Skip for now';
   }
 
   /* ---------- Grow your sprout (tap the can 3 times) ---------- */
@@ -2348,7 +2411,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if (n === 1) msg.textContent = 'Nice. Again!';
     if (n === 2) msg.textContent = 'Almost there...';
     if (n === 3) {
-      msg.innerHTML = '<b>Level 1 unlocked.</b> Your sprout grows every time you keep your word.';
+      msg.innerHTML = `<b>Planted. Level 1 unlocked.</b> ${esc(state.goal)} is ${state.start === 0 ? 'live' : 'set to go live ' + fmt(addDays(TODAY, state.start)).split(',')[0]}. Your sprout grows every time you keep your word.`;
       UI.burst && UI.burst(q('.grow-stage .gl'), 90, 11);
       can.disabled = true;
       const f = q('[data-finish]'); f.hidden = false;
@@ -2365,15 +2428,15 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const firstDay = today ? addDays(TODAY, 1) : start, firstWord = state.start <= 1 ? 'tomorrow' : fmt(firstDay).split(',')[0];
     q('[data-hello-home]').textContent = `Hi there, ${state.name}`;
     q('[data-day-chip]').textContent = today ? 'Day 1' : `Starts ${fmt(start).split(',')[0]}`;
-    q('[data-hero-tag]').textContent = today ? (state.logged ? 'Day 1 complete' : 'Day 1') : `Starts ${fmt(start)}`;
-    q('[data-hero-title]').textContent = `You're all set, ${state.name}`;
+    q('[data-hero-tag]').textContent = today ? (state.logged ? 'Active · Day 1 complete' : 'Active · Day 1') : `Activated · live ${fmt(start)}`;
+    q('[data-hero-title]').textContent = today ? `Your goal is live, ${state.name}` : `Activated, ${state.name}`;
     q('[data-hero-meta]').innerHTML = `<b>${esc(state.goal)}</b> &middot; ${timesLabel(state.times).toLowerCase()} &middot; $5 on the line`;
 
     // next steps: what's done, what's next, and the deadline
     const steps = [];
     if (today && state.logged) steps.push({ st: 'done', when: 'Today', title: `Logged ${esc(t.metric.type === 'duration' || t.metric.type === 'count' ? valText(state.value) : 'Day 1')}`, sub: 'Day 1 is in the books' });
     else if (today) steps.push({ st: 'now', when: 'Today', title: 'Log today', sub: esc(t.metric.q), action: '<button class="step-btn" type="button" data-quicklog>Log it</button>' });
-    else steps.push({ st: 'done', when: 'Today', title: "You're set up", sub: `${esc(state.goal)}, ${timesLabel(state.times).toLowerCase()}` });
+    else steps.push({ st: 'done', when: 'Today', title: 'Activated', sub: `${esc(state.goal)} goes live ${fmt(start)}` });
     steps.push({ st: today && !state.logged ? 'later' : 'next', when: state.start <= 1 ? `Tomorrow, ${fmt(firstDay)}` : fmt(firstDay),
       title: today ? 'Check in to light your streak' : `Day 1 of ${esc(state.goal)}`, sub: today ? 'and open your Day 2 gift' : 'Log it to light your streak and open your first gift',
       action: '<button class="gift mini" type="button" data-gift aria-label="Your next gift"><span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></button>' });
@@ -2538,9 +2601,13 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       if (el.dataset.startV === 'pick') { const d = q('[data-date]'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }
       setStart(+el.dataset.startV); q('[data-pick-lbl]').textContent = 'Choose'; return;
     }
-    if ((el = t.closest('[data-goal-next]'))) {
+    if ((el = t.closest('[data-goal-next]'))) {   // the activation moment: stamp the goal, then move on
       state.value = null; state.yes = true; state.logged = false; state.slipped = false; state.picks = [];
-      go(state.start === 0 ? 'log' : 'more'); return;
+      const bub = q('[data-goal-bubble]'); bub.classList.remove('activated'); void bub.offsetWidth; bub.classList.add('activated');
+      q('[data-goal-meta]').textContent = state.start === 0 ? 'Activated · live today' : `Activated · goes live ${fmt(addDays(TODAY, state.start))}`;
+      UI.burst && UI.burst(bub, 70, 10);
+      setTimeout(() => go(state.start === 0 ? 'log' : 'more'), reduce ? 0 : 900);
+      return;
     }
     if ((el = t.closest('[data-v]'))) { setVal(+el.dataset.v); return; }
     if ((el = t.closest('[data-yn]'))) { setYes(el.dataset.yn === '1'); return; }
