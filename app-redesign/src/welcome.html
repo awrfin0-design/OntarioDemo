@@ -28,44 +28,49 @@
     <div class="island" aria-hidden="true"></div>
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-    <!-- ===== Day-1 home, revealed after onboarding (texts filled from what they told us) ===== -->
+    <!-- ===== Home after onboarding: Screen A layout, filled from what they told us ===== -->
     <div class="content rookie">
       <div class="v1-head rk" style="--i:0">
-        <div><span class="hello" data-hello-home>Hi there</span><h2 class="h-xl" data-day-title>Day 1</h2><div class="h-date">Wednesday, Dec 2</div></div>
-        <div class="v1-chips"><button class="chip blue" type="button" data-info="level"><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Level 1</button></div>
+        <div><span class="hello" data-hello-home>Hi there</span><h2 class="h-xl">Today</h2><div class="h-date">Wednesday, Dec 2</div></div>
+        <div class="v1-chips">
+          <span class="chip blue-soft" data-day-chip>Day 1</span>
+          <button class="chip blue" type="button" data-sprout-chip><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Level 1</button>
+        </div>
       </div>
 
-      <section class="glass rk-hero rk tilt" style="--i:1" data-tilt aria-label="Today">
+      <section class="glass v1-focus rk tilt" style="--i:1" data-tilt aria-label="Your next steps">
         <span class="sheen" aria-hidden="true"></span>
-        <div class="rk-top">
-          <span class="rk-sprout"><span class="gl" data-gl="sprout-blue" style="display:block"></span></span>
-          <span class="rk-intro"><span class="tag" data-hero-tag>Day 1 complete</span><h3>You're all set</h3><p data-hero-p>You showed up. That's the hardest part.</p></span>
+        <button class="v1-stage sprout-stage" type="button" data-sprout aria-label="Your sprout, level 1. Tap or drag to play with it.">
+          <span class="gl" data-gl="sprout-blue" data-interactive style="display:block"></span>
+          <span class="lvl-badge" data-lvl aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></svg>Level 1</span>
+          <span class="sprout-hint" data-sprout-hint aria-hidden="true">Tap or drag me</span>
+        </button>
+        <div class="v1-body">
+          <span><span class="tag" data-hero-tag>Day 1</span></span>
+          <h3 class="v1-title" data-hero-title>You're all set</h3>
+          <div class="v1-meta" data-hero-meta></div>
+          <span class="steps-lbl">Your next steps</span>
+          <ol class="steps" data-steps></ol>
         </div>
-        <ul class="rk-done" data-pills aria-label="Done today"></ul>
       </section>
 
-      <div class="sec rk" style="--i:2"><h3>Up next</h3><span data-next-when>Tomorrow</span></div>
-      <section class="glass rk-tomorrow rk" style="--i:3" aria-label="Up next">
-        <div class="rk-t-row">
-          <button class="gift" type="button" data-gift aria-label="Your next gift">
-            <span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span>
-          </button>
-          <span class="rk-t-text">
-            <span class="eyebrow" data-next-date>Thu, Dec 3</span>
-            <b data-next-title>Check in to light your first streak</b>
-            <span data-next-sub>and open your Day 2 gift</span>
-            <span class="rk-count"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-count-lbl>Unlocks in</span> <b data-countdown>--</b></span>
-          </span>
-        </div>
-        <div class="rk-remind">
-          <span class="lab"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span data-remind-lab>Remind me</span></span>
-          <div class="opts" data-remind role="group" aria-label="Reminder time">
-            <button type="button" data-time="7:00 AM" aria-pressed="false">7:00 AM</button>
-            <button type="button" data-time="12:30 PM" aria-pressed="false">12:30 PM</button>
-            <button type="button" data-time="6:00 PM" aria-pressed="false">6:00 PM</button>
-          </div>
-        </div>
+      <section class="glass streakrow rk" style="--i:2" aria-label="Streak">
+        <span class="streak-ico unlit" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+        <span class="t"><b data-streak-title>Your streak starts tomorrow</b><span><span data-count-lbl>Unlocks in</span> <b class="cd" data-countdown>--</b></span></span>
+        <button class="btn sm" type="button" data-remind-toggle aria-expanded="false" aria-controls="remindRow"><span class="face"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span data-remind-btn>Remind me</span></span></button>
       </section>
+      <div class="remind-row" id="remindRow" data-remind-row hidden>
+        <div class="opts" data-remind role="group" aria-label="Reminder time">
+          <button type="button" data-time="7:00 AM" aria-pressed="false">7:00 AM</button>
+          <button type="button" data-time="12:30 PM" aria-pressed="false">12:30 PM</button>
+          <button type="button" data-time="6:00 PM" aria-pressed="false">6:00 PM</button>
+        </div>
+      </div>
+
+      <div class="v1-stats rk" style="--i:3">
+        <button class="glass v1-stat hov" type="button" data-tip="stake"><span class="num chrome">$5</span><span class="lbl" data-stake-lbl>On the line by Dec 15</span></button>
+        <button class="glass v1-stat hov" type="button" data-tip="met"><span class="num">0<span class="muted" style="font-size:18px"> / 1</span></span><span class="segbar" style="--n:1;margin:2px 0 8px"><i></i></span><span class="lbl">Deadlines met</span></button>
+      </div>
 
       <div class="sec rk" style="--i:4"><h3>Your commitments</h3><span data-active>1 active</span></div>
       <div class="commit-list rk" style="--i:5" data-commit-list></div>
@@ -87,8 +92,8 @@
     <section class="wf" data-scene="name" aria-label="Your name">
       <div class="wf-nav"><button class="wf-back" type="button" data-go="welcome" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="wf-navsp"></span></div>
       <div class="wf-icons" aria-hidden="true"><span class="ic3d a"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span></div>
-      <h2 class="wf-h2">First things first.<br>What should we call you?</h2>
-      <label class="field"><span class="sr-only">Your first name</span><input type="text" data-name placeholder="Your first name" autocomplete="given-name" maxlength="24" enterkeyhint="next"></label>
+      <h2 class="wf-h2">Let's make this yours.</h2>
+      <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="…" autocomplete="given-name" maxlength="20" enterkeyhint="next" aria-label="Your first name"></span></label>
       <p class="wf-note">We'll greet you by name every time you open the app.</p>
       <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
     </section>

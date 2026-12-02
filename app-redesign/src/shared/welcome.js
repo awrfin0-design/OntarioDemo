@@ -147,7 +147,8 @@
   const nameIn = q('[data-name]');
   const cleanName = v => v.trim().replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
   const syncName = () => q('[data-name-next]').classList.toggle('dim', !cleanName(nameIn.value));
-  nameIn.addEventListener('input', syncName);
+  const fitName = () => { nameIn.style.width = Math.max(3, nameIn.value.length + 1) + 'ch'; };
+  nameIn.addEventListener('input', () => { syncName(); fitName(); });
   nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitName(); } });
   function submitName() {
     const n = cleanName(nameIn.value);
@@ -295,34 +296,34 @@
   const OK = `<span class="ok" aria-hidden="true">${ic('check', 12, 3.6)}</span>`;
   function buildHome() {
     const t = state.type, start = addDays(TODAY, state.start), deadline = addDays(start, 13), today = state.start === 0;
-    const done = today && state.logged ? 1 : 0;
+    const done = today && state.logged ? 1 : 0, n = Math.min(7, state.times), left = n - done;
+    const firstDay = today ? addDays(TODAY, 1) : start, firstWord = state.start <= 1 ? 'tomorrow' : fmt(firstDay).split(',')[0];
     q('[data-hello-home]').textContent = `Hi there, ${state.name}`;
-    q('[data-day-title]').textContent = today ? 'Day 1' : 'Get ready';
+    q('[data-day-chip]').textContent = today ? 'Day 1' : `Starts ${fmt(start).split(',')[0]}`;
     q('[data-hero-tag]').textContent = today ? (state.logged ? 'Day 1 complete' : 'Day 1') : `Starts ${fmt(start)}`;
-    q('[data-hero-p]').textContent = today ? (state.logged ? "You showed up. That's the hardest part." : "You're set up. Log today whenever you're ready.")
-      : `Your first day is ${fmt(start)}. We'll be ready.`;
+    q('[data-hero-title]').textContent = `You're all set, ${state.name}`;
+    q('[data-hero-meta]').innerHTML = `<b>${esc(state.goal)}</b> &middot; ${timesLabel(state.times).toLowerCase()} &middot; $5 on the line`;
 
-    const pills = [];
-    if (today) pills.push(state.logged ? `<li>${OK}<span><b>${esc(t.metric.type === 'duration' || t.metric.type === 'count' ? valText(state.value) : 'Day 1')}</b> logged</span></li>`
-      : `<li class="todo">${OK}<button class="linkbtn" type="button" data-quicklog>Log today</button></li>`);
-    else pills.push(`<li>${OK}<span>Starts <b>${fmt(start)}</b></span></li>`);
-    if (state.slipped) pills.push(`<li>${OK}<span>Logged <b>honestly</b></span></li>`);
-    if (state.picks.length) pills.push(`<li>${OK}<span><b>${state.picks.length}</b> related goal${state.picks.length > 1 ? 's' : ''} added</span></li>`);
-    pills.push(`<li>${OK}<span>Sprout <b>Level 1</b></span></li>`);
-    q('[data-pills]').innerHTML = pills.map((p, i) => p.replace('<li', `<li style="--k:${i}"`)).join('');
+    // next steps: what's done, what's next, and the deadline
+    const steps = [];
+    if (today && state.logged) steps.push({ st: 'done', when: 'Today', title: `Logged ${esc(t.metric.type === 'duration' || t.metric.type === 'count' ? valText(state.value) : 'Day 1')}`, sub: 'Day 1 is in the books' });
+    else if (today) steps.push({ st: 'now', when: 'Today', title: 'Log today', sub: esc(t.metric.q), action: '<button class="step-btn" type="button" data-quicklog>Log it</button>' });
+    else steps.push({ st: 'done', when: 'Today', title: "You're set up", sub: `${esc(state.goal)}, ${timesLabel(state.times).toLowerCase()}` });
+    steps.push({ st: today && !state.logged ? 'later' : 'next', when: state.start <= 1 ? `Tomorrow, ${fmt(firstDay)}` : fmt(firstDay),
+      title: today ? 'Check in to light your streak' : `Day 1 of ${esc(state.goal)}`, sub: today ? 'and open your Day 2 gift' : 'Log it to light your streak and open your first gift',
+      action: '<button class="gift mini" type="button" data-gift aria-label="Your next gift"><span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></button>' });
+    steps.push({ st: 'later', when: `By ${fmt(deadline)}`, title: `${left} more ${esc(t.noun)}`, sub: 'Keep your word and your $5 stays yours' });
+    q('[data-steps]').innerHTML = steps.map((x, i) => `<li class="step ${x.st}" style="--k:${i}">
+        <span class="step-dot" aria-hidden="true">${x.st === 'done' ? ic('check', 13, 3.4) : i + 1}</span>
+        <span class="step-t"><span class="step-when">${x.when}</span><b>${x.title}</b><span>${x.sub}</span></span>${x.action || ''}</li>`).join('');
 
-    // up next: tomorrow's streak, or the first day
-    const firstDay = today ? addDays(TODAY, 1) : start;
-    q('[data-next-when]').textContent = state.start <= 1 ? 'Tomorrow' : `In ${state.start} days`;
-    q('[data-next-date]').textContent = fmt(firstDay);
-    q('[data-next-title]').textContent = today ? 'Check in to light your first streak' : `Day 1 of ${state.goal}`;
-    q('[data-next-sub]').textContent = today ? 'and open your Day 2 gift' : 'Log it to light your first streak and open your first gift';
+    // streak row + stats
+    q('[data-streak-title]').textContent = `Your streak starts ${firstWord}`;
     q('[data-count-lbl]').textContent = today ? 'Unlocks in' : 'Starts in';
-    q('[data-remind-lab]').textContent = `Remind me on ${fmt(firstDay).split(',')[0]}`;
+    q('[data-stake-lbl]').textContent = `On the line by ${MON[deadline.getMonth()]} ${deadline.getDate()}`;
     countdownDays = Math.max(0, state.start - 1);
 
     // commitments: the main goal (with its road to the deadline) plus any related goals they added
-    const n = Math.min(7, state.times), left = n - done;
     const coins = Array.from({ length: n }, (_, i) => `<i class="mr-coin${i < done ? ' met' : i === done ? ' next' : ''}">${i < done ? '✓' : i + 1}</i>`)
       .join('<i class="mr-line"></i>').replace(/(<i class="mr-coin met">✓<\/i>)<i class="mr-line"><\/i>/g, '$1<i class="mr-line on"></i>');
     const isDemoGym = t.id === 'gym' && /^hit the gym$/i.test(state.goal);
@@ -342,6 +343,27 @@
     q('[data-commit-list]').innerHTML = html;
     q('[data-active]').textContent = `${1 + state.picks.length} active`;
   }
+
+  /* ---------- The sprout: levels up when you arrive, and plays when you tap or drag it ---------- */
+  const sproutGl = () => q('[data-sprout] .gl');
+  let pokes = 0, downAt = null, moved = false;
+  function levelUp() {
+    const gl = sproutGl(); if (gl && gl._levelUp) gl._levelUp();
+    const badge = q('[data-lvl]'); badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
+    setTimeout(() => { UI.burst && UI.burst(q('[data-sprout]'), 80, 10); }, reduce ? 0 : 700);
+  }
+  function pokeSprout(big) {
+    const gl = sproutGl(); if (gl && gl._poke) gl._poke(big);
+    UI.burst && UI.burst(q('[data-sprout]'), big ? 40 : 18, big ? 8 : 6);
+    q('[data-sprout-hint]').classList.add('gone');
+    pokes++;
+    const lines = [`Level 1. Your sprout grows every time you keep your word, ${state.name}.`, 'Wheee!', 'Keep your word and it grows a new leaf.', 'It likes you.'];
+    if (pokes === 1 || pokes % 4 === 0) app && app.toast(lines[pokes === 1 ? 0 : (pokes / 4) % lines.length | 0]);
+  }
+  q('[data-sprout]').addEventListener('pointerdown', e => { downAt = e.clientX; moved = false; });
+  q('[data-sprout]').addEventListener('pointermove', e => { if (downAt != null && Math.abs(e.clientX - downAt) > 8) { moved = true; q('[data-sprout-hint]').classList.add('gone'); } });
+  q('[data-sprout]').addEventListener('pointerup', () => { downAt = null; });
+
   let countdownDays = 0, countdownTimer = 0;
   function startCountdown() {
     const el = q('[data-countdown]');
@@ -359,6 +381,8 @@
     scr.classList.remove('onboarding'); scr.classList.add('revealed');
     q('.content').scrollTop = 0;
     setTimeout(() => { UI.rain && UI.rain(scr, 120); }, reduce ? 0 : 400);
+    setTimeout(levelUp, reduce ? 0 : 900);
+    setTimeout(() => scr.classList.add('settled'), reduce ? 0 : 2200);
     startCountdown();
   }
 
@@ -406,6 +430,16 @@
       app && app.toast(`Logged for today. Nice work, ${state.name}.`); return;
     }
     if ((el = t.closest('[data-goal-open]'))) { app && app.toast(`Your ${state.goal} path fills in as you log each day.`); return; }
+    if ((el = t.closest('[data-sprout]'))) { if (!moved) pokeSprout(false); moved = false; return; }
+    if ((el = t.closest('[data-sprout-chip]'))) { levelUp(); app && app.toast(`Level 1. Keep your word and your sprout keeps growing, ${state.name}.`); return; }
+    if ((el = t.closest('[data-remind-toggle]'))) {
+      const row = q('[data-remind-row]'), open = row.hidden; row.hidden = !open; el.setAttribute('aria-expanded', String(open)); return;
+    }
+    if ((el = t.closest('[data-tip]'))) {
+      const dl = addDays(addDays(TODAY, state.start), 13);
+      app && app.toast(el.dataset.tip === 'stake' ? `Keep your word by ${fmt(dl)} and your $5 stays yours.` : `Your first deadline is ${fmt(dl)}. Meet it to score your first one.`);
+      return;
+    }
     if ((el = t.closest('[data-gift]'))) {
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
       app && app.toast(state.start === 0 ? 'Your Day 2 gift unlocks tomorrow. Check in to open it.' : 'Your first gift unlocks after your first check-in.');
@@ -413,9 +447,10 @@
     }
     if ((el = t.closest('[data-time]'))) {
       qa('[data-time]').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
-      q('[data-remind-lab]').textContent = `Reminder set for ${el.dataset.time}`;
+      q('[data-remind-btn]').textContent = el.dataset.time;
+      setTimeout(() => { q('[data-remind-row]').hidden = true; q('[data-remind-toggle]').setAttribute('aria-expanded', 'false'); }, reduce ? 0 : 700);
       app && app.toast(`We'll nudge you at ${el.dataset.time}, ${state.name}.`);
     }
   });
-  syncName();
+  syncName(); fitName();
 })();
