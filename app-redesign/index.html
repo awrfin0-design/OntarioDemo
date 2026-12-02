@@ -524,6 +524,8 @@ body{overflow:auto;display:flex;min-height:100vh;box-sizing:border-box;padding:2
   .scroll{padding-top:calc(max(10px,env(safe-area-inset-top)) + 54px)}
 }
 
+.lab-link{display:flex;align-items:center;justify-content:center;height:40px;border-radius:12px;font-size:13.5px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 8px 18px -8px rgba(47,111,237,.8)}
+.lab-link:hover{filter:brightness(1.08)}
 /* ---------- Shared bits for the new views ---------- */
 .settle .act .face{filter:saturate(.5) brightness(1.2)}
 .srow.shake,.pcard.shake,.rrow.shake{animation:shake .45s ease-in-out}
@@ -680,6 +682,7 @@ body{overflow:auto;display:flex;min-height:100vh;box-sizing:border-box;padding:2
       <div class="lab-seg" data-key="view" role="group" aria-labelledby="lbView"><button type="button" data-val="stack">Stack</button><button type="button" data-val="cover">Carousel</button><button type="button" data-val="path">Path</button><button type="button" data-val="sheet">Sheet</button></div></div>
     <div class="lab-group"><span class="lab-label" id="lbLayout">Layout</span>
       <div class="lab-seg" data-key="layout" role="group" aria-labelledby="lbLayout"><button type="button" data-val="roomy">Roomy</button><button type="button" data-val="compact">Compact</button></div></div>
+    <a class="lab-link" href="screens.html">See 5 home screen directions &rarr;</a>
   </div>
 </div>
 <div class="device" id="device">
