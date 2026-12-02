@@ -252,6 +252,58 @@ a{-webkit-tap-highlight-color:transparent}
 .fab.turn svg{transform:rotate(135deg)}
 @keyframes breathe{0%,100%{translate:0 0}50%{translate:0 -3px}}
 
+.freq{display:flex;align-items:center;gap:7px;margin-top:12px;padding-left:2px;font-size:14px;font-weight:500;color:var(--muted)}
+.row.settle .tile3d .face{filter:saturate(.55) brightness(1.28);transition:filter .3s}
+.hero-sub.bump{animation:bump .6s var(--spring)}
+@keyframes bump{40%{transform:scale(1.08);color:#fff}}
+
+/* ---------- Deadline met celebration ---------- */
+.celebrate{position:absolute;inset:0;z-index:35;perspective:900px;overflow:hidden}
+.celebrate[hidden]{display:none}
+.cel-dim{position:absolute;inset:0;background:rgba(8,13,28,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0}
+.cel-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(251,191,36,.6),rgba(251,191,36,.15) 30%,transparent 50%);opacity:0;transition:opacity .8s}
+.celebrate.glow .cel-glow{opacity:1}
+.cel-rays{position:absolute;left:50%;top:36%;width:1200px;height:1200px;margin:-600px 0 0 -600px;opacity:0;transition:opacity .7s;
+  background:repeating-conic-gradient(from 0deg,rgba(253,196,64,.42) 0deg 6deg,rgba(253,196,64,0) 6deg 17deg);
+  -webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.75) 22%,transparent 48%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.75) 22%,transparent 48%);
+  animation:spinRays 26s linear infinite}
+.celebrate.party .cel-rays{opacity:1}
+@keyframes spinRays{to{transform:rotate(360deg)}}
+.cel-ring{position:absolute;left:50%;top:36%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;border:3px solid rgba(255,255,255,.9);opacity:0}
+.celebrate.party .cel-ring{animation:ringOut 1.5s ease-out 2}
+@keyframes ringOut{0%{transform:scale(.35);opacity:.95}100%{transform:scale(1.9);opacity:0}}
+
+.env{position:absolute;left:50%;top:calc(50% - 30px);width:240px;height:160px;margin:-80px 0 0 -120px;will-change:transform}
+.env-back{position:absolute;inset:0;border-radius:12px;background:linear-gradient(180deg,#173E9E,#1F4FC0);box-shadow:0 34px 44px -18px rgba(0,0,0,.6);z-index:0}
+.env-slot{position:absolute;top:-760px;bottom:0;left:-140px;right:-140px;overflow:hidden;z-index:2;pointer-events:none}
+.env-front{position:absolute;inset:0;border-radius:12px;overflow:hidden;z-index:3;pointer-events:none}
+.env-front i{position:absolute;inset:0}
+.env-front .tri-l{background:linear-gradient(90deg,#2B63E0,#3A76F0);clip-path:polygon(0 0,52% 56%,0 100%)}
+.env-front .tri-r{background:linear-gradient(270deg,#2B63E0,#3A76F0);clip-path:polygon(100% 0,48% 56%,100% 100%)}
+.env-front .tri-b{background:linear-gradient(180deg,#4F8BFA,#3B79F2);clip-path:polygon(0 100%,50% 44%,100% 100%)}
+.env-flap{position:absolute;left:0;right:0;top:0;height:100%;z-index:4;transform-origin:50% 0;transform:perspective(700px) rotateX(0deg);pointer-events:none}
+.env-flap i{position:absolute;inset:0;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#3F7CF4,#2A5FD8);clip-path:polygon(0 0,100% 0,50% 60%)}
+.env-seal{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;z-index:5;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(180deg,#4ADE80,#16A34A);border:3px solid rgba(255,255,255,.9);box-shadow:0 4px 10px rgba(0,0,0,.25);transform:scale(0)}
+.env-seal::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px dashed rgba(255,255,255,.8);opacity:0}
+.env-seal.on{animation:sealPop .55s var(--spring) forwards}
+.env-seal.on::after{animation:ringOut .8s .15s ease-out}
+@keyframes sealPop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+
+.letter{position:absolute;left:50%;bottom:16px;width:300px;margin-left:-150px;transform-origin:50% 100%;transform:translateY(118px) scale(.62);
+  background:#fff;border-radius:26px;padding:22px 22px 20px;text-align:center;pointer-events:auto;
+  box-shadow:0 1px 0 #fff inset,0 30px 60px -18px rgba(0,0,0,.55)}
+.letter-check{width:68px;height:68px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;color:#16A34A;background:#E9F9EF;box-shadow:0 0 0 5px #F3FCF6,inset 0 0 0 2px #C9EED6}
+.letter .tick{stroke-dasharray:24;stroke-dashoffset:24}
+.celebrate.party .letter .tick{animation:drawLong .55s .35s var(--ease-out) forwards}
+@keyframes drawLong{to{stroke-dashoffset:0}}
+.letter-title{margin:0;font-size:26px;font-weight:900;letter-spacing:-.02em}
+.letter-name{margin:4px 0 12px;font-size:16px;font-weight:600;color:var(--ink-2)}
+.letter-pill{display:inline-block;padding:6px 12px;border-radius:99px;background:#E9F9EF;color:#15803D;font-size:14px;font-weight:800}
+.letter-body{margin:12px 4px 18px;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.btn3d.wide{display:block;width:100%}
+.btn3d.wide .face{justify-content:center;height:50px;font-size:17px}
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
@@ -312,10 +364,10 @@ a{-webkit-tap-highlight-color:transparent}
                 <svg class="hero-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
               </span>
               <span class="money" aria-label="$15"><span class="cur" aria-hidden="true">$</span><span id="money" aria-hidden="true">15</span></span>
-              <span class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3" aria-label="Deadlines met">
+              <span class="progress" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3" aria-label="Deadlines met">
                 <span class="fill" id="fill"></span><i></i><i></i><i></i><i></i>
               </span>
-              <span class="hero-sub">3 of 5 deadlines met</span>
+              <span class="hero-sub" id="metText">3 of 5 deadlines met</span>
             </span>
           </a>
         </div>
@@ -368,6 +420,10 @@ a{-webkit-tap-highlight-color:transparent}
                 <button type="button" role="tab" aria-selected="true" data-tab="ongoing">Ongoing</button>
                 <button type="button" role="tab" aria-selected="false" data-tab="resolved">Resolved</button>
               </div>
+              <div class="freq">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+                <span>3 times per week</span>
+              </div>
               <div class="list" id="list" role="tabpanel"></div>
             </div>
           </div>
@@ -399,6 +455,34 @@ a{-webkit-tap-highlight-color:transparent}
         Settings
       </button>
     </nav>
+
+    <!-- Deadline met celebration -->
+    <div class="celebrate" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celTitle" hidden>
+      <div class="cel-dim"></div>
+      <div class="cel-glow" aria-hidden="true"></div>
+      <div class="cel-rays" aria-hidden="true"></div>
+      <div class="cel-ring" aria-hidden="true"></div>
+      <div class="env" id="env">
+        <div class="env-back"></div>
+        <div class="env-slot">
+          <div class="letter" id="letter">
+            <div class="letter-check">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tick" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </div>
+            <h3 class="letter-title" id="celTitle">Deadline met!</h3>
+            <p class="letter-name">Hit the gym</p>
+            <span class="letter-pill">+$5 Leverage Won</span>
+            <p class="letter-body">You kept your word, so your pledge amount stays with you.</p>
+            <button class="btn3d done wide" id="doneBtn" type="button"><span class="face">Done</span></button>
+          </div>
+        </div>
+        <div class="env-front"><i class="tri-l"></i><i class="tri-r"></i><i class="tri-b"></i></div>
+        <div class="env-flap" id="flap"><i></i></div>
+        <div class="env-seal" id="seal" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </div>
+      </div>
+    </div>
 
     <canvas id="fx" aria-hidden="true"></canvas>
   </div>
@@ -439,7 +523,18 @@ a{-webkit-tap-highlight-color:transparent}
       const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.3;
       const v = power * (.45 + Math.random() * .75);
       parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: Math.random() * 6, vr: (Math.random() - .5) * .4,
-        w: 5 + Math.random() * 6, h: 3 + Math.random() * 4, c: colors[i % colors.length], life: 1 });
+        w: 5 + Math.random() * 6, h: 3 + Math.random() * 4, c: colors[i % colors.length], life: 1, g: .32, drag: .985 });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  // Confetti falling from the top of the screen
+  function rain(n = 150, colors = COLORS) {
+    if (reduce) return;
+    const W = screenEl.clientWidth;
+    for (let i = 0; i < n; i++) {
+      parts.push({ x: Math.random() * W, y: -20 - Math.random() * 260, vx: (Math.random() - .5) * 1.6, vy: 1.5 + Math.random() * 2.5,
+        rot: Math.random() * 6, vr: (Math.random() - .5) * .3, w: 5 + Math.random() * 6, h: 3 + Math.random() * 4,
+        c: colors[i % colors.length], life: 1.4, g: .03, drag: .995 });
     }
     if (!raf) raf = requestAnimationFrame(tick);
   }
@@ -449,7 +544,7 @@ a{-webkit-tap-highlight-color:transparent}
     ctx.clearRect(0, 0, W, H);
     parts = parts.filter(p => p.y < H + 30 && p.life > 0);
     for (const p of parts) {
-      p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .006;
+      p.vy += p.g; p.vx *= p.drag; p.vy *= p.drag; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .006;
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.rot * 2.2));
       ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5)); ctx.fillStyle = p.c;
       ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
@@ -565,6 +660,104 @@ a{-webkit-tap-highlight-color:transparent}
     return a.finished;
   }
 
+  /* ---------- Progress (deadlines met) ---------- */
+  const BASE_MET = 3, TOTAL = 5;
+  function updateProgress(bump) {
+    const met = Math.min(TOTAL, BASE_MET + items.filter(i => i.status === 'met').length);
+    const txt = $('#metText');
+    txt.textContent = `${met} of ${TOTAL} deadlines met`;
+    $('#fill').style.width = (met / TOTAL * 100) + '%';
+    $('#prog').setAttribute('aria-valuenow', met);
+    if (bump) { txt.classList.remove('bump'); void txt.offsetWidth; txt.classList.add('bump'); }
+  }
+
+  /* ---------- "Deadline met" envelope celebration ---------- */
+  const cel = $('#celebrate'), env = $('#env'), flap = $('#flap'), letter = $('#letter'), seal = $('#seal'), doneBtn = $('#doneBtn');
+  const dim = cel.querySelector('.cel-dim');
+  const T = ms => reduce ? 1 : ms;
+  const EASE = 'cubic-bezier(.2,.8,.2,1)', IN_OUT = 'cubic-bezier(.5,0,.3,1)';
+  const anim = (el, kf, ms, o = {}) => el.animate(kf, { duration: T(ms), easing: EASE, fill: 'forwards', ...o }).finished;
+  const FLAP_SHUT = 'perspective(700px) rotateX(0deg)', FLAP_OPEN = 'perspective(700px) rotateX(180deg)';
+  const LETTER_IN = 'translateY(118px) scale(.62)', LETTER_OUT = 'translateY(-150px) scale(1)';
+  const GOLD = ['#FBBF24', '#F59E0B', '#FDE68A', '#22C55E', '#2F6FED', '#F472B6', '#5FD7F6'];
+  let closeResolver = null;
+
+  function offsetFromEnvCenter(el) {
+    // Distance from the envelope's resting centre to an element's centre, in screen-local px
+    const s = screenEl.getBoundingClientRect(), k = s.width / screenEl.clientWidth, r = el.getBoundingClientRect();
+    const cx = screenEl.clientWidth / 2, cy = screenEl.clientHeight / 2 - 30;
+    return { dx: (r.left + r.width / 2 - s.left) / k - cx, dy: (r.top + r.height / 2 - s.top) / k - cy };
+  }
+  function resetCelebration() {
+    [env, flap, letter, dim].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+    cel.classList.remove('glow', 'party');
+    seal.classList.remove('on');
+    flap.style.zIndex = 4;
+    doneBtn.disabled = false;
+  }
+
+  async function celebrate(fromEl) {
+    resetCelebration();
+    const { dx, dy } = offsetFromEnvCenter(fromEl);
+    cel.hidden = false;
+    anim(dim, [{ opacity: 0 }, { opacity: 1 }], 450);
+    setTimeout(() => cel.classList.add('glow'), T(650));
+
+    // 1. Envelope launches from the row and tumbles to the centre in 3D
+    await anim(env, [
+      { transform: `translate(${dx}px,${dy}px) scale(.36) rotateX(40deg) rotateY(-35deg) rotateZ(-12deg)`, opacity: 0 },
+      { opacity: 1, offset: .08 },
+      { transform: `translate(${dx * .35}px,${dy * .35 - 50}px) scale(.82) rotateX(-18deg) rotateY(28deg) rotateZ(9deg)`, offset: .5 },
+      { transform: 'translate(0px,0px) scale(1.06) rotateX(6deg) rotateY(-8deg) rotateZ(-3deg)', offset: .8 },
+      { transform: 'translate(0px,0px) scale(1) rotateX(0deg) rotateY(0deg) rotateZ(0deg)', opacity: 1 }
+    ], 1250, { easing: 'cubic-bezier(.3,.7,.25,1)' });
+
+    // 2. Flap opens (drops behind the letter halfway through)
+    setTimeout(() => { flap.style.zIndex = 1; }, T(270));
+    await anim(flap, [{ transform: FLAP_SHUT }, { transform: FLAP_OPEN }], 540, { easing: IN_OUT });
+
+    // 3. Letter rises out, envelope drops, rays + confetti
+    cel.classList.add('party');
+    anim(env, [{ transform: 'translate(0px,0px)' }, { transform: 'translate(0px,150px)' }], 750);
+    setTimeout(() => { rain(170, GOLD); burst(letter.querySelector('.letter-check'), 80, 11, GOLD); }, T(380));
+    await anim(letter, [{ transform: LETTER_IN }, { transform: LETTER_OUT }], 800, { easing: 'cubic-bezier(.34,1.35,.64,1)' });
+    doneBtn.focus({ preventScroll: true });
+    return new Promise(res => { closeResolver = res; });
+  }
+
+  async function closeCelebration() {
+    if (!closeResolver || doneBtn.disabled) return;
+    doneBtn.disabled = true;
+    cel.classList.remove('party');
+
+    // 4. Letter slides back in, flap closes, seal stamps on
+    anim(env, [{ transform: 'translate(0px,150px)' }, { transform: 'translate(0px,0px)' }], 650, { easing: IN_OUT });
+    await anim(letter, [{ transform: LETTER_OUT }, { transform: LETTER_IN }], 650, { easing: IN_OUT });
+    setTimeout(() => { flap.style.zIndex = 4; }, T(230));
+    await anim(flap, [{ transform: FLAP_OPEN }, { transform: FLAP_SHUT }], 460, { easing: IN_OUT });
+    seal.classList.add('on');
+    burst(seal, 24, 5, ['#22C55E', '#5EE08C', '#FDE68A']);
+    await wait(750);
+
+    // 5. Envelope files itself into "Resolved"
+    const target = seg.querySelector('[data-tab="resolved"]');
+    const { dx, dy } = offsetFromEnvCenter(target);
+    cel.classList.remove('glow');
+    anim(dim, [{ opacity: 1 }, { opacity: 0 }], 600);
+    await anim(env, [
+      { transform: 'translate(0px,0px) scale(1) rotateZ(0deg)', opacity: 1 },
+      { transform: `translate(${dx * .3}px,${dy * .3 - 30}px) scale(.7) rotateZ(-8deg)`, opacity: 1, offset: .4 },
+      { transform: `translate(${dx}px,${dy}px) scale(.12) rotateZ(10deg)`, opacity: 0 }
+    ], 700, { easing: 'cubic-bezier(.5,0,.5,1)' });
+    target.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: T(400), easing: 'cubic-bezier(.34,1.56,.64,1)' });
+
+    cel.hidden = true;
+    resetCelebration();
+    const res = closeResolver; closeResolver = null; res();
+  }
+  doneBtn.addEventListener('click', closeCelebration);
+  cel.addEventListener('keydown', e => { if (e.key === 'Escape') closeCelebration(); });
+
   list.addEventListener('click', async e => {
     const btn = e.target.closest('[data-act]'); if (!btn) return;
     const row = btn.closest('.row'), it = items.find(x => x.id === +row.dataset.id);
@@ -572,13 +765,21 @@ a{-webkit-tap-highlight-color:transparent}
     row.classList.remove('deal');
     const act = btn.dataset.act;
     if (act === 'met') {
-      btn.classList.add('pop'); burst(btn, 46, 7, ['#22C55E', '#5EE08C', '#FBBF24', '#5FD7F6']);
+      btn.classList.add('pop'); row.classList.add('settle');
+      it.status = 'met'; updateProgress(true);
       await wait(420);
-    } else if (act === 'missed') {
-      row.classList.add('shake'); await wait(460);
+      const done = celebrate(row);
+      await collapse(row);
+      row.remove();
+      if (!list.querySelector('.row')) render();
+      await done;
+      return;
     }
+    if (act === 'missed') { row.classList.add('shake'); await wait(460); }
     await collapse(row);
+    const wasMet = it.status === 'met';
     it.status = act === 'undo' ? 'ongoing' : act;
+    if (wasMet) updateProgress(true);
     row.remove();
     if (!list.querySelector('.row')) render();
   });
@@ -600,7 +801,7 @@ a{-webkit-tap-highlight-color:transparent}
   fit(); sizeFx();
   requestAnimationFrame(() => {
     document.body.classList.add('ready');
-    setTimeout(() => { $('#fill').style.width = '60%'; }, reduce ? 0 : 650);
+    setTimeout(() => updateProgress(false), reduce ? 0 : 650);
     setTimeout(() => countUp($('#money'), 15, 1400), reduce ? 0 : 350);
   });
 })();
