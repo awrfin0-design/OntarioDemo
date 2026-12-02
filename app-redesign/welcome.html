@@ -720,17 +720,32 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .scr.leaving .content{transform:perspective(1200px) translateX(-36px) rotateY(10deg);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
 .scr.leaving-back .content{transform:perspective(1200px) translateX(36px) rotateY(-10deg);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
 
+.hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF;letter-spacing:.01em}
+.hello[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 <style>
-/* ===================== Welcome / first day ===================== */
+/* ===================== Welcome / first day (blue, dark blue and white only) ===================== */
 .scr.onboarding .content,.scr.onboarding .tabbar{visibility:hidden;opacity:0}
 .content.rookie,.scr .tabbar{transition:opacity .6s}
 .scr.revealed .rk{animation:riseIn .9s var(--ease) both;animation-delay:calc(var(--i,0) * 110ms + 120ms)}
 @keyframes riseIn{from{opacity:0;transform:perspective(900px) translateY(34px) rotateX(-24deg) scale(.97)}to{opacity:1;transform:none}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* keep the whole page in the blue family */
+.wtheme .aurora i:nth-child(2){background:radial-gradient(circle,rgba(141,184,255,.22),transparent 65%)}
+.wtheme .aurora i:nth-child(3){background:radial-gradient(circle,rgba(47,111,237,.3),transparent 65%)}
+.wtheme .aurora i:nth-child(4){background:radial-gradient(circle,rgba(29,78,216,.45),transparent 65%)}
+.wtheme .chip.blue{color:#DCE8FF;background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4)}
+.wtheme .tag{color:#DCE8FF;background:rgba(47,111,237,.35)}
+.wtheme .ring .val{stroke:#8DB8FF;filter:drop-shadow(0 0 4px rgba(141,184,255,.6))}
+.wtheme .btn .face{background:linear-gradient(115deg,#5E94FA 0%,#2F6FED 28%,#BFD5FF 50%,#2F6FED 72%,#5E94FA 100%);background-size:300% 100%}
+.wtheme .mini-sprout path:nth-child(1){fill:#16264F}
+.wtheme .mini-sprout path:nth-child(2){stroke:#9CC0FF}
+.wtheme .mini-sprout path:nth-child(3),.wtheme .mini-sprout path:nth-child(4){fill:#5E94FA}
 
 /* Scenes: one question each, 3D page turn between them */
-.wf{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;gap:14px;padding:60px 22px 30px;overflow-y:auto;scrollbar-width:none;
+.wf{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;gap:14px;padding:60px 22px 30px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
   opacity:0;visibility:hidden;pointer-events:none;transform:perspective(1300px) translateX(46px) rotateY(-14deg);transform-origin:0 50%;
   transition:opacity .55s,transform .7s var(--ease),visibility 0s .7s}
 .wf::-webkit-scrollbar{display:none}
@@ -738,29 +753,41 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .wf.past{transform:perspective(1300px) translateX(-46px) rotateY(14deg);transform-origin:100% 50%}
 .wf > *{flex-shrink:0}
 .wf-top{display:flex;align-items:center;justify-content:space-between}
-.wf-h1{margin:4px 0 0;font-size:38px;line-height:1.05;font-weight:900;letter-spacing:-.035em}
-.grad{background:linear-gradient(90deg,#8DB8FF,#5FD7F6 45%,#86EFAC);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wf-h1{margin:4px 0 0;font-size:36px;line-height:1.06;font-weight:900;letter-spacing:-.035em}
+.grad{background:linear-gradient(90deg,#FFFFFF,#BFD5FF 40%,#5E94FA);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wf-h2{margin:0;font-size:28px;line-height:1.12;font-weight:900;letter-spacing:-.03em}
 .wf-p{margin:-4px 0 0;font-size:15.5px;line-height:1.45;color:var(--muted)}
+.wf-p b{color:#fff}
 .wf-lbl,.wf-q{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .wf-lbl{margin:4px 2px -6px}
 .wf-cta{margin-top:auto}
 .wf-cta .face{height:56px;font-size:17px}
-.wf-ghost{height:44px;font-size:15px;font-weight:700;color:var(--blue-lt);border-radius:12px}
-.wf-ghost:hover{background:rgba(255,255,255,.06)}
+.wf-cta.dim{filter:saturate(.4) brightness(.8)}
+.wf-ghost,.wf-link{height:44px;font-size:15px;font-weight:700;color:#BFD5FF;border-radius:12px}
+.wf-link{align-self:flex-start;height:36px;margin:-6px 0 -4px;padding:0 4px;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(191,213,255,.5)}
+.wf-ghost:hover,.wf-link:hover{background:rgba(255,255,255,.06)}
 .wf-nav{display:flex;align-items:center;justify-content:space-between}
 .wf-back{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .wf-back:hover{background:rgba(255,255,255,.12)}
 .wf-navsp{width:44px}
 .wf-steps{display:flex;gap:6px}
-.wf-steps i{width:22px;height:6px;border-radius:99px;background:rgba(255,255,255,.14);transition:background .4s,width .4s var(--spring)}
-.wf-steps i.on{background:linear-gradient(90deg,#5E94FA,#5FD7F6);width:30px}
+.wf-steps i{width:18px;height:6px;border-radius:99px;background:rgba(255,255,255,.14);transition:background .4s,width .4s var(--spring)}
+.wf-steps i.on{background:linear-gradient(90deg,#5E94FA,#BFD5FF);width:26px}
 .wf-note{margin:-2px 2px 0;font-size:13px;color:var(--faint)}
 
+/* text fields */
+.field{display:block}
+.field input{width:100%;height:58px;padding:0 18px;border-radius:18px;font:inherit;font-size:20px;font-weight:700;color:#fff;outline:none;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(141,184,255,.35);box-shadow:0 14px 28px -18px rgba(47,111,237,.9);transition:border-color .2s,box-shadow .2s}
+.field input::placeholder{color:#6F80A8;font-weight:600}
+.field input:focus{border-color:#8DB8FF;box-shadow:0 0 0 4px rgba(47,111,237,.3)}
+.field input.bad{border-color:#BFD5FF;animation:shake .45s}
+@keyframes shake{0%,100%{translate:0 0}20%{translate:-7px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
+
 /* Welcome */
-.wf-stage{position:relative;height:150px;margin:-4px 0 -6px;display:grid;place-items:center}
-.wf-stage .gl{width:190px;height:150px;position:relative}
-.wf-glow{position:absolute;left:50%;bottom:6px;width:240px;height:90px;margin-left:-120px;border-radius:50%;background:radial-gradient(closest-side,rgba(95,215,246,.4),transparent);filter:blur(6px)}
+.wf-stage{position:relative;height:170px;margin:0 0 -6px;display:grid;place-items:center}
+.wf-stage .gl{width:200px;height:170px;position:relative}
+.wf-glow{position:absolute;left:50%;bottom:6px;width:240px;height:90px;margin-left:-120px;border-radius:50%;background:radial-gradient(closest-side,rgba(94,148,250,.45),transparent);filter:blur(6px)}
 .quote{padding:16px 18px 14px;min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:10px;margin:0;perspective:600px}
 .quote blockquote{margin:0;font-size:17px;line-height:1.4;font-weight:700;letter-spacing:-.01em;transform-origin:50% 50%;transition:opacity .45s,transform .6s var(--ease)}
 .quote blockquote.out{opacity:0;transform:rotateX(70deg) translateY(-8px)}
@@ -768,17 +795,35 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .qdots{display:flex;gap:5px}
 .qdots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.2);transition:width .4s var(--spring),background .3s}
 .qdots i.on{width:16px;background:#8DB8FF}
-.goal-bubble{display:flex;align-items:center;gap:14px;width:100%;padding:14px 14px 14px 14px;border-radius:22px;text-align:left;
-  background:linear-gradient(135deg,rgba(47,111,237,.35),rgba(47,111,237,.12));box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.5),0 16px 30px -16px rgba(47,111,237,.8);
-  transition:transform .3s var(--spring),box-shadow .3s;animation:bubbleFloat 4s ease-in-out infinite}
+
+/* Goal */
+.goal-bubble{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:22px;text-align:left;
+  background:linear-gradient(135deg,rgba(47,111,237,.38),rgba(47,111,237,.12));box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.55),0 16px 30px -16px rgba(47,111,237,.8);
+  transition:transform .3s var(--spring);animation:bubbleFloat 4s ease-in-out infinite}
 .goal-bubble:hover{transform:translateY(-2px) scale(1.01)}
+.goal-bubble.swap .gb-ico{animation:icoFlip .6s var(--spring)}
+@keyframes icoFlip{from{transform:rotateY(-180deg) scale(.6)}to{transform:none}}
 @keyframes bubbleFloat{50%{translate:0 -3px}}
 .gb-ico{flex-shrink:0;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;color:#fff;
-  background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 10px 18px -6px rgba(47,111,237,.8)}
+  background:radial-gradient(circle at 35% 28%,#DCE8FF,#5E94FA 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 10px 18px -6px rgba(47,111,237,.8)}
 .gb-t{flex:1;min-width:0}
-.gb-t b{display:block;font-size:18px;font-weight:800}
+.gb-t b{display:block;font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gb-t span{font-size:13.5px;color:#C9D6F5}
-.gb-ok{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#5EE08C,#22C55E);box-shadow:0 0 14px rgba(34,197,94,.6)}
+.gb-ok{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#2F6FED;background:#fff;box-shadow:0 0 14px rgba(191,213,255,.7)}
+.goal-edit{display:flex;flex-direction:column;gap:10px;animation:riseIn .45s var(--ease)}
+.goal-edit[hidden]{display:none}
+.goal-edit .field input{height:50px;font-size:16px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.sugg button{height:34px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:700;color:#DCE8FF;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(141,184,255,.3);transition:background .2s,transform .2s var(--spring)}
+.sugg button:hover{background:rgba(47,111,237,.3);transform:translateY(-1px)}
+.start-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.start-opts > *{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:62px;border-radius:16px;cursor:pointer;
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background .2s,box-shadow .2s,transform .25s var(--spring)}
+.start-opts b{font-size:14.5px;font-weight:800}
+.start-opts small{font-size:11.5px;font-weight:600;color:var(--muted)}
+.start-opts [aria-pressed="true"]{background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 10px 18px -8px rgba(47,111,237,.9);transform:translateY(-2px)}
+.start-opts [aria-pressed="true"] small{color:#DCE8FF}
+.start-opts .pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 
 /* Log today */
 .today3d{display:flex;justify-content:center;margin:2px 0 -2px}
@@ -787,42 +832,48 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .today3d .cal3d .m{font-size:12px}
 .logcard{padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .logcard .wf-q{align-self:flex-start}
-.dial{position:relative;width:156px;height:156px;transform:perspective(600px) rotateX(16deg);filter:drop-shadow(0 16px 18px rgba(0,0,0,.5))}
+.dial{position:relative;width:150px;height:150px;transform:perspective(600px) rotateX(16deg);filter:drop-shadow(0 16px 18px rgba(0,0,0,.5))}
 .dial svg{width:100%;height:100%;transform:rotate(-90deg)}
 .d-track{fill:rgba(255,255,255,.04);stroke:rgba(255,255,255,.1);stroke-width:12}
-.d-val{fill:none;stroke:url(#gDial);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .45s var(--ease);filter:drop-shadow(0 0 8px rgba(95,215,246,.7))}
+.d-val{fill:none;stroke:url(#gDial);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .45s var(--ease);filter:drop-shadow(0 0 8px rgba(141,184,255,.7))}
 .d-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.d-num b{font-size:50px;line-height:1;font-weight:900;letter-spacing:-.04em}
+.d-num b{font-size:46px;line-height:1;font-weight:900;letter-spacing:-.04em}
 .d-num b.tick{animation:numTick .3s var(--spring)}
 @keyframes numTick{40%{transform:scale(1.12)}}
 .d-num span{font-size:14px;font-weight:700;color:var(--muted)}
-.logcard input[type="range"]{width:100%;accent-color:#5FD7F6}
+.logcard input[type="range"]{width:100%;accent-color:#5E94FA}
 .logcard .opts{width:100%}
+.wtheme .opts button[aria-pressed="true"]{background:linear-gradient(180deg,#5E94FA,#2F6FED)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.yn-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:96px;border-radius:20px;font-size:15px;font-weight:800;
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);transition:all .3s var(--spring)}
+.yn-b[aria-pressed="true"]{color:#fff;background:radial-gradient(circle at 35% 20%,#8DB8FF,#2F6FED 60%,#1D4ED8);box-shadow:0 7px 0 #1B43A8,0 18px 28px -12px rgba(47,111,237,.9);transform:translateY(-4px)}
+.yn-b.no[aria-pressed="true"]{background:radial-gradient(circle at 35% 20%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 7px 0 #0A1330,inset 0 0 0 1.5px rgba(141,184,255,.4)}
+.yn-note{margin:0;min-height:20px;font-size:13.5px;color:var(--muted);text-align:center}
 
 /* Related goals */
 .wf-icons{display:flex;justify-content:center;gap:14px;padding:6px 0 2px;perspective:600px}
 .ic3d{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;color:#fff;animation:icFloat 4s ease-in-out infinite}
-.ic3d.a{background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 12px 18px -8px rgba(47,111,237,.8)}
-.ic3d.b{background:radial-gradient(circle at 35% 28%,#FFE3B3,#F59E0B 45%,#C2410C);box-shadow:0 5px 0 #9A3412,0 12px 18px -8px rgba(245,158,11,.7);animation-delay:-1.3s;transform:translateY(-8px)}
-.ic3d.c{background:radial-gradient(circle at 35% 28%,#DDD6FE,#8B5CF6 45%,#5B21B6);box-shadow:0 5px 0 #4C1D95,0 12px 18px -8px rgba(139,92,246,.7);animation-delay:-2.6s}
+.ic3d.a{background:radial-gradient(circle at 35% 28%,#DCE8FF,#5E94FA 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 12px 18px -8px rgba(47,111,237,.8)}
+.ic3d.b{color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 50%,#9DB2DA);box-shadow:0 5px 0 #6F86B8,0 12px 18px -8px rgba(191,213,255,.6);animation-delay:-1.3s}
+.ic3d.c{background:radial-gradient(circle at 35% 28%,#9DB8F0,#2E4F9E 50%,#162E6B);box-shadow:0 5px 0 #0E1F4F,0 12px 18px -8px rgba(29,78,216,.7);animation-delay:-2.6s}
 @keyframes icFloat{0%,100%{transform:translateY(0) rotateY(0)}50%{transform:translateY(-6px) rotateY(18deg)}}
 .gopts{display:flex;flex-direction:column;gap:10px}
-.gopt{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:20px;text-align:left;background:rgba(255,255,255,.06);
+.gopt{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border-radius:20px;text-align:left;background:rgba(255,255,255,.06);
   box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1);transition:background .25s,box-shadow .25s,transform .3s var(--spring)}
 .gopt:hover{background:rgba(255,255,255,.09)}
-.gopt[aria-pressed="true"]{background:rgba(47,111,237,.2);box-shadow:inset 0 0 0 1.5px #5E94FA,0 14px 26px -16px rgba(47,111,237,.9);transform:translateY(-2px)}
-.go-ico{flex-shrink:0;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff}
-.go-ico.food{background:radial-gradient(circle at 35% 28%,#FFE3B3,#F59E0B 45%,#C2410C);box-shadow:0 4px 0 #9A3412}
-.go-ico.sleep{background:radial-gradient(circle at 35% 28%,#DDD6FE,#8B5CF6 45%,#5B21B6);box-shadow:0 4px 0 #4C1D95}
+.gopt[aria-pressed="true"]{background:rgba(47,111,237,.22);box-shadow:inset 0 0 0 1.5px #8DB8FF,0 14px 26px -16px rgba(47,111,237,.9);transform:translateY(-2px)}
+.go-ico{flex-shrink:0;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 4px 0 #1B43A8}
 .go-t{flex:1;min-width:0}
-.go-t b{display:block;font-size:16px;font-weight:800}
+.go-t b{display:block;font-size:15.5px;font-weight:800}
 .go-t span{font-size:13px;color:var(--muted)}
 .go-check{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);transition:all .3s var(--spring)}
-.gopt[aria-pressed="true"] .go-check{color:#fff;background:linear-gradient(180deg,#5EE08C,#22C55E);box-shadow:0 0 14px rgba(34,197,94,.6);transform:scale(1.08)}
+.gopt[aria-pressed="true"] .go-check{color:#2F6FED;background:#fff;box-shadow:0 0 14px rgba(191,213,255,.7);transform:scale(1.08)}
 
 /* Grow game */
 .grow-stage{position:relative;height:270px;margin-top:4px}
-.grow-glow{position:absolute;left:50%;bottom:10px;width:250px;height:90px;margin-left:-125px;border-radius:50%;background:radial-gradient(closest-side,rgba(34,197,94,.35),transparent);filter:blur(6px);transition:opacity .6s}
+.grow-glow{position:absolute;left:50%;bottom:10px;width:250px;height:90px;margin-left:-125px;border-radius:50%;background:radial-gradient(closest-side,rgba(94,148,250,.4),transparent);filter:blur(6px)}
 .grow-stage .gl{position:absolute;left:50%;bottom:0;width:210px;height:200px;margin-left:-105px;transform:scale(var(--g,.55));transform-origin:50% 88%;transition:transform .9s var(--spring)}
 .drops{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .can{position:absolute;right:4px;top:6px;width:104px;height:80px;transform-origin:62% 70%;transition:transform .3s var(--spring);filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))}
@@ -832,90 +883,73 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .can.hint{animation:canHint 1.8s ease-in-out 3}
 @keyframes canHint{0%,100%{transform:none}50%{transform:rotate(-12deg) scale(1.06)}}
 .can-body{position:absolute;left:30px;top:26px;width:60px;height:46px;border-radius:12px 12px 16px 16px;
-  background:linear-gradient(90deg,#16708F 0%,#7FD6F2 30%,#2B9AC6 55%,#B6ECFB 74%,#1C6E92 100%);box-shadow:inset 0 -6px 10px rgba(0,0,0,.25)}
-.can-body::before{content:"";position:absolute;left:6px;right:6px;top:8px;height:5px;border-radius:99px;background:rgba(255,255,255,.35)}
-.can-handle{position:absolute;left:52px;top:8px;width:40px;height:34px;border:6px solid #2B9AC6;border-bottom:0;border-radius:24px 24px 0 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
-.can-spout{position:absolute;left:2px;top:30px;width:44px;height:9px;border-radius:5px;background:linear-gradient(180deg,#7FD6F2,#1C6E92);transform:rotate(-32deg);transform-origin:100% 50%}
-.can-rose{position:absolute;left:-8px;top:-5px;width:16px;height:19px;border-radius:5px 3px 3px 5px;background:linear-gradient(90deg,#B6ECFB,#2B9AC6)}
+  background:linear-gradient(90deg,#1B43A8 0%,#8DB8FF 30%,#2F6FED 55%,#DCE8FF 74%,#1D4ED8 100%);box-shadow:inset 0 -6px 10px rgba(0,0,0,.25)}
+.can-body::before{content:"";position:absolute;left:6px;right:6px;top:8px;height:5px;border-radius:99px;background:rgba(255,255,255,.4)}
+.can-handle{position:absolute;left:52px;top:8px;width:40px;height:34px;border:6px solid #2F6FED;border-bottom:0;border-radius:24px 24px 0 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
+.can-spout{position:absolute;left:2px;top:30px;width:44px;height:9px;border-radius:5px;background:linear-gradient(180deg,#8DB8FF,#1B43A8);transform:rotate(-32deg);transform-origin:100% 50%}
+.can-rose{position:absolute;left:-8px;top:-5px;width:16px;height:19px;border-radius:5px 3px 3px 5px;background:linear-gradient(90deg,#DCE8FF,#2F6FED)}
 .grow-dots{display:flex;justify-content:center;gap:8px}
 .grow-dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.14);transition:all .4s var(--spring)}
-.grow-dots i.on{background:linear-gradient(180deg,#5EE08C,#22C55E);box-shadow:0 0 12px rgba(34,197,94,.7);transform:scale(1.15)}
+.grow-dots i.on{background:#fff;box-shadow:0 0 12px rgba(191,213,255,.9);transform:scale(1.15)}
 .grow-msg{margin:0;min-height:44px;text-align:center;font-size:15px;line-height:1.45;color:var(--muted)}
-.grow-msg b{color:#86EFAC}
+.grow-msg b{color:#fff}
 
 /* ===================== Day-1 home ===================== */
-.rk-hero{padding:16px}
+.rk-hero{padding:14px 16px 16px}
 .rk-top{display:flex;align-items:center;gap:12px}
-.rk-sprout{flex-shrink:0;width:96px;height:96px;border-radius:24px;background:radial-gradient(circle at 50% 80%,rgba(95,215,246,.3),transparent 70%)}
-.rk-sprout .gl{width:96px;height:96px}
-.rk-intro h3{margin:6px 0 2px;font-size:24px;font-weight:900;letter-spacing:-.02em}
+.rk-sprout{flex-shrink:0;width:84px;height:84px;border-radius:24px;background:radial-gradient(circle at 50% 80%,rgba(94,148,250,.35),transparent 70%)}
+.rk-sprout .gl{width:84px;height:84px}
+.rk-intro h3{margin:6px 0 2px;font-size:22px;font-weight:900;letter-spacing:-.02em}
 .rk-intro p{margin:0;font-size:14px;color:var(--muted);line-height:1.4}
-.green-tag{color:#BBF7D0;background:rgba(34,197,94,.25)}
-.rk-done{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:9px}
-.rk-done li{display:flex;align-items:center;gap:10px;font-size:14px;color:#C9D6F5}
+.rk-done{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.rk-done li{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 5px;border-radius:99px;font-size:13px;color:#C9D6F5;
+  background:rgba(47,111,237,.16);box-shadow:inset 0 0 0 1px rgba(141,184,255,.35)}
 .rk-done li b{color:#fff}
-.rk-done .ok{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#5EE08C,#22C55E);box-shadow:0 0 10px rgba(34,197,94,.5)}
+.rk-done .ok{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#2F6FED;background:#fff;box-shadow:0 0 10px rgba(191,213,255,.6)}
 .scr.revealed .rk-done .ok{animation:okPop .5s var(--spring) both;animation-delay:calc(var(--k,0) * 150ms + 700ms)}
 @keyframes okPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
-.rk-done li.todo .ok{background:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);color:transparent}
-.rk-done .linkbtn{font:inherit;font-weight:700;color:var(--blue-lt);text-decoration:underline;text-underline-offset:3px}
-
+.rk-done li.todo .ok{background:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);color:transparent}
+.rk-done .linkbtn{font:inherit;font-weight:800;color:#fff}
 .rk-tomorrow{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .rk-t-row{display:flex;align-items:center;gap:14px}
 .rk-t-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .rk-t-text b{font-size:16.5px;font-weight:800;line-height:1.25}
-.rk-t-text > span:last-child{font-size:13.5px;color:var(--muted)}
-.rk-count{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);font-size:13.5px;font-weight:600;color:var(--muted)}
-.rk-count b{color:#fff;font-variant-numeric:tabular-nums}
+.rk-t-text > span:nth-child(3){font-size:13.5px;color:var(--muted)}
+.rk-count{display:flex;align-items:center;align-self:flex-start;gap:6px;margin-top:8px;padding:6px 10px;border-radius:10px;font-size:12.5px;font-weight:600;color:var(--muted);background:rgba(255,255,255,.05)}
+.rk-count b{color:#fff;font-variant-numeric:tabular-nums;font-size:12.5px}
 .rk-remind{display:flex;flex-direction:column;gap:8px}
 .rk-remind .lab{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .rk-remind .opts button{height:40px;font-size:13.5px}
 
-/* 3D gift cube */
+/* 3D gift cube in blue and white */
 .gift{flex-shrink:0;width:72px;height:72px;display:grid;place-items:center;perspective:400px;border-radius:18px;cursor:pointer}
 .cube{position:relative;width:44px;height:44px;transform-style:preserve-3d;animation:giftSpin 7s linear infinite}
-.cube i{position:absolute;inset:0;border-radius:6px;background:linear-gradient(135deg,#8B5CF6,#5B21B6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
-.cube i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:linear-gradient(90deg,#FDE68A,#F59E0B)}
+.cube i{position:absolute;inset:0;border-radius:6px;background:linear-gradient(135deg,#5E94FA,#1D4ED8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.cube i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:linear-gradient(90deg,#FFFFFF,#BFD5FF)}
 .cube .f{transform:translateZ(22px)}
 .cube .b{transform:rotateY(180deg) translateZ(22px)}
 .cube .l{transform:rotateY(-90deg) translateZ(22px);filter:brightness(.8)}
 .cube .r{transform:rotateY(90deg) translateZ(22px);filter:brightness(.8)}
-.cube .t{transform:rotateX(90deg) translateZ(22px);background:linear-gradient(135deg,#A78BFA,#7C3AED);animation:lidHop 2.4s ease-in-out infinite}
-.cube .t::after{content:"";position:absolute;top:50%;left:0;right:0;height:8px;margin-top:-4px;background:linear-gradient(180deg,#FDE68A,#F59E0B)}
+.cube .t{transform:rotateX(90deg) translateZ(22px);background:linear-gradient(135deg,#8DB8FF,#2F6FED);animation:lidHop 2.4s ease-in-out infinite}
+.cube .t::after{content:"";position:absolute;top:50%;left:0;right:0;height:8px;margin-top:-4px;background:linear-gradient(180deg,#FFFFFF,#BFD5FF)}
 @keyframes giftSpin{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
 @keyframes lidHop{0%,70%,100%{transform:rotateX(90deg) translateZ(22px)}80%{transform:rotateX(90deg) translateZ(30px)}}
 .gift.shake .cube{animation:giftSpin 7s linear infinite,giftShake .5s ease-in-out}
 @keyframes giftShake{25%{translate:-4px 0}75%{translate:4px 0}}
 
-/* Mini road preview (opens the project path) */
-.rk-road{padding:14px 16px 16px;display:flex;flex-direction:column;gap:14px}
-.rk-road-top{display:flex;flex-direction:column;gap:3px}
-.rk-road-sub{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--muted)}
-.mini-road{display:flex;align-items:center;gap:6px;padding:0 4px}
-.mr-coin{flex-shrink:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:900;color:#A9B8DA;
-  background:radial-gradient(circle at 35% 28%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 4px 0 #0A1330}
-.mr-coin.met{color:#fff;background:radial-gradient(circle at 35% 28%,#C6F7D9,#3DD47A 45%,#16A34A);box-shadow:0 4px 0 #15803D,0 0 16px rgba(34,197,94,.5)}
-.mr-coin.next{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 4px 0 #1B43A8,0 0 16px rgba(47,111,237,.6);animation:bob 1.8s ease-in-out infinite}
-.mr-coin.mr-goal{width:40px;height:40px;color:#8A4B08;background:radial-gradient(circle at 35% 28%,#FFF6C4,#FBBF24 50%,#D97706);box-shadow:0 4px 0 #A15C07,0 0 18px rgba(251,191,36,.5)}
-.mr-line{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.1)}
-.mr-line.on{background:linear-gradient(90deg,#22C55E,#5FD7F6);box-shadow:0 0 8px rgba(95,215,246,.6)}
-
-/* ---------- Day-1 home, compact ---------- */
-.rk-hero{padding:14px 16px 16px}
-.rk-sprout{width:84px;height:84px}
-.rk-sprout .gl{width:84px;height:84px}
-.rk-intro h3{font-size:22px}
-.rk-done{flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px}
-.rk-done li{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 5px;border-radius:99px;font-size:13px;
-  background:rgba(34,197,94,.12);box-shadow:inset 0 0 0 1px rgba(34,197,94,.3)}
-.rk-done li.todo{background:rgba(47,111,237,.16);box-shadow:inset 0 0 0 1px rgba(94,148,250,.45)}
-.rk-tomorrow{gap:12px}
-.rk-t-text .rk-count{align-self:flex-start;margin-top:8px;padding:6px 10px;gap:6px;font-size:12.5px;border-radius:10px}
-.rk-remind .lab{gap:6px}
+/* commitment card with its road to the deadline */
 .commit.road{flex-direction:column;align-items:stretch;gap:12px}
 .commit-row{display:flex;align-items:center;gap:14px}
-.commit.road .mini-road{padding:0 2px}
+.mini-road{display:flex;align-items:center;gap:5px;padding:0 2px}
+.mr-coin{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:900;color:#A9B8DA;
+  background:radial-gradient(circle at 35% 28%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 4px 0 #0A1330}
+.mr-coin.met{color:#2F6FED;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 4px 0 #6F86B8,0 0 14px rgba(191,213,255,.6)}
+.mr-coin.next{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 4px 0 #1B43A8,0 0 16px rgba(47,111,237,.6);animation:bob 1.8s ease-in-out infinite}
+.mr-coin.mr-goal{width:36px;height:36px;color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 50%,#9DB2DA);box-shadow:0 4px 0 #6F86B8,0 0 18px rgba(191,213,255,.5)}
+.mr-line{flex:1;min-width:6px;height:5px;border-radius:99px;background:rgba(255,255,255,.1)}
+.mr-line.on{background:linear-gradient(90deg,#FFFFFF,#8DB8FF);box-shadow:0 0 8px rgba(141,184,255,.6)}
 .road-sub{font-size:13px;font-weight:600;color:var(--muted)}
+.hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF}
 </style>
 </head>
 <body>
@@ -930,45 +964,41 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 </svg>
 
 <main class="solo" aria-label="Welcome">
-<div class="ph-wrap"><div class="ph"><div class="scr onboarding" id="wscr">
+<div class="ph-wrap"><div class="ph"><div class="scr onboarding wtheme" id="wscr">
     <div class="island" aria-hidden="true"></div>
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-    <!-- ===== Day-1 home, revealed after onboarding ===== -->
+    <!-- ===== Day-1 home, revealed after onboarding (texts filled from what they told us) ===== -->
     <div class="content rookie">
       <div class="v1-head rk" style="--i:0">
-        <div><h2 class="h-xl">Day 1</h2><div class="h-date">Wednesday, Dec 2</div></div>
-        <div class="v1-chips"><button class="chip green" type="button" data-info="level"><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Level 1</button></div>
+        <div><span class="hello" data-hello-home>Hi there</span><h2 class="h-xl" data-day-title>Day 1</h2><div class="h-date">Wednesday, Dec 2</div></div>
+        <div class="v1-chips"><button class="chip blue" type="button" data-info="level"><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Level 1</button></div>
       </div>
 
       <section class="glass rk-hero rk tilt" style="--i:1" data-tilt aria-label="Today">
         <span class="sheen" aria-hidden="true"></span>
         <div class="rk-top">
-          <span class="rk-sprout"><span class="gl" data-gl="sprout" style="display:block"></span></span>
-          <span class="rk-intro"><span class="tag green-tag">Day 1 complete</span><h3>You're all set</h3><p>You showed up. That's the hardest part.</p></span>
+          <span class="rk-sprout"><span class="gl" data-gl="sprout-blue" style="display:block"></span></span>
+          <span class="rk-intro"><span class="tag" data-hero-tag>Day 1 complete</span><h3>You're all set</h3><p data-hero-p>You showed up. That's the hardest part.</p></span>
         </div>
-        <ul class="rk-done" aria-label="Done today">
-          <li data-logged><span class="ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b data-logged-min>40 min</b> logged</span></li>
-          <li data-added hidden><span class="ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b data-added-list></b> added</span></li>
-          <li><span class="ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Sprout <b>Level 1</b></span></li>
-        </ul>
+        <ul class="rk-done" data-pills aria-label="Done today"></ul>
       </section>
 
-      <div class="sec rk" style="--i:2"><h3>Up next</h3><span>Tomorrow</span></div>
-      <section class="glass rk-tomorrow rk" style="--i:3" aria-label="Tomorrow">
+      <div class="sec rk" style="--i:2"><h3>Up next</h3><span data-next-when>Tomorrow</span></div>
+      <section class="glass rk-tomorrow rk" style="--i:3" aria-label="Up next">
         <div class="rk-t-row">
-          <button class="gift" type="button" data-gift aria-label="Day 2 gift, unlocks tomorrow">
+          <button class="gift" type="button" data-gift aria-label="Your next gift">
             <span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span>
           </button>
           <span class="rk-t-text">
-            <span class="eyebrow">Thu, Dec 3</span>
-            <b>Check in to light your first streak</b>
-            <span>and open your Day 2 gift</span>
-            <span class="rk-count"><span class="flame out" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1.2 4.2 5.5 5.8 5.5 10.8a5.5 5.5 0 0 1-11 0c0-2.3 1.1-4 2.2-5 0 2.2 1.1 3.3 2.2 3.3 0-3.3-1.1-5.5 1.1-9.1z" fill="url(#gFlame)"/></svg></span>Unlocks in <b data-countdown>--</b></span>
+            <span class="eyebrow" data-next-date>Thu, Dec 3</span>
+            <b data-next-title>Check in to light your first streak</b>
+            <span data-next-sub>and open your Day 2 gift</span>
+            <span class="rk-count"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-count-lbl>Unlocks in</span> <b data-countdown>--</b></span>
           </span>
         </div>
         <div class="rk-remind">
-          <span class="lab"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span data-remind-lab>Remind me tomorrow</span></span>
+          <span class="lab"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span data-remind-lab>Remind me</span></span>
           <div class="opts" data-remind role="group" aria-label="Reminder time">
             <button type="button" data-time="7:00 AM" aria-pressed="false">7:00 AM</button>
             <button type="button" data-time="12:30 PM" aria-pressed="false">12:30 PM</button>
@@ -978,89 +1008,81 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       </section>
 
       <div class="sec rk" style="--i:4"><h3>Your commitments</h3><span data-active>1 active</span></div>
-      <div class="commit-list rk" style="--i:5" data-commit-list>
-        <button class="glass commit road hov" type="button" data-href="project.html">
-          <span class="commit-row">
-            <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-ci-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-done>0/3</b></span>
-            <span class="t"><b>Hit the gym</b><span>to feel good</span></span>
-            <span class="r"><b>$5 <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></b><span>3x a week</span></span>
-          </span>
-          <span class="mini-road" aria-hidden="true">
-          <i class="mr-coin" data-mr="1">1</i><i class="mr-line"></i><i class="mr-coin" data-mr="2">2</i><i class="mr-line"></i><i class="mr-coin" data-mr="3">3</i><i class="mr-line"></i><i class="mr-coin mr-goal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3.2 4M16.5 6h3a3 3 0 0 1-3.2 4M12 14v4M8 21h8M9.5 18h5"/></svg></i>
-        </span>
-          <span class="road-sub"><span data-left-n>2</span>&nbsp;more sessions by Tue, Dec 15 &middot; $5 stays yours</span>
-        </button>
-      </div>
+      <div class="commit-list rk" style="--i:5" data-commit-list></div>
     </div>
     <nav class="tabbar" aria-label="Main"></nav>
 
-    <!-- ===== Onboarding: one question per step ===== -->
+    <!-- ===== Onboarding: one thing per step ===== -->
     <section class="wf on" data-scene="welcome" aria-label="Welcome">
-      <div class="wf-top"><span class="eyebrow">Wednesday &middot; December 2</span><span class="chip green"><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg>Day 1</span></div>
-      <h1 class="wf-h1">Welcome.<br><span class="grad">Day one starts now.</span></h1>
-      <div class="wf-stage" aria-hidden="true"><span class="wf-glow"></span><span class="gl" data-gl="sprout" style="display:block"></span></div>
+      <div class="wf-top"><span class="eyebrow">Wednesday &middot; December 2</span></div>
+      <h1 class="wf-h1"><span data-welcome-h>Welcome.</span><br><span class="grad">Let's keep your word.</span></h1>
+      <div class="wf-stage" aria-hidden="true"><span class="wf-glow"></span><span class="gl" data-gl="sprout-blue" style="display:block"></span></div>
       <figure class="quote glass">
         <blockquote data-quote aria-live="polite">Small promises, kept daily, become who you are.</blockquote>
         <span class="qdots" data-qdots aria-hidden="true"></span>
       </figure>
-      <span class="wf-lbl">Your first commitment</span>
-      <button class="goal-bubble" type="button" data-go="log">
-        <span class="gb-ico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
-        <span class="gb-t"><b>Hit the gym</b><span>3x a week &middot; $5 on the line</span></span>
+      <button class="btn wf-cta" type="button" data-go="name"><span class="face">Get started <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+    </section>
+
+    <section class="wf" data-scene="name" aria-label="Your name">
+      <div class="wf-nav"><button class="wf-back" type="button" data-go="welcome" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="wf-navsp"></span></div>
+      <div class="wf-icons" aria-hidden="true"><span class="ic3d a"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span></div>
+      <h2 class="wf-h2">First things first.<br>What should we call you?</h2>
+      <label class="field"><span class="sr-only">Your first name</span><input type="text" data-name placeholder="Your first name" autocomplete="given-name" maxlength="24" enterkeyhint="next"></label>
+      <p class="wf-note">We'll greet you by name every time you open the app.</p>
+      <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+    </section>
+
+    <section class="wf" data-scene="goal" aria-label="Your goal">
+      <div class="wf-nav"><button class="wf-back" type="button" data-go="name" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="wf-navsp"></span></div>
+      <h2 class="wf-h2" data-hi>Hi there.</h2>
+      <p class="wf-p">Here's the goal you set up. Let's start tracking it.</p>
+      <button class="goal-bubble" type="button" data-goal-bubble aria-describedby="goalMeta">
+        <span class="gb-ico" aria-hidden="true" data-goal-ico><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
+        <span class="gb-t"><b data-goal-name>Hit the gym</b><span id="goalMeta" data-goal-meta>3x a week &middot; $5 on the line</span></span>
         <span class="gb-ok" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
       </button>
-      <button class="btn wf-cta" type="button" data-go="log"><span class="face">Get started <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <button class="wf-link" type="button" data-change-goal aria-expanded="false">Working on something else?</button>
+      <div class="goal-edit" data-goal-edit hidden>
+        <label class="field"><span class="sr-only">Your goal</span><input type="text" data-goal-input placeholder="Type your goal, e.g. Quit smoking" maxlength="40" enterkeyhint="done"></label>
+        <div class="sugg" data-sugg role="group" aria-label="Examples"></div>
+      </div>
+      <span class="wf-lbl">When do you start?</span>
+      <div class="start-opts" data-start role="group" aria-label="Start date">
+        <button type="button" data-start-v="0" aria-pressed="true"><b>Today</b><small>Wed, Dec 2</small></button>
+        <button type="button" data-start-v="1" aria-pressed="false"><b>Tomorrow</b><small>Thu, Dec 3</small></button>
+        <label class="pick" data-start-v="pick"><b>Pick a date</b><small data-pick-lbl>Choose</small><input type="date" data-date min="2026-12-02" max="2027-03-31" aria-label="Pick a start date"></label>
+      </div>
+      <button class="btn wf-cta" type="button" data-goal-next><span class="face">Start tracking <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
     </section>
 
     <section class="wf" data-scene="log" aria-label="Log today">
-      <div class="wf-nav"><button class="wf-back" type="button" data-go="welcome" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-label="Step 1 of 3"><i class="on"></i><i></i><i></i></span><span class="wf-navsp"></span></div>
+      <div class="wf-nav"><button class="wf-back" type="button" data-go="goal" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="wf-navsp"></span></div>
       <div class="today3d" aria-hidden="true"><span class="cal3d"><span class="m">Dec</span><span class="d">2</span><span class="w">Wed</span></span></div>
       <h2 class="wf-h2">Today, December 2,<br>you're getting started.</h2>
-      <p class="wf-p">Congrats on getting started. Let's log day one.</p>
-      <div class="glass logcard">
-        <span class="wf-q">How much did you train today?</span>
-        <div class="dial" aria-hidden="true">
-          <svg viewBox="0 0 160 160"><defs><linearGradient id="gDial" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FD7F6"/><stop offset="1" stop-color="#2F6FED"/></linearGradient></defs>
-            <circle class="d-track" cx="80" cy="80" r="66"/><circle class="d-val" data-dial cx="80" cy="80" r="66" pathLength="100" stroke-dasharray="33 100"/></svg>
-          <span class="d-num"><b class="chrome" data-min>40</b><span>min</span></span>
-        </div>
-        <input type="range" min="5" max="120" step="5" value="40" data-min-range aria-label="Minutes trained today">
-        <div class="opts" data-min-chips role="group" aria-label="Quick picks">
-          <button type="button" data-m="15">15</button><button type="button" data-m="30">30</button><button type="button" data-m="45">45</button><button type="button" data-m="60">60</button><button type="button" data-m="90">90</button>
-        </div>
-      </div>
-      <button class="btn wf-cta" type="button" data-log><span class="face">Log <span data-min-btn>40</span> min</span></button>
-      <button class="wf-ghost" type="button" data-skip-log>I haven't trained yet</button>
+      <p class="wf-p">Congrats on getting started, <span data-name-inline>friend</span>.</p>
+      <div class="glass logcard" data-logcard></div>
+      <button class="btn wf-cta" type="button" data-log><span class="face" data-log-label>Log it</span></button>
+      <button class="wf-ghost" type="button" data-skip-log>Not yet today</button>
     </section>
 
     <section class="wf" data-scene="more" aria-label="Related goals">
-      <div class="wf-nav"><button class="wf-back" type="button" data-go="log" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-label="Step 2 of 3"><i class="on"></i><i class="on"></i><i></i></span><span class="wf-navsp"></span></div>
-      <div class="wf-icons" aria-hidden="true"><span class="ic3d a"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span><span class="ic3d b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 3 3v7M10 3v8M4 3v8a3 3 0 0 0 3 3M17 3c-2 2-3 5-3 8h3v10"/></svg></span><span class="ic3d c"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span></div>
-      <h2 class="wf-h2">Make every session count</h2>
-      <p class="wf-p">Training goes further with good fuel and real rest. Want us to keep you accountable on these too?</p>
-      <div class="gopts">
-        <button class="gopt" type="button" aria-pressed="false" data-goal="Nutrition" data-desc="Protein with every meal" data-times="5">
-          <span class="go-ico food" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8a3 3 0 0 0 3 3v7M10 3v8M4 3v8a3 3 0 0 0 3 3M17 3c-2 2-3 5-3 8h3v10"/></svg></span>
-          <span class="go-t"><b>Dial in your nutrition</b><span>Protein with every meal &middot; 5x a week</span></span>
-          <span class="go-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        </button>
-        <button class="gopt" type="button" aria-pressed="false" data-goal="Sleep" data-desc="In bed by 11 pm" data-times="5">
-          <span class="go-ico sleep" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
-          <span class="go-t"><b>Sleep 7+ hours</b><span>In bed by 11 pm &middot; 5x a week</span></span>
-          <span class="go-check" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        </button>
-      </div>
+      <div class="wf-nav"><button class="wf-back" type="button" data-more-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="wf-navsp"></span></div>
+      <div class="wf-icons" data-more-icons aria-hidden="true"></div>
+      <h2 class="wf-h2">Goals that help</h2>
+      <p class="wf-p" data-more-p></p>
+      <div class="gopts" data-gopts></div>
       <p class="wf-note">Each one starts with $5 on the line. You can change it anytime.</p>
       <button class="btn wf-cta" type="button" data-more-next><span class="face" data-more-label>Skip for now</span></button>
     </section>
 
     <section class="wf" data-scene="grow" aria-label="Grow your sprout">
-      <div class="wf-nav"><button class="wf-back" type="button" data-go="more" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-label="Step 3 of 3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="wf-navsp"></span></div>
+      <div class="wf-nav"><button class="wf-back" type="button" data-go="more" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="wf-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="wf-navsp"></span></div>
       <h2 class="wf-h2">Last thing: grow your sprout</h2>
       <p class="wf-p">Tap the watering can three times.</p>
       <div class="grow-stage">
         <span class="grow-glow" aria-hidden="true"></span>
-        <span class="gl" data-gl="sprout" style="display:block"></span>
+        <span class="gl" data-gl="sprout-blue" style="display:block"></span>
         <canvas class="drops" aria-hidden="true"></canvas>
         <button class="can" type="button" data-water aria-label="Water your sprout">
           <span class="can-handle"></span><span class="can-spout"><span class="can-rose" data-rose></span></span><span class="can-body"></span>
@@ -1798,7 +1820,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     return new T3.PMREMGenerator(renderer).fromScene(env, .02).texture;
   }
   function mount(host) {
-    const T3 = window.THREE, kind = host.dataset.gl, W = host.clientWidth, H = host.clientHeight;
+    const T3 = window.THREE, blue = /-blue$/.test(host.dataset.gl), kind = host.dataset.gl.replace(/-blue$/, ''), W = host.clientWidth, H = host.clientHeight;
+    const PAL = blue ? { soil: 0x16264f, stem: 0x9cc0ff, leaf: 0x4f86f7, coin: 0xdfe8ff } : { soil: 0x6e3b1f, stem: 0x3f9d45, leaf: 0x5cc94a, coin: 0xf6c544 };
     if (!W || !H) return;
     host.dataset.mounted = '1';
     const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
@@ -1852,16 +1875,16 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     } else {
       const small = kind === 'sprout-sm';
       camera.position.set(0, .9, small ? 5.4 : 6.2); camera.lookAt(0, .62, 0);
-      const soil = new T3.Mesh(new T3.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), new T3.MeshStandardMaterial({ color: col(0x6e3b1f), roughness: 1, envMapIntensity: .3 }));
+      const soil = new T3.Mesh(new T3.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), new T3.MeshStandardMaterial({ color: col(PAL.soil), roughness: 1, envMapIntensity: .3 }));
       soil.scale.set(.9, .42, .9); root.add(soil);
       const stemCurve = new T3.CatmullRomCurve3([new T3.Vector3(0, .3, 0), new T3.Vector3(.06, .85, 0), new T3.Vector3(-.02, 1.45, 0)]);
-      root.add(new T3.Mesh(new T3.TubeGeometry(stemCurve, 24, .075, 10, false), new T3.MeshStandardMaterial({ color: col(0x3f9d45), roughness: .5, envMapIntensity: .6 })));
-      const leafMat = new T3.MeshPhysicalMaterial({ color: col(0x5cc94a), roughness: .4, clearcoat: .8, clearcoatRoughness: .25, envMapIntensity: .7 });
+      root.add(new T3.Mesh(new T3.TubeGeometry(stemCurve, 24, .075, 10, false), new T3.MeshStandardMaterial({ color: col(PAL.stem), roughness: .5, envMapIntensity: .6 })));
+      const leafMat = new T3.MeshPhysicalMaterial({ color: col(PAL.leaf), roughness: .4, clearcoat: .8, clearcoatRoughness: .25, envMapIntensity: .7 });
       const leafGeo = new T3.SphereGeometry(1, 32, 16);
       const leaf = side => { const pv = new T3.Group(); pv.position.set(-.02, 1.45, 0); const m = new T3.Mesh(leafGeo, leafMat); m.scale.set(.58, .1, .32); m.position.set(side * .52, .14, 0); m.rotation.z = side * .38; pv.add(m); root.add(pv); return pv; };
       const L = leaf(-1), R = leaf(1);
       const coins = small ? [] : [0, 1, 2].map(i => {
-        const cm = new T3.MeshStandardMaterial({ color: col(0xf6c544), metalness: 1, roughness: .2 });
+        const cm = new T3.MeshStandardMaterial({ color: col(PAL.coin), metalness: 1, roughness: .2 });
         const g2 = new T3.Group(), m = new T3.Mesh(new T3.CylinderGeometry(.2, .2, .05, 40), cm); m.rotation.x = Math.PI / 2; g2.add(m);
         g2.add(new T3.Mesh(new T3.TorusGeometry(.2, .022, 10, 40), cm)); scene.add(g2); return { g: g2, ph: i * 2.094 };
       });
@@ -1886,48 +1909,147 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     requestAnimationFrame(frame);
   }
   mountGL(document);
-  window.LeverageUI = { burst, rain, mountGL, reduce };
+  let savedName = '';
+  try { savedName = localStorage.getItem('lv-name') || ''; } catch (e) {}
+  if (savedName) $$('[data-hello]').forEach(el => { el.textContent = `Hi there, ${savedName}`; el.hidden = false; });
+  // pages can swap the confetti palette (the welcome flow stays in blue and white)
+  const palette = arr => { COLORS.splice(0, COLORS.length, ...arr); };
+  window.LeverageUI = { burst, rain, mountGL, reduce, palette };
   fit();
 })();
 </script>
 <script>
-/* First-day flow: welcome -> log today -> related goals -> grow your sprout -> Day 1 home */
+/* First-day flow: welcome -> name -> goal + start date -> log today -> related goals -> grow your sprout -> Day 1 home.
+   Everything after the name adapts to the goal: how it's tracked, what we ask today, and which goals we suggest. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   const app = scr.__app, UI = window.LeverageUI || {};
   const q = s => scr.querySelector(s), qa = s => [...scr.querySelectorAll(s)];
   const reduce = !!UI.reduce;
   const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
-  const state = { minutes: 40, logged: false, goals: [], waters: 0 };
-  const OK = '<span class="ok" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  if (UI.palette) UI.palette(['#2F6FED', '#5E94FA', '#8DB8FF', '#BFD5FF', '#FFFFFF', '#1D4ED8']);   // blue and white only
+
+  /* ---------- Icons (all drawn in the same blue style) ---------- */
+  const P = {
+    dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+    food: '<path d="M7 3v8a3 3 0 0 0 3 3v7M10 3v8M4 3v8a3 3 0 0 0 3 3M17 3c-2 2-3 5-3 8h3v10"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    walk: '<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 2v4M7 12l3-4 4 1 2 3 3 1M12 9l-1 6"/>',
+    stretch: '<circle cx="12" cy="4" r="2"/><path d="M4 9l8 2 8-2M12 11v5l-4 5M12 16l4 5"/>',
+    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',
+    book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',
+    drop: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+    wallet: '<path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/>',
+    mountain: '<path d="M3 20l6-10 4 6 2-3 6 7z"/><path d="M9 10l1.5 2.5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    nosmoke: '<path d="M3 15h12v3H3zM18 15v3M21 15v3M3 3l18 18"/>',
+    noglass: '<path d="M7 3h10l-1 9a4 4 0 0 1-8 0zM12 16v5M8 21h8M3 3l18 18"/>',
+    run: '<circle cx="15" cy="4" r="2"/><path d="M6 21l3-6 3 2 1 4M5 11l4-3 4 1 2 3h4M10 8l-1 7"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+  };
+  const ic = (k, n = 22, w = 2.2) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.star}</svg>`;
+  const R = (name, desc, times, icon) => ({ name, desc, times, icon });
+
+  /* ---------- The goal brain: what kind of goal is it, how do we track it, what helps it ---------- */
+  // metric types: 'duration' (minutes), 'count' (a number with a unit), 'abstain' (did you stay free today?), 'done' (did you do it?)
+  const TYPES = [
+    { id: 'smoke', re: /smok|cigar|vap(e|ing)|nicotine|tobacco/i, icon: 'nosmoke', times: 7, noun: 'smoke-free days',
+      metric: { type: 'abstain', q: 'Smoke-free today?', yes: 'Yes, smoke-free', no: 'I slipped' },
+      related: [R('Clean up your diet', 'Whole foods, less sugar', 5, 'food'), R('Cut back on drinking', 'Alcohol-free weeknights', 5, 'noglass'),
+        R('Cardio 3x a week', 'Rebuild your lungs, 20 minutes', 3, 'run'), R('Talk to a therapist', 'Calm the anxiety behind cravings', 2, 'chat')] },
+    { id: 'drink', re: /alcohol|beer|wine|sober|booze|drinking|\bquit drink/i, icon: 'noglass', times: 7, noun: 'alcohol-free days',
+      metric: { type: 'abstain', q: 'Alcohol-free today?', yes: 'Yes, alcohol-free', no: 'I slipped' },
+      related: [R('Sleep 7+ hours', 'In bed by 11 pm', 5, 'moon'), R('Evening walk', '20 minutes after dinner', 5, 'walk'),
+        R('Find a support group', 'Meet people on the same path', 1, 'chat'), R('Cook at home', 'Fewer nights out', 4, 'food')] },
+    { id: 'climb', re: /climb|mountain|hik(e|ing)|trek|summit|everest|kilimanjaro|peak|trail/i, icon: 'mountain', times: 4, noun: 'training sessions',
+      metric: { type: 'duration', q: 'How long did you train for it today?', unit: 'min', def: 45, max: 240, step: 5, chips: [30, 45, 60, 90, 120] },
+      related: [R('Cardio 4x a week', 'Stairs or incline walking', 4, 'run'), R('Leg strength 2x a week', 'Squats, lunges, step-ups', 2, 'dumbbell'),
+        R('Weekend practice hike', 'Carry your full pack', 1, 'mountain'), R('Build your gear checklist', 'One item a week', 1, 'list')] },
+    { id: 'run', re: /\brun|jog|marathon|\b(5|10)k\b|cycl|bik(e|ing)|swim|cardio/i, icon: 'run', times: 3, noun: 'runs',
+      metric: { type: 'count', q: 'How far did you go today?', unit: 'km', def: 5, max: 42, step: 1, chips: [3, 5, 8, 10, 21] },
+      related: [R('Strength train 2x a week', 'Fewer injuries, faster times', 2, 'dumbbell'), R('Sleep 7+ hours', 'In bed by 11 pm', 5, 'moon'),
+        R('Mobility 10 minutes', 'Hips, calves, ankles', 4, 'stretch'), R('Drink 2L of water', 'Every day', 7, 'drop')] },
+    { id: 'gym', re: /gym|work ?out|lift|weights|strength|muscle|fitness|crossfit|train|exercise/i, icon: 'dumbbell', times: 3, noun: 'sessions',
+      metric: { type: 'duration', q: 'How long did you train today?', unit: 'min', def: 40, max: 180, step: 5, chips: [15, 30, 45, 60, 90] },
+      related: [R('Dial in your nutrition', 'Protein with every meal', 5, 'food'), R('Sleep 7+ hours', 'In bed by 11 pm', 5, 'moon'),
+        R('Walk 8,000 steps', 'On rest days too', 7, 'walk'), R('Stretch 10 minutes', 'Recover faster', 3, 'stretch')] },
+    { id: 'sleep', re: /sleep|bed ?time|insomnia|wake up|rest/i, icon: 'moon', times: 7, noun: 'good nights',
+      metric: { type: 'count', q: 'How many hours did you sleep last night?', unit: 'h', def: 7, max: 12, step: .5, chips: [5, 6, 7, 8, 9] },
+      related: [R('No screens after 10 pm', 'Phone out of the bedroom', 5, 'phone'), R('No caffeine after 2 pm', 'Easier to fall asleep', 5, 'drop'),
+        R('Morning sunlight walk', '10 minutes outside', 5, 'sun'), R('Exercise 3x a week', 'Deeper sleep', 3, 'dumbbell')] },
+    { id: 'mind', re: /meditat|anxi|stress|therap|journal|mindful|mental|calm|breath/i, icon: 'heart', times: 5, noun: 'sessions',
+      metric: { type: 'duration', q: 'How long did you practice today?', unit: 'min', def: 10, max: 60, step: 5, chips: [5, 10, 15, 20, 30] },
+      related: [R('Journal 5 minutes', 'Clear your head', 5, 'book'), R('See a therapist', 'Twice a month', 1, 'chat'),
+        R('Walk outside daily', '20 minutes', 7, 'walk'), R('Sleep 7+ hours', 'In bed by 11 pm', 5, 'moon')] },
+    { id: 'diet', re: /diet|weight|eat|nutrition|sugar|calori|meal|food|vegan|keto|protein/i, icon: 'food', times: 5, noun: 'on-plan days',
+      metric: { type: 'done', q: 'Did you stick to your plan today?', yes: 'Yes, on plan', no: 'Not today' },
+      related: [R('Walk 8,000 steps', 'Every day', 7, 'walk'), R('Meal prep on Sundays', 'Plan the week ahead', 1, 'list'),
+        R('Drink 2L of water', 'Every day', 7, 'drop'), R('Sleep 7+ hours', 'Fewer cravings', 5, 'moon')] },
+    { id: 'learn', re: /read|book|study|learn|language|spanish|french|german|course|exam|school|degree/i, icon: 'book', times: 5, noun: 'study sessions',
+      metric: { type: 'duration', q: 'How long did you study today?', unit: 'min', def: 30, max: 180, step: 5, chips: [15, 30, 45, 60, 90] },
+      related: [R('No phone for the first hour', 'Start the day focused', 5, 'phone'), R('Flashcards 10 minutes', 'Remember more', 5, 'list'),
+        R('Sleep 7+ hours', 'Memory needs it', 5, 'moon'), R('Teach someone weekly', 'Explain what you learned', 1, 'chat')] },
+    { id: 'money', re: /sav(e|ing)|money|budget|debt|invest|spend|financ/i, icon: 'wallet', times: 7, noun: 'saving days',
+      metric: { type: 'count', q: 'How much did you set aside today?', unit: '$', def: 10, max: 500, step: 5, chips: [5, 10, 20, 50, 100] },
+      related: [R('Track spending daily', '2 minutes each night', 7, 'list'), R('No-spend weekends', 'Twice a month', 1, 'wallet'),
+        R('Cook at home', '5 nights a week', 5, 'food'), R('Review your budget', 'Every Sunday', 1, 'clock')] },
+    { id: 'create', re: /writ|code|coding|business|side project|startup|music|guitar|piano|paint|draw|practice|launch|design/i, icon: 'bolt', times: 5, noun: 'sessions',
+      metric: { type: 'duration', q: 'How long did you work on it today?', unit: 'min', def: 45, max: 240, step: 5, chips: [15, 30, 45, 60, 120] },
+      related: [R('Protect a focus hour', 'No notifications', 5, 'clock'), R('Sleep 7+ hours', 'Sharper ideas', 5, 'moon'),
+        R('Weekly review', 'Every Sunday', 1, 'list'), R('Share progress with a friend', 'Once a week', 1, 'chat')] }
+  ];
+  const DEFAULT = { id: 'other', icon: 'star', times: 3, noun: 'check-ins',
+    metric: { type: 'done', q: 'Did you make progress today?', yes: 'Yes, I did', no: 'Not yet' },
+    related: [R('Sleep 7+ hours', 'Energy for everything else', 5, 'moon'), R('Walk 20 minutes daily', 'Clear your head', 7, 'walk'),
+      R('Weekly review', 'Every Sunday', 1, 'list'), R('Tell a friend your goal', 'Accountability works', 1, 'chat')] };
+  const classify = text => TYPES.find(t => t.re.test(text)) || DEFAULT;
+  const SUGGEST = ['Hit the gym', 'Quit smoking', 'Climb a mountain', 'Read more', 'Sleep better', 'Save money', 'Learn Spanish', 'Meditate daily'];
+
+  /* ---------- Dates (the prototype's "today" is Wed, Dec 2) ---------- */
+  const TODAY = new Date(2026, 11, 2);
+  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const fmt = d => `${DAYS[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`;
+  const dayDiff = (a, b) => Math.round((b - a) / 86400000);
+
+  /* ---------- State ---------- */
+  let savedName = ''; try { savedName = localStorage.getItem('lv-name') || ''; } catch (e) {}
+  const state = { name: savedName, goal: 'Hit the gym', why: 'to feel good', type: TYPES.find(t => t.id === 'gym'), times: 3, start: 0,
+    value: null, logged: false, slipped: false, yes: true, picks: [], waters: 0 };
+  const timesLabel = t => (t >= 7 ? 'Every day' : `${t}x a week`);
 
   /* ---------- Scenes ---------- */
-  const ORDER = ['welcome', 'log', 'more', 'grow'];
+  const ORDER = ['welcome', 'name', 'goal', 'log', 'more', 'grow'];
   function go(step) {
     const cur = q('.wf.on'), next = q(`.wf[data-scene="${step}"]`);
     if (!next || cur === next) return;
     const fwd = ORDER.indexOf(step) > ORDER.indexOf(cur.dataset.scene);
     cur.classList.remove('on'); cur.classList.toggle('past', fwd);
-    // enter from the right going forward, from the left going back
     next.style.transition = 'none'; next.classList.toggle('past', !fwd); void next.offsetWidth;
     next.style.transition = ''; next.classList.remove('past'); next.classList.add('on');
     next.scrollTop = 0;
     onEnter(step);
   }
-  let congratsDone = false;
+  let congrats = false;
   function onEnter(step) {
-    if (step === 'log' && !congratsDone) { congratsDone = true; setTimeout(() => UI.burst && UI.burst(q('.today3d .cal3d'), 70, 10), reduce ? 0 : 450); }
+    if (step === 'name') setTimeout(() => q('[data-name]').focus({ preventScroll: true }), reduce ? 0 : 500);
+    if (step === 'goal') q('[data-hi]').textContent = `Hi there, ${state.name}.`;
+    if (step === 'log') { buildLog(); if (!congrats) { congrats = true; setTimeout(() => UI.burst && UI.burst(q('.today3d .cal3d'), 70, 10), reduce ? 0 : 450); } }
+    if (step === 'more') buildMore();
     if (step === 'grow' && state.waters < 3) { const c = q('[data-water]'); c.classList.remove('hint'); void c.offsetWidth; c.classList.add('hint'); }
   }
 
-  /* ---------- Rotating motivation ---------- */
-  const QUOTES = [
-    'Small promises, kept daily, become who you are.',
-    "You don't need more motivation. You need a promise you keep.",
-    'Show up today. Future you is counting on it.',
-    'Your word is the strongest thing you own.',
-    'Start small. Start today. Keep going.'
-  ];
+  /* ---------- Welcome: rotating motivation ---------- */
+  const QUOTES = ['Small promises, kept daily, become who you are.', "You don't need more motivation. You need a promise you keep.",
+    'Show up today. Future you is counting on it.', 'Your word is the strongest thing you own.', 'Start small. Start today. Keep going.'];
   const bq = q('[data-quote]'), dots = q('[data-qdots]');
   dots.innerHTML = QUOTES.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('');
   let qi = 0;
@@ -1940,31 +2062,112 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       bq.classList.remove('out'); bq.classList.add('in'); void bq.offsetWidth; bq.classList.remove('in');
     }, 460);
   }, 4600);
+  if (savedName) { q('[data-welcome-h]').textContent = `Welcome back, ${savedName}.`; q('[data-name]').value = savedName; }
 
-  /* ---------- Log today ---------- */
-  function setMin(v) {
-    state.minutes = v;
-    const n = q('[data-min]'); n.textContent = v; n.classList.remove('tick'); void n.offsetWidth; n.classList.add('tick');
-    q('[data-min-btn]').textContent = v;
-    q('[data-min-range]').value = v;
-    q('[data-dial]').setAttribute('stroke-dasharray', `${Math.min(100, v / 120 * 100)} 100`);
-    qa('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.m === v)));
+  /* ---------- Name ---------- */
+  const nameIn = q('[data-name]');
+  const cleanName = v => v.trim().replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
+  const syncName = () => q('[data-name-next]').classList.toggle('dim', !cleanName(nameIn.value));
+  nameIn.addEventListener('input', syncName);
+  nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitName(); } });
+  function submitName() {
+    const n = cleanName(nameIn.value);
+    if (!n) { nameIn.classList.remove('bad'); void nameIn.offsetWidth; nameIn.classList.add('bad'); nameIn.focus(); return; }
+    state.name = n; try { localStorage.setItem('lv-name', n); } catch (e) {}
+    qa('[data-name-inline]').forEach(e => { e.textContent = n; });
+    go('goal');
   }
-  q('[data-min-range]').addEventListener('input', e => setMin(+e.target.value));
 
-  /* ---------- Related goals ---------- */
-  function syncGoals() {
-    const n = qa('.gopt[aria-pressed="true"]').length;
+  /* ---------- Goal + start date ---------- */
+  function setGoal(text) {
+    const t = classify(text);
+    state.goal = text; state.type = t; state.times = t.times;
+    state.why = /^hit the gym$/i.test(text) ? 'to feel good' : 'Just started';
+    q('[data-goal-name]').textContent = text;
+    q('[data-goal-meta]').innerHTML = `${timesLabel(t.times)} &middot; $5 on the line`;
+    q('[data-goal-ico]').innerHTML = ic(t.icon, 24, 2.4);
+    const b = q('[data-goal-bubble]'); b.classList.remove('swap'); void b.offsetWidth; b.classList.add('swap');
+  }
+  q('[data-sugg]').innerHTML = SUGGEST.map(s => `<button type="button" data-sugg-v="${esc(s)}">${esc(s)}</button>`).join('');
+  const goalIn = q('[data-goal-input]');
+  goalIn.addEventListener('input', () => { const v = goalIn.value.trim(); if (v.length > 1) setGoal(v.replace(/^./, c => c.toUpperCase())); });
+  goalIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goalIn.blur(); } });
+  function setStart(v, label) {
+    state.start = v;
+    qa('[data-start] [data-start-v]').forEach(b => b.setAttribute('aria-pressed', String(
+      (b.dataset.startV === 'pick' && v > 1) || String(v) === b.dataset.startV)));
+    if (label) q('[data-pick-lbl]').textContent = label;
+  }
+  q('[data-date]').addEventListener('change', e => {
+    if (!e.target.value) return;
+    const [y, m, d] = e.target.value.split('-').map(Number), dt = new Date(y, m - 1, d);
+    const diff = Math.max(0, dayDiff(TODAY, dt));
+    if (diff <= 1) { setStart(diff); q('[data-pick-lbl]').textContent = 'Choose'; } else setStart(diff, fmt(dt));
+  });
+
+  /* ---------- Log today: the question depends on the goal ---------- */
+  function buildLog() {
+    const m = state.type.metric, card = q('[data-logcard]');
+    if (m.type === 'duration' || m.type === 'count') {
+      if (state.value == null) state.value = m.def;
+      card.innerHTML = `<span class="wf-q">${esc(m.q)}</span>
+        <div class="dial" aria-hidden="true"><svg viewBox="0 0 160 160"><defs><linearGradient id="gDial" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFD5FF"/><stop offset="1" stop-color="#2F6FED"/></linearGradient></defs>
+          <circle class="d-track" cx="80" cy="80" r="66"/><circle class="d-val" data-dial cx="80" cy="80" r="66" pathLength="100" stroke-dasharray="0 100"/></svg>
+          <span class="d-num"><b class="chrome" data-val></b><span>${m.unit === '$' ? 'dollars' : m.unit === 'h' ? 'hours' : m.unit}</span></span></div>
+        <input type="range" min="${m.step}" max="${m.max}" step="${m.step}" value="${state.value}" data-val-range aria-label="${esc(m.q)}">
+        <div class="opts" role="group" aria-label="Quick picks">${m.chips.map(c => `<button type="button" data-v="${c}">${m.unit === '$' ? '$' + c : c}</button>`).join('')}</div>`;
+      card.querySelector('[data-val-range]').addEventListener('input', e => setVal(+e.target.value));
+      setVal(state.value, true);
+    } else {
+      card.innerHTML = `<span class="wf-q">${esc(m.q)}</span>
+        <div class="yn" role="group" aria-label="${esc(m.q)}">
+          <button class="yn-b" type="button" data-yn="1" aria-pressed="${state.yes}">${ic('check', 22, 3)}<span>${esc(m.yes)}</span></button>
+          <button class="yn-b no" type="button" data-yn="0" aria-pressed="${!state.yes}"><span>${esc(m.no)}</span></button>
+        </div>
+        <p class="yn-note" data-yn-note></p>`;
+      setYes(state.yes);
+    }
+  }
+  const valText = v => { const u = state.type.metric.unit; return u === '$' ? `$${v}` : u === 'h' ? `${v} h` : `${v} ${u}`; };
+  function setVal(v, quiet) {
+    const m = state.type.metric; state.value = v;
+    const n = q('[data-val]'); n.textContent = m.unit === '$' ? '$' + v : v;
+    if (!quiet) { n.classList.remove('tick'); void n.offsetWidth; n.classList.add('tick'); }
+    q('[data-dial]').setAttribute('stroke-dasharray', `${Math.min(100, v / m.max * 100)} 100`);
+    q('[data-val-range]').value = v;
+    qa('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === v)));
+    q('[data-log-label]').textContent = `Log ${valText(v)}`;
+  }
+  function setYes(y) {
+    const m = state.type.metric; state.yes = y;
+    qa('[data-yn]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.yn === '1') === y)));
+    q('[data-yn-note]').textContent = y ? '' : (m.type === 'abstain' ? "That's okay. Logging it honestly is the first step." : 'No problem. Day one is about starting.');
+    q('[data-log-label]').textContent = y ? 'Log today' : 'Log it honestly';
+  }
+
+  /* ---------- Related goals: suggested from the goal itself ---------- */
+  function buildMore() {
+    const t = state.type;
+    q('[data-more-p]').innerHTML = `Because you're working on <b>${esc(state.goal)}</b>, these make it easier. Want us to keep you accountable on any of them too?`;
+    q('[data-more-icons]').innerHTML = [t.icon, t.related[0].icon, t.related[1].icon].map((k, i) => `<span class="ic3d ${'abc'[i]}">${ic(k, 24, 2.3)}</span>`).join('');
+    q('[data-gopts]').innerHTML = t.related.map((r, i) => `<button class="gopt" type="button" aria-pressed="${state.picks.includes(i)}" data-rel="${i}">
+        <span class="go-ico" aria-hidden="true">${ic(r.icon, 22, 2.3)}</span>
+        <span class="go-t"><b>${esc(r.name)}</b><span>${esc(r.desc)} &middot; ${timesLabel(r.times)}</span></span>
+        <span class="go-check" aria-hidden="true">${ic('check', 15, 3.4)}</span></button>`).join('');
+    syncPicks();
+  }
+  function syncPicks() {
+    state.picks = qa('.gopt[aria-pressed="true"]').map(b => +b.dataset.rel);
+    const n = state.picks.length;
     q('[data-more-label]').textContent = n ? `Add ${n} goal${n > 1 ? 's' : ''} and continue` : 'Skip for now';
   }
 
   /* ---------- Grow your sprout (tap the can 3 times) ---------- */
   const cv = q('.drops'), g = cv.getContext('2d');
   let drops = [], dropRaf = 0;
-  function sizeDrops() { const r = cv.getBoundingClientRect(), k = r.width / (cv.offsetWidth || 1); cv.width = cv.offsetWidth * 2; cv.height = cv.offsetHeight * 2; cv._k = k; }
   function pour(ms) {
     if (reduce) return;
-    sizeDrops();
+    cv.width = cv.offsetWidth * 2; cv.height = cv.offsetHeight * 2;
     const end = performance.now() + ms;
     const emit = () => {
       const rose = q('[data-rose]').getBoundingClientRect(), c = cv.getBoundingClientRect(), k = c.width / cv.offsetWidth;
@@ -1982,7 +2185,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       d.vy += .28; d.x += d.vx; d.y += d.vy;
       if (d.y > H - 46) { d.life -= .2; d.vy *= -.25; d.vx *= .6; }
       g.globalAlpha = Math.max(0, d.life) * .9;
-      const gr = g.createRadialGradient(d.x, d.y, 0, d.x, d.y, 5); gr.addColorStop(0, '#E0F2FE'); gr.addColorStop(1, 'rgba(96,165,250,0)');
+      const gr = g.createRadialGradient(d.x, d.y, 0, d.x, d.y, 5); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(1, 'rgba(94,148,250,0)');
       g.fillStyle = gr; g.beginPath(); g.arc(d.x, d.y, 5, 0, Math.PI * 2); g.fill();
     });
     drops = drops.filter(d => d.life > 0 && d.y < H + 10);
@@ -1990,10 +2193,9 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   }
   async function water(can) {
     if (state.waters >= 3) return;
-    state.waters++;
+    const n = ++state.waters;
     can.classList.remove('hint', 'pour'); void can.offsetWidth; can.classList.add('pour');
     pour(700);
-    const n = state.waters;
     qa('.grow-dots i').forEach((d, i) => d.classList.toggle('on', i < n));
     await wait(650);
     q('.grow-stage .gl').style.setProperty('--g', String(.55 + n * .15));
@@ -2004,39 +2206,73 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       msg.innerHTML = '<b>Level 1 unlocked.</b> Your sprout grows every time you keep your word.';
       UI.burst && UI.burst(q('.grow-stage .gl'), 90, 11);
       can.disabled = true;
-      const f = q('[data-finish]'); f.hidden = false; f.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: reduce ? 1 : 500, easing: 'ease-out' });
+      const f = q('[data-finish]'); f.hidden = false;
+      f.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: reduce ? 1 : 500, easing: 'ease-out' });
     }
     setTimeout(() => can.classList.remove('pour'), reduce ? 0 : 1200);
   }
 
-  /* ---------- Day-1 home ---------- */
+  /* ---------- Day-1 home, built from everything they told us ---------- */
+  const OK = `<span class="ok" aria-hidden="true">${ic('check', 12, 3.6)}</span>`;
   function buildHome() {
-    const logged = q('[data-logged]');
-    if (state.logged) logged.querySelector('[data-logged-min]').textContent = `${state.minutes} min`;
-    else { logged.classList.add('todo'); logged.innerHTML = `${OK}<button class="linkbtn" type="button" data-open>Log today's session</button>`; }
-    if (state.goals.length) {
-      const li = q('[data-added]'); li.hidden = false;
-      li.querySelector('[data-added-list]').textContent = state.goals.map(x => x.name).join(' & ');
-      const list = q('[data-commit-list]');
-      state.goals.forEach(x => list.insertAdjacentHTML('beforeend',
-        `<button class="glass commit hov" type="button" data-info="new"><span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/></svg><b>0/${x.times}</b></span><span class="t"><b>${x.name}</b><span>${x.desc}</span></span><span class="r"><b>$5</b><span>${x.times}x a week</span></span></button>`));
-      qa('[data-active]').forEach(e => { e.textContent = `${1 + state.goals.length} active`; });
-    }
-    qa('.rk-done li').forEach((li, i) => li.style.setProperty('--k', i));
-    syncRoad();
-  }
-  function syncRoad() {
-    const items = app ? app.items : [];
-    const next = items.find(i => i.status === 'ongoing');
-    qa('[data-mr]').forEach(c => {
-      const it = items[+c.dataset.mr - 1]; if (!it) return;
-      c.classList.toggle('met', it.status === 'met'); c.classList.toggle('next', it === next);
-      c.textContent = it.status === 'met' ? '✓' : it.id;
+    const t = state.type, start = addDays(TODAY, state.start), deadline = addDays(start, 13), today = state.start === 0;
+    const done = today && state.logged ? 1 : 0;
+    q('[data-hello-home]').textContent = `Hi there, ${state.name}`;
+    q('[data-day-title]').textContent = today ? 'Day 1' : 'Get ready';
+    q('[data-hero-tag]').textContent = today ? (state.logged ? 'Day 1 complete' : 'Day 1') : `Starts ${fmt(start)}`;
+    q('[data-hero-p]').textContent = today ? (state.logged ? "You showed up. That's the hardest part." : "You're set up. Log today whenever you're ready.")
+      : `Your first day is ${fmt(start)}. We'll be ready.`;
+
+    const pills = [];
+    if (today) pills.push(state.logged ? `<li>${OK}<span><b>${esc(t.metric.type === 'duration' || t.metric.type === 'count' ? valText(state.value) : 'Day 1')}</b> logged</span></li>`
+      : `<li class="todo">${OK}<button class="linkbtn" type="button" data-quicklog>Log today</button></li>`);
+    else pills.push(`<li>${OK}<span>Starts <b>${fmt(start)}</b></span></li>`);
+    if (state.slipped) pills.push(`<li>${OK}<span>Logged <b>honestly</b></span></li>`);
+    if (state.picks.length) pills.push(`<li>${OK}<span><b>${state.picks.length}</b> related goal${state.picks.length > 1 ? 's' : ''} added</span></li>`);
+    pills.push(`<li>${OK}<span>Sprout <b>Level 1</b></span></li>`);
+    q('[data-pills]').innerHTML = pills.map((p, i) => p.replace('<li', `<li style="--k:${i}"`)).join('');
+
+    // up next: tomorrow's streak, or the first day
+    const firstDay = today ? addDays(TODAY, 1) : start;
+    q('[data-next-when]').textContent = state.start <= 1 ? 'Tomorrow' : `In ${state.start} days`;
+    q('[data-next-date]').textContent = fmt(firstDay);
+    q('[data-next-title]').textContent = today ? 'Check in to light your first streak' : `Day 1 of ${state.goal}`;
+    q('[data-next-sub]').textContent = today ? 'and open your Day 2 gift' : 'Log it to light your first streak and open your first gift';
+    q('[data-count-lbl]').textContent = today ? 'Unlocks in' : 'Starts in';
+    q('[data-remind-lab]').textContent = `Remind me on ${fmt(firstDay).split(',')[0]}`;
+    countdownDays = Math.max(0, state.start - 1);
+
+    // commitments: the main goal (with its road to the deadline) plus any related goals they added
+    const n = Math.min(7, state.times), left = n - done;
+    const coins = Array.from({ length: n }, (_, i) => `<i class="mr-coin${i < done ? ' met' : i === done ? ' next' : ''}">${i < done ? '✓' : i + 1}</i>`)
+      .join('<i class="mr-line"></i>').replace(/(<i class="mr-coin met">✓<\/i>)<i class="mr-line"><\/i>/g, '$1<i class="mr-line on"></i>');
+    const isDemoGym = t.id === 'gym' && /^hit the gym$/i.test(state.goal);
+    let html = `<button class="glass commit road hov" type="button" ${isDemoGym ? 'data-href="project.html"' : 'data-goal-open'}>
+        <span class="commit-row">
+          <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="${done / n * 100} 100"/></svg><b>${done}/${n}</b></span>
+          <span class="t"><b>${esc(state.goal)}</b><span>${esc(state.why)}</span></span>
+          <span class="r"><b>$5 <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></b><span>${timesLabel(state.times)}</span></span>
+        </span>
+        <span class="mini-road" aria-hidden="true">${coins}<i class="mr-line"></i><i class="mr-coin mr-goal">${ic('star', 16, 2.4)}</i></span>
+        <span class="road-sub">${left} more ${esc(t.noun)} by ${fmt(deadline)} &middot; $5 stays yours</span>
+      </button>`;
+    state.picks.forEach(i => {
+      const r = t.related[i];
+      html += `<button class="glass commit hov" type="button" data-info="new"><span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/></svg><b>0/${Math.min(7, r.times)}</b></span><span class="t"><b>${esc(r.name)}</b><span>${esc(r.desc)}</span></span><span class="r"><b>$5</b><span>${timesLabel(r.times)}</span></span></button>`;
     });
-    const lines = qa('.mr-line'), done = items.filter(i => i.status === 'met').length;
-    lines.forEach((l, i) => l.classList.toggle('on', i < done));
-    const left = items.filter(i => i.status === 'ongoing').length;
-    qa('[data-left-n]').forEach(e => { e.textContent = left; });
+    q('[data-commit-list]').innerHTML = html;
+    q('[data-active]').textContent = `${1 + state.picks.length} active`;
+  }
+  let countdownDays = 0, countdownTimer = 0;
+  function startCountdown() {
+    const el = q('[data-countdown]');
+    const draw = () => {
+      const now = new Date(), target = new Date(now); target.setHours(24, 0, 0, 0); target.setDate(target.getDate() + countdownDays);
+      let s = Math.max(0, Math.floor((target - now) / 1000));
+      const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
+      el.textContent = `${d ? d + 'd ' : ''}${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+    };
+    draw(); clearInterval(countdownTimer); countdownTimer = setInterval(draw, 1000);
   }
   function reveal() {
     buildHome();
@@ -2046,53 +2282,63 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     setTimeout(() => { UI.rain && UI.rain(scr, 120); }, reduce ? 0 : 400);
     startCountdown();
   }
-  function startCountdown() {
-    const el = q('[data-countdown]');
-    const draw = () => {
-      const now = new Date(), mid = new Date(now); mid.setHours(24, 0, 0, 0);
-      let s = Math.max(0, Math.floor((mid - now) / 1000));
-      const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
-      el.textContent = `${h}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
-    };
-    draw(); setInterval(draw, 1000);
-  }
 
   /* ---------- Clicks ---------- */
   scr.addEventListener('click', e => {
     const t = e.target; let el;
     if ((el = t.closest('[data-go]'))) { go(el.dataset.go); return; }
-    if ((el = t.closest('[data-m]'))) { setMin(+el.dataset.m); return; }
+    if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
+    if ((el = t.closest('[data-change-goal]'))) {
+      const box = q('[data-goal-edit]'), open = box.hidden;
+      box.hidden = !open; el.setAttribute('aria-expanded', String(open));
+      if (open) setTimeout(() => goalIn.focus({ preventScroll: true }), 50);
+      return;
+    }
+    if ((el = t.closest('[data-sugg-v]'))) { goalIn.value = el.dataset.suggV; setGoal(el.dataset.suggV); return; }
+    if ((el = t.closest('[data-goal-bubble]'))) { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); return; }
+    if ((el = t.closest('[data-start-v]'))) {
+      if (el.dataset.startV === 'pick') { const d = q('[data-date]'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }
+      setStart(+el.dataset.startV); q('[data-pick-lbl]').textContent = 'Choose'; return;
+    }
+    if ((el = t.closest('[data-goal-next]'))) {
+      state.value = null; state.yes = true; state.logged = false; state.slipped = false; state.picks = [];
+      go(state.start === 0 ? 'log' : 'more'); return;
+    }
+    if ((el = t.closest('[data-v]'))) { setVal(+el.dataset.v); return; }
+    if ((el = t.closest('[data-yn]'))) { setYes(el.dataset.yn === '1'); return; }
     if ((el = t.closest('[data-log]'))) {
-      state.logged = true;
-      if (app) { app.items[0].status = 'met'; app.update(); }
-      UI.burst && UI.burst(el, 70, 10);
+      const m = state.type.metric;
+      state.logged = (m.type === 'duration' || m.type === 'count') ? true : state.yes;
+      state.slipped = !state.logged;
+      if (state.logged) UI.burst && UI.burst(el, 70, 10);
       setTimeout(() => go('more'), reduce ? 0 : 450);
       return;
     }
-    if ((el = t.closest('[data-skip-log]'))) { state.logged = false; if (app) { app.items[0].status = 'ongoing'; app.update(); } go('more'); return; }
-    if ((el = t.closest('.gopt'))) { el.setAttribute('aria-pressed', String(el.getAttribute('aria-pressed') !== 'true')); syncGoals(); return; }
-    if ((el = t.closest('[data-more-next]'))) {
-      state.goals = qa('.gopt[aria-pressed="true"]').map(b => ({ name: b.dataset.goal, desc: b.dataset.desc, times: +b.dataset.times }));
-      go('grow'); return;
-    }
+    if ((el = t.closest('[data-skip-log]'))) { state.logged = false; state.slipped = false; go('more'); return; }
+    if ((el = t.closest('[data-more-back]'))) { go(state.start === 0 ? 'log' : 'goal'); return; }
+    if ((el = t.closest('.gopt'))) { el.setAttribute('aria-pressed', String(el.getAttribute('aria-pressed') !== 'true')); syncPicks(); return; }
+    if ((el = t.closest('[data-more-next]'))) { go('grow'); return; }
     if ((el = t.closest('[data-water]'))) { water(el); return; }
     if ((el = t.closest('[data-finish]'))) { reveal(); return; }
+    if ((el = t.closest('[data-quicklog]'))) {
+      const m = state.type.metric; state.logged = true; state.slipped = false;
+      if (state.value == null) state.value = m.def;
+      UI.burst && UI.burst(el, 50, 8); buildHome();
+      app && app.toast(`Logged for today. Nice work, ${state.name}.`); return;
+    }
+    if ((el = t.closest('[data-goal-open]'))) { app && app.toast(`Your ${state.goal} path fills in as you log each day.`); return; }
     if ((el = t.closest('[data-gift]'))) {
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-      app && app.toast('Your Day 2 gift unlocks tomorrow. Check in to open it.');
+      app && app.toast(state.start === 0 ? 'Your Day 2 gift unlocks tomorrow. Check in to open it.' : 'Your first gift unlocks after your first check-in.');
       return;
     }
     if ((el = t.closest('[data-time]'))) {
       qa('[data-time]').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
       q('[data-remind-lab]').textContent = `Reminder set for ${el.dataset.time}`;
-      app && app.toast(`We'll nudge you tomorrow at ${el.dataset.time}.`);
-      return;
+      app && app.toast(`We'll nudge you at ${el.dataset.time}, ${state.name}.`);
     }
   });
-  // keep the mini road in step with check-ins logged from the check-ins sheet
-  const doneEl = q('.content [data-done]');
-  if (doneEl) new MutationObserver(syncRoad).observe(doneEl, { childList: true, characterData: true, subtree: true });
-  setMin(40); syncGoals();
+  syncName();
 })();
 </script>
 </body>

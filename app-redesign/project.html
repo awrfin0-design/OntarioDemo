@@ -720,6 +720,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .scr.leaving .content{transform:perspective(1200px) translateX(-36px) rotateY(10deg);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
 .scr.leaving-back .content{transform:perspective(1200px) translateX(36px) rotateY(-10deg);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
 
+.hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF;letter-spacing:.01em}
+.hello[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 <style>
@@ -1580,7 +1582,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     return new T3.PMREMGenerator(renderer).fromScene(env, .02).texture;
   }
   function mount(host) {
-    const T3 = window.THREE, kind = host.dataset.gl, W = host.clientWidth, H = host.clientHeight;
+    const T3 = window.THREE, blue = /-blue$/.test(host.dataset.gl), kind = host.dataset.gl.replace(/-blue$/, ''), W = host.clientWidth, H = host.clientHeight;
+    const PAL = blue ? { soil: 0x16264f, stem: 0x9cc0ff, leaf: 0x4f86f7, coin: 0xdfe8ff } : { soil: 0x6e3b1f, stem: 0x3f9d45, leaf: 0x5cc94a, coin: 0xf6c544 };
     if (!W || !H) return;
     host.dataset.mounted = '1';
     const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
@@ -1634,16 +1637,16 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     } else {
       const small = kind === 'sprout-sm';
       camera.position.set(0, .9, small ? 5.4 : 6.2); camera.lookAt(0, .62, 0);
-      const soil = new T3.Mesh(new T3.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), new T3.MeshStandardMaterial({ color: col(0x6e3b1f), roughness: 1, envMapIntensity: .3 }));
+      const soil = new T3.Mesh(new T3.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), new T3.MeshStandardMaterial({ color: col(PAL.soil), roughness: 1, envMapIntensity: .3 }));
       soil.scale.set(.9, .42, .9); root.add(soil);
       const stemCurve = new T3.CatmullRomCurve3([new T3.Vector3(0, .3, 0), new T3.Vector3(.06, .85, 0), new T3.Vector3(-.02, 1.45, 0)]);
-      root.add(new T3.Mesh(new T3.TubeGeometry(stemCurve, 24, .075, 10, false), new T3.MeshStandardMaterial({ color: col(0x3f9d45), roughness: .5, envMapIntensity: .6 })));
-      const leafMat = new T3.MeshPhysicalMaterial({ color: col(0x5cc94a), roughness: .4, clearcoat: .8, clearcoatRoughness: .25, envMapIntensity: .7 });
+      root.add(new T3.Mesh(new T3.TubeGeometry(stemCurve, 24, .075, 10, false), new T3.MeshStandardMaterial({ color: col(PAL.stem), roughness: .5, envMapIntensity: .6 })));
+      const leafMat = new T3.MeshPhysicalMaterial({ color: col(PAL.leaf), roughness: .4, clearcoat: .8, clearcoatRoughness: .25, envMapIntensity: .7 });
       const leafGeo = new T3.SphereGeometry(1, 32, 16);
       const leaf = side => { const pv = new T3.Group(); pv.position.set(-.02, 1.45, 0); const m = new T3.Mesh(leafGeo, leafMat); m.scale.set(.58, .1, .32); m.position.set(side * .52, .14, 0); m.rotation.z = side * .38; pv.add(m); root.add(pv); return pv; };
       const L = leaf(-1), R = leaf(1);
       const coins = small ? [] : [0, 1, 2].map(i => {
-        const cm = new T3.MeshStandardMaterial({ color: col(0xf6c544), metalness: 1, roughness: .2 });
+        const cm = new T3.MeshStandardMaterial({ color: col(PAL.coin), metalness: 1, roughness: .2 });
         const g2 = new T3.Group(), m = new T3.Mesh(new T3.CylinderGeometry(.2, .2, .05, 40), cm); m.rotation.x = Math.PI / 2; g2.add(m);
         g2.add(new T3.Mesh(new T3.TorusGeometry(.2, .022, 10, 40), cm)); scene.add(g2); return { g: g2, ph: i * 2.094 };
       });
@@ -1668,7 +1671,12 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     requestAnimationFrame(frame);
   }
   mountGL(document);
-  window.LeverageUI = { burst, rain, mountGL, reduce };
+  let savedName = '';
+  try { savedName = localStorage.getItem('lv-name') || ''; } catch (e) {}
+  if (savedName) $$('[data-hello]').forEach(el => { el.textContent = `Hi there, ${savedName}`; el.hidden = false; });
+  // pages can swap the confetti palette (the welcome flow stays in blue and white)
+  const palette = arr => { COLORS.splice(0, COLORS.length, ...arr); };
+  window.LeverageUI = { burst, rain, mountGL, reduce, palette };
   fit();
 })();
 </script>

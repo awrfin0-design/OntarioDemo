@@ -708,4 +708,6 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .scr.leaving .content{transform:perspective(1200px) translateX(-36px) rotateY(10deg);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
 .scr.leaving-back .content{transform:perspective(1200px) translateX(36px) rotateY(-10deg);opacity:0;transition:transform .28s ease-in,opacity .28s ease-in}
 
+.hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF;letter-spacing:.01em}
+.hello[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
