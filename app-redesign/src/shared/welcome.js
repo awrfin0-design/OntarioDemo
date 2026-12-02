@@ -142,6 +142,7 @@
     gl && gl._setStage && gl._setStage(1);
     gl && gl._poke && gl._poke(true);
     msg.innerHTML = '<b>It sprouted!</b>';
+    setTimeout(() => showCare(), reduce ? 0 : 700);
     setTimeout(() => can.classList.remove('pour'), reduce ? 0 : 700);
     q('[data-chip-lbl]').textContent = 'Level 1';
     q('[data-sprout]').setAttribute('aria-label', 'Your sprout, level 1. Tap or drag to play with it.');
@@ -150,6 +151,14 @@
     await wait(1500);
     setPhase('name'); showPanel('name');
     setTimeout(() => nameIn.focus({ preventScroll: true }), reduce ? 0 : 400);
+  }
+
+  /* ---------- The caretaker bubble: pops up from the sprout ---------- */
+  let careTimer = 0;
+  function showCare(ms) {
+    const b = q('[data-care]'); clearTimeout(careTimer);
+    b.hidden = false; b.classList.remove('out', 'pop'); void b.offsetWidth; b.classList.add('pop');
+    if (ms) careTimer = setTimeout(() => { b.classList.add('out'); careTimer = setTimeout(() => { b.hidden = true; }, reduce ? 0 : 400); }, ms);
   }
 
   /* ---------- 2. Your name ---------- */
@@ -192,8 +201,7 @@
     const steps = [
       { st: 'done', when: 'Today', title: 'Sprout planted', sub: `${esc(state.goal)} is live` },
       { st: 'next', when: `Tomorrow, ${fmt(tomorrow)}`, title: 'Keep your first pledge', sub: 'Check in to grow your sprout',
-        action: '<button class="gift mini" type="button" data-gift aria-label="Your next gift"><span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></button>' },
-      { st: 'locked', when: 'Level 2', title: `Keep ${plan[1].n} pledges`, sub: 'Unlocks your daily streak' }
+        action: '<button class="gift mini" type="button" data-gift aria-label="Your next gift"><span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></button>' }
     ];
     q('[data-steps]').innerHTML = steps.map((x, i) => `<li class="step ${x.st}" style="--k:${i}">
         <span class="step-dot" aria-hidden="true">${x.st === 'done' ? ic('check', 13, 3.4) : x.st === 'locked' ? ic('lock', 13, 2.6) : i + 1}</span>
@@ -217,6 +225,7 @@
     scr.classList.add('revealed');
     setTimeout(() => { UI.rain && UI.rain(scr, 120); }, reduce ? 0 : 250);
     setTimeout(levelUp, reduce ? 0 : 700);
+    setTimeout(() => showCare(5000), reduce ? 0 : 1500);
     setTimeout(() => scr.classList.add('settled'), reduce ? 0 : 2200);
     app && setTimeout(() => app.toast(`Welcome, ${state.name}. Your goal is live.`), reduce ? 0 : 900);
   }

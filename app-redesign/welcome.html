@@ -979,6 +979,19 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .wtheme .letter .lc{color:#2F6FED;background:#EAF1FF;box-shadow:0 0 0 5px #F4F8FF,inset 0 0 0 2px #C9DAFB}
 .wtheme .letter .pl2{color:#1D4ED8;background:#EAF1FF}
 .wtheme .letter .btn{background:#1B43A8;box-shadow:0 16px 24px -12px rgba(47,111,237,.75)}
+
+/* "You're its caretaker now": a speech bubble from the sprout */
+.care-bubble{position:absolute;left:10px;top:14px;z-index:4;max-width:118px;padding:8px 11px 9px;border-radius:16px 16px 16px 6px;text-align:left;pointer-events:none;
+  display:flex;flex-direction:column;gap:2px;color:#1D4ED8;background:radial-gradient(circle at 30% 20%,#FFFFFF,#E6EEFF 70%,#D2E0FB);
+  box-shadow:0 5px 0 #6F86B8,0 14px 24px -10px rgba(191,213,255,.7);transform-origin:85% 100%}
+.care-bubble[hidden]{display:none}
+.care-bubble b{font-size:13px;font-weight:900;line-height:1.2}
+.care-bubble span{font-size:11.5px;font-weight:600;line-height:1.3;color:#3A5BA8}
+.care-bubble::after{content:"";position:absolute;right:-7px;bottom:12px;width:14px;height:14px;border-radius:2px;transform:rotate(45deg);background:#DCE6FB}
+.care-bubble.pop{animation:carePop .6s var(--spring) both,careFloat 3.2s ease-in-out .6s infinite}
+.care-bubble.out{opacity:0;transform:scale(.85) translateY(6px);transition:opacity .35s,transform .35s}
+@keyframes carePop{from{opacity:0;transform:perspective(500px) rotateX(-50deg) scale(.5) translateY(14px)}to{opacity:1;transform:none}}
+@keyframes careFloat{50%{translate:0 -3px}}
 </style>
 </head>
 <body>
@@ -1014,6 +1027,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
           <span class="can" aria-hidden="true"><span class="can-handle"></span><span class="can-spout"><span class="can-rose" data-rose></span></span><span class="can-body"></span></span>
           <span class="lvl-badge" data-lvl aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></svg>Level 1</span>
           <span class="sprout-hint" data-sprout-hint aria-hidden="true">Tap the seed</span>
+          <span class="care-bubble" data-care hidden><b>Take care of me!</b><span>Keep your word and I'll grow.</span></span>
         </button>
         <div class="ladder" data-ladder role="group" aria-label="How your sprout grows into a tree"></div>
 
@@ -2264,6 +2278,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     gl && gl._setStage && gl._setStage(1);
     gl && gl._poke && gl._poke(true);
     msg.innerHTML = '<b>It sprouted!</b>';
+    setTimeout(() => showCare(), reduce ? 0 : 700);
     setTimeout(() => can.classList.remove('pour'), reduce ? 0 : 700);
     q('[data-chip-lbl]').textContent = 'Level 1';
     q('[data-sprout]').setAttribute('aria-label', 'Your sprout, level 1. Tap or drag to play with it.');
@@ -2272,6 +2287,14 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     await wait(1500);
     setPhase('name'); showPanel('name');
     setTimeout(() => nameIn.focus({ preventScroll: true }), reduce ? 0 : 400);
+  }
+
+  /* ---------- The caretaker bubble: pops up from the sprout ---------- */
+  let careTimer = 0;
+  function showCare(ms) {
+    const b = q('[data-care]'); clearTimeout(careTimer);
+    b.hidden = false; b.classList.remove('out', 'pop'); void b.offsetWidth; b.classList.add('pop');
+    if (ms) careTimer = setTimeout(() => { b.classList.add('out'); careTimer = setTimeout(() => { b.hidden = true; }, reduce ? 0 : 400); }, ms);
   }
 
   /* ---------- 2. Your name ---------- */
@@ -2314,8 +2337,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const steps = [
       { st: 'done', when: 'Today', title: 'Sprout planted', sub: `${esc(state.goal)} is live` },
       { st: 'next', when: `Tomorrow, ${fmt(tomorrow)}`, title: 'Keep your first pledge', sub: 'Check in to grow your sprout',
-        action: '<button class="gift mini" type="button" data-gift aria-label="Your next gift"><span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></button>' },
-      { st: 'locked', when: 'Level 2', title: `Keep ${plan[1].n} pledges`, sub: 'Unlocks your daily streak' }
+        action: '<button class="gift mini" type="button" data-gift aria-label="Your next gift"><span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></button>' }
     ];
     q('[data-steps]').innerHTML = steps.map((x, i) => `<li class="step ${x.st}" style="--k:${i}">
         <span class="step-dot" aria-hidden="true">${x.st === 'done' ? ic('check', 13, 3.4) : x.st === 'locked' ? ic('lock', 13, 2.6) : i + 1}</span>
@@ -2339,6 +2361,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     scr.classList.add('revealed');
     setTimeout(() => { UI.rain && UI.rain(scr, 120); }, reduce ? 0 : 250);
     setTimeout(levelUp, reduce ? 0 : 700);
+    setTimeout(() => showCare(5000), reduce ? 0 : 1500);
     setTimeout(() => scr.classList.add('settled'), reduce ? 0 : 2200);
     app && setTimeout(() => app.toast(`Welcome, ${state.name}. Your goal is live.`), reduce ? 0 : 900);
   }
