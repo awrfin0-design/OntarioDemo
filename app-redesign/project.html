@@ -745,7 +745,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-map::after{display:none}
 .pp-map:active{cursor:grabbing}
 .pp-map:focus-visible{box-shadow:0 0 0 3px rgba(94,148,250,.6);border-radius:20px}
-.pp-plane{bottom:auto;height:392px;transform-origin:50% var(--oy,0px);transform:translateY(var(--cam,0px)) scale(.8) rotateX(var(--px,22deg)) rotateY(var(--py,0deg));transition:--cam .7s var(--ease),--oy .7s var(--ease)}
+.pp-plane{bottom:auto;height:392px;transform-origin:50% var(--oy,0px);transform:translateY(var(--cam,0px)) scale(1.1) rotateX(var(--px,22deg)) rotateY(var(--py,0deg));transition:--cam .7s var(--ease),--oy .7s var(--ease)}
 .pnode{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;cursor:pointer}
 .v3-plane .pnode{rotate:x calc(var(--px,22deg) * -1);translate:0 0 36px}
 .pnode .coin3d{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:900;color:#A9B8DA;
@@ -886,23 +886,19 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-plane .pgrid{position:absolute;inset:-40px -30%;pointer-events:none;
   background-image:radial-gradient(circle,rgba(141,184,255,.28) 1.2px,transparent 1.6px);background-size:26px 26px;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
-/* a little plant by every day: it blooms green when you show up, wilts red when you don't */
-.pdeco{position:absolute;transform:translate(-50%,-92%);pointer-events:none;transform-origin:50% 100%}
-.v3-plane .pdeco{rotate:x calc(var(--px,22deg) * -1);translate:0 0 8px}
-.pdeco svg{display:block;overflow:visible;transform-origin:50% 100%;transition:transform .7s var(--spring),filter .6s}
-.pdeco .st{stroke:#4F6FB0;stroke-width:2.4;stroke-linecap:round;fill:none;transition:stroke .6s}
-.pdeco .lf{fill:#30508F;transition:fill .6s}
-.pdeco .lf2{fill:#3D62AA;transition:fill .6s}
-.pdeco .rk{fill:#1C2C55}
-.pdeco .bud{fill:#fff;opacity:0;transition:opacity .6s .3s}
-.pdeco svg{transform:scale(.72)}
-.pdeco.yes svg{transform:scale(1.08);filter:drop-shadow(0 0 7px rgba(61,212,122,.6));animation:sprout .9s var(--spring)}
-.pdeco.yes .st{stroke:#5BCB6E}.pdeco.yes .lf{fill:#2FAE52}.pdeco.yes .lf2{fill:#6EE08A}.pdeco.yes .bud{opacity:1}
-.pdeco.no svg{transform:scale(.8) rotate(-14deg);filter:drop-shadow(0 0 6px rgba(242,92,92,.45))}
-.pdeco.no .st{stroke:#9E4B5A}.pdeco.no .lf{fill:#8C3A4A}.pdeco.no .lf2{fill:#B5505F}
-.pdeco.later{opacity:.45}
-@keyframes sprout{0%{transform:scale(.4)}60%{transform:scale(1.2)}100%{transform:scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.pp-map::before,.pdeco.yes svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.pp-map::before{animation:none}}
+
+/* ---------- A logged day connects to the next one ---------- */
+.trail .comet{fill:none;stroke:#BFF3FF;stroke-width:9;stroke-linecap:round;stroke-dasharray:42 200;filter:drop-shadow(0 0 6px #5FD7F6) drop-shadow(0 0 14px #4C86F7)}
+.trail .comet-head{fill:none;stroke:#fff;stroke-width:16;stroke-linecap:round;stroke-dasharray:1 200;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 18px #5FD7F6)}
+.trail .comet.dim,.trail .comet-head.dim{opacity:.55}
+.trail .seg.todo.charged{stroke:#DFF8FF;stroke-width:7;stroke-dashoffset:0;filter:drop-shadow(0 0 9px rgba(95,215,246,1));animation:charged 2s ease-in-out infinite}
+@keyframes charged{50%{stroke:#7FDFFF;filter:drop-shadow(0 0 4px rgba(95,215,246,.7))}}
+.pnode.linked .coin3d{animation:linkPop .7s var(--spring)}
+.pnode.linked::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;
+  border:2px solid #DFF8FF;box-shadow:0 0 16px #5FD7F6,inset 0 0 12px rgba(95,215,246,.6);animation:linkRing .9s ease-out forwards}
+@keyframes linkPop{0%{transform:scale(1)}35%{transform:scale(1.22);filter:brightness(1.5)}100%{transform:scale(1)}}
+@keyframes linkRing{from{transform:scale(.8);opacity:1}to{transform:scale(2.3);opacity:0}}
 </style>
 </head>
 <body>
@@ -2070,7 +2066,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     STOPS.push({ k: 'finish' });
     LAST = STOPS.length - 1; H = PAD * 2 + LAST * GAP;
     ROUND1_END = dateOf(P.perRound * P.len - 1);
-    pos = STOPS.map((s, i) => ({ x: i === 0 || i === LAST ? 50 : 50 + Math.sin(i * .9) * 27, y: H - PAD - i * GAP }));
+    pos = STOPS.map((s, i) => ({ x: i === 0 || i === LAST ? 50 : 50 + Math.sin(i * .9) * 30, y: H - PAD - i * GAP }));
   }
   const px = p => (p.x / 100 * W).toFixed(1);
   const seg = (a, b) => `M ${px(a)} ${a.y} C ${px(a)} ${a.y - GAP * .55}, ${px(b)} ${b.y + GAP * .55}, ${px(b)} ${b.y}`;
@@ -2086,7 +2082,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   const firstOpenDay = () => STOPS.findIndex(s => s.k === 'day' && s.r === 0 && !ans[s.d]);
 
   function build() {
-    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pdeco, .pp-plane > .pgrid').forEach(n => n.remove());
+    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pgrid').forEach(n => n.remove());
     plane.style.height = H + 'px';
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the day it leads to: green done, red missed, a neon line still to come
@@ -2102,15 +2098,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
     }).join('');
-    // the land beside the road: a sapling next to every day (on the open side of the bend), stones between
-    const PLANT = `<svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><ellipse class="rk" cx="17" cy="38" rx="11" ry="2.6"/><path class="st" d="M17 38 C17 30 16 24 17 16"/><path class="lf" d="M17 24 C10 24 5 19 4 13 C11 13 16 17 17 24Z"/><path class="lf2" d="M17 19 C18 11 24 6 31 6 C30 13 25 18 17 19Z"/><circle class="bud" cx="17" cy="14" r="2.4"/></svg>`;
-    const deco = STOPS.map((s, i) => {
-      if (s.k !== 'day') return '';
-      const x = pos[i].x, side = x < 50 ? 1 : -1, dx = x + side * (24 + (i * 37 % 9));
-      return `<span class="pdeco" data-deco="${i}" style="left:${dx.toFixed(1)}%;top:${pos[i].y + 14}px">${PLANT}</span>`;
-    }).join('');
     plane.insertAdjacentHTML('afterbegin', '<span class="pgrid" aria-hidden="true"></span>');
-    plane.insertAdjacentHTML('beforeend', svg + deco + nodes + '<span class="ptag" data-ptag aria-hidden="true"></span>');
+    plane.insertAdjacentHTML('beforeend', svg + nodes + '<span class="ptag" data-ptag aria-hidden="true"></span>');
     // sparks along the whole road, kept flat so they never slice through the stops
     const sp = q('.pp-plane .v3-sparks');
     if (sp) sp.innerHTML = Array.from({ length: Math.round(H / 55) }, () =>
@@ -2219,7 +2208,6 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       else if ((S.k === 'week' || S.k === 'deadline') && resolved(i)) k = yesIn(S.pi) >= target() ? 'yes' : 'no';
       else if (S.k === 'day' && S.r) k = 'todo later';
       if (p.dataset.k !== k) { p.dataset.k = k; p.setAttribute('class', 'seg ' + k); }
-      const dc = q(`[data-deco="${i}"]`); if (dc && dc.dataset.k !== k) { dc.dataset.k = k; dc.setAttribute('class', 'pdeco ' + k); }
     });
     qa('[data-seg-pulse]').forEach(p => p.classList.toggle('on', +p.dataset.segPulse === lit));
     // the counter adapts to the goal: this week / this month for the period you're looking at, the whole year for a yearly goal
@@ -2261,14 +2249,14 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       const a = alsoAns[`${S.d}:${i}`];
       const right = a ? `<button class="pa-state ${a}" type="button" data-also-undo="${i}" aria-label="${g}: ${a === 'yes' ? 'done' : 'missed'}. Tap to change.">${a === 'yes' ? CHK(13) + ' Done' : XX(11) + ' Missed'}</button>`
         : `<button class="pa-b x" type="button" data-also="${i}" data-also-a="no" aria-label="${g}: no">${XX(13)}</button><button class="pa-b" type="button" data-also="${i}" data-also-a="yes" aria-label="${g}: yes">${CHK(15)}</button>`;
-      return `<div class="pa-row${a ? ' ' + a : ''}"><span class="pa-ico">${g.slice(0, 1)}</span><span class="pa-n">${g}</span>${right}</div>`;
+      return `<div class="pa-row${a ? ' ' + a : ''}"><span class="pa-ico">${(g.replace(/^(under|over|max|no)\s+/i, '').replace(/^[\d,]+\s*/, '').trim() || g).slice(0, 1).toUpperCase()}</span><span class="pa-n">${g}</span>${right}</div>`;
     }).join('');
   }
   function alsoAct(i, a, btn) {
     const S = STOPS[sel]; if (S.k !== 'day') return;
     const key = `${S.d}:${i}`;
-    if (a === 'undo') { delete alsoAns[key]; render(false); return; }
-    alsoAns[key] = a;
+    if (a === 'undo') { delete alsoAns[key]; render(false); told(S.d, i, a, streak()); return; }
+    alsoAns[key] = a; told(S.d, i, a, streak());
     if (a === 'yes' && UI.burst) UI.burst(btn, 14, 6);
     if (!alsoPaid.has(key)) { alsoPaid.add(key); xpOut(a === 'yes' ? 25 : 10, btn, a === 'yes' ? others()[i] : 'Honest check-in'); }
     const list = others();
@@ -2294,6 +2282,25 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     xpOut(deadline ? 120 : 60, q(`[data-stop="${sel}"]`) || btn, deadline ? 'Deadline met' : per === 'year' ? 'On pace' : `${pName(pi)} hit`);
     [h, pl, nm, bd].forEach((e, i) => { if (e) e.textContent = was[i]; });
   }
+  // a logged day sends a pulse of light down the road to the next stop, which flares as it connects
+  function link(i, kind) {
+    const svg = q('svg.trail'), base = q(`[data-seg="${i + 1}"]`); if (!svg || !base) return;
+    qa('[data-seg].charged').forEach(p => p.classList.remove('charged'));
+    const next = q(`[data-stop="${i + 1}"]`);
+    if (UI.reduce) { base.classList.add('charged'); return; }
+    const ns = 'http://www.w3.org/2000/svg', d = base.getAttribute('d');
+    const mk = cls => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '100'); p.setAttribute('class', cls); svg.appendChild(p); return p; };
+    const tail = mk('comet' + (kind === 'no' ? ' dim' : '')), head = mk('comet-head' + (kind === 'no' ? ' dim' : ''));
+    const o = { duration: 950, delay: 420, easing: 'cubic-bezier(.55,0,.35,1)', fill: 'both' };
+    tail.animate([{ strokeDashoffset: 42 }, { strokeDashoffset: -100 }], o);
+    head.animate([{ strokeDashoffset: 2 }, { strokeDashoffset: -100 }], o).finished.then(() => {
+      tail.remove(); head.remove();
+      base.classList.add('charged');
+      if (next) { next.classList.remove('linked'); void next.offsetWidth; next.classList.add('linked'); setTimeout(() => next.classList.remove('linked'), 1200); }
+    }, () => { tail.remove(); head.remove(); });
+  }
+  const streak = () => { let n = 0; for (let d = 0; ans[d]; d++) n = ans[d] === 'yes' ? n + 1 : 0; return n; };
+  const told = (d, j, a, was) => scr.dispatchEvent(new CustomEvent('path:log', { detail: { d, j, a, streak: streak(), was } }));
   function act(kind, btn) {
     if (kind === 'ready') {
       const open = STOPS.filter(s => s.k === 'day' && s.r === 0 && !ans[s.d]).length;
@@ -2301,8 +2308,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       return;
     }
     const S = STOPS[sel]; if (S.k !== 'day') return;
-    if (kind === 'undo') { delete ans[S.d]; render(true); return; }
-    const t = target(), before = yesIn(S.pi);
+    if (kind === 'undo') { delete ans[S.d]; render(true); told(S.d, -1, 'undo', streak()); return; }
+    const t = target(), before = yesIn(S.pi), was = streak(), at = sel;
     ans[S.d] = kind;
     const node = q(`[data-stop="${sel}"]`);
     if (kind === 'yes' && UI.burst) UI.burst(node, 22, 7);
@@ -2311,6 +2318,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const waiting = others().length && !others().every((_, i) => alsoAns[`${S.d}:${i}`]);
     if (!waiting) sel = Math.min(LAST, sel + 1);
     render(true);
+    link(at, kind);
+    told(S.d, -1, kind, was);
     if (waiting) setTimeout(() => { const box = q('[data-pp-also]'); box && box.scrollIntoView({ block: 'nearest', behavior: UI.reduce ? 'auto' : 'smooth' }); }, 250);
     if (kind === 'yes' && before < t && yesIn(S.pi) >= t) periodHit(S.pi, btn);
     else if (kind === 'no' && per !== 'year' && yesIn(S.pi) + daysLeft(S.pi) === t - 1)
@@ -2347,6 +2356,17 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); move(-1); }
   });
   scr.__pathRender = () => render(false);
+  // the Today list logs through here, so the road, the rings and the XP all stay in step
+  const dayStop = d => STOPS.findIndex(s => s.k === 'day' && s.d === d);
+  scr.__pathToday = (want, after = -1) => {     // a given day, or the first day after `after` with something still to log
+    ensure();
+    const list = others(), i = want != null ? dayStop(want) : STOPS.findIndex(s => s.k === 'day' && s.r === 0 && s.d > after && (!ans[s.d] || list.some((_, j) => !alsoAns[`${s.d}:${j}`])));
+    if (i < 0) return null;
+    const S = STOPS[i], end = S.pi * P.len + P.len;
+    return { d: S.d, date: dateOf(S.d), main: ans[S.d], also: list.map((_, j) => alsoAns[`${S.d}:${j}`]), yes: yesIn(S.pi), target: target(), left: end - S.d, per, unit: unit() };
+  };
+  scr.__pathLog = (d, j, a, btn) => { const i = dayStop(d); if (i < 0) return; sel = i; if (j < 0) act(a, btn); else alsoAct(j, a, btn); };
+  scr.__pathStreak = streak;
   // the road still ahead lights up stretch by stretch, like a neon tube coming on (about 3.5 s, start to finish)
   let igniteT = 0;
   function ignite() {

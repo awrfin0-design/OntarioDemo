@@ -18,7 +18,7 @@
 .pp-map::after{display:none}
 .pp-map:active{cursor:grabbing}
 .pp-map:focus-visible{box-shadow:0 0 0 3px rgba(94,148,250,.6);border-radius:20px}
-.pp-plane{bottom:auto;height:392px;transform-origin:50% var(--oy,0px);transform:translateY(var(--cam,0px)) scale(.8) rotateX(var(--px,22deg)) rotateY(var(--py,0deg));transition:--cam .7s var(--ease),--oy .7s var(--ease)}
+.pp-plane{bottom:auto;height:392px;transform-origin:50% var(--oy,0px);transform:translateY(var(--cam,0px)) scale(1.1) rotateX(var(--px,22deg)) rotateY(var(--py,0deg));transition:--cam .7s var(--ease),--oy .7s var(--ease)}
 .pnode{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;cursor:pointer}
 .v3-plane .pnode{rotate:x calc(var(--px,22deg) * -1);translate:0 0 36px}
 .pnode .coin3d{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:900;color:#A9B8DA;
@@ -159,20 +159,16 @@
 .pp-plane .pgrid{position:absolute;inset:-40px -30%;pointer-events:none;
   background-image:radial-gradient(circle,rgba(141,184,255,.28) 1.2px,transparent 1.6px);background-size:26px 26px;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
-/* a little plant by every day: it blooms green when you show up, wilts red when you don't */
-.pdeco{position:absolute;transform:translate(-50%,-92%);pointer-events:none;transform-origin:50% 100%}
-.v3-plane .pdeco{rotate:x calc(var(--px,22deg) * -1);translate:0 0 8px}
-.pdeco svg{display:block;overflow:visible;transform-origin:50% 100%;transition:transform .7s var(--spring),filter .6s}
-.pdeco .st{stroke:#4F6FB0;stroke-width:2.4;stroke-linecap:round;fill:none;transition:stroke .6s}
-.pdeco .lf{fill:#30508F;transition:fill .6s}
-.pdeco .lf2{fill:#3D62AA;transition:fill .6s}
-.pdeco .rk{fill:#1C2C55}
-.pdeco .bud{fill:#fff;opacity:0;transition:opacity .6s .3s}
-.pdeco svg{transform:scale(.72)}
-.pdeco.yes svg{transform:scale(1.08);filter:drop-shadow(0 0 7px rgba(61,212,122,.6));animation:sprout .9s var(--spring)}
-.pdeco.yes .st{stroke:#5BCB6E}.pdeco.yes .lf{fill:#2FAE52}.pdeco.yes .lf2{fill:#6EE08A}.pdeco.yes .bud{opacity:1}
-.pdeco.no svg{transform:scale(.8) rotate(-14deg);filter:drop-shadow(0 0 6px rgba(242,92,92,.45))}
-.pdeco.no .st{stroke:#9E4B5A}.pdeco.no .lf{fill:#8C3A4A}.pdeco.no .lf2{fill:#B5505F}
-.pdeco.later{opacity:.45}
-@keyframes sprout{0%{transform:scale(.4)}60%{transform:scale(1.2)}100%{transform:scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.pp-map::before,.pdeco.yes svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.pp-map::before{animation:none}}
+
+/* ---------- A logged day connects to the next one ---------- */
+.trail .comet{fill:none;stroke:#BFF3FF;stroke-width:9;stroke-linecap:round;stroke-dasharray:42 200;filter:drop-shadow(0 0 6px #5FD7F6) drop-shadow(0 0 14px #4C86F7)}
+.trail .comet-head{fill:none;stroke:#fff;stroke-width:16;stroke-linecap:round;stroke-dasharray:1 200;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 18px #5FD7F6)}
+.trail .comet.dim,.trail .comet-head.dim{opacity:.55}
+.trail .seg.todo.charged{stroke:#DFF8FF;stroke-width:7;stroke-dashoffset:0;filter:drop-shadow(0 0 9px rgba(95,215,246,1));animation:charged 2s ease-in-out infinite}
+@keyframes charged{50%{stroke:#7FDFFF;filter:drop-shadow(0 0 4px rgba(95,215,246,.7))}}
+.pnode.linked .coin3d{animation:linkPop .7s var(--spring)}
+.pnode.linked::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;
+  border:2px solid #DFF8FF;box-shadow:0 0 16px #5FD7F6,inset 0 0 12px rgba(95,215,246,.6);animation:linkRing .9s ease-out forwards}
+@keyframes linkPop{0%{transform:scale(1)}35%{transform:scale(1.22);filter:brightness(1.5)}100%{transform:scale(1)}}
+@keyframes linkRing{from{transform:scale(.8);opacity:1}to{transform:scale(2.3);opacity:0}}

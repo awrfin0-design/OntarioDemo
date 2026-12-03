@@ -140,6 +140,7 @@
   /* A new level pours into the screen, once per level, on whichever screen you're on.
      Your plant rises out of the liquid and visibly grows: every level adds something to it. */
   const lvl = q('[data-lvlup]'), luStage = q('[data-lu-stage]');
+  const UNLOCKS = { 2: 'your Today list', 3: 'streaks' };   // new tools arrive as you level up
   async function levelUp(lv) {
     if (xp.celebrated.has(lv)) return;
     xp.celebrated.add(lv);
@@ -148,7 +149,7 @@
     q('[data-lu-num]').textContent = lv;
     q('[data-lu-name]').textContent = nameOf(lv);
     q('[data-lu-mod]').textContent = modText(lv);
-    q('[data-lu-note]').textContent = `${need(lv)} XP to level ${lv + 1}`;
+    q('[data-lu-note]').textContent = UNLOCKS[lv] ? `Unlocked: ${UNLOCKS[lv]}` : `${need(lv)} XP to level ${lv + 1}`;
     lvl.hidden = false; lvl.classList.remove('on', 'out', 'grown'); void lvl.offsetWidth; lvl.classList.add('on');
     const gl = sproutGl(), home = gl ? gl.parentNode : q('[data-hero-slot]');
     await wait(1050);                                                       // the screen has filled
@@ -164,6 +165,7 @@
     await wait(650);
     if (gl) { gl.classList.remove('lu-in'); home.appendChild(gl); gl.classList.remove('settle'); void gl.offsetWidth; gl.classList.add('settle'); }
     lvl.hidden = true; lvl.classList.remove('on', 'out', 'grown');
+    scr.dispatchEvent(new CustomEvent('lv:up', { detail: { lv } }));
   }
 
   /* ---------- All the levels: tap "Level N · Name" ---------- */
@@ -336,12 +338,15 @@
   }
   fitName();
   let notifTimer = 0;
-  function notify(title, body) {
-    const n = q('[data-notif]');
+  function notify(title, body, acts) {      // acts: [[key, label, primary?]] become one-tap buttons on the banner
+    const n = q('[data-notif]'), box = q('[data-notif-acts]');
     q('[data-notif-title]').textContent = title; q('[data-notif-body]').textContent = body;
+    box.innerHTML = (acts || []).map(([k, l, p]) => `<button class="ni-act${p ? ' pri' : ''}" type="button" data-notif-act="${k}">${l}</button>`).join('');
+    box.hidden = !(acts && acts.length);
     n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
-    clearTimeout(notifTimer); notifTimer = setTimeout(() => n.classList.remove('on'), reduce ? 2500 : 3200);
+    clearTimeout(notifTimer); notifTimer = setTimeout(() => n.classList.remove('on'), reduce ? 2500 : acts ? 9000 : 3200);
   }
+  scr.__notify = notify;
   function showSteps() {
     const unit = state.per === 'day' ? 'day' : noun(1);
     q('[data-steps]').innerHTML = [
@@ -380,10 +385,22 @@
     await award(30, card, 'Project hub');
     if (go) { await wait(250); openPath(); }
   }
+  const TODAY_BTN = `<button class="today-btn" type="button" data-today hidden aria-label="Today: log all your commitments"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Today <b data-today-n>0/1</b></button>`;
+  // what the Today list needs to know about you, and a way to add more commitments from it
+  scr.__lv = () => xp.lv;
+  // demo build: a shortcut to level 2 (Today list) and level 3 (streaks)
+  const demo = document.querySelector('[data-demo-xp]');
+  if (demo) demo.addEventListener('click', () => {
+    if (state.phase !== 'home' || !q('.map-card')) { app && app.toast('Finish the welcome first, then boost.'); return; }
+    demo.classList.remove('hit'); void demo.offsetWidth; demo.classList.add('hit');
+    award(200, liveBar() || demo, 'Demo boost');
+  });
+  scr.__goal = () => ({ goal: state.goal, per: state.per, also: also.slice() });
+  scr.__addAlso = name => { also.push(name); map.dataset.others = JSON.stringify(also); buildMapCard(); };
   function buildMapCard() {     // your commitments, now unlocked: each opens the project hub
     const n7 = state.per === 'week' || state.per === 'day' ? Math.min(7, state.times) : state.times;
     const ring = (attr, txt) => `<span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" ${attr.r} cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b ${attr.d}>${txt}</b></span>`;
-    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Your commitments</h3><span>${1 + also.length} active</span></div>
+    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Your commitments</h3><span data-active>${1 + also.length} active</span>${TODAY_BTN}</div>
       <div class="commit-stack">
       <button class="card3d commit map-card" type="button" data-open-path data-tilt3d aria-label="Open the project hub for ${esc(state.goal)}">
         ${ring({ r: 'data-wk-ring', d: 'data-wk-done' }, `0/${n7}`)}
@@ -398,6 +415,7 @@
       </div>`;
     qa('.map-card').forEach(tilt3d);
     if (scr.__pathRender) scr.__pathRender();                          // the hub is ready with your goal before it opens
+    if (scr.__todayPaint) scr.__todayPaint();
     return q('.map-card');
   }
 
@@ -425,6 +443,7 @@
     if ((el = t.closest('[data-levels]'))) { openLevels(); return; }
     if ((el = t.closest('[data-reward-go]'))) { closeReward(true); return; }
     if (t.closest('[data-reward]')) { if (!t.closest('.rw-card')) closeReward(false); return; }
+    if ((el = t.closest('[data-notif-act]'))) { q('[data-notif]').classList.remove('on'); scr.dispatchEvent(new CustomEvent('notif:act', { detail: el.dataset.notifAct })); return; }
     if ((el = t.closest('[data-notif]'))) { el.classList.remove('on'); return; }
     if ((el = t.closest('[data-path-close]'))) { closePath(); return; }
     if ((el = t.closest('[data-pp-hero]'))) { const gl = sproutGl(); gl && gl._poke && gl._poke(false); UI.burst && UI.burst(el, 12, 5); return; }

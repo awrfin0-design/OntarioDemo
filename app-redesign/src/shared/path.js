@@ -55,7 +55,7 @@
     STOPS.push({ k: 'finish' });
     LAST = STOPS.length - 1; H = PAD * 2 + LAST * GAP;
     ROUND1_END = dateOf(P.perRound * P.len - 1);
-    pos = STOPS.map((s, i) => ({ x: i === 0 || i === LAST ? 50 : 50 + Math.sin(i * .9) * 27, y: H - PAD - i * GAP }));
+    pos = STOPS.map((s, i) => ({ x: i === 0 || i === LAST ? 50 : 50 + Math.sin(i * .9) * 30, y: H - PAD - i * GAP }));
   }
   const px = p => (p.x / 100 * W).toFixed(1);
   const seg = (a, b) => `M ${px(a)} ${a.y} C ${px(a)} ${a.y - GAP * .55}, ${px(b)} ${b.y + GAP * .55}, ${px(b)} ${b.y}`;
@@ -71,7 +71,7 @@
   const firstOpenDay = () => STOPS.findIndex(s => s.k === 'day' && s.r === 0 && !ans[s.d]);
 
   function build() {
-    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pdeco, .pp-plane > .pgrid').forEach(n => n.remove());
+    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pgrid').forEach(n => n.remove());
     plane.style.height = H + 'px';
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the day it leads to: green done, red missed, a neon line still to come
@@ -87,15 +87,8 @@
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
     }).join('');
-    // the land beside the road: a sapling next to every day (on the open side of the bend), stones between
-    const PLANT = `<svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><ellipse class="rk" cx="17" cy="38" rx="11" ry="2.6"/><path class="st" d="M17 38 C17 30 16 24 17 16"/><path class="lf" d="M17 24 C10 24 5 19 4 13 C11 13 16 17 17 24Z"/><path class="lf2" d="M17 19 C18 11 24 6 31 6 C30 13 25 18 17 19Z"/><circle class="bud" cx="17" cy="14" r="2.4"/></svg>`;
-    const deco = STOPS.map((s, i) => {
-      if (s.k !== 'day') return '';
-      const x = pos[i].x, side = x < 50 ? 1 : -1, dx = x + side * (24 + (i * 37 % 9));
-      return `<span class="pdeco" data-deco="${i}" style="left:${dx.toFixed(1)}%;top:${pos[i].y + 14}px">${PLANT}</span>`;
-    }).join('');
     plane.insertAdjacentHTML('afterbegin', '<span class="pgrid" aria-hidden="true"></span>');
-    plane.insertAdjacentHTML('beforeend', svg + deco + nodes + '<span class="ptag" data-ptag aria-hidden="true"></span>');
+    plane.insertAdjacentHTML('beforeend', svg + nodes + '<span class="ptag" data-ptag aria-hidden="true"></span>');
     // sparks along the whole road, kept flat so they never slice through the stops
     const sp = q('.pp-plane .v3-sparks');
     if (sp) sp.innerHTML = Array.from({ length: Math.round(H / 55) }, () =>
@@ -204,7 +197,6 @@
       else if ((S.k === 'week' || S.k === 'deadline') && resolved(i)) k = yesIn(S.pi) >= target() ? 'yes' : 'no';
       else if (S.k === 'day' && S.r) k = 'todo later';
       if (p.dataset.k !== k) { p.dataset.k = k; p.setAttribute('class', 'seg ' + k); }
-      const dc = q(`[data-deco="${i}"]`); if (dc && dc.dataset.k !== k) { dc.dataset.k = k; dc.setAttribute('class', 'pdeco ' + k); }
     });
     qa('[data-seg-pulse]').forEach(p => p.classList.toggle('on', +p.dataset.segPulse === lit));
     // the counter adapts to the goal: this week / this month for the period you're looking at, the whole year for a yearly goal
@@ -246,14 +238,14 @@
       const a = alsoAns[`${S.d}:${i}`];
       const right = a ? `<button class="pa-state ${a}" type="button" data-also-undo="${i}" aria-label="${g}: ${a === 'yes' ? 'done' : 'missed'}. Tap to change.">${a === 'yes' ? CHK(13) + ' Done' : XX(11) + ' Missed'}</button>`
         : `<button class="pa-b x" type="button" data-also="${i}" data-also-a="no" aria-label="${g}: no">${XX(13)}</button><button class="pa-b" type="button" data-also="${i}" data-also-a="yes" aria-label="${g}: yes">${CHK(15)}</button>`;
-      return `<div class="pa-row${a ? ' ' + a : ''}"><span class="pa-ico">${g.slice(0, 1)}</span><span class="pa-n">${g}</span>${right}</div>`;
+      return `<div class="pa-row${a ? ' ' + a : ''}"><span class="pa-ico">${(g.replace(/^(under|over|max|no)\s+/i, '').replace(/^[\d,]+\s*/, '').trim() || g).slice(0, 1).toUpperCase()}</span><span class="pa-n">${g}</span>${right}</div>`;
     }).join('');
   }
   function alsoAct(i, a, btn) {
     const S = STOPS[sel]; if (S.k !== 'day') return;
     const key = `${S.d}:${i}`;
-    if (a === 'undo') { delete alsoAns[key]; render(false); return; }
-    alsoAns[key] = a;
+    if (a === 'undo') { delete alsoAns[key]; render(false); told(S.d, i, a, streak()); return; }
+    alsoAns[key] = a; told(S.d, i, a, streak());
     if (a === 'yes' && UI.burst) UI.burst(btn, 14, 6);
     if (!alsoPaid.has(key)) { alsoPaid.add(key); xpOut(a === 'yes' ? 25 : 10, btn, a === 'yes' ? others()[i] : 'Honest check-in'); }
     const list = others();
@@ -279,6 +271,25 @@
     xpOut(deadline ? 120 : 60, q(`[data-stop="${sel}"]`) || btn, deadline ? 'Deadline met' : per === 'year' ? 'On pace' : `${pName(pi)} hit`);
     [h, pl, nm, bd].forEach((e, i) => { if (e) e.textContent = was[i]; });
   }
+  // a logged day sends a pulse of light down the road to the next stop, which flares as it connects
+  function link(i, kind) {
+    const svg = q('svg.trail'), base = q(`[data-seg="${i + 1}"]`); if (!svg || !base) return;
+    qa('[data-seg].charged').forEach(p => p.classList.remove('charged'));
+    const next = q(`[data-stop="${i + 1}"]`);
+    if (UI.reduce) { base.classList.add('charged'); return; }
+    const ns = 'http://www.w3.org/2000/svg', d = base.getAttribute('d');
+    const mk = cls => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '100'); p.setAttribute('class', cls); svg.appendChild(p); return p; };
+    const tail = mk('comet' + (kind === 'no' ? ' dim' : '')), head = mk('comet-head' + (kind === 'no' ? ' dim' : ''));
+    const o = { duration: 950, delay: 420, easing: 'cubic-bezier(.55,0,.35,1)', fill: 'both' };
+    tail.animate([{ strokeDashoffset: 42 }, { strokeDashoffset: -100 }], o);
+    head.animate([{ strokeDashoffset: 2 }, { strokeDashoffset: -100 }], o).finished.then(() => {
+      tail.remove(); head.remove();
+      base.classList.add('charged');
+      if (next) { next.classList.remove('linked'); void next.offsetWidth; next.classList.add('linked'); setTimeout(() => next.classList.remove('linked'), 1200); }
+    }, () => { tail.remove(); head.remove(); });
+  }
+  const streak = () => { let n = 0; for (let d = 0; ans[d]; d++) n = ans[d] === 'yes' ? n + 1 : 0; return n; };
+  const told = (d, j, a, was) => scr.dispatchEvent(new CustomEvent('path:log', { detail: { d, j, a, streak: streak(), was } }));
   function act(kind, btn) {
     if (kind === 'ready') {
       const open = STOPS.filter(s => s.k === 'day' && s.r === 0 && !ans[s.d]).length;
@@ -286,8 +297,8 @@
       return;
     }
     const S = STOPS[sel]; if (S.k !== 'day') return;
-    if (kind === 'undo') { delete ans[S.d]; render(true); return; }
-    const t = target(), before = yesIn(S.pi);
+    if (kind === 'undo') { delete ans[S.d]; render(true); told(S.d, -1, 'undo', streak()); return; }
+    const t = target(), before = yesIn(S.pi), was = streak(), at = sel;
     ans[S.d] = kind;
     const node = q(`[data-stop="${sel}"]`);
     if (kind === 'yes' && UI.burst) UI.burst(node, 22, 7);
@@ -296,6 +307,8 @@
     const waiting = others().length && !others().every((_, i) => alsoAns[`${S.d}:${i}`]);
     if (!waiting) sel = Math.min(LAST, sel + 1);
     render(true);
+    link(at, kind);
+    told(S.d, -1, kind, was);
     if (waiting) setTimeout(() => { const box = q('[data-pp-also]'); box && box.scrollIntoView({ block: 'nearest', behavior: UI.reduce ? 'auto' : 'smooth' }); }, 250);
     if (kind === 'yes' && before < t && yesIn(S.pi) >= t) periodHit(S.pi, btn);
     else if (kind === 'no' && per !== 'year' && yesIn(S.pi) + daysLeft(S.pi) === t - 1)
@@ -332,6 +345,17 @@
     if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); move(-1); }
   });
   scr.__pathRender = () => render(false);
+  // the Today list logs through here, so the road, the rings and the XP all stay in step
+  const dayStop = d => STOPS.findIndex(s => s.k === 'day' && s.d === d);
+  scr.__pathToday = (want, after = -1) => {     // a given day, or the first day after `after` with something still to log
+    ensure();
+    const list = others(), i = want != null ? dayStop(want) : STOPS.findIndex(s => s.k === 'day' && s.r === 0 && s.d > after && (!ans[s.d] || list.some((_, j) => !alsoAns[`${s.d}:${j}`])));
+    if (i < 0) return null;
+    const S = STOPS[i], end = S.pi * P.len + P.len;
+    return { d: S.d, date: dateOf(S.d), main: ans[S.d], also: list.map((_, j) => alsoAns[`${S.d}:${j}`]), yes: yesIn(S.pi), target: target(), left: end - S.d, per, unit: unit() };
+  };
+  scr.__pathLog = (d, j, a, btn) => { const i = dayStop(d); if (i < 0) return; sel = i; if (j < 0) act(a, btn); else alsoAct(j, a, btn); };
+  scr.__pathStreak = streak;
   // the road still ahead lights up stretch by stretch, like a neon tube coming on (about 3.5 s, start to finish)
   let igniteT = 0;
   function ignite() {
