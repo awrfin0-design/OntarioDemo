@@ -1,5 +1,6 @@
 /* ===================== Project page: one clean path per project ===================== */
 @property --cam{syntax:'<length>';inherits:true;initial-value:0px}
+@property --oy{syntax:'<length>';inherits:true;initial-value:0px}
 .pp-top{display:flex;align-items:center;justify-content:space-between}
 .pp-back{display:inline-flex;align-items:center;gap:2px;height:40px;padding:0 14px 0 8px;border-radius:99px;font-size:14.5px;font-weight:700;
   background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background .2s}
@@ -13,10 +14,11 @@
 .pp-chips{display:flex;flex-wrap:wrap;gap:6px}
 .pp-chips .chip{height:30px;padding:0 10px;font-size:12.5px}
 
-.pp-map{height:316px;margin:-4px -8px 0;outline:none;touch-action:none;cursor:grab}
+.pp-map{height:316px;margin:2px -8px 0;outline:none;touch-action:none;cursor:grab;overflow:hidden;border-radius:20px}
+.pp-map::after{display:none}
 .pp-map:active{cursor:grabbing}
 .pp-map:focus-visible{box-shadow:0 0 0 3px rgba(94,148,250,.6);border-radius:20px}
-.pp-plane{bottom:auto;height:392px;transform-origin:50% 0;transform:translateY(var(--cam,0px)) scale(.8) rotateX(var(--px,22deg)) rotateY(var(--py,0deg));transition:--cam .7s var(--ease)}
+.pp-plane{bottom:auto;height:392px;transform-origin:50% var(--oy,0px);transform:translateY(var(--cam,0px)) scale(.8) rotateX(var(--px,22deg)) rotateY(var(--py,0deg));transition:--cam .7s var(--ease),--oy .7s var(--ease)}
 .pnode{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;cursor:pointer}
 .v3-plane .pnode{rotate:x calc(var(--px,22deg) * -1);translate:0 0 36px}
 .pnode .coin3d{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:900;color:#A9B8DA;
@@ -28,10 +30,47 @@
 .pnode.missed .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#FFD0D0,#F25C5C 45%,#C62828);box-shadow:0 5px 0 #9F1D1D;animation:coinIn .9s var(--spring)}
 .pnode.next::before{content:"";position:absolute;left:50%;bottom:23px;width:40px;height:150px;margin-left:-20px;border-radius:50% 50% 0 0;pointer-events:none;z-index:-1;
   background:linear-gradient(to top,rgba(95,215,246,.5),rgba(95,215,246,0));filter:blur(5px);animation:beam 2.2s ease-in-out infinite}
-.pnode.start .gl{width:58px;height:58px}
+/* start: just the word, on a flat disc */
+.pnode .pstart{display:grid;place-items:center;height:40px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#fff;
+  background:linear-gradient(180deg,#3E7BF2,#2256CF);box-shadow:0 5px 0 #173F9E,0 12px 16px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.pnode.start{border-radius:99px}
+.pnode.start.sel::after{border-radius:99px}
+/* deadlines along the way */
+.pnode .medal{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;color:#fff;rotate:45deg;
+  background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 50%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 22px rgba(47,111,237,.55)}
+.pnode .medal svg{rotate:-45deg}
+.pnode.milestone{border-radius:16px}
+/* days: one small coin per day, weekday over the date */
+.pnode.day .coin3d{width:40px;height:40px;display:flex;flex-direction:column;gap:0;line-height:1}
+.pnode.day .coin3d .wd{font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.pnode.day .coin3d b{font-size:15px;font-weight:900}
+.pnode.today .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 26px rgba(47,111,237,.75);animation:bob 1.8s ease-in-out infinite}
+.pnode.yes .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#C6F7D9,#3DD47A 45%,#16A34A);box-shadow:0 5px 0 #15803D,0 0 22px rgba(34,197,94,.55);animation:coinIn .9s var(--spring)}
+.pnode.no .coin3d{color:#F8B4B4;background:radial-gradient(circle at 35% 28%,#3A2E4A,#241B33 60%,#171126);box-shadow:0 5px 0 #0A0714;animation:coinIn .9s var(--spring)}
+.pnode.today::before{content:"";position:absolute;left:50%;bottom:20px;width:36px;height:120px;margin-left:-18px;border-radius:50% 50% 0 0;pointer-events:none;z-index:-1;
+  background:linear-gradient(to top,rgba(95,215,246,.5),rgba(95,215,246,0));filter:blur(5px);animation:beam 2.2s ease-in-out infinite}
+/* the next round: visible, not open yet */
+.pnode.locked .coin3d{opacity:.55}
+.pnode.locked .lk{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#cfe0ff;background:#1D2C55;box-shadow:0 0 0 2px #0E1836}
+/* weekly check: a little scoreboard */
+.pnode.week{border-radius:14px}
+.pnode .wk{display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;height:46px;border-radius:14px;line-height:1.05;color:#DCE8FF;
+  background:linear-gradient(180deg,#2A3D6E,#1A2850);box-shadow:0 5px 0 #0A1330,0 12px 16px -8px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(141,184,255,.4)}
+.pnode .wk b{font-size:16px;font-weight:900;color:#fff}
+.pnode .wk i{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+.pnode.week.hit .wk{background:linear-gradient(180deg,#8DB8FF,#2F6FED);box-shadow:0 5px 0 #1B43A8,0 0 22px rgba(47,111,237,.6)}
+.pnode.week.sel::after{inset:-7px;border-radius:19px}
+.pnode.milestone:not(.hit) .medal{filter:saturate(.55) brightness(.8)}
+/* sparks lie flat on the board in the path, so nothing slices through the stops */
+.pp-plane .v3-sparks{transform-style:flat}
+.pp-plane .v3-sparks i{transform:none}
 .pnode.goal .gl{width:66px;height:66px}
 .pnode.sel::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2.5px solid #8DB8FF;box-shadow:0 0 18px rgba(141,184,255,.65);animation:selRing 1.8s ease-in-out infinite;pointer-events:none}
-.pnode.start.sel::after,.pnode.goal.sel::after{inset:-3px}
+.pnode.start.sel::after,.pnode.goal.sel::after{inset:-5px}
+.pnode.milestone.sel::after{inset:-8px;border-radius:20px;rotate:45deg}
+.pp-date{position:relative;overflow:hidden}
+.pp-date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.pp-actions .act.ghost{flex:0 0 46%}
 @keyframes selRing{50%{transform:scale(1.08);opacity:.55}}
 
 /* the only label on the path: it follows the selected stop */
@@ -69,3 +108,5 @@
 
 /* keep the panel actions clear of the + button */
 .content.pp{padding-bottom:132px}
+.pp-actions .act.ghost{background:#0B1533;box-shadow:none}
+.pp-actions .act.ghost .face{color:#fff;background:linear-gradient(180deg,#22325F,#1A2850);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.45)}

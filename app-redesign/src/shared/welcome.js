@@ -40,16 +40,16 @@
   /* ---------- The goal comes from app onboarding (Hit the gym by default; try ?goal=Quit%20smoking).
      The app reads what kind of goal it is so it counts progress in the right unit. ---------- */
   const TYPES = [
-    { id: 'smoke', re: /smok|cigar|vap(e|ing)|nicotine|tobacco/i, times: 7, noun: ['smoke-free day', 'smoke-free days'] },
-    { id: 'drink', re: /alcohol|beer|wine|sober|booze|drinking/i, times: 7, noun: ['alcohol-free day', 'alcohol-free days'] },
-    { id: 'climb', re: /climb|mountain|hik(e|ing)|trek|summit|peak|trail/i, times: 4, noun: ['training session', 'training sessions'] },
-    { id: 'run', re: /\brun|jog|marathon|\b(5|10)k\b|cycl|bik(e|ing)|swim|cardio/i, times: 3, noun: ['run', 'runs'] },
+    { id: 'smoke', ask: 'Were you smoke-free', re: /smok|cigar|vap(e|ing)|nicotine|tobacco/i, times: 7, noun: ['smoke-free day', 'smoke-free days'] },
+    { id: 'drink', ask: 'Were you alcohol-free', re: /alcohol|beer|wine|sober|booze|drinking/i, times: 7, noun: ['alcohol-free day', 'alcohol-free days'] },
+    { id: 'climb', ask: 'Did you train', re: /climb|mountain|hik(e|ing)|trek|summit|peak|trail/i, times: 4, noun: ['training session', 'training sessions'] },
+    { id: 'run', ask: 'Did you get your run in', re: /\brun|jog|marathon|\b(5|10)k\b|cycl|bik(e|ing)|swim|cardio/i, times: 3, noun: ['run', 'runs'] },
     { id: 'gym', re: /gym|work ?out|lift|weights|strength|fitness|exercise|train/i, times: 3, noun: ['session', 'sessions'] },
-    { id: 'sleep', re: /sleep|bed ?time|insomnia|wake up/i, times: 7, noun: ['good night', 'good nights'] },
-    { id: 'mind', re: /meditat|anxi|stress|journal|mindful|calm|breath/i, times: 5, noun: ['session', 'sessions'] },
-    { id: 'diet', re: /diet|weight|eat|nutrition|sugar|calori|meal|food/i, times: 5, noun: ['on-plan day', 'on-plan days'] },
-    { id: 'learn', re: /read|book|study|learn|language|spanish|french|course|exam/i, times: 5, noun: ['study session', 'study sessions'] },
-    { id: 'money', re: /sav(e|ing)|money|budget|debt|invest|spend/i, times: 7, noun: ['saving day', 'saving days'] },
+    { id: 'sleep', ask: 'Did you sleep well', re: /sleep|bed ?time|insomnia|wake up/i, times: 7, noun: ['good night', 'good nights'] },
+    { id: 'mind', ask: 'Did you do your session', re: /meditat|anxi|stress|journal|mindful|calm|breath/i, times: 5, noun: ['session', 'sessions'] },
+    { id: 'diet', ask: 'Did you stay on plan', re: /diet|weight|eat|nutrition|sugar|calori|meal|food/i, times: 5, noun: ['on-plan day', 'on-plan days'] },
+    { id: 'learn', ask: 'Did you study', re: /read|book|study|learn|language|spanish|french|course|exam/i, times: 5, noun: ['study session', 'study sessions'] },
+    { id: 'money', ask: 'Did you stick to your budget', re: /sav(e|ing)|money|budget|debt|invest|spend/i, times: 7, noun: ['saving day', 'saving days'] },
     { id: 'create', re: /writ|code|coding|business|music|guitar|piano|paint|draw|practice|design/i, times: 5, noun: ['session', 'sessions'] }
   ];
   const DEFAULT = { id: 'other', times: 3, noun: ['check-in', 'check-ins'] };
@@ -60,13 +60,20 @@
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const fmt = d => `${DAYS[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`;
-  const timesLabel = t => (t >= 7 ? 'Every day' : `${t}x a week`);
+  // the goal's period comes from onboarding: per day, week, month or year
+  const timesLabel = t => (state.per === 'day' ? 'Every day' : `${t}x a ${state.per}`);
 
   /* ---------- State: nothing is remembered between visits ---------- */
   let goalText = 'Hit the gym';
   try { const g = new URLSearchParams(location.search).get('goal'); if (g && g.trim()) goalText = g.trim().slice(0, 40).replace(/^./, c => c.toUpperCase()); } catch (e) {}
   const type = classify(goalText);
-  const state = { name: '', goal: goalText, type, times: type.times, why: /^hit the gym$/i.test(goalText) ? 'to feel good' : 'Just started', waters: 0, phase: 'seed' };
+  let per = type.times >= 7 ? 'day' : 'week', perTimes = 0;
+  try {
+    const sp = new URLSearchParams(location.search), p = sp.get('per'), t = parseInt(sp.get('times'), 10);
+    if (/^(day|week|month|year)$/.test(p)) per = p;
+    if (t > 0) perTimes = Math.min(per === 'week' ? 7 : per === 'month' ? 30 : 365, t);
+  } catch (e) {}
+  const state = { name: '', goal: goalText, type, per, times: per === 'day' ? 7 : perTimes || (per === 'week' ? type.times : per === 'month' ? 12 : 100), why: /^hit the gym$/i.test(goalText) ? 'to feel good' : 'Just started', waters: 0, phase: 'seed' };
   const noun = n => type.noun[n === 1 ? 0 : 1];
 
   /* ---------- Fill in the goal everywhere it shows ---------- */
@@ -74,10 +81,14 @@
   q('[data-goal-meta]').innerHTML = meta;
   q('[data-pp-name]').textContent = state.goal;
   q('[data-pp-sub]').innerHTML = `${esc(state.why)} &middot; ${timesLabel(state.times).toLowerCase()}`;
-  q('[data-pp-times]').textContent = state.times >= 7 ? 'Every day' : `${state.times} times per week`;
-  q('[data-pp-map]').dataset.commit = `You committed to ${state.times >= 7 ? 'every day' : state.times + ' ' + noun(state.times) + ' a week'}`;
+  q('[data-pp-times]').textContent = state.per === 'day' ? 'Every day' : `${state.times} times per ${state.per}`;
+  q('[data-pp-map]').dataset.per = state.per;
+  q('[data-pp-map]').dataset.times = state.times;
+  if (state.type.ask) q('[data-pp-map]').dataset.ask = state.type.ask;
+  q('[data-pp-map]').dataset.commit = `You committed to ${state.per === 'day' ? 'every day' : state.times + ' ' + noun(state.times) + ' a ' + state.per}`;
   document.title = 'Welcome';
-  const n7 = Math.min(7, state.times);
+  // the counter shown for the current period: this week for daily/weekly goals, this month, or the whole year
+  const n7 = state.per === 'week' || state.per === 'day' ? Math.min(7, state.times) : state.times;
   function pendingCard(sub) {
     q('[data-commit-list]').innerHTML = `<button class="glass commit hov pending" type="button" data-pending>
       <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/></svg><b>0/${n7}</b></span>
@@ -206,7 +217,7 @@
     q('[data-steps]').innerHTML = steps.map((x, i) => `<li class="step ${x.st}" style="--k:${i}">
         <span class="step-dot" aria-hidden="true">${x.st === 'done' ? ic('check', 13, 3.4) : x.st === 'locked' ? ic('lock', 13, 2.6) : i + 1}</span>
         <span class="step-t"><span class="step-when">${x.when}</span><b>${x.title}</b><span>${x.sub}</span></span>${x.action || ''}</li>`).join('');
-    const coins = Array.from({ length: n7 }, (_, i) => `<i class="mr-coin${i === 0 ? ' next' : ''}">${i + 1}</i>`).join('<i class="mr-line"></i>');
+    const coins = Array.from({ length: Math.min(7, n7) }, (_, i) => `<i class="mr-coin${i === 0 ? ' next' : ''}">${i + 1}</i>`).join('<i class="mr-line"></i>');
     q('[data-commit-list]').innerHTML = `<button class="glass commit road hov" type="button" data-open-path aria-label="Open the path for ${esc(state.goal)}">
         <span class="commit-row">
           <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b>0/${n7}</b></span>
@@ -291,6 +302,7 @@
   function openPath() {
     scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
     pathView.scrollTop = 0;
+    if (scr.__pathRender) scr.__pathRender();   // picks up the goal's weekly target and question
     setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
   }
   function closePath() {

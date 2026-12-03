@@ -1379,7 +1379,9 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       await anim(env, [{ transform: 'translate(0px,0px) scale(1)', opacity: 1 }, { transform: 'translate(0px,60px) scale(.15) rotateZ(14deg)', opacity: 0 }], 600, { easing: 'cubic-bezier(.5,0,.5,1)' });
       cel.hidden = true; resetCel();
       const r = resolveClose; resolveClose = null; r();
-      toast(`${CHK(16)}${metN()} of 3 check-ins done for Hit the gym.`);
+      // a page can leave its own closing line on the celebration (the path does, per week or month)
+      const note = cel.dataset.toast; delete cel.dataset.toast;
+      toast(`${CHK(16)}${note || `${metN()} of 3 check-ins done for Hit the gym.`}`);
     }
     cel.addEventListener('keydown', e => { if (e.key === 'Escape') closeCelebration(); });
 
