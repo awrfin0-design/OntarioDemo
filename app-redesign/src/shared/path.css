@@ -51,11 +51,11 @@
 .pnode.day .coin3d b{display:block;font-size:16px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;transform:translateY(.5px)}
 .pnode.day .wd{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);white-space:nowrap;pointer-events:none}
 .pnode.day.sel .wd,.pnode.day.today .wd,.pnode.day.next .wd{color:#BFD5FF}
-.pnode.today .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 26px rgba(47,111,237,.75);animation:bob 1.8s ease-in-out infinite}
+.pnode.today .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 12px rgba(47,111,237,.45)}
 .pnode.yes .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#C6F7D9,#3DD47A 45%,#16A34A);box-shadow:0 5px 0 #15803D,0 0 22px rgba(34,197,94,.55);animation:coinIn .9s var(--spring)}
-.pnode.no .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#FFD0D0,#F25C5C 45%,#C62828);box-shadow:0 5px 0 #9F1D1D,0 0 20px rgba(242,92,92,.5);animation:coinIn .9s var(--spring)}
-.pnode.today::before{content:"";position:absolute;left:50%;bottom:20px;width:36px;height:120px;margin-left:-18px;border-radius:50% 50% 0 0;pointer-events:none;z-index:-1;
-  background:linear-gradient(to top,rgba(95,215,246,.5),rgba(95,215,246,0));filter:blur(5px);animation:beam 2.2s ease-in-out infinite}
+/* an honest no stays grey; it only turns red once the whole period is lost */
+.pnode.no .coin3d{color:#E2E8F0;background:radial-gradient(circle at 35% 28%,#A3AEC6,#64708E 50%,#454F6B);box-shadow:0 5px 0 #2E3650;animation:coinIn .9s var(--spring)}
+.pnode.no.lost .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#FFD0D0,#F25C5C 45%,#C62828);box-shadow:0 5px 0 #9F1D1D,0 0 16px rgba(242,92,92,.45)}
 /* days you haven't logged yet: still open, a quiet ring asks for them */
 .pnode.late .coin3d{color:#DCE8FF;box-shadow:0 5px 0 #0A1330,0 0 0 2px rgba(141,184,255,.55),0 12px 16px -8px rgba(0,0,0,.6)}
 /* the days ahead: on the road to see, not open to tap. Dimmer, never covered. */
@@ -74,13 +74,12 @@
 .pp-plane .v3-sparks{transform-style:flat}
 .pp-plane .v3-sparks i{transform:none}
 .pnode.goal .gl{width:66px;height:66px}
-.pnode.sel::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2.5px solid #8DB8FF;box-shadow:0 0 18px rgba(141,184,255,.65);animation:selRing 1.8s ease-in-out infinite;pointer-events:none}
+.pnode.sel::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(141,184,255,.75);pointer-events:none}
 .pnode.start.sel::after,.pnode.goal.sel::after{inset:-5px}
 .pnode.milestone.sel::after{inset:-8px;border-radius:20px;rotate:45deg}
 .pp-date{position:relative;overflow:hidden}
 .pp-date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .pp-actions .act.ghost{flex:0 0 46%}
-@keyframes selRing{50%{transform:scale(1.08);opacity:.55}}
 
 /* the only label on the path: it follows the selected stop */
 .ptag{position:absolute;z-index:6;padding:6px 12px;border-radius:12px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none;
@@ -145,7 +144,7 @@
 .pa-b:active{transform:translateY(2px)}
 .pa-state{flex-shrink:0;height:30px;padding:0 11px;border-radius:99px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800}
 .pa-state.yes{color:#16A34A;background:#E8FBEF}
-.pa-state.no{color:#F8B4B4;background:rgba(242,92,92,.14)}
+.pa-state.no{color:#CBD5E1;background:rgba(148,163,184,.16)}
 .pa-row.yes{background:rgba(255,255,255,.08)}
 
 /* ---------- The road: green where you did it, red where you didn't, neon for what's still ahead ---------- */
@@ -153,6 +152,7 @@
 .trail .seg.todo{stroke:url(#gNeon);filter:drop-shadow(0 0 5px rgba(95,215,246,.85))}
 .trail .seg.yes{stroke:#3DD47A;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(61,212,122,.85));animation:segOn 1.6s cubic-bezier(.45,0,.2,1)}
 .trail .seg.no{stroke:#F25C5C;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(242,92,92,.8));animation:segOn 1.6s cubic-bezier(.45,0,.2,1)}
+.trail .seg.skip{stroke:#7D89A6;stroke-dashoffset:0;stroke-width:6;animation:segOn 1.6s cubic-bezier(.45,0,.2,1)}
 @keyframes segOn{from{stroke-dashoffset:100}}
 .trail.igniting .seg.todo{animation:neonIn .36s cubic-bezier(.3,.7,.4,1) var(--d,0ms) forwards}
 .trail.ignited .seg.todo{stroke-dashoffset:0;animation:neonBreath 3.2s ease-in-out infinite}
@@ -195,25 +195,44 @@
 .trail .fill-glow{fill:none;stroke-width:15;stroke-linecap:round;stroke-dasharray:100 100;opacity:.55;filter:blur(4px)}
 .trail .fill-glow.yes{stroke:#86EFAC}
 .trail .fill-glow.no{stroke:#FCA5A5}
+.trail .fill-glow.skip{stroke:#CBD5E1;opacity:.35}
+.trail .comet-head.bead.skip{stroke:#F1F5F9;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #94A3B8)}
 .trail .comet-head.bead.yes{stroke:#F0FFF4;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #3DD47A) drop-shadow(0 0 28px #3DD47A)}
 .trail .comet-head.bead.no{stroke:#FFF1F1;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #F25C5C)}
-/* the coin waits for the light before it turns */
-.pnode.day.pending .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 26px rgba(47,111,237,.75);animation:pendBreath 1.6s ease-in-out}
-.pnode.day.pending .coin3d svg{opacity:0}
-@keyframes pendBreath{60%{transform:scale(1.06)}85%{transform:scale(1.14);filter:brightness(1.35)}}
 .pnode.landed .coin3d{animation:landPop .9s var(--spring)}
 .pnode.landed::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;
   border:2.5px solid #BBF7D0;box-shadow:0 0 18px #3DD47A,inset 0 0 12px rgba(61,212,122,.6);animation:linkRing 1.1s ease-out forwards}
-.pnode.no.landed::after{border-color:#FECACA;box-shadow:0 0 18px #F25C5C,inset 0 0 12px rgba(242,92,92,.5)}
+.pnode.no.landed::after{border-color:#E2E8F0;box-shadow:0 0 16px rgba(203,213,225,.8),inset 0 0 10px rgba(203,213,225,.4)}
+.pnode.no.lost.landed::after{border-color:#FECACA;box-shadow:0 0 18px #F25C5C,inset 0 0 12px rgba(242,92,92,.5)}
+/* Start ticks itself off: you already committed */
+.pnode.start.done .pstart{background:linear-gradient(180deg,#4ADE80,#16A34A);box-shadow:0 5px 0 #15803D,0 12px 16px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.pnode.start.done:not(.sel)::before{display:none}
+.pnode.start.landed .pstart{animation:landPop .9s var(--spring)}
+.pnode.start.landed::after{border-radius:99px;inset:-4px;width:auto;height:auto;margin:0;border-color:#BBF7D0}
+.ps-i{display:grid;place-items:center;font-style:normal}
 @keyframes landPop{0%{transform:scale(.6);filter:brightness(2)}45%{transform:scale(1.28);filter:brightness(1.4)}100%{transform:scale(1);filter:none}}
 
-/* ---------- Before Start: the road waits, dim ---------- */
-.pp-unstarted .trail .seg.todo{opacity:.3}
-.pp-unstarted .pnode.start .pstart{animation:startGlow 1.8s ease-in-out infinite}
-@keyframes startGlow{50%{box-shadow:0 5px 0 #173F9E,0 0 26px rgba(95,160,255,.85),inset 0 1px 0 rgba(255,255,255,.35)}}
-.pp-actions .act.go .face{font-size:16.5px;letter-spacing:.04em;text-transform:uppercase}
-.pp-actions .act.go{animation:goPulse 2s ease-in-out infinite}
-@keyframes goPulse{50%{filter:brightness(1.12) drop-shadow(0 0 14px rgba(95,160,255,.6))}}
+/* ---------- The pull is on the thing to do: today's Yes (or "Log one") breathes, the day on the road stays still ---------- */
+.pp-actions [data-pp="yes"],.pp-actions [data-pp="one"]{position:relative;animation:yesPull 2s ease-in-out infinite}
+.pp-actions [data-pp="yes"]::after,.pp-actions [data-pp="one"]::after{content:"";position:absolute;inset:-3px;border-radius:18px;border:2px solid rgba(141,184,255,.8);pointer-events:none;animation:yesRing 2s ease-out infinite}
+@keyframes yesPull{50%{filter:brightness(1.12) drop-shadow(0 0 12px rgba(95,160,255,.65))}}
+@keyframes yesRing{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.08,1.22);opacity:0}}
+/* a period that can't make its number anymore */
+.pp-lostn{flex:none;color:#FCA5A5}
+/* every commitment is in for today */
+.pp-eod{display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px 14px;border-radius:16px;text-align:left;font-size:13.5px;line-height:1.4;color:#C9D4EC;
+  background:linear-gradient(180deg,rgba(15,26,58,.95),rgba(10,19,44,.95));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);animation:eodIn .6s var(--spring) .5s both}
+.pp-eod svg{flex-shrink:0;color:#E2E8F0}
+.pp-eod b{color:#fff}
+@keyframes eodIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+/* honesty's keepsake: a glass crystal rises off an honest no */
+.gem-pop{position:absolute;z-index:72;width:30px;height:35px;margin:-6px 0 0 -15px;pointer-events:none;animation:gemRise 1.9s cubic-bezier(.3,.7,.3,1) forwards}
+.gem-pop .gem{display:block;width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 4px 10px rgba(120,140,190,.55))}
+.gem-pop .gp-glint{position:absolute;left:50%;top:38%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 10%,rgba(255,255,255,.95) 12%,transparent 14% 35%,rgba(255,255,255,.9) 37%,transparent 39% 60%,rgba(255,255,255,.95) 62%,transparent 64% 85%,rgba(255,255,255,.9) 87%,transparent 89%);
+  -webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%);animation:glint 1.1s ease-out .25s both}
+@keyframes gemRise{0%{transform:translateY(0) scale(.2) rotate(-20deg);opacity:0}20%{transform:translateY(-34px) scale(1.15) rotate(6deg);opacity:1}35%{transform:translateY(-40px) scale(1) rotate(0)}80%{transform:translateY(-52px) scale(1);opacity:1}100%{transform:translateY(-70px) scale(.8);opacity:0}}
+@keyframes glint{0%{transform:scale(.3) rotate(0);opacity:0}40%{opacity:1}100%{transform:scale(1.4) rotate(60deg);opacity:0}}
 
 /* ---------- A stop that isn't open yet: a small countdown ---------- */
 .pp-lock{align-self:center;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;font-size:12.5px;font-weight:700;color:var(--muted);
@@ -227,7 +246,7 @@
 .pp-done{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .pp-done .pp-note{flex:none}
 .pp-actions.done .undo{margin:0;height:32px;font-size:13px}
-@media (prefers-reduced-motion:reduce){.pp-actions .act.go,.pp-unstarted .pnode.start .pstart{animation:none}}
+@media (prefers-reduced-motion:reduce){.pp-actions [data-pp="yes"],.pp-actions [data-pp="one"],.pp-actions [data-pp="yes"]::after,.pp-actions [data-pp="one"]::after,.pp-eod{animation:none}}
 .ps-b{cursor:pointer;color:#DCE8FF;font-weight:800}
 .ps-b:hover{background:rgba(255,255,255,.12)}
 
@@ -236,7 +255,8 @@
 .pnode .dose circle{fill:none;stroke:rgba(141,184,255,.28);stroke-width:4;stroke-linecap:round;transition:stroke .5s,filter .5s}
 .pnode .dose circle.on{stroke:#5FD7F6;filter:drop-shadow(0 0 4px rgba(95,215,246,.9))}
 .pnode.yes .dose circle{stroke:#3DD47A;filter:drop-shadow(0 0 4px rgba(61,212,122,.8))}
-.pnode.no .dose circle:not(.on){stroke:rgba(242,92,92,.45)}
+.pnode.no .dose circle:not(.on){stroke:rgba(148,163,184,.4)}
+.pnode.no.lost .dose circle:not(.on){stroke:rgba(242,92,92,.45)}
 .pnode.future .dose{opacity:.45}
 .pnode.part .coin3d{color:#fff;box-shadow:0 5px 0 #0A1330,0 0 0 2px rgba(95,215,246,.5),0 0 18px rgba(95,215,246,.4)}
 .pnode.dosed .coin3d{animation:linkPop .6s var(--spring)}
@@ -256,3 +276,7 @@
 .pnode.pace .wk b{font-size:14px}
 .pnode.pace.hit .wk{background:linear-gradient(180deg,#5FD7F6,#2F6FED);box-shadow:0 4px 0 #1B43A8,0 0 18px rgba(95,215,246,.5)}
 @media (prefers-reduced-motion:reduce){.pd.next b{animation:none}}
+.pill.skip{color:#E2E8F0;background:rgba(148,163,184,.3)}
+/* nothing to say, nothing shown: the panel stays as small as the stop */
+.pp-actions:empty,.pp-info > span[hidden]{display:none}
+.pnode.start .pstart{letter-spacing:.04em;white-space:nowrap}

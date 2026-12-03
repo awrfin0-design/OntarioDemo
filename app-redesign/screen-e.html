@@ -1781,10 +1781,6 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       host._water = () => { wetT = Math.min(1, wetT + .4); };
       host._setStage = v => { stageT = Math.max(0, Math.min(5, v)); };
       host._getStage = () => stageT;
-      // health: 0 = thriving, 1 = badly wilted. Leaves droop and brown, eased in slowly.
-      let wilt = 0, wiltT = 0; const leafBase = leafMat.color.clone(), crownBase = crownMat.color.clone(), dead = col(0x8a6a3a), deadLeaf = new T3.Color(.62, .5, .3);
-      host._wilt = k => { wiltT = Math.max(0, Math.min(1, k)); };
-      host._getWilt = () => wiltT;
       let spin = 0, spinV = 0, hop = 0, growAt = 0, nowS = 0, dragX = null, zoom = +host.dataset.zoom || 1;
       if (host.hasAttribute('data-interactive')) {
         const tgt = host;
@@ -1818,14 +1814,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
           root.scale.setScalar(Math.max(.01, back) * .8 * (1 + jump * .08));
           root.rotation.y = (Math.sin(s2 * .7) * .5 + cxp * 1.4) * (.3 + .7 * Math.min(1, stage)) + spin; root.position.y = Math.sin(s2 * 1.4) * .04 + jump * .32;
         }
-        wilt += (wiltT - wilt) * Math.min(1, (dt || .016) * .45);       // slowly but surely
-        const ws = Math.sqrt(wilt);                                       // the first wilt already shows
-        leafMat.color.copy(leafBase).lerp(deadLeaf, ws * .85); crownMat.color.copy(crownBase).lerp(dead, ws * .8);
-        const flap = (.09 + jump * .55) * (1 - ws * .7), sag = ws * .95;
-        L.rotation.z = Math.sin(s2 * (1.7 + jump * 14)) * flap + sag; R.rotation.z = -Math.sin(s2 * (1.7 + jump * 14) + .6) * flap - sag;
-        mid.forEach((p, i) => { p.children[0].rotation.z = .38 - ws * (1.1 + (i % 3) * .15); });
-        crown.scale.multiplyScalar(1 - ws * .12); crown.position.y -= ws * .12;
-        if (pano) plant.rotation.z += ws * .14;
+        const flap = .09 + jump * .55;
+        L.rotation.z = Math.sin(s2 * (1.7 + jump * 14)) * flap; R.rotation.z = -Math.sin(s2 * (1.7 + jump * 14) + .6) * flap;
         crown.rotation.z = Math.sin(s2 * 1.1) * .03 + jump * .08 * Math.sin(s2 * 20); crown.rotation.x = Math.sin(s2 * .9) * .025;
         // keep the whole plant in frame as it grows
         const kz = Math.min(1, stage);                                  // closer in while it's still a seed

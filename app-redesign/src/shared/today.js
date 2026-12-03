@@ -58,6 +58,7 @@
     if (i.per === 'day') return 'Every day counts';
     const need = i.target - i.yes, u = i.unit.toLowerCase();
     if (need <= 0) return `${u.replace(/^./, c => c.toUpperCase())} done · a bonus day`;
+    if (i.lost) { const p = (scr.__commits()[it.j] || {}).pledge; return `${i.yes}/${i.target} · out of reach this ${u}${p ? ` · each one saves $${p}` : ''}`; }
     if (need >= i.left) return `Needed today · ${i.yes}/${i.target} this ${u}`;
     return `Optional today · ${i.yes}/${i.target} this ${u}`;
   }

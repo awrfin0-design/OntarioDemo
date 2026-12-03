@@ -96,7 +96,7 @@
   });
 
   /* ================= Screens ================= */
-  const ob = { goal: '', times: 3, per: 'week', why: '', pledge: 20, grace: 7, tracking: false, reminders: false, share: false };
+  const ob = { goal: '', times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0, tracking: false, reminders: false, share: false };
   const screens = {}; qa('[data-ob]').forEach(s => { screens[s.dataset.ob] = s; });
   let cur = 'car', mode = 'intro';
   const hist = [];
@@ -185,6 +185,20 @@
   timesIn.addEventListener('input', () => { timesIn.value = timesIn.value.replace(/\D/g, ''); if (timesIn.value) setTimes(+timesIn.value); });
   timesIn.addEventListener('blur', () => setTimes(+timesIn.value));
   screens.times.__onTyped = () => setTimes(ob.times);
+
+  /* ---------- A short first week: every week runs Monday to Sunday, so starting mid-week asks for this one's number ---------- */
+  const shortIn = q('[data-ob-short]');
+  const daysToSun = () => { const d = scr.__pathDate ? scr.__pathDate() : new Date(2026, 11, 2); return (7 - d.getDay()) % 7 + 1; };   // today included
+  const needShort = () => ob.per === 'week' && daysToSun() < 7;
+  function setShort(n) { ob.short = Math.max(1, Math.min(daysToSun(), n | 0 || 1)); shortIn.value = ob.short; }
+  screens.short.__enter = () => {
+    const L = daysToSun();
+    q('[data-short-of]', screens.short).textContent = `of ${L} day${L === 1 ? '' : 's'}`;
+    q('[data-short-hint]', screens.short).textContent = `After that, ${ob.times} ${ob.times === 1 ? 'day' : 'days'} every week.`;
+    setShort(ob.short && hist.includes('short') ? ob.short : Math.min(ob.times, L));
+  };
+  shortIn.addEventListener('input', () => { shortIn.value = shortIn.value.replace(/\D/g, ''); if (shortIn.value) setShort(+shortIn.value); });
+  shortIn.addEventListener('blur', () => setShort(+shortIn.value));
 
   /* ---------- in order to ---------- */
   const whyIn = q('[data-ob-why]'), whyBtn = q('[data-ob-next="why"]');
@@ -288,7 +302,7 @@
   /* ---------- done: into the seed ---------- */
   function finish() {
     run++;
-    scr.__startSeed && scr.__startSeed({ goal: ob.goal, times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace });
+    scr.__startSeed && scr.__startSeed({ goal: ob.goal, times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: needShort() ? ob.short : 0 });
     setTimeout(() => { onb.hidden = true; }, reduce ? 0 : 800);
   }
 
@@ -302,6 +316,7 @@
     if ((el = t.closest('[data-why]'))) { whyIn.value = el.dataset.why; syncWhy(); return; }
     if ((el = t.closest('[data-per]'))) { setPer(el.dataset.per); return; }
     if ((el = t.closest('[data-n]'))) { setTimes(ob.times + +el.dataset.n); return; }
+    if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn); return; }
     if ((el = t.closest('[data-g]'))) { setGrace(ob.grace + +el.dataset.g); return; }
     if ((el = t.closest('[data-coin]'))) {
       if (el.dataset.coin === 'other') { setPledge(+amtIn.value || 0, 'other'); amtIn.focus(); amtIn.select(); }
@@ -323,7 +338,8 @@
         q('[data-echo-goal]').textContent = lower(ob.goal);
         goalIn.blur(); go('times'); break;
       }
-      case 'times': setTimes(+timesIn.value); go('why'); break;
+      case 'times': setTimes(+timesIn.value); go(needShort() ? 'short' : 'why'); break;
+      case 'short': setShort(+shortIn.value); go('why'); break;
       case 'why': {
         const v = clean(whyIn.value);
         if (!v) { whyIn.classList.remove('bad'); void whyIn.offsetWidth; whyIn.classList.add('bad'); whyIn.focus(); return; }
@@ -348,13 +364,13 @@
   // nothing scrolls the frame itself (a focused field can try)
   [scr, onb].forEach(el => el.addEventListener('scroll', () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }));
   /* ================= A new commitment, later: the same steps, in a sheet that pulls up from the + button ================= */
-  const ADD = ['will', 'times', 'why', 'quote', 'pledge'];
+  const ADD = ['will', 'times', 'short', 'why', 'quote', 'pledge'];
   const scrim = scr.querySelector('[data-onb-scrim]');
   onb.insertAdjacentHTML('afterbegin', '<span class="onb-grab" aria-hidden="true"></span><button class="onb-x" type="button" data-ob-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');
   scr.__obAdd = () => {
     if (mode === 'add') return;
     mode = 'add'; run++; typing = null; vplay++;
-    Object.assign(ob, { goal: '', times: 3, per: 'week', why: '', pledge: 20, grace: 7 });
+    Object.assign(ob, { goal: '', times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0 });
     goalIn.value = ''; whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
     hist.length = 0;
     ADD.forEach(id => {
@@ -383,7 +399,7 @@
     cur = 'car'; screens.car.classList.add('on');
   }
   function finishAdd() {
-    const o = { goal: ob.goal, times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace };
+    const o = { goal: ob.goal, times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: needShort() ? ob.short : 0 };
     closeAdd().then(() => scr.__addCommitment && scr.__addCommitment(o));
   }
   if (scrim) scrim.addEventListener('click', closeAdd);
