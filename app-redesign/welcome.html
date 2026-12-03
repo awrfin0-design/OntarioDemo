@@ -774,7 +774,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pnode.day.sel .wd,.pnode.day.today .wd,.pnode.day.next .wd{color:#BFD5FF}
 .pnode.today .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 26px rgba(47,111,237,.75);animation:bob 1.8s ease-in-out infinite}
 .pnode.yes .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#C6F7D9,#3DD47A 45%,#16A34A);box-shadow:0 5px 0 #15803D,0 0 22px rgba(34,197,94,.55);animation:coinIn .9s var(--spring)}
-.pnode.no .coin3d{color:#F8B4B4;background:radial-gradient(circle at 35% 28%,#3A2E4A,#241B33 60%,#171126);box-shadow:0 5px 0 #0A0714;animation:coinIn .9s var(--spring)}
+.pnode.no .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#FFD0D0,#F25C5C 45%,#C62828);box-shadow:0 5px 0 #9F1D1D,0 0 20px rgba(242,92,92,.5);animation:coinIn .9s var(--spring)}
 .pnode.today::before{content:"";position:absolute;left:50%;bottom:20px;width:36px;height:120px;margin-left:-18px;border-radius:50% 50% 0 0;pointer-events:none;z-index:-1;
   background:linear-gradient(to top,rgba(95,215,246,.5),rgba(95,215,246,0));filter:blur(5px);animation:beam 2.2s ease-in-out infinite}
 /* the next round: visible, not open yet */
@@ -856,8 +856,18 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pa-state.yes{color:#16A34A;background:#E8FBEF}
 .pa-state.no{color:#F8B4B4;background:rgba(242,92,92,.14)}
 .pa-row.yes{background:rgba(255,255,255,.08)}
-.wtheme .pa-state.yes{color:#2F6FED;background:#fff}
-.wtheme .pa-state.no{color:#BFD5FF;background:rgba(141,184,255,.16)}
+
+/* ---------- The road: green where you did it, red where you didn't, neon for what's still ahead ---------- */
+.trail .seg{fill:none;stroke-width:5.5;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke .6s,opacity .6s}
+.trail .seg.todo{stroke:url(#gNeon);filter:drop-shadow(0 0 5px rgba(95,215,246,.85))}
+.trail .seg.yes{stroke:#3DD47A;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(61,212,122,.85));animation:segOn .7s ease-out}
+.trail .seg.no{stroke:#F25C5C;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(242,92,92,.8));animation:segOn .7s ease-out}
+@keyframes segOn{from{stroke-dashoffset:100}}
+.trail.igniting .seg.todo{animation:neonIn .36s cubic-bezier(.3,.7,.4,1) var(--d,0ms) forwards}
+.trail.ignited .seg.todo{stroke-dashoffset:0;animation:neonBreath 3.2s ease-in-out infinite}
+.trail.ignited .seg.todo.later,.trail.igniting .seg.todo.later{opacity:.38}
+@keyframes neonIn{0%{stroke-dashoffset:100;stroke-width:8}70%{stroke-width:7}100%{stroke-dashoffset:0;stroke-width:5.5}}
+@keyframes neonBreath{50%{opacity:.62}}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -930,6 +940,10 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .xp-num{flex-shrink:0;font-size:12.5px;font-weight:700;color:#BFD5FF;font-variant-numeric:tabular-nums}
 .xp-num b{color:#fff;font-weight:900}
 .xp-row.mini{margin:2px 0 0}
+.motto{margin:-6px 2px -4px;font-size:13.5px;font-weight:700;letter-spacing:-.005em;color:#8DB8FF;transition:opacity .35s,transform .38s var(--ease)}
+.motto::before{content:"";display:inline-block;width:6px;height:6px;margin:0 8px 2px 0;border-radius:50%;background:#8DB8FF;box-shadow:0 0 8px rgba(141,184,255,.9);vertical-align:middle}
+.motto.swap{opacity:0;transform:translateY(-6px)}
+.scr[data-phase="home"] .motto{animation:riseIn .8s var(--ease) backwards .5s}
 .xp-row.mini .xp-bar{height:10px}
 .xp-fly{position:absolute;left:0;top:0;z-index:70;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 13px 6px;border-radius:14px;pointer-events:none;white-space:nowrap;
   color:#1D4ED8;background:radial-gradient(circle at 30% 20%,#FFFFFF,#E6EEFF 70%,#D2E0FB);box-shadow:0 5px 0 #6F86B8,0 0 26px rgba(141,184,255,.85)}
@@ -943,6 +957,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 @keyframes glowPulse{50%{transform:scale(1.08);opacity:.8}}
 .hero-slot{position:absolute;inset:0;cursor:grab;touch-action:pan-y}
 .hero-slot .gl{position:absolute;inset:0;width:100%;height:100%}
+.hero-slot .gl{-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 78%,transparent)}
 .gl.settle{animation:plantSettle .8s var(--spring)}
 @keyframes plantSettle{from{transform:translateY(-30px) scale(1.12)}}
 
@@ -1152,18 +1167,11 @@ button.card3d:active{translate:0 4px}
 .scr.on-path .content[data-view="home"]{opacity:0;visibility:hidden;pointer-events:none;transform:perspective(1300px) translateX(-46px) rotateY(12deg);transition:opacity .45s,transform .6s var(--ease),visibility 0s .6s}
 
 /* ---------- The path in blue and white ---------- */
-.wtheme .pnode.met .coin3d,.wtheme .pnode.yes .coin3d{color:#2F6FED;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 5px 0 #6F86B8,0 0 22px rgba(191,213,255,.6)}
-.wtheme .pnode.missed .coin3d,.wtheme .pnode.no .coin3d{color:#BFD5FF;background:radial-gradient(circle at 35% 28%,#2E406E,#18264B 60%,#101B38);box-shadow:0 5px 0 #0A1330,inset 0 0 0 2px rgba(141,184,255,.45)}
 .wtheme .pnode.next::before,.wtheme .pnode.today::before{background:linear-gradient(to top,rgba(141,184,255,.5),rgba(141,184,255,0))}
-.wtheme .tag.green-tag{color:#2F6FED;background:#fff}
-.wtheme .tag.red-tag{color:#BFD5FF;background:rgba(141,184,255,.16)}
 .wtheme .tag.gold-tag{color:#DCE8FF;background:rgba(47,111,237,.35)}
 .wtheme .chip.gold{color:#DCE8FF;background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4)}
 .wtheme .chip.gold .coin{color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 1.5px 0 #6F86B8}
 .wtheme button.chip.gold:hover{background:rgba(47,111,237,.4)}
-.wtheme .pill.met{color:#2F6FED;background:#fff}
-.wtheme .pill.missed{color:#BFD5FF;background:rgba(141,184,255,.16)}
-.wtheme .trail .lit{stroke:#8DB8FF}
 .wtheme .act{background:#1B43A8;box-shadow:0 10px 14px -10px rgba(47,111,237,.8)}
 .wtheme .act .face{background:linear-gradient(180deg,#8DB8FF,#2F6FED)}
 .wtheme .act.x{background:#0B1533;box-shadow:none}
@@ -1219,6 +1227,7 @@ button.card3d:active{translate:0 4px}
         <div class="xp-bar" role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div>
         <span class="xp-num"><b data-xp-now>0</b>/<span data-xp-need>100</span> XP</span>
       </div>
+      <p class="motto" data-motto>Better than yesterday.</p>
       <section class="hero" aria-label="Your sprout">
         <span class="hero-glow" aria-hidden="true"></span>
         <div class="hero-slot" data-hero-slot data-sprout></div>
@@ -2009,7 +2018,7 @@ button.card3d:active{translate:0 4px}
   const SPROUT_SVG = '<svg class="fallback" viewBox="0 0 80 72" aria-hidden="true"><ellipse cx="40" cy="66" rx="30" ry="4" fill="rgba(0,0,0,.35)"/><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#5cc94a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#7bd66f"/></svg>';
   const COIN_SVG = '<svg class="fallback" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="#FBBF24" stroke="#B45309" stroke-width="4"/><text x="40" y="51" text-anchor="middle" font-size="30" font-weight="900" fill="#8A4B08" font-family="Inter,sans-serif">$</text></svg>';
   const TROPHY_SVG = '<svg class="fallback" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3.2 4M16.5 6h3a3 3 0 0 1-3.2 4M12 14v4M8 21h8M9.5 18h5"/></svg>';
-  function fallback(root) { $$('[data-gl]', root).forEach(h => { if (!h.firstChild) h.innerHTML = h.dataset.gl === 'coin' ? COIN_SVG : h.dataset.gl === 'trophy' ? TROPHY_SVG : SPROUT_SVG; }); }
+  function fallback(root) { $$('[data-gl]', root).forEach(h => { if (!h.firstChild && h.dataset.gl !== 'sprout-blue') h.innerHTML = h.dataset.gl === 'coin' ? COIN_SVG : h.dataset.gl === 'trophy' ? TROPHY_SVG : SPROUT_SVG; }); }
   fallback(document);
   let three = null;
   function mountGL(root) {
@@ -2032,6 +2041,8 @@ button.card3d:active{translate:0 4px}
   function mount(host) {
     const T3 = window.THREE, blue = /-blue$/.test(host.dataset.gl), kind = host.dataset.gl.replace(/-blue$/, ''), W = host.clientWidth, H = host.clientHeight;
     const PAL = blue ? { soil: 0x16264f, stem: 0x9cc0ff, leaf: 0x4f86f7, coin: 0xdfe8ff, bloom: 0xffffff, bloomGlow: 0x2f6fed, seed: 0xe6eeff } : { soil: 0x6e3b1f, stem: 0x6b4a2b, leaf: 0x5cc94a, coin: 0xf6c544, bloom: 0xfff1f6, bloomGlow: 0x553344 };
+    const pano = kind === 'sprout' && blue;                       // the welcome plant: green, in a wide field, the camera sways
+    if (pano) Object.assign(PAL, { stem: 0x9bd77f, leaf: 0x43b24c, soil: 0x1a2a52 });
     if (!W || !H) return;
     host.dataset.mounted = '1';
     const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
@@ -2090,14 +2101,54 @@ button.card3d:active{translate:0 4px}
       let stage = Math.max(0, Math.min(5, lv0 != null && lv0 !== '' ? +lv0 : 1)), stageT = stage, wet = 0, wetT = 0;
       const mat = (c, o) => new T3.MeshStandardMaterial(Object.assign({ color: col(c), roughness: .5, envMapIntensity: .6 }, o || {}));
       const soilMat = mat(PAL.soil, { roughness: 1, envMapIntensity: .3 }), soilDry = col(PAL.soil), soilWet = col(blue ? 0x0c1838 : 0x3b1d0c);
-      const soil = new T3.Mesh(new T3.SphereGeometry(1, 64, 24, 0, PI * 2, 0, PI / 2), soilMat);
-      soil.scale.set(.9, .42, .9); root.add(soil);
-      const crumbMat = mat(blue ? 0x0d1937 : 0x4a2712, { roughness: .9, envMapIntensity: .25, flatShading: true });
-      for (let i = 0; i < 30; i++) {                                    // crumbs of soil on the mound
-        const a2 = i * 2.39996, rr = .16 + (i % 10) / 10 * .66, m = new T3.Mesh(new T3.IcosahedronGeometry(.022 + (i % 4) * .011, 0), crumbMat);
-        m.position.set(Math.cos(a2) * rr, .42 * Math.sqrt(Math.max(0, 1 - (rr / .9) ** 2)), Math.sin(a2) * rr); m.rotation.set(i, i * .7, i * 1.3); root.add(m);
+      // the ground: on the welcome page a wide field that fades into the night; elsewhere a mound in a card
+      const groundY = (x, z) => { const r = Math.hypot(x, z); return .3 + .12 * Math.exp(-r * r / .5) + .035 * Math.sin(x * 1.3 + .5) * Math.cos(z * 1.1) * Math.min(1, r / 2.5); };
+      if (pano) {
+        const G = new T3.PlaneGeometry(18, 18, 120, 120); G.rotateX(-PI / 2);
+        const gp = G.attributes.position;
+        for (let i = 0; i < gp.count; i++) gp.setY(i, groundY(gp.getX(i), gp.getZ(i)));
+        G.computeVertexNormals();
+        const tex = (draw, n) => { const cv = document.createElement('canvas'); cv.width = cv.height = n; draw(cv.getContext('2d'), n); return new T3.CanvasTexture(cv); };
+        const soilTex = tex((g, n) => {                                   // fine earth: specks and soft patches
+          g.fillStyle = '#4a5878'; g.fillRect(0, 0, n, n);
+          for (let i = 0; i < 260; i++) { const x = Math.random() * n, y = Math.random() * n, r = 6 + Math.random() * 30, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${Math.random() < .5 ? '22,30,60' : '110,124,160'},.16)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+          for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${Math.random() < .55 ? '12,18,40' : '150,165,200'},${(.12 + Math.random() * .25).toFixed(2)})`; g.fillRect(Math.random() * n, Math.random() * n, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6); }
+        }, 1024);
+        soilTex.encoding = T3.sRGBEncoding;
+        const fade = tex((g, n) => { const gr = g.createRadialGradient(n / 2, n / 2, n * .06, n / 2, n / 2, n / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(.45, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, n, n); }, 256);
+        soilMat.map = soilTex; soilMat.alphaMap = fade; soilMat.transparent = true;
+        root.add(new T3.Mesh(G, soilMat));
+        const pebbleMat = mat(0x2a3a66, { roughness: .8, envMapIntensity: .35, flatShading: true });
+        for (let i = 0; i < 70; i++) {                                    // crumbs near the plant, stones further out
+          const near = i < 34, a2 = i * 2.39996 + Math.random() * .4, rr = near ? .16 + Math.random() * 1.1 : 1.3 + Math.random() * 5.2;
+          const x = Math.cos(a2) * rr, z = Math.sin(a2) * rr, sz = near ? .018 + Math.random() * .03 : .03 + Math.random() * .07;
+          if (!near && z > .6 && Math.abs(x) < 3) continue;           // nothing big right in front of the lens
+          const m = new T3.Mesh(new T3.IcosahedronGeometry(sz, 0), near ? crumbMatP() : pebbleMat);
+          m.position.set(x, groundY(x, z) + sz * .3, z); m.rotation.set(i, i * .7, i * 1.3); m.scale.y = .7; root.add(m);
+        }
+        function crumbMatP() { return crumbMatP.m || (crumbMatP.m = mat(0x0d1937, { roughness: .9, envMapIntensity: .25, flatShading: true })); }
+        // tufts of young grass across the field
+        const grassMat = mat(0x3f9c4a, { roughness: .6, envMapIntensity: .5 });
+        const blade = new T3.ConeGeometry(.01, .13, 4); blade.translate(0, .065, 0);
+        const grass = new T3.InstancedMesh(blade, grassMat, 240), M4 = new T3.Matrix4(), Q = new T3.Quaternion(), E = new T3.Euler(), V = new T3.Vector3(), S3 = new T3.Vector3();
+        for (let i = 0; i < 240; i++) {
+          const t = Math.floor(i / 4), a2 = t * 2.39996 + 1.1, rr = 1.5 + (t * 37 % 60) / 60 * 5.5, x = Math.cos(a2) * rr + (i % 4 - 1.5) * .03, z = Math.sin(a2) * rr + ((i * 7) % 4 - 1.5) * .03;
+          E.set((Math.random() - .5) * .6, Math.random() * PI, (Math.random() - .5) * .6); Q.setFromEuler(E);
+          const h = z > .8 && Math.abs(x) < 2.5 ? 0 : .6 + Math.random() * .9; S3.set(h ? 1 : 0, h, h ? 1 : 0); V.set(x, groundY(x, z) - .01, z);
+          M4.compose(V, Q, S3); grass.setMatrixAt(i, M4);
+        }
+        root.add(grass);
+      } else {
+        const soil = new T3.Mesh(new T3.SphereGeometry(1, 64, 24, 0, PI * 2, 0, PI / 2), soilMat);
+        soil.scale.set(.9, .42, .9); root.add(soil);
+        const crumbMat = mat(blue ? 0x0d1937 : 0x4a2712, { roughness: .9, envMapIntensity: .25, flatShading: true });
+        for (let i = 0; i < 30; i++) {                                    // crumbs of soil on the mound
+          const a2 = i * 2.39996, rr = .16 + (i % 10) / 10 * .66, m = new T3.Mesh(new T3.IcosahedronGeometry(.022 + (i % 4) * .011, 0), crumbMat);
+          m.position.set(Math.cos(a2) * rr, .42 * Math.sqrt(Math.max(0, 1 - (rr / .9) ** 2)), Math.sin(a2) * rr); m.rotation.set(i, i * .7, i * 1.3); root.add(m);
+        }
       }
       const plant = new T3.Group(); plant.position.y = .3; root.add(plant);
+      const gloss = new T3.PointLight(0xf4fff0, 0, 1.6, 2); root.add(gloss);
       const bark = mat(PAL.stem, { roughness: .55 });
       const trunk = new T3.Mesh(new T3.CylinderGeometry(.042, .068, 1, 14), bark); plant.add(trunk);
 
@@ -2116,7 +2167,7 @@ button.card3d:active{translate:0 4px}
         const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; return t;
       })();
       const coatMat = new T3.MeshPhysicalMaterial({ map: seedTex, bumpMap: seedTex, bumpScale: .004, roughness: .5, clearcoat: .35, clearcoatRoughness: .4, envMapIntensity: .5, side: T3.DoubleSide });
-      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: .3, envMapIntensity: .6, side: T3.DoubleSide });
+      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(pano ? 0xe4ecd2 : blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: .3, envMapIntensity: .6, side: T3.DoubleSide });
       const prof = Array.from({ length: 41 }, (_, i) => { const y = -1 + i / 20; return new T3.Vector2(Math.max(.0005, Math.sqrt(Math.max(0, 1 - y * y)) * (1 - .45 * ((y + 1) / 2) ** 2)), y); });
       const SX = .13, SY = .34, SZ = .25, HZ = .2;
       const seedG = new T3.Group(), seedIn = new T3.Group(); seedIn.rotation.y = PI / 2; seedG.add(seedIn); plant.add(seedG);
@@ -2136,7 +2187,7 @@ button.card3d:active{translate:0 4px}
 
       // the young stem and root are tubes rebuilt only while they're still changing
       const stemTube = new T3.Mesh(new T3.BufferGeometry(), bark); plant.add(stemTube);
-      const rootMat = mat(blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6 });
+      const rootMat = mat(pano ? 0xeef0dc : blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6 });
       const rootTube = new T3.Mesh(new T3.BufferGeometry(), rootMat); plant.add(rootTube);
       let stemKey = '', rootKey = '', stemTop = 0;
       const tubeFrom = (pts, r) => new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 30, r, 10, false);
@@ -2148,7 +2199,7 @@ button.card3d:active{translate:0 4px}
       leafGeo.computeVertexNormals();
       const leafTex = (() => {                                           // a darker base, a pale midrib and fine side veins
         const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
-        const c0 = blue ? '#1d4ed8' : '#2f8f2a', c1 = blue ? '#6fa0ff' : '#7bd66f', vein = blue ? 'rgba(220,232,255,.55)' : 'rgba(225,250,210,.55)';
+        const c0 = blue && !pano ? '#1d4ed8' : '#1f7a2c', c1 = blue && !pano ? '#6fa0ff' : '#86dc69', vein = blue && !pano ? 'rgba(220,232,255,.55)' : 'rgba(230,252,214,.6)';
         const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
         g.strokeStyle = vein; g.lineCap = 'round'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 64); g.quadraticCurveTo(128, 62, 240, 64); g.stroke();
         g.lineWidth = 1.4; for (let i = 1; i < 6; i++) { const x = i * 38; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 18, 64 + sd * 22, x + 40, 64 + sd * 44); g.stroke(); }); }
@@ -2254,19 +2305,30 @@ button.card3d:active{translate:0 4px}
         tgt.addEventListener('pointermove', e => { if (dragX == null) return; spinV += (e.clientX - dragX) * .005; dragX = e.clientX; });
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tgt.addEventListener(ev, () => { dragX = null; }));
       }
-      host._poke = big => { hop = big ? 1.5 : 1; spinV += big ? .35 : .18; };
+      host._poke = big => { hop = big ? 1.5 : 1; if (!pano) spinV += big ? .35 : .18; };
       host._levelUp = () => { growAt = nowS; hop = 0; };
       const tanF = Math.tan(15 * Math.PI / 180);
       update = (s2, dt) => {
         nowS = s2; cxp += (tx - cxp) * .06;
         stage += (stageT - stage) * Math.min(1, (dt || .016) * 3.2); shape(stage);
         wet += (wetT - wet) * Math.min(1, (dt || .016) * 2.5);
-        soilMat.color.copy(soilDry).lerp(soilWet, wet); soilMat.roughness = 1 - .55 * wet; coatMat.clearcoatRoughness = .3 - .22 * wet;
+        soilMat.color.copy(soilDry).lerp(soilWet, wet); soilMat.roughness = pano ? 1 : 1 - .55 * wet; coatMat.clearcoatRoughness = .3 - .22 * wet;
         spinV *= .94; spin += spinV; hop = Math.max(0, hop - .028);
         const g = Math.min(1, Math.max(0, s2 - growAt) / 1.1), back = 1 + 2.7 * Math.pow(g - 1, 3) + 1.7 * Math.pow(g - 1, 2);
         const jump = Math.sin(Math.min(1, hop) * Math.PI);
-        root.scale.setScalar(Math.max(.01, back) * .8 * (1 + jump * .08));
-        root.rotation.y = (Math.sin(s2 * .7) * .5 + cxp * 1.4) * (.3 + .7 * Math.min(1, stage)) + spin; root.position.y = Math.sin(s2 * 1.4) * .04 + jump * .32;
+        if (pano) {                                                     // the plant stays still; only a breath of wind moves it
+          root.scale.setScalar(.8);
+          plant.scale.setScalar(Math.max(.01, back) * (1 + jump * .06)); plant.position.y = .3 + jump * .1;
+          plant.rotation.z = Math.sin(s2 * .9) * .025 * Math.min(1, stage); plant.rotation.x = Math.sin(s2 * .7 + 1) * .015 * Math.min(1, stage);
+          spin *= .97;                                                  // a drag swings the camera, then it settles back
+          gloss.intensity = 0;
+          const gp2 = (s2 % 7) / 1.4;                                    // every few seconds a sheen glides across the plant
+          if (gp2 < 1) { gloss.position.set(-.9 + 1.8 * gp2, .7 + topY * .6, .6); gloss.intensity = Math.sin(gp2 * PI) * 2.6; }
+          leafMat.clearcoat = .35 + gloss.intensity * .15;
+        } else {
+          root.scale.setScalar(Math.max(.01, back) * .8 * (1 + jump * .08));
+          root.rotation.y = (Math.sin(s2 * .7) * .5 + cxp * 1.4) * (.3 + .7 * Math.min(1, stage)) + spin; root.position.y = Math.sin(s2 * 1.4) * .04 + jump * .32;
+        }
         const flap = .09 + jump * .55;
         L.rotation.z = Math.sin(s2 * (1.7 + jump * 14)) * flap; R.rotation.z = -Math.sin(s2 * (1.7 + jump * 14) + .6) * flap;
         crown.rotation.z = Math.sin(s2 * 1.1) * .03 + jump * .08 * Math.sin(s2 * 20); crown.rotation.x = Math.sin(s2 * .9) * .025;
@@ -2274,7 +2336,10 @@ button.card3d:active{translate:0 4px}
         const kz = Math.min(1, stage);                                  // closer in while it's still a seed
         zoom += ((+host.dataset.zoom || 1) - zoom) * .06;                 // the page can frame it closer (eased, so moves stay smooth)
         const vis = Math.max(2.3 + kz, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1) * (zoom + (1 - zoom) * Math.min(1, Math.max(0, stage - 1.5) / 2)), look = Math.max(.4 + .22 * kz, topY * .8 * .47);
-        camera.position.set(0, look + .28, d); camera.lookAt(0, look, 0);
+        if (pano) {
+          const sway = Math.sin(s2 * .23) * .34 + Math.max(-.7, Math.min(.7, spin)) + cxp * .25;
+          camera.position.set(Math.sin(sway) * d, look + .34, Math.cos(sway) * d); camera.lookAt(0, look, 0);
+        } else { camera.position.set(0, look + .28, d); camera.lookAt(0, look, 0); }
         coins.forEach(kk => {
           const sg = Math.max(1, stage), a2 = s2 * .8 + kk.ph, rr = .85 + (sg - 1) * .28, yy = .85 + (sg - 1) * .45;
           kk.g.position.set(Math.cos(a2) * rr, yy + Math.sin(a2 * 1.3) * .25, Math.sin(a2) * rr);
@@ -2384,9 +2449,11 @@ button.card3d:active{translate:0 4px}
     qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag').forEach(n => n.remove());
     plane.style.height = H + 'px';
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
+    // each stretch of road takes the colour of the day it leads to: green done, red missed, a neon line still to come
     const svg = `<svg class="trail" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0"><stop offset="0" stop-color="#BFF3FF"/><stop offset=".35" stop-color="#5FD7F6"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
       <path class="base" d="${segs.join(' ')}"/>
-      ${segs.map((d, i) => `<path class="lit" data-seg="${i + 1}" d="${d}"/><path class="pulse" data-seg-pulse="${i + 1}" pathLength="400" d="${d}"/>`).join('')}</svg>`;
+      ${segs.map((d, i) => `<path class="seg todo" data-seg="${i + 1}" pathLength="100" d="${d}"/><path class="pulse" data-seg-pulse="${i + 1}" pathLength="400" d="${d}"/>`).join('')}</svg>`;
     const nodes = STOPS.map((s, i) => {
       const st = `left:${pos[i].x.toFixed(1)}%;top:${pos[i].y}px`;
       if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Start, Wed Dec 2"><span class="pstart">Start</span></button>`;
@@ -2497,7 +2564,14 @@ button.card3d:active{translate:0 4px}
     qa('[data-wk-n]').forEach(e => { e.textContent = `${yesIn(+e.dataset.wkN)}/${t}`; });
     // light the road up to the furthest stop you've cleared in a row
     let lit = 0; while (lit < LAST && resolved(lit)) lit++;
-    qa('[data-seg]').forEach(p => p.classList.toggle('on', +p.dataset.seg <= lit));
+    qa('[data-seg]').forEach(p => {
+      const i = +p.dataset.seg, S = STOPS[i];
+      let k = 'todo';
+      if (S.k === 'day' && ans[S.d]) k = ans[S.d];
+      else if ((S.k === 'week' || S.k === 'deadline') && resolved(i)) k = yesIn(S.pi) >= target() ? 'yes' : 'no';
+      else if (S.k === 'day' && S.r) k = 'todo later';
+      if (p.dataset.k !== k) { p.dataset.k = k; p.setAttribute('class', 'seg ' + k); }
+    });
     qa('[data-seg-pulse]').forEach(p => p.classList.toggle('on', +p.dataset.segPulse === lit));
     // the counter adapts to the goal: this week / this month for the period you're looking at, the whole year for a yearly goal
     const pi = periodOf(sel), y = per === 'year' ? yesAll() : yesIn(pi), of = per === 'year' ? times() : t;
@@ -2624,6 +2698,18 @@ button.card3d:active{translate:0 4px}
     if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); move(-1); }
   });
   scr.__pathRender = () => render(false);
+  // the road still ahead lights up stretch by stretch, like a neon tube coming on (about 3.5 s, start to finish)
+  let igniteT = 0;
+  function ignite() {
+    const svg = q('svg.trail'); if (!svg) return;
+    const todo = qa('[data-seg]').filter(p => p.classList.contains('todo'));
+    todo.forEach((p, k) => p.style.setProperty('--d', (UI.reduce ? 0 : Math.round(k / Math.max(1, todo.length) * 3300)) + 'ms'));
+    svg.classList.remove('ignited', 'igniting'); void svg.getBBox();
+    svg.classList.add('igniting');
+    clearTimeout(igniteT); igniteT = setTimeout(() => { svg.classList.remove('igniting'); svg.classList.add('ignited'); }, UI.reduce ? 0 : 3800);
+  }
+  scr.__pathIgnite = ignite;
+  if (scr.id === 'pscr') setTimeout(ignite, 400);
   render(false);
 })();
 </script>
@@ -2828,6 +2914,16 @@ button.card3d:active{translate:0 4px}
     el.addEventListener('pointerleave', () => { el.classList.remove('tilting'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
   }
   qa('[data-tilt3d]').forEach(tilt3d);
+  /* ---------- A short line under the bar to keep you coming back ---------- */
+  const MOTTOS = ['Better than yesterday.', 'Small steps, big growth.', 'Show up. Grow up.', 'Keep your word today.', 'Progress, not perfection.', 'One day at a time.', 'Your future self is watching.', 'Consistency beats intensity.'];
+  let mi = 0;
+  const motto = q('[data-motto]');
+  function nextMotto() {
+    if (!motto) return;
+    motto.classList.add('swap');
+    setTimeout(() => { mi = (mi + 1) % MOTTOS.length; motto.textContent = MOTTOS[mi]; motto.classList.remove('swap'); }, reduce ? 0 : 380);
+  }
+  if (!reduce) setInterval(() => { if (state.phase === 'home' && !scr.classList.contains('on-path')) nextMotto(); }, 7000);
   paintXP(false);
   // the path reports what you did there (a day logged, a week hit)
   scr.addEventListener('lv:xp', e => {
@@ -3026,6 +3122,7 @@ button.card3d:active{translate:0 4px}
     scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
     pathView.scrollTop = 0;
     if (scr.__pathRender) scr.__pathRender();
+    setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 350);
     setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
   }
   function closePath() {

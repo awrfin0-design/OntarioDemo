@@ -601,7 +601,7 @@
   const SPROUT_SVG = '<svg class="fallback" viewBox="0 0 80 72" aria-hidden="true"><ellipse cx="40" cy="66" rx="30" ry="4" fill="rgba(0,0,0,.35)"/><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#5cc94a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#7bd66f"/></svg>';
   const COIN_SVG = '<svg class="fallback" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="#FBBF24" stroke="#B45309" stroke-width="4"/><text x="40" y="51" text-anchor="middle" font-size="30" font-weight="900" fill="#8A4B08" font-family="Inter,sans-serif">$</text></svg>';
   const TROPHY_SVG = '<svg class="fallback" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3.2 4M16.5 6h3a3 3 0 0 1-3.2 4M12 14v4M8 21h8M9.5 18h5"/></svg>';
-  function fallback(root) { $$('[data-gl]', root).forEach(h => { if (!h.firstChild) h.innerHTML = h.dataset.gl === 'coin' ? COIN_SVG : h.dataset.gl === 'trophy' ? TROPHY_SVG : SPROUT_SVG; }); }
+  function fallback(root) { $$('[data-gl]', root).forEach(h => { if (!h.firstChild && h.dataset.gl !== 'sprout-blue') h.innerHTML = h.dataset.gl === 'coin' ? COIN_SVG : h.dataset.gl === 'trophy' ? TROPHY_SVG : SPROUT_SVG; }); }
   fallback(document);
   let three = null;
   function mountGL(root) {
@@ -624,6 +624,8 @@
   function mount(host) {
     const T3 = window.THREE, blue = /-blue$/.test(host.dataset.gl), kind = host.dataset.gl.replace(/-blue$/, ''), W = host.clientWidth, H = host.clientHeight;
     const PAL = blue ? { soil: 0x16264f, stem: 0x9cc0ff, leaf: 0x4f86f7, coin: 0xdfe8ff, bloom: 0xffffff, bloomGlow: 0x2f6fed, seed: 0xe6eeff } : { soil: 0x6e3b1f, stem: 0x6b4a2b, leaf: 0x5cc94a, coin: 0xf6c544, bloom: 0xfff1f6, bloomGlow: 0x553344 };
+    const pano = kind === 'sprout' && blue;                       // the welcome plant: green, in a wide field, the camera sways
+    if (pano) Object.assign(PAL, { stem: 0x9bd77f, leaf: 0x43b24c, soil: 0x1a2a52 });
     if (!W || !H) return;
     host.dataset.mounted = '1';
     const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
@@ -682,14 +684,54 @@
       let stage = Math.max(0, Math.min(5, lv0 != null && lv0 !== '' ? +lv0 : 1)), stageT = stage, wet = 0, wetT = 0;
       const mat = (c, o) => new T3.MeshStandardMaterial(Object.assign({ color: col(c), roughness: .5, envMapIntensity: .6 }, o || {}));
       const soilMat = mat(PAL.soil, { roughness: 1, envMapIntensity: .3 }), soilDry = col(PAL.soil), soilWet = col(blue ? 0x0c1838 : 0x3b1d0c);
-      const soil = new T3.Mesh(new T3.SphereGeometry(1, 64, 24, 0, PI * 2, 0, PI / 2), soilMat);
-      soil.scale.set(.9, .42, .9); root.add(soil);
-      const crumbMat = mat(blue ? 0x0d1937 : 0x4a2712, { roughness: .9, envMapIntensity: .25, flatShading: true });
-      for (let i = 0; i < 30; i++) {                                    // crumbs of soil on the mound
-        const a2 = i * 2.39996, rr = .16 + (i % 10) / 10 * .66, m = new T3.Mesh(new T3.IcosahedronGeometry(.022 + (i % 4) * .011, 0), crumbMat);
-        m.position.set(Math.cos(a2) * rr, .42 * Math.sqrt(Math.max(0, 1 - (rr / .9) ** 2)), Math.sin(a2) * rr); m.rotation.set(i, i * .7, i * 1.3); root.add(m);
+      // the ground: on the welcome page a wide field that fades into the night; elsewhere a mound in a card
+      const groundY = (x, z) => { const r = Math.hypot(x, z); return .3 + .12 * Math.exp(-r * r / .5) + .035 * Math.sin(x * 1.3 + .5) * Math.cos(z * 1.1) * Math.min(1, r / 2.5); };
+      if (pano) {
+        const G = new T3.PlaneGeometry(18, 18, 120, 120); G.rotateX(-PI / 2);
+        const gp = G.attributes.position;
+        for (let i = 0; i < gp.count; i++) gp.setY(i, groundY(gp.getX(i), gp.getZ(i)));
+        G.computeVertexNormals();
+        const tex = (draw, n) => { const cv = document.createElement('canvas'); cv.width = cv.height = n; draw(cv.getContext('2d'), n); return new T3.CanvasTexture(cv); };
+        const soilTex = tex((g, n) => {                                   // fine earth: specks and soft patches
+          g.fillStyle = '#4a5878'; g.fillRect(0, 0, n, n);
+          for (let i = 0; i < 260; i++) { const x = Math.random() * n, y = Math.random() * n, r = 6 + Math.random() * 30, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${Math.random() < .5 ? '22,30,60' : '110,124,160'},.16)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+          for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${Math.random() < .55 ? '12,18,40' : '150,165,200'},${(.12 + Math.random() * .25).toFixed(2)})`; g.fillRect(Math.random() * n, Math.random() * n, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6); }
+        }, 1024);
+        soilTex.encoding = T3.sRGBEncoding;
+        const fade = tex((g, n) => { const gr = g.createRadialGradient(n / 2, n / 2, n * .06, n / 2, n / 2, n / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(.45, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, n, n); }, 256);
+        soilMat.map = soilTex; soilMat.alphaMap = fade; soilMat.transparent = true;
+        root.add(new T3.Mesh(G, soilMat));
+        const pebbleMat = mat(0x2a3a66, { roughness: .8, envMapIntensity: .35, flatShading: true });
+        for (let i = 0; i < 70; i++) {                                    // crumbs near the plant, stones further out
+          const near = i < 34, a2 = i * 2.39996 + Math.random() * .4, rr = near ? .16 + Math.random() * 1.1 : 1.3 + Math.random() * 5.2;
+          const x = Math.cos(a2) * rr, z = Math.sin(a2) * rr, sz = near ? .018 + Math.random() * .03 : .03 + Math.random() * .07;
+          if (!near && z > .6 && Math.abs(x) < 3) continue;           // nothing big right in front of the lens
+          const m = new T3.Mesh(new T3.IcosahedronGeometry(sz, 0), near ? crumbMatP() : pebbleMat);
+          m.position.set(x, groundY(x, z) + sz * .3, z); m.rotation.set(i, i * .7, i * 1.3); m.scale.y = .7; root.add(m);
+        }
+        function crumbMatP() { return crumbMatP.m || (crumbMatP.m = mat(0x0d1937, { roughness: .9, envMapIntensity: .25, flatShading: true })); }
+        // tufts of young grass across the field
+        const grassMat = mat(0x3f9c4a, { roughness: .6, envMapIntensity: .5 });
+        const blade = new T3.ConeGeometry(.01, .13, 4); blade.translate(0, .065, 0);
+        const grass = new T3.InstancedMesh(blade, grassMat, 240), M4 = new T3.Matrix4(), Q = new T3.Quaternion(), E = new T3.Euler(), V = new T3.Vector3(), S3 = new T3.Vector3();
+        for (let i = 0; i < 240; i++) {
+          const t = Math.floor(i / 4), a2 = t * 2.39996 + 1.1, rr = 1.5 + (t * 37 % 60) / 60 * 5.5, x = Math.cos(a2) * rr + (i % 4 - 1.5) * .03, z = Math.sin(a2) * rr + ((i * 7) % 4 - 1.5) * .03;
+          E.set((Math.random() - .5) * .6, Math.random() * PI, (Math.random() - .5) * .6); Q.setFromEuler(E);
+          const h = z > .8 && Math.abs(x) < 2.5 ? 0 : .6 + Math.random() * .9; S3.set(h ? 1 : 0, h, h ? 1 : 0); V.set(x, groundY(x, z) - .01, z);
+          M4.compose(V, Q, S3); grass.setMatrixAt(i, M4);
+        }
+        root.add(grass);
+      } else {
+        const soil = new T3.Mesh(new T3.SphereGeometry(1, 64, 24, 0, PI * 2, 0, PI / 2), soilMat);
+        soil.scale.set(.9, .42, .9); root.add(soil);
+        const crumbMat = mat(blue ? 0x0d1937 : 0x4a2712, { roughness: .9, envMapIntensity: .25, flatShading: true });
+        for (let i = 0; i < 30; i++) {                                    // crumbs of soil on the mound
+          const a2 = i * 2.39996, rr = .16 + (i % 10) / 10 * .66, m = new T3.Mesh(new T3.IcosahedronGeometry(.022 + (i % 4) * .011, 0), crumbMat);
+          m.position.set(Math.cos(a2) * rr, .42 * Math.sqrt(Math.max(0, 1 - (rr / .9) ** 2)), Math.sin(a2) * rr); m.rotation.set(i, i * .7, i * 1.3); root.add(m);
+        }
       }
       const plant = new T3.Group(); plant.position.y = .3; root.add(plant);
+      const gloss = new T3.PointLight(0xf4fff0, 0, 1.6, 2); root.add(gloss);
       const bark = mat(PAL.stem, { roughness: .55 });
       const trunk = new T3.Mesh(new T3.CylinderGeometry(.042, .068, 1, 14), bark); plant.add(trunk);
 
@@ -708,7 +750,7 @@
         const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; return t;
       })();
       const coatMat = new T3.MeshPhysicalMaterial({ map: seedTex, bumpMap: seedTex, bumpScale: .004, roughness: .5, clearcoat: .35, clearcoatRoughness: .4, envMapIntensity: .5, side: T3.DoubleSide });
-      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: .3, envMapIntensity: .6, side: T3.DoubleSide });
+      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(pano ? 0xe4ecd2 : blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: .3, envMapIntensity: .6, side: T3.DoubleSide });
       const prof = Array.from({ length: 41 }, (_, i) => { const y = -1 + i / 20; return new T3.Vector2(Math.max(.0005, Math.sqrt(Math.max(0, 1 - y * y)) * (1 - .45 * ((y + 1) / 2) ** 2)), y); });
       const SX = .13, SY = .34, SZ = .25, HZ = .2;
       const seedG = new T3.Group(), seedIn = new T3.Group(); seedIn.rotation.y = PI / 2; seedG.add(seedIn); plant.add(seedG);
@@ -728,7 +770,7 @@
 
       // the young stem and root are tubes rebuilt only while they're still changing
       const stemTube = new T3.Mesh(new T3.BufferGeometry(), bark); plant.add(stemTube);
-      const rootMat = mat(blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6 });
+      const rootMat = mat(pano ? 0xeef0dc : blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6 });
       const rootTube = new T3.Mesh(new T3.BufferGeometry(), rootMat); plant.add(rootTube);
       let stemKey = '', rootKey = '', stemTop = 0;
       const tubeFrom = (pts, r) => new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 30, r, 10, false);
@@ -740,7 +782,7 @@
       leafGeo.computeVertexNormals();
       const leafTex = (() => {                                           // a darker base, a pale midrib and fine side veins
         const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
-        const c0 = blue ? '#1d4ed8' : '#2f8f2a', c1 = blue ? '#6fa0ff' : '#7bd66f', vein = blue ? 'rgba(220,232,255,.55)' : 'rgba(225,250,210,.55)';
+        const c0 = blue && !pano ? '#1d4ed8' : '#1f7a2c', c1 = blue && !pano ? '#6fa0ff' : '#86dc69', vein = blue && !pano ? 'rgba(220,232,255,.55)' : 'rgba(230,252,214,.6)';
         const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
         g.strokeStyle = vein; g.lineCap = 'round'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 64); g.quadraticCurveTo(128, 62, 240, 64); g.stroke();
         g.lineWidth = 1.4; for (let i = 1; i < 6; i++) { const x = i * 38; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 18, 64 + sd * 22, x + 40, 64 + sd * 44); g.stroke(); }); }
@@ -846,19 +888,30 @@
         tgt.addEventListener('pointermove', e => { if (dragX == null) return; spinV += (e.clientX - dragX) * .005; dragX = e.clientX; });
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tgt.addEventListener(ev, () => { dragX = null; }));
       }
-      host._poke = big => { hop = big ? 1.5 : 1; spinV += big ? .35 : .18; };
+      host._poke = big => { hop = big ? 1.5 : 1; if (!pano) spinV += big ? .35 : .18; };
       host._levelUp = () => { growAt = nowS; hop = 0; };
       const tanF = Math.tan(15 * Math.PI / 180);
       update = (s2, dt) => {
         nowS = s2; cxp += (tx - cxp) * .06;
         stage += (stageT - stage) * Math.min(1, (dt || .016) * 3.2); shape(stage);
         wet += (wetT - wet) * Math.min(1, (dt || .016) * 2.5);
-        soilMat.color.copy(soilDry).lerp(soilWet, wet); soilMat.roughness = 1 - .55 * wet; coatMat.clearcoatRoughness = .3 - .22 * wet;
+        soilMat.color.copy(soilDry).lerp(soilWet, wet); soilMat.roughness = pano ? 1 : 1 - .55 * wet; coatMat.clearcoatRoughness = .3 - .22 * wet;
         spinV *= .94; spin += spinV; hop = Math.max(0, hop - .028);
         const g = Math.min(1, Math.max(0, s2 - growAt) / 1.1), back = 1 + 2.7 * Math.pow(g - 1, 3) + 1.7 * Math.pow(g - 1, 2);
         const jump = Math.sin(Math.min(1, hop) * Math.PI);
-        root.scale.setScalar(Math.max(.01, back) * .8 * (1 + jump * .08));
-        root.rotation.y = (Math.sin(s2 * .7) * .5 + cxp * 1.4) * (.3 + .7 * Math.min(1, stage)) + spin; root.position.y = Math.sin(s2 * 1.4) * .04 + jump * .32;
+        if (pano) {                                                     // the plant stays still; only a breath of wind moves it
+          root.scale.setScalar(.8);
+          plant.scale.setScalar(Math.max(.01, back) * (1 + jump * .06)); plant.position.y = .3 + jump * .1;
+          plant.rotation.z = Math.sin(s2 * .9) * .025 * Math.min(1, stage); plant.rotation.x = Math.sin(s2 * .7 + 1) * .015 * Math.min(1, stage);
+          spin *= .97;                                                  // a drag swings the camera, then it settles back
+          gloss.intensity = 0;
+          const gp2 = (s2 % 7) / 1.4;                                    // every few seconds a sheen glides across the plant
+          if (gp2 < 1) { gloss.position.set(-.9 + 1.8 * gp2, .7 + topY * .6, .6); gloss.intensity = Math.sin(gp2 * PI) * 2.6; }
+          leafMat.clearcoat = .35 + gloss.intensity * .15;
+        } else {
+          root.scale.setScalar(Math.max(.01, back) * .8 * (1 + jump * .08));
+          root.rotation.y = (Math.sin(s2 * .7) * .5 + cxp * 1.4) * (.3 + .7 * Math.min(1, stage)) + spin; root.position.y = Math.sin(s2 * 1.4) * .04 + jump * .32;
+        }
         const flap = .09 + jump * .55;
         L.rotation.z = Math.sin(s2 * (1.7 + jump * 14)) * flap; R.rotation.z = -Math.sin(s2 * (1.7 + jump * 14) + .6) * flap;
         crown.rotation.z = Math.sin(s2 * 1.1) * .03 + jump * .08 * Math.sin(s2 * 20); crown.rotation.x = Math.sin(s2 * .9) * .025;
@@ -866,7 +919,10 @@
         const kz = Math.min(1, stage);                                  // closer in while it's still a seed
         zoom += ((+host.dataset.zoom || 1) - zoom) * .06;                 // the page can frame it closer (eased, so moves stay smooth)
         const vis = Math.max(2.3 + kz, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1) * (zoom + (1 - zoom) * Math.min(1, Math.max(0, stage - 1.5) / 2)), look = Math.max(.4 + .22 * kz, topY * .8 * .47);
-        camera.position.set(0, look + .28, d); camera.lookAt(0, look, 0);
+        if (pano) {
+          const sway = Math.sin(s2 * .23) * .34 + Math.max(-.7, Math.min(.7, spin)) + cxp * .25;
+          camera.position.set(Math.sin(sway) * d, look + .34, Math.cos(sway) * d); camera.lookAt(0, look, 0);
+        } else { camera.position.set(0, look + .28, d); camera.lookAt(0, look, 0); }
         coins.forEach(kk => {
           const sg = Math.max(1, stage), a2 = s2 * .8 + kk.ph, rr = .85 + (sg - 1) * .28, yy = .85 + (sg - 1) * .45;
           kk.g.position.set(Math.cos(a2) * rr, yy + Math.sin(a2 * 1.3) * .25, Math.sin(a2) * rr);

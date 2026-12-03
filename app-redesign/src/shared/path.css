@@ -47,7 +47,7 @@
 .pnode.day.sel .wd,.pnode.day.today .wd,.pnode.day.next .wd{color:#BFD5FF}
 .pnode.today .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 26px rgba(47,111,237,.75);animation:bob 1.8s ease-in-out infinite}
 .pnode.yes .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#C6F7D9,#3DD47A 45%,#16A34A);box-shadow:0 5px 0 #15803D,0 0 22px rgba(34,197,94,.55);animation:coinIn .9s var(--spring)}
-.pnode.no .coin3d{color:#F8B4B4;background:radial-gradient(circle at 35% 28%,#3A2E4A,#241B33 60%,#171126);box-shadow:0 5px 0 #0A0714;animation:coinIn .9s var(--spring)}
+.pnode.no .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#FFD0D0,#F25C5C 45%,#C62828);box-shadow:0 5px 0 #9F1D1D,0 0 20px rgba(242,92,92,.5);animation:coinIn .9s var(--spring)}
 .pnode.today::before{content:"";position:absolute;left:50%;bottom:20px;width:36px;height:120px;margin-left:-18px;border-radius:50% 50% 0 0;pointer-events:none;z-index:-1;
   background:linear-gradient(to top,rgba(95,215,246,.5),rgba(95,215,246,0));filter:blur(5px);animation:beam 2.2s ease-in-out infinite}
 /* the next round: visible, not open yet */
@@ -129,5 +129,15 @@
 .pa-state.yes{color:#16A34A;background:#E8FBEF}
 .pa-state.no{color:#F8B4B4;background:rgba(242,92,92,.14)}
 .pa-row.yes{background:rgba(255,255,255,.08)}
-.wtheme .pa-state.yes{color:#2F6FED;background:#fff}
-.wtheme .pa-state.no{color:#BFD5FF;background:rgba(141,184,255,.16)}
+
+/* ---------- The road: green where you did it, red where you didn't, neon for what's still ahead ---------- */
+.trail .seg{fill:none;stroke-width:5.5;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke .6s,opacity .6s}
+.trail .seg.todo{stroke:url(#gNeon);filter:drop-shadow(0 0 5px rgba(95,215,246,.85))}
+.trail .seg.yes{stroke:#3DD47A;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(61,212,122,.85));animation:segOn .7s ease-out}
+.trail .seg.no{stroke:#F25C5C;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(242,92,92,.8));animation:segOn .7s ease-out}
+@keyframes segOn{from{stroke-dashoffset:100}}
+.trail.igniting .seg.todo{animation:neonIn .36s cubic-bezier(.3,.7,.4,1) var(--d,0ms) forwards}
+.trail.ignited .seg.todo{stroke-dashoffset:0;animation:neonBreath 3.2s ease-in-out infinite}
+.trail.ignited .seg.todo.later,.trail.igniting .seg.todo.later{opacity:.38}
+@keyframes neonIn{0%{stroke-dashoffset:100;stroke-width:8}70%{stroke-width:7}100%{stroke-dashoffset:0;stroke-width:5.5}}
+@keyframes neonBreath{50%{opacity:.62}}

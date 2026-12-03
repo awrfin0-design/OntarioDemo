@@ -74,9 +74,11 @@
     qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag').forEach(n => n.remove());
     plane.style.height = H + 'px';
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
+    // each stretch of road takes the colour of the day it leads to: green done, red missed, a neon line still to come
     const svg = `<svg class="trail" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0"><stop offset="0" stop-color="#BFF3FF"/><stop offset=".35" stop-color="#5FD7F6"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
       <path class="base" d="${segs.join(' ')}"/>
-      ${segs.map((d, i) => `<path class="lit" data-seg="${i + 1}" d="${d}"/><path class="pulse" data-seg-pulse="${i + 1}" pathLength="400" d="${d}"/>`).join('')}</svg>`;
+      ${segs.map((d, i) => `<path class="seg todo" data-seg="${i + 1}" pathLength="100" d="${d}"/><path class="pulse" data-seg-pulse="${i + 1}" pathLength="400" d="${d}"/>`).join('')}</svg>`;
     const nodes = STOPS.map((s, i) => {
       const st = `left:${pos[i].x.toFixed(1)}%;top:${pos[i].y}px`;
       if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Start, Wed Dec 2"><span class="pstart">Start</span></button>`;
@@ -187,7 +189,14 @@
     qa('[data-wk-n]').forEach(e => { e.textContent = `${yesIn(+e.dataset.wkN)}/${t}`; });
     // light the road up to the furthest stop you've cleared in a row
     let lit = 0; while (lit < LAST && resolved(lit)) lit++;
-    qa('[data-seg]').forEach(p => p.classList.toggle('on', +p.dataset.seg <= lit));
+    qa('[data-seg]').forEach(p => {
+      const i = +p.dataset.seg, S = STOPS[i];
+      let k = 'todo';
+      if (S.k === 'day' && ans[S.d]) k = ans[S.d];
+      else if ((S.k === 'week' || S.k === 'deadline') && resolved(i)) k = yesIn(S.pi) >= target() ? 'yes' : 'no';
+      else if (S.k === 'day' && S.r) k = 'todo later';
+      if (p.dataset.k !== k) { p.dataset.k = k; p.setAttribute('class', 'seg ' + k); }
+    });
     qa('[data-seg-pulse]').forEach(p => p.classList.toggle('on', +p.dataset.segPulse === lit));
     // the counter adapts to the goal: this week / this month for the period you're looking at, the whole year for a yearly goal
     const pi = periodOf(sel), y = per === 'year' ? yesAll() : yesIn(pi), of = per === 'year' ? times() : t;
@@ -314,5 +323,17 @@
     if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); move(-1); }
   });
   scr.__pathRender = () => render(false);
+  // the road still ahead lights up stretch by stretch, like a neon tube coming on (about 3.5 s, start to finish)
+  let igniteT = 0;
+  function ignite() {
+    const svg = q('svg.trail'); if (!svg) return;
+    const todo = qa('[data-seg]').filter(p => p.classList.contains('todo'));
+    todo.forEach((p, k) => p.style.setProperty('--d', (UI.reduce ? 0 : Math.round(k / Math.max(1, todo.length) * 3300)) + 'ms'));
+    svg.classList.remove('ignited', 'igniting'); void svg.getBBox();
+    svg.classList.add('igniting');
+    clearTimeout(igniteT); igniteT = setTimeout(() => { svg.classList.remove('igniting'); svg.classList.add('ignited'); }, UI.reduce ? 0 : 3800);
+  }
+  scr.__pathIgnite = ignite;
+  if (scr.id === 'pscr') setTimeout(ignite, 400);
   render(false);
 })();

@@ -68,6 +68,10 @@
 .xp-num{flex-shrink:0;font-size:12.5px;font-weight:700;color:#BFD5FF;font-variant-numeric:tabular-nums}
 .xp-num b{color:#fff;font-weight:900}
 .xp-row.mini{margin:2px 0 0}
+.motto{margin:-6px 2px -4px;font-size:13.5px;font-weight:700;letter-spacing:-.005em;color:#8DB8FF;transition:opacity .35s,transform .38s var(--ease)}
+.motto::before{content:"";display:inline-block;width:6px;height:6px;margin:0 8px 2px 0;border-radius:50%;background:#8DB8FF;box-shadow:0 0 8px rgba(141,184,255,.9);vertical-align:middle}
+.motto.swap{opacity:0;transform:translateY(-6px)}
+.scr[data-phase="home"] .motto{animation:riseIn .8s var(--ease) backwards .5s}
 .xp-row.mini .xp-bar{height:10px}
 .xp-fly{position:absolute;left:0;top:0;z-index:70;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 13px 6px;border-radius:14px;pointer-events:none;white-space:nowrap;
   color:#1D4ED8;background:radial-gradient(circle at 30% 20%,#FFFFFF,#E6EEFF 70%,#D2E0FB);box-shadow:0 5px 0 #6F86B8,0 0 26px rgba(141,184,255,.85)}
@@ -81,6 +85,7 @@
 @keyframes glowPulse{50%{transform:scale(1.08);opacity:.8}}
 .hero-slot{position:absolute;inset:0;cursor:grab;touch-action:pan-y}
 .hero-slot .gl{position:absolute;inset:0;width:100%;height:100%}
+.hero-slot .gl{-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 78%,transparent)}
 .gl.settle{animation:plantSettle .8s var(--spring)}
 @keyframes plantSettle{from{transform:translateY(-30px) scale(1.12)}}
 
@@ -290,18 +295,11 @@ button.card3d:active{translate:0 4px}
 .scr.on-path .content[data-view="home"]{opacity:0;visibility:hidden;pointer-events:none;transform:perspective(1300px) translateX(-46px) rotateY(12deg);transition:opacity .45s,transform .6s var(--ease),visibility 0s .6s}
 
 /* ---------- The path in blue and white ---------- */
-.wtheme .pnode.met .coin3d,.wtheme .pnode.yes .coin3d{color:#2F6FED;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 5px 0 #6F86B8,0 0 22px rgba(191,213,255,.6)}
-.wtheme .pnode.missed .coin3d,.wtheme .pnode.no .coin3d{color:#BFD5FF;background:radial-gradient(circle at 35% 28%,#2E406E,#18264B 60%,#101B38);box-shadow:0 5px 0 #0A1330,inset 0 0 0 2px rgba(141,184,255,.45)}
 .wtheme .pnode.next::before,.wtheme .pnode.today::before{background:linear-gradient(to top,rgba(141,184,255,.5),rgba(141,184,255,0))}
-.wtheme .tag.green-tag{color:#2F6FED;background:#fff}
-.wtheme .tag.red-tag{color:#BFD5FF;background:rgba(141,184,255,.16)}
 .wtheme .tag.gold-tag{color:#DCE8FF;background:rgba(47,111,237,.35)}
 .wtheme .chip.gold{color:#DCE8FF;background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4)}
 .wtheme .chip.gold .coin{color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 1.5px 0 #6F86B8}
 .wtheme button.chip.gold:hover{background:rgba(47,111,237,.4)}
-.wtheme .pill.met{color:#2F6FED;background:#fff}
-.wtheme .pill.missed{color:#BFD5FF;background:rgba(141,184,255,.16)}
-.wtheme .trail .lit{stroke:#8DB8FF}
 .wtheme .act{background:#1B43A8;box-shadow:0 10px 14px -10px rgba(47,111,237,.8)}
 .wtheme .act .face{background:linear-gradient(180deg,#8DB8FF,#2F6FED)}
 .wtheme .act.x{background:#0B1533;box-shadow:none}

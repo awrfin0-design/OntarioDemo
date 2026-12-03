@@ -198,6 +198,16 @@
     el.addEventListener('pointerleave', () => { el.classList.remove('tilting'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
   }
   qa('[data-tilt3d]').forEach(tilt3d);
+  /* ---------- A short line under the bar to keep you coming back ---------- */
+  const MOTTOS = ['Better than yesterday.', 'Small steps, big growth.', 'Show up. Grow up.', 'Keep your word today.', 'Progress, not perfection.', 'One day at a time.', 'Your future self is watching.', 'Consistency beats intensity.'];
+  let mi = 0;
+  const motto = q('[data-motto]');
+  function nextMotto() {
+    if (!motto) return;
+    motto.classList.add('swap');
+    setTimeout(() => { mi = (mi + 1) % MOTTOS.length; motto.textContent = MOTTOS[mi]; motto.classList.remove('swap'); }, reduce ? 0 : 380);
+  }
+  if (!reduce) setInterval(() => { if (state.phase === 'home' && !scr.classList.contains('on-path')) nextMotto(); }, 7000);
   paintXP(false);
   // the path reports what you did there (a day logged, a week hit)
   scr.addEventListener('lv:xp', e => {
@@ -396,6 +406,7 @@
     scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
     pathView.scrollTop = 0;
     if (scr.__pathRender) scr.__pathRender();
+    setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 350);
     setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
   }
   function closePath() {
