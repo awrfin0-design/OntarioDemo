@@ -36,37 +36,52 @@
   const PERS = /^(day|week|fortnight|month|year)$/;
   const capMax = p => (p === 'week' ? 7 : p === 'fortnight' ? 14 : p === 'month' ? 30 : 365);
   const state = { goal: 'Hit the gym', type: DEFAULT, per: 'week', times: 3, why: 'to feel good', pledge: 5, grace: 7, waters: 0, phase: scr.dataset.phase || 'seed', busy: false };
-  let also = [];
-  const noun = n => state.type.noun[n === 1 ? 0 : 1];
+  // every commitment you make: the first one is the goal you watered; more come from the + button
+  const commits = [];
+  let folders = [];
+  const noun = (n, c = state) => c.type.noun[n === 1 ? 0 : 1];
   const PERW = { day: 'day', week: 'week', fortnight: '2 weeks', month: 'month', year: 'year' };
-  const timesLabel = t => (state.per === 'day' ? 'Every day' : state.per === 'fortnight' ? `${t}x every 2 weeks` : `${t}x a ${state.per}`);
-  const money = () => '$' + state.pledge;
+  const timesLabel = (t, c = state) => (c.per === 'day' ? 'Every day' : c.per === 'fortnight' ? `${t}x every 2 weeks` : `${t}x a ${c.per}`);
+  const money = (c = state) => '$' + c.pledge;
   const map = q('[data-pp-map]');
-  // the goal comes from onboarding (or the link: ?goal=Quit%20smoking&per=day|week|month|year&times=N&also=A,B)
-  function setGoal(o) {
+  // one commitment, from onboarding answers (or the link)
+  function mk(o, start) {
     const goal = (o.goal || 'Hit the gym').trim().slice(0, 40).replace(/^./, c => c.toUpperCase());
     const type = classify(goal);
-    let per = PERS.test(o.per) ? o.per : type.times >= 7 ? 'day' : 'week';
+    const per = PERS.test(o.per) ? o.per : type.times >= 7 ? 'day' : 'week';
     const t = parseInt(o.times, 10) > 0 ? Math.min(capMax(per), parseInt(o.times, 10)) : 0;
-    Object.assign(state, { goal, type, per, times: per === 'day' ? 7 : t || (per === 'week' ? type.times : per === 'fortnight' ? type.times * 2 : per === 'month' ? 12 : 100),
-      why: o.why ? (/^(to|so)\b/i.test(o.why) ? o.why : 'to ' + o.why) : /^hit the gym$/i.test(goal) ? 'to feel good' : 'Just started' });
-    if (o.pledge !== undefined && o.pledge !== null) state.pledge = Math.max(0, o.pledge | 0);
-    if (o.grace) state.grace = o.grace;
+    return { goal, type, per, start: start || 0, folder: '', quick: !!o.quick, due: [],
+      times: per === 'day' ? 7 : t || (per === 'week' ? type.times : per === 'fortnight' ? type.times * 2 : per === 'month' ? 12 : 100),
+      why: o.why ? (/^(to|so)\b/i.test(o.why) ? o.why : 'to ' + o.why) : /^hit the gym$/i.test(goal) ? 'to feel good' : 'Just started',
+      pledge: o.pledge != null && o.pledge !== '' ? Math.max(0, o.pledge | 0) : 5, grace: o.grace || 7 };
+  }
+  const commitText = c => `You committed to ${c.per === 'day' ? 'every day' : c.times + ' ' + noun(c.times, c) + (c.per === 'fortnight' ? ' every 2 weeks' : ' a ' + c.per)}`;
+  // what the road, the Today list and the cards read
+  scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, ask: c.type.ask, commit: commitText(c) }));
+  // the road's header shows whichever commitment it's open on
+  function showHeader(i) {
+    const c = commits[i] || commits[0];
+    q('[data-pp-name]').textContent = c.goal;
+    q('[data-pp-sub]').innerHTML = `${esc(c.why)} &middot; ${timesLabel(c.times, c).toLowerCase()}`;
+    q('[data-pp-times]').textContent = c.per === 'day' ? 'Every day' : `${c.times} times per ${PERW[c.per]}`;
+    qa('[data-stake]').forEach(e => { e.textContent = c.pledge ? `${money(c)} on the line` : 'No money on the line'; });
+    scr.dataset.money = c.pledge;
+    map.dataset.active = commits.indexOf(c); map.dataset.per = c.per; map.dataset.times = c.times;
+    if (c.type.ask) map.dataset.ask = c.type.ask; else delete map.dataset.ask;
+    map.dataset.commit = commitText(c);
+  }
+  // the goal comes from onboarding (or the link: ?goal=Quit%20smoking&per=day|week|month|year&times=N&also=A,B)
+  function setGoal(o) {
+    const keep = commits[0], c = mk(Object.assign({ pledge: keep ? keep.pledge : 5 }, o), 0);
+    commits[0] = c;
+    Object.assign(state, { goal: c.goal, type: c.type, per: c.per, times: c.times, why: c.why, pledge: c.pledge, grace: c.grace });
     q('[data-intro-goal]').textContent = state.goal;
-    q('[data-pp-name]').textContent = state.goal;
-    q('[data-pp-sub]').innerHTML = `${esc(state.why)} &middot; ${timesLabel(state.times).toLowerCase()}`;
-    q('[data-pp-times]').textContent = state.per === 'day' ? 'Every day' : `${state.times} times per ${PERW[state.per]}`;
-    qa('[data-stake]').forEach(e => { e.textContent = state.pledge ? `${money()} on the line` : 'No money on the line'; });
-    scr.dataset.money = state.pledge;
-    map.dataset.per = state.per; map.dataset.times = state.times;
-    if (state.type.ask) map.dataset.ask = state.type.ask; else delete map.dataset.ask;
-    map.dataset.commit = `You committed to ${state.per === 'day' ? 'every day' : state.times + ' ' + noun(state.times) + (state.per === 'fortnight' ? ' every 2 weeks' : ' a ' + state.per)}`;
-    if (also.length) map.dataset.others = JSON.stringify(also);
+    showHeader(0);
   }
   try {
     const sp = new URLSearchParams(location.search);
-    also = (sp.get('also') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3).map(x => x.slice(0, 32).replace(/^./, c => c.toUpperCase()));
     setGoal({ goal: sp.get('goal') || '', per: sp.get('per'), times: sp.get('times') });
+    (sp.get('also') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3).forEach(x => commits.push(mk({ goal: x.slice(0, 32), per: 'day', quick: true, pledge: state.pledge }, 0)));
   } catch (e) { setGoal({}); }
   document.title = 'Welcome';
   const setPhase = p => { state.phase = p; scr.dataset.phase = p; };
@@ -152,7 +167,7 @@
   /* A new level pours into the screen, once per level, on whichever screen you're on.
      Your plant rises out of the liquid and visibly grows: every level adds something to it. */
   const lvl = q('[data-lvlup]'), luStage = q('[data-lu-stage]');
-  const UNLOCKS = { 2: 'your Today list', 3: 'streaks' };   // new tools arrive as you level up
+  const UNLOCKS = { 2: 'your Today list', 3: 'streaks', 4: 'folders to organize your commitments' };   // new tools arrive as you level up
   async function levelUp(lv) {
     if (xp.celebrated.has(lv)) return;
     xp.celebrated.add(lv);
@@ -368,64 +383,235 @@
     openReward();
   }
 
-  /* ================= 3. Reward unlocked: your map ================= */
+  /* ================= 3. Reward unlocked: your project hub ================= */
+  // nothing opens on its own: claim it, the reward drops into your home, the page runs down to it and it shines until you tap it
   const reward = q('[data-reward]');
+  let hubNew = false;
   function openReward() {
     q('[data-reward-body]').textContent = `Your whole path for ${state.goal}, one day at a time.`;
-    reward.hidden = false; reward.classList.remove('on'); void reward.offsetWidth; reward.classList.add('on');
+    reward.hidden = false; reward.classList.remove('on', 'out', 'pull'); void reward.offsetWidth; reward.classList.add('on');
     setTimeout(() => { UI.burst && UI.burst(q('.rw-box'), 70, 10); }, reduce ? 0 : 1000);
     setTimeout(() => q('[data-reward-go]').focus({ preventScroll: true }), reduce ? 0 : 600);
   }
-  async function closeReward(go) {
-    if (reward.hidden || reward.classList.contains('out')) return;
-    reward.classList.add('out');
-    await wait(450);
-    reward.hidden = true; reward.classList.remove('on', 'out');
-    const card = buildMapCard();
-    await wait(350);
+  async function claimReward() {
+    if (reward.hidden || reward.classList.contains('pull')) return;
+    reward.classList.add('pull');                                          // the card is pulled down, into the page
+    await wait(560);
+    reward.hidden = true; reward.classList.remove('on', 'out', 'pull');
+    hubNew = true;
+    const card = buildMapCard(), home = q('[data-view="home"]');
+    home.scrollTo({ top: home.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+    await wait(700);
     await award(30, card, 'Project hub');
-    if (go) { await wait(250); openPath(); }
   }
   const TODAY_BTN = `<button class="today-btn" type="button" data-today hidden aria-label="Today: log all your commitments"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Today <b data-today-n>0/1</b></button>`;
-  // what the Today list needs to know about you, and a way to add more commitments from it
+  const ORG_BTN = `<button class="org-btn" type="button" data-org aria-label="Organize your commitments into folders"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Organize</button>`;
   scr.__lv = () => xp.lv;
-  // demo build: a shortcut to level 2 (Today list) and level 3 (streaks)
-  const demo = document.querySelector('[data-demo-xp]');
+  // demo build: a shortcut to level 2 (Today list), 3 (streaks) and 4 (folders), and a new day
+  const demo = document.querySelector('[data-demo-xp]'), demoDay = document.querySelector('[data-demo-day]');
+  const ready = () => state.phase === 'home' && !!q('.map-card');
   if (demo) demo.addEventListener('click', () => {
-    if (state.phase !== 'home' || !q('.map-card')) { app && app.toast('Finish the welcome first, then boost.'); return; }
+    if (!ready()) { app && app.toast('Finish the welcome first, then boost.'); return; }
     demo.classList.remove('hit'); void demo.offsetWidth; demo.classList.add('hit');
     award(200, liveBar() || demo, 'Demo boost');
   });
-  scr.__goal = () => ({ goal: state.goal, per: state.per, also: also.slice() });
-  scr.__addAlso = name => { also.push(name); map.dataset.others = JSON.stringify(also); buildMapCard(); };
-  function buildMapCard() {     // your commitments, now unlocked: each opens the project hub
-    const n7 = state.per === 'week' || state.per === 'day' ? Math.min(7, state.times) : state.times;
-    const ring = (attr, txt) => `<span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" ${attr.r} cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b ${attr.d}>${txt}</b></span>`;
-    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Your commitments</h3><span data-active>${1 + also.length} active</span>${TODAY_BTN}</div>
+  if (demoDay) demoDay.addEventListener('click', () => {
+    if (!ready()) { app && app.toast('Finish the welcome first, then skip ahead.'); return; }
+    demoDay.classList.remove('hit'); void demoDay.offsetWidth; demoDay.classList.add('hit');
+    scr.__pathDay && scr.__pathDay(scr.__pathDay() + 1);
+  });
+  const LONGD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  scr.addEventListener('path:day', e => {
+    const d = e.detail.date;
+    qa('.h-date').forEach(h => { h.textContent = `${LONGD[d.getDay()]}, ${MONS[d.getMonth()]} ${d.getDate()}`; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); });
+    if (scr.__todayPaint) scr.__todayPaint();
+    const sc = q('[data-steps-card]'); if (sc) sc.hidden = true;          // yesterday's next steps are done with
+  });
+
+  /* ---------- Your commitments: one card each, its kind at a glance ---------- */
+  const KG = {
+    day: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    week: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 14h9"/>',
+    fortnight: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 13.5h9M7.5 16.5h9"/>',
+    month: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 16.5h.01M12 16.5h.01"/>'
+  };
+  KG.year = KG.month;
+  const KIND = { day: 'Daily', week: 'Weekly', fortnight: 'Every 2 weeks', month: 'Monthly', year: 'Yearly' };
+  const kindIco = per => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KG[per] || KG.week}</svg>`;
+  // what the kind means for you: how many days out of the period
+  const desc = c => (c.per === 'day' ? 'Every day counts' : c.per === 'week' ? `${c.times} of 7 days` : c.per === 'fortnight' ? `${c.times} of 14 days` : c.per === 'month' ? `${c.times} of 30 days` : `${c.times} a year`);
+  const target = c => (c.per === 'day' ? 7 : c.per === 'week' ? Math.min(7, c.times) : c.per === 'fortnight' ? Math.min(14, c.times) : c.per === 'month' ? Math.min(30, c.times) : c.times);
+  // the ring's track is cut into one notch per check-in the period asks for: 7 for a daily goal, 3 for 3x a week...
+  function ring(j, c) {
+    const n = Math.min(14, target(c)), g = n > 1 ? 3 : 0, d = 100 / n - g;
+    const now = scr.__pathPeriod ? scr.__pathPeriod(j) : null, y = now ? now.yes : 0;
+    return `<span class="ring kr"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="${d.toFixed(2)} ${g}"/><circle class="val" data-c-ring="${j}" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="${Math.min(1, y / target(c)) * 100} 100"/></svg><b data-c-done="${j}">${y}/${target(c)}</b></span>`;
+  }
+  function card(c, j, k) {
+    const due = c.due.reduce((n, x) => n + x.pledge, 0);
+    return `<div class="card3d commit map-card k-${c.per}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-label="Open the path for ${esc(c.goal)}">
+        ${ring(j, c)}
+        <span class="t"><b>${esc(c.goal)}</b><span class="kind"><i class="kd">${kindIco(c.per)}${KIND[c.per]}</i><em>${esc(desc(c))}</em></span></span>
+        <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
+        ${hubNew && j === 0 ? '<span class="c-hint" aria-hidden="true">Tap to explore your path</span>' : ''}
+      </div>`;
+  }
+  const open = new Set();                                                  // folders you've opened
+  function buildMapCard() {
+    const lv4 = xp.lv >= 4, loose = commits.map((c, j) => [c, j]).filter(([c]) => !c.folder || !folders.includes(c.folder));
+    let k = 0;
+    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>${lv4 ? 'Commitments' : 'Your commitments'}</h3><span data-active>${commits.length} active</span>${lv4 ? ORG_BTN : ''}${TODAY_BTN}</div>
       <div class="commit-stack">
-      <button class="card3d commit map-card" type="button" data-open-path data-tilt3d aria-label="Open the project hub for ${esc(state.goal)}">
-        ${ring({ r: 'data-wk-ring', d: 'data-wk-done' }, `0/${n7}`)}
-        <span class="t"><b>${esc(state.goal)}</b><span>${esc(state.why)}</span></span>
-        <span class="r"><b>${money()} ${CHEV}</b><span>${timesLabel(state.times)}</span></span>
-      </button>
-      ${also.map((g, i) => `<button class="card3d commit map-card also" type="button" data-open-path data-tilt3d style="--k:${i + 1}" aria-label="Open the project hub for ${esc(g)}">
-        ${ring({ r: `data-also-ring="${i}"`, d: `data-also-done="${i}"` }, '0/7')}
-        <span class="t"><b>${esc(g)}</b><span>Log it from any path</span></span>
-        <span class="r"><b>${money()} ${CHEV}</b><span>Every day</span></span>
-      </button>`).join('')}
+      ${loose.map(([c, j]) => card(c, j, k++)).join('')}
+      ${lv4 ? folders.map(f => {
+        const inside = commits.map((c, j) => [c, j]).filter(([c]) => c.folder === f), on = open.has(f);
+        return `<div class="fold${on ? ' open' : ''}" style="--k:${k++}"><button class="fold-h" type="button" data-fold="${esc(f)}" aria-expanded="${on}">${FOLDER}<b>${esc(f)}</b><span>${inside.length}</span>${CHEV}</button>
+          <div class="fold-b">${inside.length ? inside.map(([c, j]) => card(c, j, 0)).join('') : '<p class="fold-empty">Empty. Move commitments here from Organize.</p>'}</div></div>`;
+      }).join('') : ''}
       </div>`;
     qa('.map-card').forEach(tilt3d);
     if (scr.__pathRender) scr.__pathRender();                          // the hub is ready with your goal before it opens
     if (scr.__todayPaint) scr.__todayPaint();
     return q('.map-card');
   }
+  const FOLDER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  // a new commitment from the + flow
+  scr.__addCommitment = async o => {
+    const today = scr.__pathDay ? scr.__pathDay() : 0, c = mk(o, today);
+    c.fresh = true; commits.push(c);
+    if (scr.classList.contains('on-path')) closePath();
+    const el = buildMapCard(), mine = q(`[data-open-path="${commits.length - 1}"]`) || el;
+    mine.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    await wait(700);
+    UI.burst && UI.burst(mine, 30, 8);
+    award(40, mine, 'New commitment');
+  };
+  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 4 && q('.map-card')) { buildMapCard(); const b = q('[data-org]'); if (b) b.classList.add('new'); } });
+
+  /* ---------- Change a pledge: tap the $ on a card, or the chip on the road ---------- */
+  const stakeSheet = q('[data-stake-sheet]'), stakeIn = q('[data-stake-in]');
+  const COINS = [1, 5, 10, 20, 50, 100];
+  let stakeJ = 0, stakeV = 5;
+  function paintStake() {
+    qa('[data-stake-coin]').forEach(b => { const on = +b.dataset.stakeCoin === stakeV; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    const sv = q('[data-stake-save] .face'), was = commits[stakeJ].pledge;
+    sv.textContent = stakeV === was ? 'Keep $' + was : `Change to $${stakeV}`;
+  }
+  function openStake(j) {
+    stakeJ = Math.max(0, Math.min(commits.length - 1, j | 0)); const c = commits[stakeJ]; stakeV = c.pledge;
+    q('[data-stake-goal]').textContent = c.goal;
+    q('[data-stake-coins]').innerHTML = COINS.map(v => `<button type="button" class="ob-coin" data-stake-coin="${v}" role="radio" aria-checked="false">$${v}</button>`).join('');
+    stakeIn.value = stakeV; paintStake();
+    showSheet(stakeSheet);
+  }
+  async function saveStake() {
+    const c = commits[stakeJ], was = c.pledge;
+    c.pledge = stakeV; if (stakeJ === 0) state.pledge = stakeV;
+    await hideSheet(stakeSheet);
+    if (stakeV === was) return;
+    if (+map.dataset.active === stakeJ) showHeader(stakeJ);
+    buildMapCard();
+    const chip = scr.classList.contains('on-path') ? q('.pp-chips .chip.gold') : q(`[data-edit-pledge="${stakeJ}"]`);
+    if (chip) { chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop'); }
+  }
+  stakeIn.addEventListener('input', () => { stakeIn.value = stakeIn.value.replace(/\D/g, '').slice(0, 5); stakeV = +stakeIn.value || 0; paintStake(); });
+  scr.addEventListener('path:pledge', e => openStake(e.detail.j));
+
+  /* ---------- Sheets that rise from the bottom ---------- */
+  function showSheet(el) { el.hidden = false; el.classList.remove('on', 'out'); void el.offsetWidth; el.classList.add('on'); setTimeout(() => { const x = el.querySelector('.lv-x'); x && x.focus({ preventScroll: true }); }, reduce ? 0 : 350); }
+  async function hideSheet(el) { if (el.hidden || el.classList.contains('out')) return; el.classList.add('out'); await wait(320); el.hidden = true; el.classList.remove('on', 'out'); }
+
+  /* ---------- Organize: folders for your commitments (level 4) ---------- */
+  const orgSheet = q('[data-org-sheet]');
+  function paintOrg() {
+    q('[data-org-folders]').innerHTML = folders.length ? folders.map((f, i) => `<span class="org-f">${FOLDER}<b>${esc(f)}</b><button type="button" data-org-del="${i}" aria-label="Delete folder ${esc(f)}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>`).join('')
+      : '<p class="org-none">No folders yet. Try “Health” or “Morning”.</p>';
+    q('[data-org-list]').innerHTML = commits.map((c, j) => `<li><span class="pa-ico">${esc(c.goal.slice(0, 1).toUpperCase())}</span><b>${esc(c.goal)}</b>
+      <label class="org-sel"><span class="sr">Folder for ${esc(c.goal)}</span><select data-org-pick="${j}"${folders.length ? '' : ' disabled'}><option value="">No folder</option>${folders.map(f => `<option${c.folder === f ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select></label></li>`).join('');
+  }
+  function addFolder() {
+    const inp = q('[data-org-name]'), v = inp.value.trim().replace(/\s+/g, ' ').slice(0, 20).replace(/^./, c => c.toUpperCase());
+    if (!v || folders.some(f => f.toLowerCase() === v.toLowerCase())) { inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); return; }
+    folders.push(v); open.add(v); inp.value = ''; paintOrg(); buildMapCard();
+  }
+  orgSheet.addEventListener('submit', e => { e.preventDefault(); addFolder(); });
+  orgSheet.addEventListener('change', e => {
+    const s2 = e.target.closest('[data-org-pick]'); if (!s2) return;
+    commits[+s2.dataset.orgPick].folder = s2.value; if (s2.value) open.add(s2.value); buildMapCard();
+  });
+
+  /* ---------- An X that costs you: release the funds ---------- */
+  const rel = q('[data-release]'), rlSlide = q('[data-rl-slide]'), rlKnob = rlSlide.querySelector('.sl-knob'), rlFill = rlSlide.querySelector('.sl-fill');
+  const relQ = [];
+  let relCur = null;
+  const relMax = () => rlSlide.clientWidth - rlKnob.offsetWidth - 12;
+  const relAt = x => { rlKnob.style.transform = `translateX(${x}px)`; rlFill.style.width = (x + rlKnob.offsetWidth + 6) + 'px'; };
+  function relMode(m) { rel.dataset.mode = m; q('[data-rl-ok]').hidden = m === 'due'; rlSlide.hidden = m !== 'due'; q('[data-rl-later]').hidden = m !== 'due'; }
+  function relShow(it) {
+    relCur = it; const c = commits[it.j] || commits[0], amt = it.pledge;
+    q('[data-rl-kick]').textContent = it.missed ? `Missed · ${c.goal}` : `${c.goal} · ${it.date}`;
+    if (it.missed && amt > 0) {
+      q('[data-rl-h]').textContent = `Release $${amt}`;
+      q('[data-rl-p]').innerHTML = c.per === 'day' ? `You didn’t ${esc(c.goal.replace(/^./, x => x.toLowerCase()))} on ${it.date}. On your honor, release the <b>$${amt}</b> you pledged.`
+        : `This ${it.unit} can’t reach <b>${it.target}</b> anymore (${it.yes} of ${it.target}). On your honor, release the <b>$${amt}</b> you pledged.`;
+      q('[data-rl-later]').textContent = `Not now · you have ${c.grace} day${c.grace === 1 ? '' : 's'}`;
+      rlSlide.classList.remove('ok', 'snap'); rlSlide.querySelector('.sl-lbl').textContent = `Slide to release $${amt}`; relMode('due');
+    } else {
+      const need = Math.max(0, it.target - it.yes);
+      q('[data-rl-h]').textContent = it.missed ? 'Nothing to release' : 'Still in reach';
+      q('[data-rl-p]').innerHTML = it.missed ? 'No money was on the line for this one. Being honest still counts.'
+        : `No funds due. <b>${need} more</b> this ${it.unit} and your <b>$${amt}</b> stays yours · ${it.left} day${it.left === 1 ? '' : 's'} left.`;
+      relMode('ok');
+    }
+    rel.hidden = false; rel.classList.remove('on', 'out', 'done'); void rel.offsetWidth; rel.classList.add('on');
+    requestAnimationFrame(() => relAt(0));
+    setTimeout(() => { const f = rel.dataset.mode === 'due' ? rlKnob : q('[data-rl-ok]'); f.focus({ preventScroll: true }); }, reduce ? 0 : 400);
+  }
+  async function relClose() {
+    if (rel.hidden || rel.classList.contains('out')) return;
+    rel.classList.add('out'); await wait(320); rel.hidden = true; rel.classList.remove('on', 'out', 'done'); relCur = null;
+    if (relQ.length) setTimeout(() => relShow(relQ.shift()), reduce ? 0 : 200);
+  }
+  function relDone() {
+    if (rlSlide.classList.contains('ok') || !relCur) return;
+    const c = commits[relCur.j], amt = relCur.pledge;
+    relAt(relMax()); rlSlide.classList.add('ok'); rlSlide.querySelector('.sl-lbl').textContent = 'Released';
+    if (relCur.fromDue) c.due.splice(c.due.indexOf(relCur.src), 1);
+    rel.classList.add('done');
+    q('[data-rl-h]').textContent = `$${amt} released`;
+    q('[data-rl-p]').innerHTML = 'Thank you for keeping your word. That’s what makes the pledge work, and your next one count.';
+    setTimeout(() => { relMode('ok'); q('[data-rl-ok]').focus({ preventScroll: true }); }, reduce ? 0 : 700);
+    award(15, q('.rl-card'), 'Kept your word');
+    buildMapCard();
+  }
+  function relLater() {
+    if (!relCur) return;
+    const c = commits[relCur.j]; if (!relCur.fromDue) c.due.push(relCur);
+    buildMapCard(); relClose();
+  }
+  let rd = null;
+  rlKnob.addEventListener('pointerdown', e => { if (rlSlide.classList.contains('ok')) return; rd = { x: e.clientX, k: k() }; rlSlide.classList.remove('snap'); rlKnob.setPointerCapture(e.pointerId); });
+  rlKnob.addEventListener('pointermove', e => { if (rd) relAt(Math.max(0, Math.min(relMax(), (e.clientX - rd.x) / rd.k))); });
+  const relUp = e => { if (!rd) return; const x = Math.max(0, (e.clientX - rd.x) / rd.k); rd = null; if (x > relMax() * .82) relDone(); else { rlSlide.classList.add('snap'); relAt(0); } };
+  rlKnob.addEventListener('pointerup', relUp); rlKnob.addEventListener('pointercancel', relUp);
+  rlKnob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); relDone(); } });
+  // it waits its turn: a level-up, a celebration or the streak being doused plays out first
+  const busyFx = () => ['[data-lvlup]', '[data-streakfx]', '.cel'].some(sl => { const el = q(sl); return el && !el.hidden; });
+  scr.addEventListener('path:miss', async e => {
+    const it = Object.assign({}, e.detail);
+    await wait(150); while (busyFx()) await wait(250);
+    if (rel.hidden) relShow(it); else relQ.push(it);
+  });
 
   /* ================= The map (project path): opens in place, Back returns home ================= */
-  function openPath() {
+  function openPath(i = 0) {
+    const c = commits[i]; if (!c) return;
+    if (c.fresh || (i === 0 && hubNew)) { c.fresh = false; if (i === 0) hubNew = false; buildMapCard(); }
+    showHeader(i);
     scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
     pathView.scrollTop = 0;
     const gl = sproutGl(); if (gl && !gl.closest('[data-lu-stage]')) { q('[data-pp-hero]').appendChild(gl); gl.dataset.zoom = '.55'; gl.dataset.mini = '1'; }   // your plant comes along, at the top of the road
-    if (scr.__pathRender) scr.__pathRender();
+    if (scr.__pathOpen) scr.__pathOpen(i); else if (scr.__pathRender) scr.__pathRender();
     setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 350);
     setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
   }
@@ -433,6 +619,19 @@
     scr.classList.remove('on-path'); pathView.setAttribute('aria-hidden', 'true'); homeView.setAttribute('aria-hidden', 'false');
     const gl = sproutGl(); if (gl && gl.closest('[data-pp-hero]')) { q('[data-hero-slot]').appendChild(gl); gl.dataset.zoom = '.74'; gl.dataset.mini = ''; }
   }
+
+  /* ---------- Taken before the shared screens get them: the + makes a new commitment, the $ chip edits the pledge ---------- */
+  scr.addEventListener('click', e => {
+    const t = e.target; let el;
+    if ((el = t.closest('.fab'))) {
+      e.stopPropagation(); e.preventDefault();
+      el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn'); setTimeout(() => el.classList.remove('turn'), 600);
+      if (!ready()) { app && app.toast('Unlock your project hub first. It’s right after your next steps.'); return; }
+      scr.__obAdd && scr.__obAdd();
+      return;
+    }
+    if ((el = t.closest('[data-info="deadline"]'))) { e.stopPropagation(); e.preventDefault(); openStake(+map.dataset.active || 0); }
+  }, true);
 
   /* ---------- Clicks ---------- */
   let pokes = 0;
@@ -442,8 +641,23 @@
     if ((el = t.closest('[data-levels-close]'))) { closeLevels(); return; }
     if (t.closest('[data-levels-sheet]')) { if (!t.closest('.lv-sheet')) closeLevels(); return; }
     if ((el = t.closest('[data-levels]'))) { openLevels(); return; }
-    if ((el = t.closest('[data-reward-go]'))) { closeReward(true); return; }
-    if (t.closest('[data-reward]')) { if (!t.closest('.rw-card')) closeReward(false); return; }
+    if (t.closest('[data-reward]')) { if (t.closest('[data-reward-go]') || !t.closest('.rw-card')) claimReward(); return; }
+    if (t.closest('[data-stake-sheet]')) {
+      if (t.closest('[data-stake-close]') || !t.closest('.lv-sheet')) { hideSheet(stakeSheet); return; }
+      if ((el = t.closest('[data-stake-coin]'))) { stakeV = +el.dataset.stakeCoin; stakeIn.value = stakeV; paintStake(); return; }
+      if (t.closest('[data-stake-save]')) saveStake();
+      return;
+    }
+    if (t.closest('[data-org-sheet]')) {
+      if (t.closest('[data-org-close]') || t.closest('[data-org-done]') || !t.closest('.lv-sheet')) { hideSheet(orgSheet); return; }
+      if ((el = t.closest('[data-org-del]'))) { const f = folders[+el.dataset.orgDel]; folders.splice(+el.dataset.orgDel, 1); commits.forEach(c => { if (c.folder === f) c.folder = ''; }); paintOrg(); buildMapCard(); }
+      return;
+    }
+    if (t.closest('[data-release]')) {
+      if (t.closest('[data-rl-ok]')) { relClose(); return; }
+      if (t.closest('[data-rl-later]')) { relLater(); return; }
+      return;
+    }
     if ((el = t.closest('[data-path-close]'))) { closePath(); return; }
     if ((el = t.closest('[data-pp-hero]'))) { const gl = sproutGl(); gl && gl._poke && gl._poke(false); UI.burst && UI.burst(el, 12, 5); return; }
     if (scr.classList.contains('on-path')) { if (t.closest('.tabbar .tab:first-child')) closePath(); return; }
@@ -456,10 +670,20 @@
     }
     if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
     if ((el = t.closest('[data-ack]'))) { ack(el); return; }
-    if ((el = t.closest('[data-open-path]'))) { openPath(); return; }
+    if ((el = t.closest('[data-org]'))) { el.classList.remove('new'); paintOrg(); showSheet(orgSheet); return; }
+    if ((el = t.closest('[data-fold]'))) { const f = el.dataset.fold; if (open.has(f)) open.delete(f); else open.add(f); const box = el.closest('.fold'); box.classList.toggle('open', open.has(f)); el.setAttribute('aria-expanded', open.has(f)); return; }
+    if ((el = t.closest('[data-edit-pledge]'))) { openStake(+el.dataset.editPledge); return; }
+    if ((el = t.closest('[data-release-open]'))) { const j = +el.dataset.releaseOpen, c = commits[j]; if (c.due.length) relShow(Object.assign({}, c.due[0], { fromDue: true, src: c.due[0] })); return; }
+    if ((el = t.closest('[data-open-path]'))) { openPath(+el.dataset.openPath || 0); return; }
+  });
+  scr.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-open-path]')) { e.preventDefault(); openPath(+e.target.dataset.openPath || 0); }
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!sheet.hidden) closeLevels(); else if (!reward.hidden) closeReward(false); else if (scr.classList.contains('on-path')) closePath();
+    if (!rel.hidden) { if (rel.dataset.mode === 'due') relLater(); else relClose(); }
+    else if (!stakeSheet.hidden) hideSheet(stakeSheet);
+    else if (!orgSheet.hidden) hideSheet(orgSheet);
+    else if (!sheet.hidden) closeLevels(); else if (!reward.hidden) claimReward(); else if (scr.classList.contains('on-path')) closePath();
   });
 })();

@@ -37,7 +37,7 @@
   /* ================= Skip straight to the seed? (?start=seed, or a goal in the link) ================= */
   let skip = false;
   try { const sp = new URLSearchParams(location.search); skip = sp.get('start') === 'seed' || sp.has('goal'); } catch (e) {}
-  if (skip) { onb.hidden = true; scr.__startSeed && scr.__startSeed(null); return; }
+  if (skip) { onb.hidden = true; scr.__startSeed && scr.__startSeed(null); }   // the steps still stand by for the + button
 
   /* ================= The typewriter ================= */
   function prep(el) {
@@ -98,7 +98,7 @@
   /* ================= Screens ================= */
   const ob = { goal: '', times: 3, per: 'week', why: '', pledge: 20, grace: 7, tracking: false, reminders: false, share: false };
   const screens = {}; qa('[data-ob]').forEach(s => { screens[s.dataset.ob] = s; });
-  let cur = 'car';
+  let cur = 'car', mode = 'intro';
   const hist = [];
   function go(id, back) {
     if (id === cur) return;
@@ -111,7 +111,7 @@
     if (to.__enter) to.__enter();
     if (id === 'car') slide(si); else if (to.__typed) reveal(to); else type(to);
   }
-  function backOne() { const p = hist.pop(); if (p) go(p, true); }
+  function backOne() { const p = hist.pop(); if (p) go(p, true); else if (mode === 'add') closeAdd(); }
 
   /* ---------- the intro carousel ---------- */
   const car = screens.car, track = q('[data-car-track]'), slides = qa('.car-slide'), dots = qa('[data-car-dots] i');
@@ -257,7 +257,7 @@
     if (sl.classList.contains('ok')) return;
     slAt(slMax()); sl.classList.add('ok'); q('.sl-lbl', sl).textContent = 'Agreed';
     UI.burst && UI.burst(sl, 26, 7);
-    setTimeout(() => go('warn'), reduce ? 0 : 700);
+    setTimeout(() => (mode === 'add' ? finishAdd() : go('warn')), reduce ? 0 : 700);
   }
   knob.addEventListener('pointerdown', e => { if (sl.classList.contains('ok')) return; sd = { x: e.clientX, k: scr.getBoundingClientRect().width / scr.offsetWidth || 1 }; sl.classList.remove('snap'); knob.setPointerCapture(e.pointerId); });
   knob.addEventListener('pointermove', e => { if (sd) slAt(Math.max(0, Math.min(slMax(), (e.clientX - sd.x) / sd.k))); });
@@ -296,6 +296,7 @@
   onb.addEventListener('click', async e => {
     const t = e.target; let el;
     if (t.closest('[data-ob-back]')) { backOne(); return; }
+    if (t.closest('[data-ob-close]')) { closeAdd(); return; }
     if ((el = t.closest('[data-cat]'))) { ci = (ci + +el.dataset.cat + CATS.length) % CATS.length; paintCat(); return; }
     if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; syncGoal(); return; }
     if ((el = t.closest('[data-why]'))) { whyIn.value = el.dataset.why; syncWhy(); return; }
@@ -327,7 +328,7 @@
         const v = clean(whyIn.value);
         if (!v) { whyIn.classList.remove('bad'); void whyIn.offsetWidth; whyIn.classList.add('bad'); whyIn.focus(); return; }
         ob.why = lower(v); whyIn.blur();
-        go(hist.includes('quote') ? 'quote' : 'cookies'); break;
+        go(mode === 'add' || hist.includes('quote') ? 'quote' : 'cookies'); break;
       }
       case 'cookies':
         ob.tracking = (await ask('Allow “Leverage” to track your activity across other companies’ apps and websites?', 'Your data will be used to suggest commitments that fit you and to improve the app.', ['Ask App Not to Track', 'Allow'])) === 1;
@@ -335,7 +336,7 @@
       case 'remind':
         ob.reminders = (await ask('“Leverage” Would Like to Send You Notifications', 'Notifications may include alerts, sounds and icon badges. These can be configured in Settings.', ['Don’t Allow', 'Allow'])) === 1;
         go('quote'); break;
-      case 'quote': go('lever'); break;
+      case 'quote': go(mode === 'add' ? 'pledge' : 'lever'); break;
       case 'lever': go('science'); break;
       case 'science': vplay++; go('pledge'); break;
       case 'warn': go('share'); break;
@@ -346,6 +347,48 @@
 
   // nothing scrolls the frame itself (a focused field can try)
   [scr, onb].forEach(el => el.addEventListener('scroll', () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }));
+  /* ================= A new commitment, later: the same steps, in a sheet that pulls up from the + button ================= */
+  const ADD = ['will', 'times', 'why', 'quote', 'pledge'];
+  const scrim = scr.querySelector('[data-onb-scrim]');
+  onb.insertAdjacentHTML('afterbegin', '<span class="onb-grab" aria-hidden="true"></span><button class="onb-x" type="button" data-ob-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');
+  scr.__obAdd = () => {
+    if (mode === 'add') return;
+    mode = 'add'; run++; typing = null; vplay++;
+    Object.assign(ob, { goal: '', times: 3, per: 'week', why: '', pledge: 20, grace: 7 });
+    goalIn.value = ''; whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
+    hist.length = 0;
+    ADD.forEach(id => {
+      const sc = screens[id]; sc.__typed = false; sc.classList.remove('typed');
+      // a heading rewritten by hand (e.g. "time per...") gets wrapped for the typewriter again
+      qa('[data-tw],[data-tw-html]', sc).forEach(el => { if (el.__tw && !el.contains(el.__tw[0])) el.__tw = null; });
+    });
+    Object.values(screens).forEach(sc => sc.classList.remove('on', 'gone'));
+    onb.classList.remove('rev'); onb.classList.add('as-sheet'); onb.hidden = false;
+    onb.setAttribute('role', 'dialog'); onb.setAttribute('aria-modal', 'true'); onb.setAttribute('aria-label', 'New commitment');
+    if (scrim) { scrim.hidden = false; void scrim.offsetWidth; scrim.classList.add('on'); }
+    cur = 'will'; screens.will.classList.add('on');
+    void onb.offsetWidth; onb.classList.add('up');
+    setTimeout(() => { if (mode === 'add' && cur === 'will') type(screens.will); }, reduce ? 0 : 380);
+  };
+  async function closeAdd() {
+    if (mode !== 'add') return;
+    mode = 'intro'; run++; typing = null;
+    onb.classList.remove('up');
+    if (scrim) scrim.classList.remove('on');
+    await wait(480);
+    if (mode === 'add') return;
+    onb.hidden = true; onb.classList.remove('as-sheet'); onb.removeAttribute('role'); onb.removeAttribute('aria-modal');
+    if (scrim) scrim.hidden = true;
+    Object.values(screens).forEach(sc => sc.classList.remove('on', 'gone'));
+    cur = 'car'; screens.car.classList.add('on');
+  }
+  function finishAdd() {
+    const o = { goal: ob.goal, times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace };
+    closeAdd().then(() => scr.__addCommitment && scr.__addCommitment(o));
+  }
+  if (scrim) scrim.addEventListener('click', closeAdd);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'add' && sysEl.hidden) closeAdd(); });
+
   // start: the first slide writes itself
-  slide(0);
+  if (!skip) slide(0);
 })();

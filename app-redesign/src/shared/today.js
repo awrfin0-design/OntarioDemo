@@ -26,30 +26,26 @@
     if (n > 1) return { k: 'count', goal: n, step: n >= 20 ? 10 : 1 };
     return { k: 'check' };
   }
-  const SUGGEST = ['Sleep 8 hours', 'Walk 8,000 steps', '50 crunches', 'Under 5 cigarettes', 'Read 20 pages', 'Drink 8 glasses of water'];
   const counts = {};     // 'day:j' -> number counted so far that day
   const letter = n => (n.replace(/^(under|over|max|no)\s+/i, '').replace(/^[\d,]+\s*/, '').trim() || n).slice(0, 1).toUpperCase();
 
   const on = { today: false, streak: false };
   const sheet = q('[data-today-sheet]');
-  let cur = null, adding = false;
+  let cur = null;
 
-  function items() {
-    const g = scr.__goal();
-    return [{ j: -1, name: g.goal, kind: { k: 'check' }, main: true }].concat(g.also.map((n, j) => ({ j, name: n, kind: kindOf(n) })));
+  // every commitment that has started by that day; quick ones (sleep, steps, counts) log their own way, the rest are yes / no
+  function items(t) {
+    return scr.__commits().map((c, j) => ({ j, name: c.goal, kind: c.quick ? kindOf(c.goal) : { k: 'check' }, main: j === 0 }))
+      .filter(it => !t || t.live[it.j]);
   }
-  const stateOf = (t, it) => it.j < 0 ? t.main : t.also[it.j];
-  function progress(t) { const its = items(); return { done: its.filter(it => stateOf(t, it)).length, all: its.length }; }
-  // "today" is the day you're on: the latest day you've logged anything for (Wed, Dec 2 until then)
-  function today() {
-    let last = 0;
-    for (let d = 0, t; (t = scr.__pathToday(d)); d++) if (t.main || t.also.some(Boolean)) last = d;
-    return scr.__pathToday(last);
-  }
+  const stateOf = (t, it) => t.ans[it.j];
+  function progress(t) { const its = items(t); return { done: its.filter(it => stateOf(t, it)).length, all: its.length }; }
+  // today is today: the road's own calendar (it moves on with the demo's "+1 day")
+  const today = () => scr.__pathToday();
 
   /* ---------- The small button: on home next to your commitments, and the list icon on the road ---------- */
   function paint() {
-    const t = today(), p = t ? progress(t) : { done: 0, all: items().length }, all = !!t && p.done === p.all;
+    const t = today(), p = t ? progress(t) : { done: 0, all: 1 }, all = !!t && p.done === p.all;
     qa('[data-today]').forEach(b => { b.hidden = !on.today; b.classList.toggle('all', all); b.setAttribute('aria-label', all ? 'Today: all set' : `Today: ${p.done} of ${p.all} logged`); });
     qa('[data-today-n]').forEach(e => { e.textContent = all ? 'All set' : `${p.done}/${p.all}`; });
     const ic = q('.view-path [data-open]'); if (ic) ic.classList.toggle('td-dot', on.today && !!t && !all);
@@ -57,18 +53,18 @@
   scr.__todayPaint = paint;
 
   /* ---------- The sheet ---------- */
-  function noteFor(t) {             // a weekly goal only asks for today when the week needs it
-    const g = scr.__goal();
-    if (g.per === 'day') return 'Every day counts';
-    const need = t.target - t.yes;
-    if (need <= 0) return `${t.unit} done · a bonus day`;
-    if (need >= t.left) return `Needed today · ${t.yes}/${t.target} this ${t.unit.toLowerCase()}`;
-    return `Optional today · ${t.yes}/${t.target} this ${t.unit.toLowerCase()}`;
+  function noteFor(t, it) {         // a weekly goal only asks for today when the week needs it
+    const i = t.info[it.j]; if (!i) return '';
+    if (i.per === 'day') return 'Every day counts';
+    const need = i.target - i.yes, u = i.unit.toLowerCase();
+    if (need <= 0) return `${u.replace(/^./, c => c.toUpperCase())} done · a bonus day`;
+    if (need >= i.left) return `Needed today · ${i.yes}/${i.target} this ${u}`;
+    return `Optional today · ${i.yes}/${i.target} this ${u}`;
   }
   function row(t, it) {
     const st = stateOf(t, it), key = `${t.d}:${it.j}`, K = it.kind, c = counts[key] || 0;
     let sub = '', ctl = '';
-    if (it.main) sub = noteFor(t);
+    if (it.kind.k === 'check') sub = noteFor(t, it);
     if (st) {
       const label = st === 'yes' ? (K.k === 'auto' ? K.val : K.k === 'count' ? `${K.goal}/${K.goal}` : 'Done') : 'Missed';
       ctl = `<button class="td-state ${st}" type="button" data-td-undo="${it.j}" aria-label="${esc(it.name)}: ${st === 'yes' ? 'done' : 'missed'}. Tap to change.">${st === 'yes' ? CHK : XX}<span>${label}</span></button>`;
@@ -90,15 +86,13 @@
   function render() {
     const t = scr.__pathToday(cur);
     if (!t) return;
-    const its = items(), p = progress(t), all = p.done === p.all;
+    const its = items(t), p = progress(t), all = p.done === p.all;
     q('[data-td-date]').textContent = dayName(t.date);
     q('[data-td-n]').textContent = `${p.done}/${p.all}`;
     q('[data-td-bar]').style.width = (p.done / p.all * 100) + '%';
     q('[data-td-list]').innerHTML = its.map(it => row(t, it)).join('');
-    const left = SUGGEST.filter(s => !its.some(it => it.name.toLowerCase() === s.toLowerCase()));
-    q('[data-td-add]').innerHTML = its.length >= 10 ? '' : adding
-      ? `<div class="td-sug">${left.map(s => `<button class="chip" type="button" data-td-new="${esc(s)}">${PLUS}${esc(s)}</button>`).join('')}</div>`
-      : `<button class="td-addb" type="button" data-td-adding>${PLUS}Add a commitment</button>`;
+    // a new commitment goes through the same steps as your first: the + flow
+    q('[data-td-add]').innerHTML = its.length >= 10 ? '' : `<button class="td-addb" type="button" data-td-adding>${PLUS}Add a commitment</button>`;
     sheet.classList.toggle('all-set', all);
     q('[data-td-done]').hidden = !all;
     const btn = q('[data-td-all]'), face = btn.querySelector('.face');
@@ -113,7 +107,7 @@
   function open() {
     if (!on.today) return;
     const t = today(); if (!t) return;
-    cur = t.d; adding = false; render(); paint();
+    cur = t.d; render(); paint();
     sheet.hidden = false; sheet.classList.remove('on'); void sheet.offsetWidth; sheet.classList.add('on');
     setTimeout(() => q('[data-today-close]').focus({ preventScroll: true }), reduce ? 0 : 350);
   }
@@ -125,7 +119,7 @@
   }
   async function logAll(from) {
     const t = scr.__pathToday(cur); if (!t) return;
-    for (const it of items().filter(it => !stateOf(t, it))) {
+    for (const it of items(t).filter(it => !stateOf(t, it))) {
       if (it.kind.k === 'count') counts[`${t.d}:${it.j}`] = it.kind.goal;
       const r = q(`[data-td-row="${it.j}"]`);
       scr.__pathLog(t.d, it.j, 'yes', (r && r.offsetParent) ? r : from);
@@ -315,10 +309,11 @@
   function unlockStreak() { if (on.streak) return; on.streak = true; queueFx('reveal', 0, scr.__pathStreak()); }
 
   /* ---------- Wiring ---------- */
+  scr.addEventListener('path:day', () => { if (!sheet.hidden) { cur = scr.__pathDay(); render(); } paint(); });
   scr.addEventListener('lv:up', e => { if (e.detail.lv >= 2) unlockToday(); if (e.detail.lv >= 3) unlockStreak(); });
   scr.addEventListener('path:log', e => {
     const { j, a, streak, was } = e.detail;
-    if (on.streak && j < 0) {
+    if (on.streak && j === 0) {
       if (a === 'no' && was > 0) queueFx('douse', was, 0);
       else if (a === 'yes' && was === 0 && streak === 1) queueFx('light', 0, 1);
       else { paintStreak(streak); if (a === 'yes') qa('[data-streak]').forEach(b => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }); }
@@ -338,14 +333,13 @@
     if ((el = t.closest('[data-td-log]'))) { scr.__pathLog(T.d, +el.dataset.tdLog, el.dataset.a, el); return; }
     if ((el = t.closest('[data-td-undo]'))) { scr.__pathLog(T.d, +el.dataset.tdUndo, 'undo', el); return; }
     if ((el = t.closest('[data-td-step]'))) {
-      const j = +el.dataset.tdStep, it = items().find(x => x.j === j), key = `${T.d}:${j}`, K = it.kind;
+      const j = +el.dataset.tdStep, it = items(T).find(x => x.j === j), key = `${T.d}:${j}`, K = it.kind;
       counts[key] = Math.max(0, (counts[key] || 0) + (+el.dataset.n) * (K.step || 1));
       if (K.k === 'count' && counts[key] >= K.goal) { counts[key] = K.goal; scr.__pathLog(T.d, j, 'yes', el); }
       else render();
       return;
     }
-    if (t.closest('[data-td-adding]')) { adding = true; render(); return; }
-    if ((el = t.closest('[data-td-new]'))) { adding = false; scr.__addAlso(el.dataset.tdNew); render(); paint(); return; }
+    if (t.closest('[data-td-adding]')) { close(); scr.__obAdd && setTimeout(() => scr.__obAdd(), reduce ? 0 : 260); return; }
     if (t.closest('[data-td-all]')) { const p = progress(T); if (p.done === p.all) close(); else logAll(t.closest('[data-td-all]')); }
   }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { e.stopPropagation(); close(); } }, true);

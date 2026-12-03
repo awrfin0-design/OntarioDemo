@@ -1463,7 +1463,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const sparks = map.querySelector('.v3-sparks');
     if (sparks) sparks.innerHTML = Array.from({ length: 16 }, () =>
       `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 92).toFixed(1)}%;--z:${Math.round(Math.random() * 90 - 20)}px;animation-delay:${(-Math.random() * 6).toFixed(2)}s;animation-duration:${(4 + Math.random() * 4).toFixed(2)}s"></i>`).join('');
-    if (reduce) return;
+    // the project path holds still: a fixed tilt, no sway and no pointer tilt, so the stops never shift under your finger
+    if (reduce || map.classList.contains('pp-map')) return;
     // Idle: a slow sway. Pointer over the board: it tilts toward the pointer and then holds still, so stops are easy to tap.
     let tx = 0, ty = 0, cx = 0, cy = 0, vis = true, hover = false, amp = 1, lastX = '', lastY = '';
     map.addEventListener('pointermove', e => { const r = map.getBoundingClientRect(); hover = true; tx = (e.clientX - r.left) / r.width - .5; ty = (e.clientY - r.top) / r.height - .5; });

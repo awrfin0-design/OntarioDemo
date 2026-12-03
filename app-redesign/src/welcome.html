@@ -278,7 +278,7 @@
         <h3>Project hub</h3>
         <p data-reward-body>Your whole path, one day at a time.</p>
         <span class="rw-xp">+30 XP</span>
-        <button class="btn" type="button" data-reward-go><span class="face">Open project hub</span></button>
+        <button class="btn" type="button" data-reward-go><span class="face">Claim it</span></button>
       </div>
     </div>
     <div class="lvlup" data-lvlup aria-live="assertive" hidden>
@@ -310,6 +310,42 @@
         <button class="btn wf-cta td-all" type="button" data-td-all><span class="face">All done</span></button>
       </div>
     </div>
+    <!-- change a pledge -->
+    <div class="levels stake-sheet" data-stake-sheet role="dialog" aria-modal="true" aria-labelledby="stake-h" hidden>
+      <div class="lv-sheet card3d">
+        <span class="lv-grab" aria-hidden="true"></span>
+        <div class="lv-head"><div><span class="lv-kick" data-stake-goal>Hit the gym</span><h3 id="stake-h">Your pledge</h3></div><button class="lv-x" type="button" data-stake-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <label class="ob-amt"><span>$</span><input type="text" inputmode="numeric" data-stake-in value="5" maxlength="5" aria-label="Pledge amount in dollars"></label>
+        <p class="st-note">You only pay if you miss, and only when you release it. On your honor.</p>
+        <div class="ob-coins" role="radiogroup" aria-label="Pick an amount" data-stake-coins></div>
+        <button class="btn wf-cta" type="button" data-stake-save><span class="face">Keep $5</span></button>
+      </div>
+    </div>
+    <!-- organize: folders (level 4) -->
+    <div class="levels org-sheet" data-org-sheet role="dialog" aria-modal="true" aria-labelledby="org-h" hidden>
+      <div class="lv-sheet card3d">
+        <span class="lv-grab" aria-hidden="true"></span>
+        <div class="lv-head"><div><span class="lv-kick">Folders</span><h3 id="org-h">Organize</h3></div><button class="lv-x" type="button" data-org-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <form class="org-new" data-org-new><input type="text" data-org-name placeholder="New folder, e.g. Health" maxlength="20" autocomplete="off" aria-label="New folder name"><button type="submit" class="org-add">Add</button></form>
+        <div class="org-folders" data-org-folders></div>
+        <span class="steps-lbl">Your commitments</span>
+        <ul class="org-list" data-org-list></ul>
+        <button class="btn wf-cta" type="button" data-org-done><span class="face">Done</span></button>
+      </div>
+    </div>
+    <!-- an X that costs you: release the funds, on your honor -->
+    <div class="release" data-release role="dialog" aria-modal="true" aria-labelledby="rl-h" hidden>
+      <div class="rl-card card3d">
+        <span class="rl-ico" aria-hidden="true"><svg class="w" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><svg class="k" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <span class="rl-kick" data-rl-kick>Missed</span>
+        <h3 id="rl-h" data-rl-h>Release $5</h3>
+        <p data-rl-p></p>
+        <div class="ob-slide rl-slide" data-rl-slide><span class="sl-track"><i class="sl-fill"></i></span><span class="sl-lbl">Slide to release</span><button type="button" class="sl-knob" aria-label="Slide to release the funds"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        <button class="btn wf-cta" type="button" data-rl-ok hidden><span class="face">Got it</span></button>
+        <button class="ob-text rl-later" type="button" data-rl-later>Not now</button>
+      </div>
+    </div>
+    <div class="onb-scrim" data-onb-scrim hidden></div>
     <div class="streakfx" data-streakfx aria-live="assertive" hidden>
       <div class="sf-stage" aria-hidden="true"><span class="sf-glow"></span><span class="fire3d" data-fire3d></span></div>
       <b class="sf-num" data-sf-num>0</b>
@@ -319,7 +355,7 @@
     <nav class="tabbar" aria-label="Main"></nav>
 </div></div></div>
 <!-- demo build only: skip ahead to try the level 2 and 3 unlocks -->
-<div class="demo-bar"><button class="theme-tg" type="button" data-theme-tg aria-label="Switch to light mode"><span class="tg-sun" aria-hidden="true"></span><span data-theme-lbl>Light</span></button><button class="demo-xp" type="button" data-demo-xp aria-label="Demo: add 200 XP"><b>+200 XP</b><span>demo</span></button></div>
+<div class="demo-bar"><button class="theme-tg" type="button" data-theme-tg aria-label="Switch to light mode"><span class="tg-sun" aria-hidden="true"></span><span data-theme-lbl>Light</span></button><button class="demo-xp" type="button" data-demo-xp aria-label="Demo: add 200 XP"><b>+200 XP</b><span>demo</span></button><button class="demo-xp day" type="button" data-demo-day aria-label="Demo: move on to the next day"><b>+1 day</b><span>demo</span></button></div>
 </main>
 
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60" aria-hidden="true"></canvas>

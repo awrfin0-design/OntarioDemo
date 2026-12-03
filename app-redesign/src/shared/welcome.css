@@ -394,7 +394,7 @@ button.card3d:active{translate:0 4px}
 .demo-xp:hover{opacity:1}
 .demo-xp.hit{animation:lvlPop .7s var(--spring)}
 .streakfx.pilot .sf-glow{opacity:.45}
-@media (max-width:520px){.demo-bar{top:4px;bottom:auto;right:auto;left:50%;transform:translateX(-50%)}.demo-xp,.theme-tg{height:26px;padding:0 6px 0 10px;font-size:12px;opacity:.9}.demo-xp.hit{animation:none}}
+@media (max-width:520px){.demo-bar{top:4px;bottom:auto;right:auto;left:50%;transform:translateX(-50%)}.demo-xp,.theme-tg{height:26px;padding:0 10px;font-size:12px;opacity:.9;white-space:nowrap}.demo-xp span{display:none}.demo-xp.hit{animation:none}}
 
 /* the day is done: all set */
 .td-set{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 12px 4px;text-align:center;animation:paIn .5s var(--ease)}
@@ -406,3 +406,98 @@ button.card3d:active{translate:0 4px}
 @keyframes pourDown{to{transform:scaleY(1)}}
 .commit-sec:has(.today-btn:not([hidden])) [data-active]{display:none}
 .commit-sec:has(.today-btn:not([hidden])) .today-btn{margin-left:auto}
+
+/* ===================== The reward drops into the page; the new card shines until you open it ===================== */
+.reward.pull{opacity:0;transition:opacity .5s .1s}
+.reward.pull .rw-card{animation:none;transform:translateY(120%) scale(.86);opacity:.2;transition:transform .55s cubic-bezier(.55,0,.75,.4),opacity .55s ease-in}
+.map-card.shine{overflow:hidden;box-shadow:inset 0 22px 26px -20px rgba(255,255,255,.28),inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 0 0 1.5px rgba(141,184,255,.65),0 7px 0 #0A1535,0 0 34px -4px rgba(94,148,250,.75)}
+.map-card.shine::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:38%;pointer-events:none;transform:translateX(-160%) skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3) 45%,rgba(255,255,255,.45) 50%,rgba(255,255,255,.3) 55%,transparent);animation:gloss 3s ease-in-out .4s infinite}
+@keyframes gloss{0%{transform:translateX(-160%) skewX(-18deg)}50%,100%{transform:translateX(330%) skewX(-18deg)}}
+.map-card.shine{flex-wrap:wrap}
+.c-hint{flex-basis:100%;margin:10px 0 -4px;text-align:center;font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#BFD5FF;animation:hintPulse 1.6s ease-in-out infinite;transform:translateZ(14px)}
+@keyframes hintPulse{50%{opacity:.55}}
+.map-card.fresh{animation:riseIn .8s var(--spring) backwards}
+
+/* ---------- Each card says what kind of goal it is: same colour, a different glyph, label and ring ---------- */
+.map-card{cursor:pointer;align-items:center;gap:14px}
+.map-card:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.7)}
+.map-card .t{display:flex;flex-direction:column;gap:5px}
+.map-card .t b{line-height:1.2}
+.map-card .kind{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0!important;font-size:12.5px!important;color:var(--muted)}
+.map-card .kind em{font-style:normal;white-space:nowrap}
+.kd{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 6px;border-radius:99px;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#DCE8FF;background:rgba(47,111,237,.3);box-shadow:inset 0 0 0 1px rgba(141,184,255,.35)}
+.kd svg{color:#8DB8FF}
+.ring.kr .tr{stroke:rgba(141,184,255,.22)}
+.map-card .r{display:flex;align-items:center;gap:4px}
+.map-card .r > svg{color:#8DB8FF;flex-shrink:0}
+.c-stake,.c-due{height:34px;padding:0 11px;border-radius:12px;font-size:16px;font-weight:900;color:#fff;background:rgba(47,111,237,.25);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.45);transition:transform .2s var(--spring),background .2s}
+.c-stake:hover{background:rgba(47,111,237,.42)}
+.c-stake:active,.c-due:active{transform:scale(.94)}
+.c-stake.pop,.chip.gold.pop{animation:lvlPop .6s var(--spring)}
+.c-due{font-size:13px;color:#FECACA;background:rgba(239,68,68,.16);box-shadow:inset 0 0 0 1.5px rgba(248,113,113,.45)}
+
+/* ---------- Organize: folders on the home (level 4) ---------- */
+.commit-sec{display:flex;align-items:center;gap:8px}
+.commit-sec h3{margin-right:auto;white-space:nowrap}
+.commit-sec .org-btn~[data-today],.commit-sec .org-btn{flex-shrink:0}
+.commit-sec:has(.org-btn) [data-active]{display:none}
+.org-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:800;color:#DCE8FF;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(141,184,255,.3)}
+.org-btn:hover{background:rgba(255,255,255,.14)}
+.org-btn.new{animation:lvlPop .7s var(--spring);box-shadow:inset 0 0 0 1.5px #8DB8FF,0 0 18px rgba(94,148,250,.6)}
+.fold{border-radius:22px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(141,184,255,.14);animation:riseIn .7s var(--ease) backwards;animation-delay:calc(var(--k,0) * 120ms + 100ms)}
+.fold-h{display:flex;align-items:center;gap:8px;width:100%;height:50px;padding:0 14px;font-size:15px;font-weight:800;color:#DCE8FF}
+.fold-h > svg:first-child{color:#8DB8FF}
+.fold-h b{flex:1;text-align:left}
+.fold-h span{min-width:24px;height:22px;padding:0 7px;border-radius:99px;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(47,111,237,.3)}
+.fold-h > svg:last-child{transition:transform .3s var(--ease);color:var(--faint)}
+.fold.open .fold-h > svg:last-child{transform:rotate(90deg)}
+.fold-b{display:none;flex-direction:column;gap:14px;padding:0 8px 10px}
+.fold.open .fold-b{display:flex}
+.fold-empty{margin:0 6px 4px;font-size:13px;color:var(--muted)}
+.org-new{display:flex;gap:8px}
+.org-new input{flex:1;min-width:0;height:46px;padding:0 14px;border-radius:14px;font:inherit;font-size:15px;font-weight:600;color:var(--ob-ink);background:var(--ob-field);border:1.5px solid var(--ob-fieldb);outline:none}
+.org-new input:focus{border-color:var(--ob-acc)}
+.org-new input.bad{animation:shake .45s}
+.org-add{height:46px;padding:0 18px;border-radius:14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 3px 0 #1B43A8}
+.org-folders{display:flex;flex-wrap:wrap;gap:6px}
+.org-f{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 4px 0 10px;border-radius:12px;font-size:14px;color:#DCE8FF;background:rgba(47,111,237,.22);box-shadow:inset 0 0 0 1px rgba(141,184,255,.3)}
+.org-f svg{color:#8DB8FF}
+.org-f button{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;color:#BFD5FF}
+.org-f button:hover{background:rgba(255,255,255,.1)}
+.org-none{margin:0;font-size:13.5px;color:var(--muted)}
+.org-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.org-list li{display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 8px;border-radius:14px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.org-list b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;font-weight:800}
+.org-sel select{height:36px;max-width:130px;padding:0 26px 0 10px;border-radius:11px;font:inherit;font-size:13px;font-weight:700;color:#DCE8FF;background:rgba(47,111,237,.22) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238DB8FF' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center;border:0;box-shadow:inset 0 0 0 1px rgba(141,184,255,.3);-webkit-appearance:none;appearance:none}
+.org-sel select:disabled{opacity:.45}
+.org-sel option{color:#0B1A45}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- The pledge editor ---------- */
+.stake-sheet .ob-amt{margin-top:0;color:var(--ob-ink)}
+.st-note{margin:-2px 2px 0;font-size:13px;line-height:1.4;color:var(--muted)}
+
+/* ---------- Release the funds ---------- */
+.release{position:absolute;inset:0;z-index:59;display:grid;place-items:center;padding:24px;background:rgba(3,8,24,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
+.release[hidden]{display:none}
+.release.on{opacity:1}
+.release.out{opacity:0}
+.rl-card{width:100%;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 20px 16px;text-align:center}
+.release.on .rl-card{animation:rwIn .6s var(--spring) both}
+.rl-ico{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;color:#FCA5A5;background:rgba(239,68,68,.16);box-shadow:inset 0 0 0 1.5px rgba(248,113,113,.4)}
+.rl-ico .k{display:none}
+.release[data-mode="ok"]:not(.done) .rl-ico{color:#BFD5FF;background:rgba(47,111,237,.22);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.45)}
+.release.done .rl-ico{color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 4px 0 #1B43A8,0 0 24px rgba(94,148,250,.6);animation:lvlPop .6s var(--spring)}
+.release.done .rl-ico .w,.release[data-mode="ok"] .rl-ico .w{display:none}
+.release.done .rl-ico .k,.release[data-mode="ok"] .rl-ico .k{display:block}
+.rl-kick{font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.rl-card h3{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em}
+.rl-card p{margin:0 0 6px;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.rl-card p b{color:var(--ink,#fff)}
+.rl-slide,.rl-card .wf-cta{align-self:stretch}
+.rl-slide[hidden],.rl-card .wf-cta[hidden],.rl-later[hidden]{display:none}
+.rl-later{height:38px;font-size:14px;font-weight:700;color:var(--ob-acc)}
+
+.demo-xp.day{background:linear-gradient(180deg,#22325F,#1A2850)}
+.h-date.pop{animation:riseIn .6s var(--spring)}
