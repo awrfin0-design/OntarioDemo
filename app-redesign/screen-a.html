@@ -1563,24 +1563,84 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       };
     } else {
       // The plant grows with your level: 0 seed, 1 sprout, 2 seedling, 3 sapling, 4 young tree, 5 tree in bloom.
-      const small = kind === 'sprout-sm', lv0 = host.dataset.level;
-      let stage = Math.max(0, Math.min(5, lv0 != null && lv0 !== '' ? +lv0 : 1)), stageT = stage;
+      // Below 1 it germinates like a real seed: it swells and splits along its seam, a root slips into the soil,
+      // the stem pushes up as a hook, then straightens, pulls its first two leaves free and leaves the husk behind.
+      const small = kind === 'sprout-sm', lv0 = host.dataset.level, PI = Math.PI;
+      let stage = Math.max(0, Math.min(5, lv0 != null && lv0 !== '' ? +lv0 : 1)), stageT = stage, wet = 0, wetT = 0;
       const mat = (c, o) => new T3.MeshStandardMaterial(Object.assign({ color: col(c), roughness: .5, envMapIntensity: .6 }, o || {}));
-      const soil = new T3.Mesh(new T3.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), mat(PAL.soil, { roughness: 1, envMapIntensity: .3 }));
+      const soilMat = mat(PAL.soil, { roughness: 1, envMapIntensity: .3 }), soilDry = col(PAL.soil), soilWet = col(blue ? 0x0c1838 : 0x3b1d0c);
+      const soil = new T3.Mesh(new T3.SphereGeometry(1, 64, 24, 0, PI * 2, 0, PI / 2), soilMat);
       soil.scale.set(.9, .42, .9); root.add(soil);
+      const crumbMat = mat(blue ? 0x0d1937 : 0x4a2712, { roughness: .9, envMapIntensity: .25, flatShading: true });
+      for (let i = 0; i < 30; i++) {                                    // crumbs of soil on the mound
+        const a2 = i * 2.39996, rr = .16 + (i % 10) / 10 * .66, m = new T3.Mesh(new T3.IcosahedronGeometry(.022 + (i % 4) * .011, 0), crumbMat);
+        m.position.set(Math.cos(a2) * rr, .42 * Math.sqrt(Math.max(0, 1 - (rr / .9) ** 2)), Math.sin(a2) * rr); m.rotation.set(i, i * .7, i * 1.3); root.add(m);
+      }
       const plant = new T3.Group(); plant.position.y = .3; root.add(plant);
       const bark = mat(PAL.stem, { roughness: .55 });
-      const trunk = new T3.Mesh(new T3.CylinderGeometry(.055, .085, 1, 14), bark); plant.add(trunk);
-      const seed = new T3.Mesh(new T3.SphereGeometry(.26, 36, 24), new T3.MeshPhysicalMaterial({ color: col(PAL.seed || PAL.stem), roughness: .3, clearcoat: 1, clearcoatRoughness: .15, envMapIntensity: .9 }));
-      plant.add(seed);
-      const leafMat = new T3.MeshPhysicalMaterial({ color: col(PAL.leaf), roughness: .4, clearcoat: .8, clearcoatRoughness: .25, envMapIntensity: .7 });
-      const leafGeo = new T3.SphereGeometry(1, 32, 16);
-      const mkLeaf = (side, turn) => {
+      const trunk = new T3.Mesh(new T3.CylinderGeometry(.042, .068, 1, 14), bark); plant.add(trunk);
+
+      // the seed: a striped, flattened teardrop in two halves that split along the seam
+      const seedTex = (() => {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+        const dark = blue ? '#0d1a3a' : '#2a2018', light = blue ? 'rgba(196,214,252,.5)' : 'rgba(239,230,212,.55)';
+        const bg = g.createLinearGradient(0, 0, 0, 256); bg.addColorStop(0, blue ? '#152a5a' : '#3a2c20'); bg.addColorStop(.5, dark); bg.addColorStop(1, blue ? '#0a1530' : '#1f1711');
+        g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 14; i++) {                                    // fine, broken pale streaks from tip to tail, like a real seed coat
+          const x = (i + .5) * 256 / 14 + Math.sin(i * 3.1) * 5, w = 1.6 + (i % 3) * 1.1, gr = g.createLinearGradient(x - w, 0, x + w, 0);
+          gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.5, light); gr.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = gr; for (let y = 0; y < 256;) { const h = 30 + Math.random() * 90; g.fillRect(x - w, y, w * 2, h); y += h + Math.random() * 14; }
+        }
+        for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(${blue ? '190,213,255' : '240,225,200'},${(Math.random() * .14).toFixed(3)})`; g.fillRect(Math.random() * 256, Math.random() * 256, 1, 2 + Math.random() * 6); }
+        const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; return t;
+      })();
+      const coatMat = new T3.MeshPhysicalMaterial({ map: seedTex, bumpMap: seedTex, bumpScale: .004, roughness: .5, clearcoat: .35, clearcoatRoughness: .4, envMapIntensity: .5, side: T3.DoubleSide });
+      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: .3, envMapIntensity: .6, side: T3.DoubleSide });
+      const prof = Array.from({ length: 41 }, (_, i) => { const y = -1 + i / 20; return new T3.Vector2(Math.max(.0005, Math.sqrt(Math.max(0, 1 - y * y)) * (1 - .45 * ((y + 1) / 2) ** 2)), y); });
+      const SX = .13, SY = .34, SZ = .25, HZ = .2;
+      const seedG = new T3.Group(), seedIn = new T3.Group(); seedIn.rotation.y = PI / 2; seedG.add(seedIn); plant.add(seedG);
+      const SEED_POS = new T3.Vector3(-.04, .3, .05), SEED_TILT = -.55;
+      const halves = [0, 1].map(k => {
+        const hinge = new T3.Group(); hinge.position.z = -HZ; seedIn.add(hinge);
+        const shellG = new T3.LatheGeometry(prof, 30, k * PI, PI); shellG.scale(SX, SY, SZ);
+        const sh = new T3.Shape(); prof.forEach((p, i) => (i ? sh.lineTo(p.x, p.y) : sh.moveTo(p.x, p.y))); for (let i = prof.length - 1; i >= 0; i--) sh.lineTo(-prof[i].x, prof[i].y);
+        const capG = new T3.ShapeGeometry(sh, 3); capG.rotateY(PI / 2); capG.scale(SX, SY * .97, SZ * .97);
+        const shell = new T3.Mesh(shellG, coatMat), cap = new T3.Mesh(capG, fleshMat);
+        shell.position.z = cap.position.z = HZ; cap.position.x = k ? -.004 : .004;
+        hinge.add(shell, cap); return hinge;
+      });
+      seedG.position.copy(SEED_POS); seedG.rotation.z = SEED_TILT; seedG.updateMatrixWorld(true);
+      const toPlant = v => v.applyMatrix4(seedIn.matrix).applyMatrix4(seedG.matrix);
+      const TIP = toPlant(new T3.Vector3(0, SY * .96, 0)), TAIL = toPlant(new T3.Vector3(0, -SY * .9, 0));
+
+      // the young stem and root are tubes rebuilt only while they're still changing
+      const stemTube = new T3.Mesh(new T3.BufferGeometry(), bark); plant.add(stemTube);
+      const rootMat = mat(blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6 });
+      const rootTube = new T3.Mesh(new T3.BufferGeometry(), rootMat); plant.add(rootTube);
+      let stemKey = '', rootKey = '', stemTop = 0;
+      const tubeFrom = (pts, r) => new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 30, r, 10, false);
+
+      // leaves: a real leaf outline, cupped and curving up toward the tip
+      const lf = new T3.Shape(); lf.moveTo(0, 0); lf.bezierCurveTo(.2, .5, .72, .5, 1.1, 0); lf.bezierCurveTo(.72, -.5, .2, -.5, 0, 0);
+      const leafGeo = new T3.ShapeGeometry(lf, 16), lp = leafGeo.attributes.position;
+      for (let i = 0; i < lp.count; i++) { const x = lp.getX(i), y = lp.getY(i); lp.setXYZ(i, x, .16 * x * x + .42 * y * y, y); }
+      leafGeo.computeVertexNormals();
+      const leafTex = (() => {                                           // a darker base, a pale midrib and fine side veins
+        const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
+        const c0 = blue ? '#1d4ed8' : '#2f8f2a', c1 = blue ? '#6fa0ff' : '#7bd66f', vein = blue ? 'rgba(220,232,255,.55)' : 'rgba(225,250,210,.55)';
+        const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+        g.strokeStyle = vein; g.lineCap = 'round'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 64); g.quadraticCurveTo(128, 62, 240, 64); g.stroke();
+        g.lineWidth = 1.4; for (let i = 1; i < 6; i++) { const x = i * 38; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 18, 64 + sd * 22, x + 40, 64 + sd * 44); g.stroke(); }); }
+        const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; t.repeat.set(1 / 1.1, 1); t.offset.set(0, .5); return t;
+      })();
+      const leafMat = new T3.MeshPhysicalMaterial({ map: leafTex, roughness: .5, clearcoat: .35, clearcoatRoughness: .35, envMapIntensity: .35, side: T3.DoubleSide });
+      const cot = new T3.Group(); plant.add(cot);                       // the first two leaves ride on the stem's tip
+      const mkLeaf = (side, turn, parent) => {
         const pv = new T3.Group(), m = new T3.Mesh(leafGeo, leafMat);
-        m.scale.set(.58, .1, .32); m.position.set(side * .52, .14, 0); m.rotation.z = side * .38;
-        pv.add(m); pv.rotation.y = turn || 0; plant.add(pv); return pv;
+        m.position.y = .03; m.rotation.set(.55, side < 0 ? PI : 0, .38);   // rolled a little toward the viewer
+        pv.add(m); pv.rotation.y = turn || 0; (parent || plant).add(pv); return pv;
       };
-      const L = mkLeaf(-1), R = mkLeaf(1);
+      const L = mkLeaf(-1, 0, cot), R = mkLeaf(1, 0, cot);
       const mid = [mkLeaf(-1, 1.2), mkLeaf(1, 1.2), mkLeaf(-1, 2.4), mkLeaf(1, -.6)];
       const branches = [0, 1, 2, 3].map(i => {
         const g2 = new T3.Group(), m = new T3.Mesh(new T3.CylinderGeometry(.028, .05, 1, 10), bark);
@@ -1595,40 +1655,64 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const m = new T3.Mesh(new T3.SphereGeometry(.065, 10, 8), bloomMat), th = i * 2.4, ph = .25 + (i % 6) * .2;
         m.position.set(Math.cos(th) * Math.sin(ph) * 1.02, Math.cos(ph) * .72 + .05, Math.sin(th) * Math.sin(ph) * 1.02); crown.add(m); return m;
       });
-      // what floats around the plant: water droplets on the blue (welcome) plant, coins elsewhere
-      const dropGeo = blue ? new T3.LatheGeometry(Array.from({ length: 25 }, (_, i) => {
-        const t = Math.PI * (1 - i / 24);                                // teardrop: round at the bottom, pointed at the top
-        return new T3.Vector2(Math.sin(t) * Math.sin(t / 2) * .62, Math.cos(t) * .5);
-      }), 40) : null;
-      const dropMat = blue ? new T3.MeshPhysicalMaterial({ color: col(0xa9c8ff), roughness: .04, metalness: 0, clearcoat: 1, clearcoatRoughness: .03,
-        envMapIntensity: 1.6, transparent: true, opacity: .85, emissive: col(0x1d4ed8), emissiveIntensity: .2 }) : null;
-      const coins = small ? [] : (blue ? [0, 1, 2, 3] : [0, 1, 2]).map(i => {
-        const g2 = new T3.Group();
-        if (blue) {
-          const m = new T3.Mesh(dropGeo, dropMat); m.scale.setScalar(.34 + (i % 2) * .08); g2.add(m);
-          const hi = new T3.Mesh(new T3.SphereGeometry(.03, 10, 8), new T3.MeshBasicMaterial({ color: 0xffffff }));   // a glint of light
-          hi.position.set(-.06, -.02, .13 + (i % 2) * .02); g2.add(hi);
-          scene.add(g2); return { g: g2, ph: i * 1.571, drop: true };
-        }
-        const cm = new T3.MeshStandardMaterial({ color: col(PAL.coin), metalness: 1, roughness: .2 });
-        const m = new T3.Mesh(new T3.CylinderGeometry(.2, .2, .05, 40), cm); m.rotation.x = Math.PI / 2; g2.add(m);
+      // coins orbit the plant on the other screens; the welcome plant keeps its space clear
+      const coins = (small || blue) ? [] : [0, 1, 2].map(i => {
+        const g2 = new T3.Group(), cm = new T3.MeshStandardMaterial({ color: col(PAL.coin), metalness: 1, roughness: .2 });
+        const m = new T3.Mesh(new T3.CylinderGeometry(.2, .2, .05, 40), cm); m.rotation.x = PI / 2; g2.add(m);
         g2.add(new T3.Mesh(new T3.TorusGeometry(.2, .022, 10, 40), cm)); scene.add(g2); return { g: g2, ph: i * 2.094 };
       });
       const ramp = (x, a2, b2) => Math.max(0, Math.min(1, (x - a2) / (b2 - a2)));
       const smooth = k => k * k * (3 - 2 * k);
       const tiny = v => Math.max(.001, v);
       let topY = 1.6;
+      // walk a stem from its base: it leans with the seed's tip, then bends over into a hook near the top
+      function stemPts(base, len, lean, hook) {
+        const N = 16, pts = [base.clone()]; let x = base.x, y = base.y, ang = lean;
+        for (let i = 1; i <= N; i++) {
+          const t = i / N; ang = lean * (1 - t) + hook * smooth(ramp(t, .4, 1));
+          x += Math.sin(ang) * len / N; y += Math.cos(ang) * len / N; pts.push(new T3.Vector3(x, y, base.z));
+        }
+        return { pts, ang };
+      }
       function shape(st) {
-        const shoot = smooth(ramp(st, .05, .9));                          // below 1 the seed swells, cracks and sends up a shoot
-        const h = st >= 1 ? 1.15 + (st - 1) * .5 : 1.15 * shoot, rf = st >= 1 ? 1 + (st - 1) * .7 : .75 + .25 * shoot;
-        const seedK = 1 - smooth(ramp(st, .62, 1)), swell = 1 + Math.min(st, .62) * .35;
-        const lift = .5 * seedK;                                         // the shoot pushes out of the top of the seed
-        trunk.scale.set(rf, tiny(h), rf); trunk.position.y = lift + h / 2;
-        seed.scale.set(tiny(seedK * swell), tiny(seedK * swell * 1.25), tiny(seedK * swell)); seed.position.y = .24 - (1 - seedK) * .14;
-        seed.rotation.z = Math.min(st, .62) * .5;
-        const sprout = 1 - smooth(ramp(st, 2.7, 3.5));                 // the first two leaves give way to the crown
-        const open = smooth(ramp(st, .5, 1));                           // the first leaves unfold as it sprouts
-        [L, R].forEach(p => { p.position.set(0, h + lift, 0); p.scale.setScalar(tiny(open * sprout * (1 + Math.max(0, st - 1) * .2))); });
+        const e1 = smooth(ramp(st, .02, .33)), e2 = smooth(ramp(st, .3, .66)), u = smooth(ramp(st, .62, 1));
+        const sprouted = st >= .999;
+        // the husk: swells, cracks, opens wide as the stem pulls free, then drops back and fades as the plant grows
+        const gone = smooth(ramp(st, 1.15, 1.9));
+        seedG.visible = gone < .999;
+        seedIn.scale.setScalar(tiny((1 + .08 * e1 - .1 * u) * (1 - gone)));
+        const a2 = .11 * e1 + .1 * e2 + 1.1 * u;
+        halves[0].rotation.y = a2; halves[1].rotation.y = -a2;
+        seedG.position.set(SEED_POS.x - .24 * u, SEED_POS.y - .1 * u, SEED_POS.z + .12 * u); seedG.rotation.z = SEED_TILT - .7 * u;
+        // the root: out of the tail end and down into the soil
+        const rl = .26 * e1 + .14 * e2 + .1 * u, rk = rl.toFixed(3);
+        rootTube.visible = rl > .01 && gone < .999;
+        if (rootTube.visible && rk !== rootKey) {
+          rootKey = rk; const rp = stemPts(TAIL, rl, PI * .82, .5).pts; rootTube.geometry.dispose(); rootTube.geometry = tubeFrom(rp, .02);
+        }
+        // the stem: first a hook pushing through, then upright on the spot where the plant will grow
+        let h, tip, tipAng = 0;
+        if (!sprouted) {
+          const len = .5 * e2 + .65 * u, base = TIP.clone().lerp(new T3.Vector3(0, 0, 0), u);
+          const lean = (.55 * (1 - u)), hook = PI * .92 * (1 - u) * e2;
+          stemTube.visible = len > .01;
+          const sk = `${len.toFixed(3)}|${u.toFixed(3)}`;
+          const w = stemPts(base, Math.max(.001, len), lean, hook);
+          if (stemTube.visible && sk !== stemKey) { stemKey = sk; stemTube.geometry.dispose(); stemTube.geometry = tubeFrom(w.pts, .045); }
+          tip = w.pts[w.pts.length - 1]; tipAng = w.ang; h = tip.y;
+          stemTop = Math.max(...w.pts.map(p => p.y));
+          trunk.visible = false;
+        } else {
+          stemTube.visible = false; trunk.visible = true;
+          h = 1.15 + (st - 1) * .5; tip = new T3.Vector3(0, h, 0); stemTop = h;
+          const rf = 1 + (st - 1) * .7; trunk.scale.set(rf, h, rf); trunk.position.y = h / 2;
+        }
+        const rf = sprouted ? 1 + (st - 1) * .7 : 1;
+        // the first two leaves: folded tight inside the hook, then they open
+        const fold = 1 - smooth(ramp(st, .78, 1)), sprout = 1 - smooth(ramp(st, 2.7, 3.5));
+        cot.position.copy(tip); cot.rotation.z = -tipAng;
+        const cs = .6 * (sprouted ? 1 + (st - 1) * .2 : .42 * smooth(ramp(st, .4, .66)) + .58 * u);   // cotyledons stay small next to the stem
+        [L, R].forEach(p => { p.scale.setScalar(tiny(cs * sprout)); p.children[0].rotation.z = .3 + fold * 1.2; p.children[0].rotation.x = .55 * (1 - fold); });
         const leaves = smooth(ramp(st, 1.3, 2.2)) * (1 - smooth(ramp(st, 3.6, 4.4)));   // more leaves along the stem
         mid.forEach((p, i) => { p.position.set(0, h * (.42 + i * .1), 0); p.scale.setScalar(tiny(leaves * .78)); });
         const br = smooth(ramp(st, 2.4, 3.4));                          // branches
@@ -1637,13 +1721,14 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         crown.position.y = h + .2 * cr; crown.scale.setScalar(tiny(cr * (.78 + Math.max(0, st - 3) * .2)));
         const bl = smooth(ramp(st, 4.4, 5));                            // blossoms at the top level
         blooms.forEach((m, i) => m.scale.setScalar(tiny(bl * (.8 + (i % 3) * .2))));
-        topY = .3 + Math.max(h + lift, .6) + Math.max(.35 * sprout * open, 1.35 * cr * (.78 + Math.max(0, st - 3) * .2));
+        topY = .3 + Math.max(stemTop, .6) + Math.max(.35 * sprout * (1 - fold), 1.35 * cr * (.78 + Math.max(0, st - 3) * .2));
       }
+      host._water = () => { wetT = Math.min(1, wetT + .4); };
       host._setStage = v => { stageT = Math.max(0, Math.min(5, v)); };
       host._getStage = () => stageT;
       let spin = 0, spinV = 0, hop = 0, growAt = 0, nowS = 0, dragX = null;
       if (host.hasAttribute('data-interactive')) {
-        const tgt = host.closest('[data-sprout]') || host;
+        const tgt = host;
         tgt.addEventListener('pointerdown', e => { dragX = e.clientX; });
         tgt.addEventListener('pointermove', e => { if (dragX == null) return; spinV += (e.clientX - dragX) * .005; dragX = e.clientX; });
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tgt.addEventListener(ev, () => { dragX = null; }));
@@ -1654,11 +1739,13 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       update = (s2, dt) => {
         nowS = s2; cxp += (tx - cxp) * .06;
         stage += (stageT - stage) * Math.min(1, (dt || .016) * 3.2); shape(stage);
+        wet += (wetT - wet) * Math.min(1, (dt || .016) * 2.5);
+        soilMat.color.copy(soilDry).lerp(soilWet, wet); soilMat.roughness = 1 - .55 * wet; coatMat.clearcoatRoughness = .3 - .22 * wet;
         spinV *= .94; spin += spinV; hop = Math.max(0, hop - .028);
         const g = Math.min(1, Math.max(0, s2 - growAt) / 1.1), back = 1 + 2.7 * Math.pow(g - 1, 3) + 1.7 * Math.pow(g - 1, 2);
         const jump = Math.sin(Math.min(1, hop) * Math.PI);
         root.scale.setScalar(Math.max(.01, back) * .8 * (1 + jump * .08));
-        root.rotation.y = Math.sin(s2 * .7) * .5 + cxp * 1.4 + spin; root.position.y = Math.sin(s2 * 1.4) * .04 + jump * .32;
+        root.rotation.y = (Math.sin(s2 * .7) * .5 + cxp * 1.4) * (.3 + .7 * Math.min(1, stage)) + spin; root.position.y = Math.sin(s2 * 1.4) * .04 + jump * .32;
         const flap = .09 + jump * .55;
         L.rotation.z = Math.sin(s2 * (1.7 + jump * 14)) * flap; R.rotation.z = -Math.sin(s2 * (1.7 + jump * 14) + .6) * flap;
         crown.rotation.z = Math.sin(s2 * 1.1) * .03 + jump * .08 * Math.sin(s2 * 20); crown.rotation.x = Math.sin(s2 * .9) * .025;
@@ -1666,19 +1753,19 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const kz = Math.min(1, stage);                                  // closer in while it's still a seed
         const vis = Math.max(2.3 + kz, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1), look = Math.max(.4 + .22 * kz, topY * .8 * .47);
         camera.position.set(0, look + .28, d); camera.lookAt(0, look, 0);
-        coins.forEach((kk, i) => {
+        coins.forEach(kk => {
           const sg = Math.max(1, stage), a2 = s2 * .8 + kk.ph, rr = .85 + (sg - 1) * .28, yy = .85 + (sg - 1) * .45;
           kk.g.position.set(Math.cos(a2) * rr, yy + Math.sin(a2 * 1.3) * .25, Math.sin(a2) * rr);
-          if (kk.drop) {                                                    // droplets bob and wobble like they're about to fall
-            kk.g.position.y += Math.sin(s2 * 2.6 + kk.ph * 2) * .08;
-            kk.g.rotation.set(Math.sin(s2 * 1.9 + kk.ph) * .12, 0, Math.sin(s2 * 2.3 + kk.ph) * .14);
-            const wob = 1 + Math.sin(s2 * 5 + kk.ph) * .04;
-            kk.g.scale.set(wob, 2 - wob, wob).multiplyScalar(Math.max(.01, g * smooth(ramp(stage, .8, 1))));
-          } else { kk.g.rotation.y = s2 * 2.2 + kk.ph; kk.g.scale.setScalar(Math.max(.01, g * smooth(ramp(stage, .8, 1)))); }
+          kk.g.rotation.y = s2 * 2.2 + kk.ph; kk.g.scale.setScalar(Math.max(.01, g * smooth(ramp(stage, .8, 1))));
         });
       };
     }
     host.innerHTML = ''; host.appendChild(renderer.domElement);
+    // follow the host's size (the welcome seed moves from full screen into a card)
+    if (window.ResizeObserver) new ResizeObserver(() => {
+      const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+      renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }).observe(host);
     let visible = true, t0 = 0, last = 0;
     new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(host);
     const frame = t => {

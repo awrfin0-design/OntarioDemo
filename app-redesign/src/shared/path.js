@@ -37,6 +37,8 @@
   const ROUNDS = 2, GAP = 74, PAD = 50, W = 366;
   let per = '', P, STOPS, LAST, H, pos, ROUND1_END, PCOUNT, tag, sel = 1, endDate = '';
   const ans = {};   // day number -> 'yes' | 'no'
+  const paid = new Set();   // days that already earned XP (changing an answer doesn't pay twice)
+  const xpOut = (n, from, label) => { const r = from.getBoundingClientRect(); scr.dispatchEvent(new CustomEvent('lv:xp', { detail: { xp: n, from: { getBoundingClientRect: () => r }, label } })); };
   const perOf = () => (PERIODS[map.dataset.per] ? map.dataset.per : 'week');
   function layout() {
     per = perOf(); P = PERIODS[per];
@@ -217,6 +219,7 @@
     if (bd && !deadline) bd.textContent = `One ${per === 'year' ? 'week' : unit()} down. Keep it up all the way to your deadline.`;
     const cel = q('.cel'); if (cel) cel.dataset.toast = per === 'year' ? `${yesAll()} of ${times()} this year. Keep the pace.` : `${pName(pi)} hit: ${target()} of ${target()} for ${goalName()}.`;
     await app.celebrate(origin);
+    xpOut(deadline ? 120 : 60, q(`[data-stop="${sel}"]`) || btn, deadline ? 'Deadline met' : per === 'year' ? 'On pace' : `${pName(pi)} hit`);
     [h, pl, nm, bd].forEach((e, i) => { if (e) e.textContent = was[i]; });
   }
   function act(kind, btn) {
@@ -229,7 +232,9 @@
     if (kind === 'undo') { delete ans[S.d]; render(true); return; }
     const t = target(), before = yesIn(S.pi);
     ans[S.d] = kind;
-    if (kind === 'yes' && UI.burst) UI.burst(q(`[data-stop="${sel}"]`), 22, 7);
+    const node = q(`[data-stop="${sel}"]`);
+    if (kind === 'yes' && UI.burst) UI.burst(node, 22, 7);
+    if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : 10, btn, kind === 'yes' ? 'Day logged' : 'Honest check-in'); }
     sel = Math.min(LAST, sel + 1);     // straight on to the next day
     render(true);
     if (kind === 'yes' && before < t && yesIn(S.pi) >= t) periodHit(S.pi, btn);

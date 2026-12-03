@@ -29,52 +29,45 @@
     <div class="island" aria-hidden="true"></div>
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-    <!-- ===== Home: starts as a seed, sprouts after three waterings, then asks your name ===== -->
-    <div class="content rookie" data-view="home">
-      <div class="v1-head rk" style="--i:0">
-        <div><span class="hello" data-hello-home>Welcome.</span><h1 class="h-xl">Today</h1><div class="h-date">Wednesday, Dec 2</div></div>
-        <div class="v1-chips">
-          <button class="chip blue" type="button" data-sprout-chip><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg><span data-chip-lbl>Seed</span></button>
-        </div>
+    <!-- ===== 1. Full screen: water the seed three times ===== -->
+    <section class="intro" data-intro aria-label="Water your seed">
+      <div class="intro-head">
+        <span class="tag" data-intro-goal>Hit the gym</span>
+        <h1 class="intro-title" data-water-title>Water your seed</h1>
+        <p class="intro-sub" data-water-msg aria-live="polite">Tap it 3 times to bring your goal to life</p>
       </div>
+      <button class="intro-stage" type="button" data-sprout aria-label="Your seed. Tap it to water it.">
+        <span class="gl" data-gl="sprout-blue" data-level="0" data-interactive style="display:block"></span>
+      </button>
+      <canvas class="drops" aria-hidden="true"></canvas>
+      <span class="can" aria-hidden="true"><span class="can-handle"></span><span class="can-spout"><span class="can-rose" data-rose></span></span><span class="can-body"></span></span>
+      <div class="intro-foot"><span class="grow-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    </section>
 
-      <section class="glass v1-focus rk" style="--i:1" aria-label="Your goal">
-        <span class="sheen" aria-hidden="true"></span>
-        <button class="v1-stage sprout-stage" type="button" data-sprout aria-label="Your seed. Tap it to water it.">
-          <span class="gl" data-gl="sprout-blue" data-level="0" data-interactive style="display:block"></span>
-          <canvas class="drops" aria-hidden="true"></canvas>
-          <span class="can" aria-hidden="true"><span class="can-handle"></span><span class="can-spout"><span class="can-rose" data-rose></span></span><span class="can-body"></span></span>
-          <span class="lvl-badge" data-lvl aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></svg>Level 1</span>
-          <span class="sprout-hint" data-sprout-hint aria-hidden="true">Tap the seed</span>
-          <span class="care-bubble" data-care hidden><b>Take care of me!</b><span>Keep your word and I'll grow.</span></span>
-        </button>
-        <div class="ladder" data-ladder role="group" aria-label="How your sprout grows into a tree"></div>
-
-        <div class="v1-body panel" data-panel="seed">
-          <span><span class="tag">Your goal</span></span>
-          <h2 class="v1-title">Water your seed</h2>
-          <div class="v1-meta" data-goal-meta><b>Hit the gym</b> &middot; 3x a week &middot; $5 on the line</div>
-          <div class="water-row"><span class="grow-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="water-msg" data-water-msg aria-live="polite">Tap it 3 times to activate your goal</span></div>
-        </div>
-
-        <div class="v1-body panel" data-panel="name" hidden>
-          <span><span class="tag">Level 1 &middot; Sprout</span></span>
-          <h2 class="v1-title">Congrats, you have a sprout!</h2>
-          <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="…" autocomplete="given-name" maxlength="20" enterkeyhint="done" aria-label="Your first name"></span></label>
-          <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-        </div>
-
-        <div class="v1-body panel" data-panel="home" hidden>
-          <span><span class="tag" data-hero-tag>Active</span></span>
-          <h2 class="v1-title" data-hero-title>Your goal is live</h2>
-          <div class="v1-meta" data-hero-meta></div>
-          <span class="steps-lbl">Your next steps</span>
-          <ol class="steps" data-steps></ol>
-        </div>
+    <!-- ===== 2. Home: the sprout, then what's next, then your map ===== -->
+    <div class="content rookie" data-view="home">
+      <div class="v1-head home-head">
+        <div><span class="hello" data-hello>Welcome</span><h1 class="h-xl">Today</h1><div class="h-date">Wednesday, Dec 2</div></div>
+        <span class="lvl-chip" data-lvl-chip>Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></span>
+      </div>
+      <div class="xp-row">
+        <div class="xp-bar" role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div>
+        <span class="xp-num"><b data-xp-now>0</b>/<span data-xp-need>100</span> XP</span>
+      </div>
+      <section class="glass hero" aria-label="Your sprout">
+        <div class="hero-slot" data-hero-slot data-sprout></div>
       </section>
-
-      <div class="sec rk" style="--i:2"><h3>Your commitments</h3><span data-active>1 waiting</span></div>
-      <div class="commit-list rk" style="--i:3" data-commit-list></div>
+      <section class="glass name-card" data-name-card aria-label="Your name" hidden>
+        <h2 class="nc-title">Congratulations, you have a sprout!</h2>
+        <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="&hellip;" autocomplete="given-name" maxlength="20" enterkeyhint="done" aria-label="Your first name"></span></label>
+        <button class="btn wf-cta dim" type="button" data-name-next><span class="face">Continue</span></button>
+      </section>
+      <section class="glass steps-card" data-steps-card aria-label="Your next steps" hidden>
+        <span class="steps-lbl">Your next steps</span>
+        <ol class="steps" data-steps></ol>
+        <button class="btn ack" type="button" data-ack><span class="face">Got it</span></button>
+      </section>
+      <div data-map-slot></div>
     </div>
 
     <!-- ===== The project path: opens over the home, Back returns to it ===== -->
@@ -83,6 +76,8 @@
         <button class="pp-back" type="button" data-path-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Home</span></button>
         <button class="pp-icon" type="button" data-open aria-label="All check-ins"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
       </div>
+      <div class="xp-row mini enter" style="--i:1"><span class="lvl-chip" data-lvl-chip>Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></span>
+        <div class="xp-bar" role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div></div>
       <div class="pp-head enter" style="--i:1">
         <div class="pp-title"><h2 class="h-xl" data-pp-name>Hit the gym</h2><span class="sub" data-pp-sub>to feel good &middot; 3x a week</span></div>
         <span class="ring pp-ring"><svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-wk-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-wk-done>0/3</b></span>
@@ -101,6 +96,30 @@
         </div>
         <div class="pp-actions" data-sel-actions></div>
       </section>
+    </div>
+    <!-- a push notification, the reward moment and the level-up pour -->
+    <div class="notif" data-notif role="status" aria-live="polite">
+      <span class="ni-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14c-1-3-4-4-7-3 1 3 4 4 7 3zM12 13c1-3 4-5 7-4-1 3-4 5-7 4z"/></svg></span>
+      <span class="ni-t"><span class="ni-top"><b>Leverage</b><span>now</span></span><b data-notif-title>Your goal is live</b><span data-notif-body>Your first check-in is today.</span></span>
+    </div>
+    <div class="reward" data-reward role="dialog" aria-modal="true" aria-label="Reward unlocked" hidden>
+      <span class="rw-rays" aria-hidden="true"></span>
+      <div class="rw-card">
+        <span class="rw-kicker">Reward unlocked</span>
+        <div class="rw-box" aria-hidden="true">
+          <span class="rw-hub"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></span>
+          <span class="gift big"><span class="cube"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></span>
+        </div>
+        <h3>Project hub</h3>
+        <p data-reward-body>Your whole path, one day at a time.</p>
+        <span class="rw-xp">+30 XP</span>
+        <button class="btn" type="button" data-reward-go><span class="face">Open project hub</span></button>
+      </div>
+    </div>
+    <div class="lvlup" data-lvlup aria-live="assertive" hidden>
+      <span class="lu-stream" aria-hidden="true"></span>
+      <span class="lu-fill" aria-hidden="true"></span>
+      <div class="lu-core"><span class="lu-kicker">Level up</span><b class="lu-num" data-lu-num>2</b><span class="lu-name" data-lu-name>Sprout</span><span class="lu-note" data-lu-note>Keep your word and it keeps growing.</span></div>
     </div>
     <nav class="tabbar" aria-label="Main"></nav>
 </div></div></div>

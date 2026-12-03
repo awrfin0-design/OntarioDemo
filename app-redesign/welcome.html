@@ -839,155 +839,210 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-actions .act.ghost .face{color:#fff;background:linear-gradient(180deg,#22325F,#1A2850);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.45)}
 </style>
 <style>
-/* ===================== Welcome: seed -> sprout -> name -> home, with the project path (blue, dark blue and white only) ===================== */
+/* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
 @keyframes riseIn{from{opacity:0;transform:perspective(900px) translateY(34px) rotateX(-24deg) scale(.97)}to{opacity:1;transform:none}}
 @keyframes shake{0%,100%{translate:0 0}20%{translate:-7px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
-@keyframes okPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
-.rk{animation:riseIn .9s var(--ease) both;animation-delay:calc(var(--i,0) * 110ms + 120ms)}
 
 /* keep the whole page in the blue family */
 .wtheme .aurora i:nth-child(2){background:radial-gradient(circle,rgba(141,184,255,.22),transparent 65%)}
 .wtheme .aurora i:nth-child(3){background:radial-gradient(circle,rgba(47,111,237,.3),transparent 65%)}
 .wtheme .aurora i:nth-child(4){background:radial-gradient(circle,rgba(29,78,216,.45),transparent 65%)}
-.wtheme .chip.blue{color:#DCE8FF;background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4)}
 .wtheme .tag{color:#DCE8FF;background:rgba(47,111,237,.35)}
 .wtheme .ring .val{stroke:#8DB8FF;filter:drop-shadow(0 0 4px rgba(141,184,255,.6))}
 .wtheme .btn .face{background:linear-gradient(115deg,#5E94FA 0%,#2F6FED 28%,#BFD5FF 50%,#2F6FED 72%,#5E94FA 100%);background-size:300% 100%}
-.wtheme .mini-sprout path:nth-child(1){fill:#16264F}
-.wtheme .mini-sprout path:nth-child(2){stroke:#9CC0FF}
-.wtheme .mini-sprout path:nth-child(3),.wtheme .mini-sprout path:nth-child(4){fill:#5E94FA}
 
+/* ---------- 1. Full screen: the seed ---------- */
+.intro{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:74px 24px 46px;
+  background:radial-gradient(120% 70% at 50% 58%,#12286A,transparent),radial-gradient(90% 55% at 50% 62%,rgba(47,111,237,.38),transparent 70%),linear-gradient(180deg,#081232,#050B1F 70%);
+  transition:background .9s,opacity .6s}
+.intro-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:riseIn .9s var(--ease) both .1s}
+.intro-title{margin:4px 0 0;font-size:32px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.intro-sub{margin:0;font-size:15px;font-weight:600;color:#BFD5FF;min-height:20px}
+.intro-stage{position:relative;flex:1;width:calc(100% + 48px);margin:0 -24px;min-height:0;cursor:pointer;touch-action:pan-y}
+.intro-stage .gl{position:absolute;inset:0;width:100%;height:100%}
+.intro-foot{display:flex;justify-content:center;animation:riseIn .9s var(--ease) both .3s}
+.grow-dots{display:flex;gap:9px}
+.grow-dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.16);transition:all .4s var(--spring)}
+.grow-dots i.on{background:#fff;box-shadow:0 0 14px rgba(191,213,255,.9);transform:scale(1.15)}
+.drops{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+/* the intro hands over to the home: its backdrop fades while the sprout flies into its card */
+.scr[data-phase="home"] .intro{opacity:0;pointer-events:none;background:transparent}
+.scr[data-phase="home"] .intro-head,.scr[data-phase="home"] .intro-foot{opacity:0;transform:translateY(-12px);transition:opacity .35s,transform .5s}
+.intro[hidden]{display:none}
 
-/* phases: the tab bar and the level ladder arrive with the home */
-.scr[data-phase="seed"] .tabbar,.scr[data-phase="name"] .tabbar{opacity:0;visibility:hidden;transform:translateY(30px)}
-.scr .tabbar{transition:opacity .6s,transform .7s var(--ease),visibility 0s}
-.scr:not([data-phase="home"]) .ladder,.scr:not([data-phase="home"]) .lvl-badge{display:none}
-.panel{animation:riseIn .7s var(--ease) both}
-.panel[hidden]{display:none}
-
-/* the stage: seed, watering can and drops */
-.sprout-stage{overflow:hidden}
-.drops{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.can{position:absolute;right:-6px;top:-4px;z-index:3;width:104px;height:80px;scale:.62;transform-origin:62% 70%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5));pointer-events:none;transition:opacity .5s,translate .6s var(--ease)}
-.can.pour{animation:canPour 1.2s var(--ease)}
-@keyframes canPour{0%{transform:none}25%,70%{transform:rotate(-40deg) translate(-6px,6px)}100%{transform:none}}
-.can.hint{animation:canHint 1.8s ease-in-out 3}
-@keyframes canHint{0%,100%{transform:none}50%{transform:rotate(-12deg) scale(1.06)}}
+/* the watering can: out of sight until you tap, then it swings in, tips and sprays */
+.can{position:absolute;left:60%;top:20%;z-index:4;width:104px;height:80px;transform-origin:30% 50%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5));pointer-events:none;
+  opacity:0;transform:translate(70px,-60px) rotate(18deg) scale(.8);transition:opacity .25s,transform .38s var(--ease)}
+.can.in{opacity:1;transform:rotate(-32deg)}
 .can-body{position:absolute;left:30px;top:26px;width:60px;height:46px;border-radius:12px 12px 16px 16px;
   background:linear-gradient(90deg,#1B43A8 0%,#8DB8FF 30%,#2F6FED 55%,#DCE8FF 74%,#1D4ED8 100%);box-shadow:inset 0 -6px 10px rgba(0,0,0,.25)}
 .can-body::before{content:"";position:absolute;left:6px;right:6px;top:8px;height:5px;border-radius:99px;background:rgba(255,255,255,.4)}
 .can-handle{position:absolute;left:52px;top:8px;width:40px;height:34px;border:6px solid #2F6FED;border-bottom:0;border-radius:24px 24px 0 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
 .can-spout{position:absolute;left:2px;top:30px;width:44px;height:9px;border-radius:5px;background:linear-gradient(180deg,#8DB8FF,#1B43A8);transform:rotate(-32deg);transform-origin:100% 50%}
 .can-rose{position:absolute;left:-8px;top:-5px;width:16px;height:19px;border-radius:5px 3px 3px 5px;background:linear-gradient(90deg,#DCE8FF,#2F6FED)}
-.can.hint{animation:canHint 1.8s ease-in-out infinite}
-.scr:not([data-phase="seed"]) .can{opacity:0;translate:40px -20px}
-.water-row{display:flex;align-items:center;gap:12px;margin-top:4px}
-.grow-dots{display:flex;gap:7px}
-.grow-dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.14);transition:all .4s var(--spring)}
-.grow-dots i.on{background:#fff;box-shadow:0 0 12px rgba(191,213,255,.9);transform:scale(1.15)}
-.water-msg{font-size:14px;font-weight:700;color:#BFD5FF}
 
-/* ---------- "My name is …" ---------- */
-.myname{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:2px;font-size:30px;line-height:1.25;font-weight:900;letter-spacing:-.03em;cursor:text}
+/* ---------- 2. Home ---------- */
+.scr[data-phase="seed"] .content[data-view="home"]{visibility:hidden}
+.scr[data-phase="seed"] .tabbar{opacity:0;visibility:hidden;transform:translateY(30px)}
+.scr .tabbar{transition:opacity .6s .5s,transform .7s var(--ease) .5s,visibility 0s}
+.scr[data-phase="home"] .home-head,.scr[data-phase="home"] .xp-row:not(.mini){animation:riseIn .8s var(--ease) both .35s}
+.scr[data-phase="home"] .hero{animation:heroIn .7s var(--ease) both}
+@keyframes heroIn{from{background-color:transparent;box-shadow:none;border-color:transparent}}
+.home-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF}
+
+/* level: said once, top right; the XP bar is the only progress on screen */
+.lvl-chip{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:700;color:#DCE8FF;white-space:nowrap;
+  background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4)}
+.lvl-chip b{font-weight:900;color:#fff}
+.lvl-chip i{font-style:normal;opacity:.6}
+.lvl-chip.pop{animation:lvlPop .9s var(--spring)}
+@keyframes lvlPop{0%{transform:scale(.5)}55%{transform:scale(1.2)}100%{transform:none}}
+.xp-row{display:flex;align-items:center;gap:10px;margin-top:-4px}
+.xp-bar{position:relative;flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px rgba(141,184,255,.16);overflow:hidden}
+.xp-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;
+  background:linear-gradient(90deg,#1D4ED8,#2F6FED 35%,#8DB8FF 75%,#FFFFFF);box-shadow:0 0 12px rgba(141,184,255,.8);transition:width .75s cubic-bezier(.3,.9,.3,1)}
+.xp-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:220% 100%;animation:xpShine 2.6s linear infinite}
+@keyframes xpShine{from{background-position:120% 0}to{background-position:-120% 0}}
+.xp-bar.gain{animation:xpGain .6s var(--spring)}
+@keyframes xpGain{40%{transform:scaleY(1.45);box-shadow:0 0 18px rgba(141,184,255,.9)}}
+.xp-num{flex-shrink:0;font-size:12.5px;font-weight:700;color:#BFD5FF;font-variant-numeric:tabular-nums}
+.xp-num b{color:#fff;font-weight:900}
+.xp-row.mini{margin:2px 0 0}
+.xp-row.mini .xp-bar{height:10px}
+.xp-fly{position:absolute;left:0;top:0;z-index:70;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 13px 6px;border-radius:14px;pointer-events:none;white-space:nowrap;
+  color:#1D4ED8;background:radial-gradient(circle at 30% 20%,#FFFFFF,#E6EEFF 70%,#D2E0FB);box-shadow:0 5px 0 #6F86B8,0 0 26px rgba(141,184,255,.85)}
+.xp-fly b{font-size:16px;font-weight:900;line-height:1}
+.xp-fly span{font-size:10.5px;font-weight:700;color:#3A5BA8}
+
+/* the sprout's card: it ends right where the sprout does */
+.hero{position:relative;padding:0;overflow:hidden}
+.hero-slot{position:relative;height:200px;cursor:grab;touch-action:pan-y}
+.hero-slot .gl{position:absolute;left:0;right:0;bottom:-66px;top:4px;width:100%;height:auto;transform-origin:50% 50%}
+.hero-slot{height:190px}
+
+/* name, then the next steps: each card arrives on its own */
+.name-card,.steps-card{padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px}
+.name-card.in,.steps-card.in{animation:riseIn .7s var(--ease) both}
+.name-card.out{opacity:0;transform:translateY(-10px) scale(.97);transition:opacity .35s,transform .4s var(--ease)}
+.nc-title{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+.myname{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:28px;line-height:1.25;font-weight:900;letter-spacing:-.03em;cursor:text}
 .mn-blank{display:inline-flex;min-width:0;max-width:100%}
 .mn-blank input{min-width:3ch;max-width:100%;padding:0 2px 2px;font:inherit;color:#fff;background:none;border:0;border-bottom:3px dashed rgba(141,184,255,.6);border-radius:0;outline:none;caret-color:#8DB8FF;transition:border-color .2s}
 .mn-blank input::placeholder{color:#5D6F99}
 .mn-blank input:focus{border-bottom-style:solid;border-bottom-color:#8DB8FF}
 .mn-blank input.bad{animation:shake .45s}
-
-.wf-cta .face{height:54px;font-size:17px}
+.wf-cta .face{height:50px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .wf-cta.dim{filter:saturate(.4) brightness(.8)}
-
-/* ---------- Home (Screen A layout) ---------- */
-.wtheme .chip.blue-soft{color:#BFD5FF;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(141,184,255,.25)}
-.sprout-stage{position:relative;height:150px}
-.sprout-stage .gl{width:180px;height:150px}
-.sprout-stage{cursor:grab;touch-action:pan-y}
-.sprout-stage:active{cursor:grabbing}
-.lvl-badge{position:absolute;top:12px;right:14px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:800;color:#1D4ED8;
-  background:radial-gradient(circle at 35% 25%,#FFFFFF,#DCE6FA 60%,#BFD0F2);box-shadow:0 4px 0 #6F86B8,0 10px 18px -8px rgba(191,213,255,.7)}
-.lvl-badge.pop{animation:lvlPop .9s var(--spring)}
-@keyframes lvlPop{0%{transform:scale(.4) rotate(-20deg)}55%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
-.sprout-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700;color:#BFD5FF;
-  background:rgba(13,23,52,.7);box-shadow:inset 0 0 0 1px rgba(141,184,255,.3);transition:opacity .4s;animation:hintPulse 2.4s ease-in-out infinite;pointer-events:none}
-.sprout-hint.gone{opacity:0;animation:none}
-@keyframes hintPulse{50%{transform:translateX(-50%) translateY(-3px)}}
-.ladder{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 14px 12px;padding:0}
-.ladder::before{content:"";position:absolute;left:10%;right:10%;top:15px;height:3px;border-radius:3px;background:rgba(141,184,255,.16)}
-.ladder::after{content:"";position:absolute;left:10%;top:15px;height:3px;border-radius:3px;width:calc(80% * var(--fill,0));background:linear-gradient(90deg,#8DB8FF,#fff);box-shadow:0 0 10px rgba(141,184,255,.7);transition:width .9s var(--ease)}
-.rung{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:0 0 2px;border:0;background:none;color:var(--faint);font:inherit;cursor:pointer;text-align:center}
-.rung-dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#7F93C2;
-  background:radial-gradient(circle at 35% 28%,#2E406E,#18264B 60%,#101B38);box-shadow:0 3px 0 #0A1330,inset 0 0 0 1px rgba(141,184,255,.18);transition:transform .35s var(--spring),box-shadow .3s}
-.rung-dot svg{width:18px;height:18px}
-.rung b{font-size:11px;font-weight:800;color:#A9B8DA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.rung small{font-size:10px;font-weight:700;line-height:1.2;color:var(--faint);overflow-wrap:anywhere}
-.rung.now .rung-dot{color:#2F6FED;background:radial-gradient(circle at 35% 25%,#fff,#DCE6FA 60%,#BFD0F2);box-shadow:0 3px 0 #6F86B8,0 0 16px rgba(191,213,255,.65);animation:bob 1.8s ease-in-out infinite}
-.rung.now b{color:#fff}
-.rung.peek .rung-dot{transform:translateY(-4px) scale(1.12);box-shadow:0 5px 0 #1B43A8,0 0 18px rgba(47,111,237,.85);color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6)}
-.rung:focus-visible{outline:2px solid #8DB8FF;outline-offset:2px;border-radius:12px}
-.lvl-badge .lvl-name{font-weight:700;opacity:.75}
-.steps-lbl{display:block;margin-top:6px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.steps-card{gap:10px;padding:16px 16px 14px}
+.steps-lbl{display:block;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-.step{position:relative;display:flex;align-items:center;gap:12px;padding:8px 0}
-.step + .step::before{content:"";position:absolute;left:13px;top:-12px;width:2px;height:22px;background:linear-gradient(180deg,rgba(141,184,255,.5),rgba(141,184,255,.12))}
+.step{position:relative;display:flex;align-items:center;gap:12px;padding:7px 0;white-space:nowrap;animation:riseIn .6s var(--ease) both;animation-delay:calc(var(--k,0) * 140ms + 200ms)}
+.step + .step::before{content:"";position:absolute;left:13px;top:-11px;width:2px;height:22px;background:linear-gradient(180deg,rgba(141,184,255,.5),rgba(141,184,255,.12))}
 .step-dot{position:relative;z-index:1;flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:900;color:#A9B8DA;
   background:radial-gradient(circle at 35% 28%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 3px 0 #0A1330}
-.step.done .step-dot{color:#2F6FED;background:#fff;box-shadow:0 3px 0 #6F86B8,0 0 12px rgba(191,213,255,.6)}
-.step.next .step-dot,.step.now .step-dot{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 3px 0 #1B43A8,0 0 14px rgba(47,111,237,.7);animation:bob 1.8s ease-in-out infinite}
-.scr.revealed .step{animation:riseIn .7s var(--ease) both;animation-delay:calc(var(--k,0) * 140ms + 600ms)}
-.step-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.step-when{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8DB8FF}
+.step.next .step-dot{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 3px 0 #1B43A8,0 0 14px rgba(47,111,237,.7);animation:bob 1.8s ease-in-out infinite}
+.step-when{flex-shrink:0;width:78px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8DB8FF}
 .step.later .step-when{color:var(--faint)}
-.step-t b{font-size:15px;font-weight:800;line-height:1.25}
-.step-t > span:last-child{font-size:12.5px;color:var(--muted);line-height:1.3}
-.step-btn{flex-shrink:0;height:36px;padding:0 14px;border-radius:12px;font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 4px 0 #1B43A8}
-.step-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1B43A8}
-.gift.mini{width:44px;height:44px;border-radius:12px}
-.gift.mini .cube{width:26px;height:26px}
-.gift.mini .cube i::before{width:5px;margin-left:-2.5px}
-.gift.mini .cube .f{transform:translateZ(13px)}
-.gift.mini .cube .b{transform:rotateY(180deg) translateZ(13px)}
-.gift.mini .cube .l{transform:rotateY(-90deg) translateZ(13px)}
-.gift.mini .cube .r{transform:rotateY(90deg) translateZ(13px)}
-.gift.mini .cube .t{transform:rotateX(90deg) translateZ(13px);animation:lidHopS 2.4s ease-in-out infinite}
-.gift.mini .cube .t::after{height:5px;margin-top:-2.5px}
-@keyframes lidHopS{0%,70%,100%{transform:rotateX(90deg) translateZ(13px)}80%{transform:rotateX(90deg) translateZ(18px)}}
-/* 3D gift cube in blue and white */
-.gift{flex-shrink:0;width:72px;height:72px;display:grid;place-items:center;perspective:400px;border-radius:18px;cursor:pointer}
-.cube{position:relative;width:44px;height:44px;transform-style:preserve-3d;animation:giftSpin 7s linear infinite}
-.cube i{position:absolute;inset:0;border-radius:6px;background:linear-gradient(135deg,#5E94FA,#1D4ED8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.cube i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:linear-gradient(90deg,#FFFFFF,#BFD5FF)}
-.cube .f{transform:translateZ(22px)}
-.cube .b{transform:rotateY(180deg) translateZ(22px)}
-.cube .l{transform:rotateY(-90deg) translateZ(22px);filter:brightness(.8)}
-.cube .r{transform:rotateY(90deg) translateZ(22px);filter:brightness(.8)}
-.cube .t{transform:rotateX(90deg) translateZ(22px);background:linear-gradient(135deg,#8DB8FF,#2F6FED);animation:lidHop 2.4s ease-in-out infinite}
-.cube .t::after{content:"";position:absolute;top:50%;left:0;right:0;height:8px;margin-top:-4px;background:linear-gradient(180deg,#FFFFFF,#BFD5FF)}
-@keyframes giftSpin{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
-@keyframes lidHop{0%,70%,100%{transform:rotateX(90deg) translateZ(22px)}80%{transform:rotateX(90deg) translateZ(30px)}}
-.gift.shake .cube{animation:giftSpin 7s linear infinite,giftShake .5s ease-in-out}
-@keyframes giftShake{25%{translate:-4px 0}75%{translate:4px 0}}
+.step b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:800}
+.ack{margin-top:2px}
+.ack .face{height:44px;font-size:15px}
+.ack.ok{pointer-events:none}
+.ack.ok .face{background:rgba(255,255,255,.1);color:#BFD5FF;box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.35)}
+.steps-card.acked .ack{display:none}
 
-/* commitment card with its road to the deadline */
-.commit.road{flex-direction:column;align-items:stretch;gap:12px}
-.commit-row{display:flex;align-items:center;gap:14px}
-.mini-road{display:flex;align-items:center;gap:5px;padding:0 2px}
-.mr-coin{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:900;color:#A9B8DA;
-  background:radial-gradient(circle at 35% 28%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 4px 0 #0A1330}
-.mr-coin.met{color:#2F6FED;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 4px 0 #6F86B8,0 0 14px rgba(191,213,255,.6)}
-.mr-coin.next{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 4px 0 #1B43A8,0 0 16px rgba(47,111,237,.6);animation:bob 1.8s ease-in-out infinite}
-.mr-coin.mr-goal{width:36px;height:36px;color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 50%,#9DB2DA);box-shadow:0 4px 0 #6F86B8,0 0 18px rgba(191,213,255,.5)}
-.mr-line{flex:1;min-width:6px;height:5px;border-radius:99px;background:rgba(255,255,255,.1)}
-.mr-line.on{background:linear-gradient(90deg,#FFFFFF,#8DB8FF);box-shadow:0 0 8px rgba(141,184,255,.6)}
-.road-sub{font-size:13px;font-weight:600;color:var(--muted)}
-.hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF}
+/* your commitment, once the project hub is unlocked: no progress line, just the card */
+.commit-sec{margin:4px 2px 10px;animation:riseIn .7s var(--ease) both}
+.map-card{animation:riseIn .8s var(--spring) both .1s}
+.map-card .r b svg{color:#8DB8FF}
 
-.commit.pending{box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.28)}
-.commit.pending .ring b{color:var(--faint)}
-.step.locked .step-dot{color:#8DB8FF;background:rgba(47,111,237,.14);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.4)}
-.step.locked b{color:#C9D6F5}
+/* ---------- A push notification ---------- */
+.notif{position:absolute;left:12px;right:12px;top:52px;z-index:45;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:22px;cursor:pointer;
+  background:rgba(20,34,74,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 40px -14px rgba(0,0,0,.75),inset 0 0 0 1px rgba(141,184,255,.25);
+  opacity:0;transform:translateY(-140%) scale(.96);pointer-events:none;transition:transform .5s var(--ease),opacity .35s}
+.notif.on{opacity:1;transform:none;pointer-events:auto;transition:transform .7s var(--spring),opacity .3s}
+.ni-ico{flex-shrink:0;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#5E94FA,#1D4ED8)}
+.ni-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ni-top{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8DB8FF}
+.ni-t > b{font-size:15px;font-weight:800}
+.ni-t > span:last-child{font-size:13px;color:#BFD5FF;line-height:1.3}
 
-/* ---------- Views: the path slides in over the home, Back slides it away ---------- */
+/* ---------- Reward unlocked: a gift box opens on the project hub ---------- */
+.reward{position:absolute;inset:0;z-index:55;display:grid;place-items:center;padding:24px;background:rgba(3,8,24,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .4s}
+.reward[hidden]{display:none}
+.reward.on{opacity:1}
+.reward.out{opacity:0}
+.rw-rays{position:absolute;left:50%;top:44%;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;pointer-events:none;opacity:0;
+  background:repeating-conic-gradient(from 0deg,rgba(191,213,255,.26) 0deg 6deg,rgba(191,213,255,0) 6deg 17deg);
+  -webkit-mask-image:radial-gradient(circle,#000 20%,transparent 62%);mask-image:radial-gradient(circle,#000 20%,transparent 62%)}
+.reward.on .rw-rays{animation:rwRays 1s ease-out .85s forwards,spin 30s linear infinite}
+@keyframes rwRays{to{opacity:1}}
+@keyframes spin{to{rotate:360deg}}
+.rw-card{position:relative;width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 20px 18px;border-radius:28px;text-align:center;color:#0B1A3F;
+  background:radial-gradient(circle at 50% 0%,#FFFFFF,#EAF1FF 70%);box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.6)}
+.reward.on .rw-card{animation:rwIn .7s var(--spring) both}
+@keyframes rwIn{from{opacity:0;transform:perspective(800px) translateY(60px) rotateX(30deg) scale(.85)}}
+.rw-kicker{font-size:11.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#2F6FED}
+.rw-box{position:relative;width:130px;height:120px;display:grid;place-items:center}
+.gift.big{width:120px;height:120px;perspective:500px;display:grid;place-items:center}
+.gift.big .cube{width:64px;height:64px;animation:giftSpinB 6s linear infinite}
+.gift.big .cube i{position:absolute;inset:0;border-radius:8px;background:linear-gradient(135deg,#5E94FA,#1D4ED8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.gift.big .cube i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:11px;margin-left:-5.5px;background:linear-gradient(90deg,#FFFFFF,#BFD5FF)}
+.gift.big .cube .f{transform:translateZ(32px)}
+.gift.big .cube .b{transform:rotateY(180deg) translateZ(32px)}
+.gift.big .cube .l{transform:rotateY(-90deg) translateZ(32px);filter:brightness(.82)}
+.gift.big .cube .r{transform:rotateY(90deg) translateZ(32px);filter:brightness(.82)}
+.gift.big .cube .t{transform:rotateX(90deg) translateZ(32px);background:linear-gradient(135deg,#8DB8FF,#2F6FED)}
+.gift.big .cube .t::after{content:"";position:absolute;top:50%;left:0;right:0;height:11px;margin-top:-5.5px;background:linear-gradient(180deg,#FFFFFF,#BFD5FF)}
+.cube{position:relative;transform-style:preserve-3d}
+@keyframes giftSpinB{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+/* shake, the lid pops, the box drops away and the hub rises out of it */
+.reward.on .gift.big{animation:giftShake .3s ease-in-out .3s 2,giftGone .45s ease-in 1.05s forwards}
+.reward.on .gift.big .cube .t{animation:lidOff .55s cubic-bezier(.3,.6,.4,1) .85s forwards}
+@keyframes giftShake{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes lidOff{to{transform:rotateX(90deg) translateZ(110px) rotateY(40deg);opacity:0}}
+@keyframes giftGone{to{transform:translateY(30px) scale(.6);opacity:0}}
+.rw-hub{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:22px;display:grid;place-items:center;color:#fff;opacity:0;
+  background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 6px 0 #1B43A8,0 0 40px rgba(47,111,237,.7)}
+.reward.on .rw-hub{animation:hubUp .8s var(--spring) 1s both}
+@keyframes hubUp{from{opacity:0;transform:translateY(30px) scale(.3) rotate(-20deg)}to{opacity:1;transform:none}}
+.rw-card h3{margin:2px 0 0;font-size:26px;font-weight:900;letter-spacing:-.02em}
+.rw-card p{margin:0;font-size:14px;line-height:1.4;color:#3A5BA8}
+.rw-xp{height:26px;padding:0 10px;border-radius:99px;display:grid;place-items:center;font-size:12.5px;font-weight:900;color:#1D4ED8;background:#DCE8FF}
+.reward.on h3,.reward.on .rw-card p,.reward.on .rw-xp,.reward.on .rw-card .btn{animation:riseIn .6s var(--ease) both 1.15s}
+.rw-card .btn{width:100%;margin-top:6px;background:#1B43A8;box-shadow:0 16px 24px -12px rgba(47,111,237,.75)}
+.rw-card .btn .face{height:50px;font-size:16px}
+
+/* ---------- Level up: it pours into the screen ---------- */
+.lvlup{position:absolute;inset:0;z-index:65;overflow:hidden;display:grid;place-items:center;cursor:pointer}
+.lvlup[hidden]{display:none}
+.lu-stream{position:absolute;left:50%;top:0;width:46px;height:100%;margin-left:-23px;border-radius:0 0 30px 30px;transform-origin:50% 0;transform:scaleY(0);
+  background:linear-gradient(90deg,rgba(29,78,216,.9),#8DB8FF 40%,#FFFFFF 55%,#5E94FA 70%,rgba(29,78,216,.9));box-shadow:0 0 40px rgba(141,184,255,.8)}
+.lu-fill{position:absolute;left:-10%;right:-10%;bottom:0;height:120%;transform:translateY(100%);
+  background:linear-gradient(180deg,rgba(94,148,250,.92),rgba(29,78,216,.95) 40%,rgba(8,20,60,.97))}
+.lu-fill::before{content:"";position:absolute;left:0;right:0;top:-26px;height:28px;
+  background:radial-gradient(28px 22px at 28px 28px,rgba(94,148,250,.92) 98%,transparent) 0 0/56px 28px repeat-x;animation:wave 1.2s linear infinite}
+@keyframes wave{to{background-position:56px 0}}
+.lvlup.on .lu-stream{animation:pourDown .45s cubic-bezier(.5,0,.8,.6) forwards,streamThin .5s ease-in .95s forwards}
+.lvlup.on .lu-fill{transform:translateY(8%);transition:transform 1.05s cubic-bezier(.3,.8,.3,1) .35s}
+@keyframes pourDown{to{transform:scaleY(1)}}
+@keyframes streamThin{to{transform:scaleY(1) scaleX(0);opacity:0}}
+.lvlup.out .lu-fill{transform:translateY(105%);transition:transform .7s cubic-bezier(.6,0,.4,1)}
+.lvlup.out .lu-core{opacity:0;transform:scale(.9);transition:opacity .35s,transform .35s}
+.lu-core{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:0 30px}
+.lu-core > *{opacity:0}
+.lvlup.on .lu-core > *{animation:luIn .7s var(--spring) both}
+.lvlup.on .lu-kicker{animation-delay:1s}
+.lvlup.on .lu-num{animation-delay:1.1s}
+.lvlup.on .lu-name{animation-delay:1.3s}
+.lvlup.on .lu-note{animation-delay:1.45s}
+@keyframes luIn{from{opacity:0;transform:translateY(24px) scale(.6)}to{opacity:1;transform:none}}
+.lu-kicker{font-size:13px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#DCE8FF}
+.lu-num{font-size:128px;font-weight:900;line-height:.95;letter-spacing:-.05em;color:#fff;text-shadow:0 0 40px rgba(191,213,255,.9),0 8px 0 rgba(13,38,110,.6)}
+.lu-name{height:32px;padding:0 14px;border-radius:99px;display:grid;place-items:center;font-size:15px;font-weight:900;color:#1D4ED8;background:#fff}
+.lu-note{margin-top:6px;max-width:260px;font-size:14.5px;font-weight:600;line-height:1.4;color:#DCE8FF}
+
+/* ---------- Views: the project hub slides in over the home, Back slides it away ---------- */
 .content[data-view]{transition:opacity .45s,transform .6s var(--ease),visibility 0s}
 .content.view-path{opacity:0;visibility:hidden;pointer-events:none;transform:perspective(1300px) translateX(46px) rotateY(-12deg);transition:opacity .45s,transform .6s var(--ease),visibility 0s .6s}
 .scr.on-path .content.view-path{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .45s .05s,transform .6s var(--ease),visibility 0s}
@@ -1001,7 +1056,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .wtheme .tag.red-tag{color:#BFD5FF;background:rgba(141,184,255,.16)}
 .wtheme .tag.gold-tag{color:#DCE8FF;background:rgba(47,111,237,.35)}
 .wtheme .chip.gold{color:#DCE8FF;background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4)}
-.wtheme .chip.gold .coin{color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA)}
+.wtheme .chip.gold .coin{color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 1.5px 0 #6F86B8}
+.wtheme button.chip.gold:hover{background:rgba(47,111,237,.4)}
 .wtheme .pill.met{color:#2F6FED;background:#fff}
 .wtheme .pill.missed{color:#BFD5FF;background:rgba(141,184,255,.16)}
 .wtheme .trail .lit{stroke:#8DB8FF}
@@ -1009,9 +1065,6 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .wtheme .act .face{background:linear-gradient(180deg,#8DB8FF,#2F6FED)}
 .wtheme .act.x{background:#0B1533;box-shadow:none}
 .wtheme .act.x .face{color:#BFD5FF;background:linear-gradient(180deg,#22325F,#1A2850);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.4)}
-.scr[data-phase="home"] .can,.scr[data-phase="home"] .sprout-hint{display:none}
-.wtheme .chip.gold .coin{box-shadow:0 1.5px 0 #6F86B8}
-.wtheme button.chip.gold:hover{background:rgba(47,111,237,.4)}
 
 /* ---------- The celebration in blue and white ---------- */
 .wtheme .cel-glow{background:radial-gradient(circle at 50% 44%,rgba(141,184,255,.55),rgba(47,111,237,.18) 30%,transparent 50%)}
@@ -1020,19 +1073,6 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .wtheme .letter .lc{color:#2F6FED;background:#EAF1FF;box-shadow:0 0 0 5px #F4F8FF,inset 0 0 0 2px #C9DAFB}
 .wtheme .letter .pl2{color:#1D4ED8;background:#EAF1FF}
 .wtheme .letter .btn{background:#1B43A8;box-shadow:0 16px 24px -12px rgba(47,111,237,.75)}
-
-/* "You're its caretaker now": a speech bubble from the sprout */
-.care-bubble{position:absolute;left:10px;top:14px;z-index:4;max-width:118px;padding:8px 11px 9px;border-radius:16px 16px 16px 6px;text-align:left;pointer-events:none;
-  display:flex;flex-direction:column;gap:2px;color:#1D4ED8;background:radial-gradient(circle at 30% 20%,#FFFFFF,#E6EEFF 70%,#D2E0FB);
-  box-shadow:0 5px 0 #6F86B8,0 14px 24px -10px rgba(191,213,255,.7);transform-origin:85% 100%}
-.care-bubble[hidden]{display:none}
-.care-bubble b{font-size:13px;font-weight:900;line-height:1.2}
-.care-bubble span{font-size:11.5px;font-weight:600;line-height:1.3;color:#3A5BA8}
-.care-bubble::after{content:"";position:absolute;right:-7px;bottom:12px;width:14px;height:14px;border-radius:2px;transform:rotate(45deg);background:#DCE6FB}
-.care-bubble.pop{animation:carePop .6s var(--spring) both,careFloat 3.2s ease-in-out .6s infinite}
-.care-bubble.out{opacity:0;transform:scale(.85) translateY(6px);transition:opacity .35s,transform .35s}
-@keyframes carePop{from{opacity:0;transform:perspective(500px) rotateX(-50deg) scale(.5) translateY(14px)}to{opacity:1;transform:none}}
-@keyframes careFloat{50%{translate:0 -3px}}
 </style>
 </head>
 <body>
@@ -1051,52 +1091,45 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     <div class="island" aria-hidden="true"></div>
     <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-    <!-- ===== Home: starts as a seed, sprouts after three waterings, then asks your name ===== -->
-    <div class="content rookie" data-view="home">
-      <div class="v1-head rk" style="--i:0">
-        <div><span class="hello" data-hello-home>Welcome.</span><h1 class="h-xl">Today</h1><div class="h-date">Wednesday, Dec 2</div></div>
-        <div class="v1-chips">
-          <button class="chip blue" type="button" data-sprout-chip><svg class="mini-sprout" width="16" height="16" viewBox="0 0 80 72" aria-hidden="true"><path d="M8 62C9 47 71 47 72 62Q40 70 8 62Z" fill="#8a4f2c"/><path d="M40 56C40 46 40 40 41 33" stroke="#5FBF5A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M41 34C31 20 15 21 9 29C18 40 33 41 41 34Z" fill="#6fd35a"/><path d="M41 32C49 16 65 13 72 21C65 34 50 37 41 32Z" fill="#8be36a"/></svg><span data-chip-lbl>Seed</span></button>
-        </div>
+    <!-- ===== 1. Full screen: water the seed three times ===== -->
+    <section class="intro" data-intro aria-label="Water your seed">
+      <div class="intro-head">
+        <span class="tag" data-intro-goal>Hit the gym</span>
+        <h1 class="intro-title" data-water-title>Water your seed</h1>
+        <p class="intro-sub" data-water-msg aria-live="polite">Tap it 3 times to bring your goal to life</p>
       </div>
+      <button class="intro-stage" type="button" data-sprout aria-label="Your seed. Tap it to water it.">
+        <span class="gl" data-gl="sprout-blue" data-level="0" data-interactive style="display:block"></span>
+      </button>
+      <canvas class="drops" aria-hidden="true"></canvas>
+      <span class="can" aria-hidden="true"><span class="can-handle"></span><span class="can-spout"><span class="can-rose" data-rose></span></span><span class="can-body"></span></span>
+      <div class="intro-foot"><span class="grow-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+    </section>
 
-      <section class="glass v1-focus rk" style="--i:1" aria-label="Your goal">
-        <span class="sheen" aria-hidden="true"></span>
-        <button class="v1-stage sprout-stage" type="button" data-sprout aria-label="Your seed. Tap it to water it.">
-          <span class="gl" data-gl="sprout-blue" data-level="0" data-interactive style="display:block"></span>
-          <canvas class="drops" aria-hidden="true"></canvas>
-          <span class="can" aria-hidden="true"><span class="can-handle"></span><span class="can-spout"><span class="can-rose" data-rose></span></span><span class="can-body"></span></span>
-          <span class="lvl-badge" data-lvl aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></svg>Level 1</span>
-          <span class="sprout-hint" data-sprout-hint aria-hidden="true">Tap the seed</span>
-          <span class="care-bubble" data-care hidden><b>Take care of me!</b><span>Keep your word and I'll grow.</span></span>
-        </button>
-        <div class="ladder" data-ladder role="group" aria-label="How your sprout grows into a tree"></div>
-
-        <div class="v1-body panel" data-panel="seed">
-          <span><span class="tag">Your goal</span></span>
-          <h2 class="v1-title">Water your seed</h2>
-          <div class="v1-meta" data-goal-meta><b>Hit the gym</b> &middot; 3x a week &middot; $5 on the line</div>
-          <div class="water-row"><span class="grow-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="water-msg" data-water-msg aria-live="polite">Tap it 3 times to activate your goal</span></div>
-        </div>
-
-        <div class="v1-body panel" data-panel="name" hidden>
-          <span><span class="tag">Level 1 &middot; Sprout</span></span>
-          <h2 class="v1-title">Congrats, you have a sprout!</h2>
-          <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="…" autocomplete="given-name" maxlength="20" enterkeyhint="done" aria-label="Your first name"></span></label>
-          <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-        </div>
-
-        <div class="v1-body panel" data-panel="home" hidden>
-          <span><span class="tag" data-hero-tag>Active</span></span>
-          <h2 class="v1-title" data-hero-title>Your goal is live</h2>
-          <div class="v1-meta" data-hero-meta></div>
-          <span class="steps-lbl">Your next steps</span>
-          <ol class="steps" data-steps></ol>
-        </div>
+    <!-- ===== 2. Home: the sprout, then what's next, then your map ===== -->
+    <div class="content rookie" data-view="home">
+      <div class="v1-head home-head">
+        <div><span class="hello" data-hello>Welcome</span><h1 class="h-xl">Today</h1><div class="h-date">Wednesday, Dec 2</div></div>
+        <span class="lvl-chip" data-lvl-chip>Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></span>
+      </div>
+      <div class="xp-row">
+        <div class="xp-bar" role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div>
+        <span class="xp-num"><b data-xp-now>0</b>/<span data-xp-need>100</span> XP</span>
+      </div>
+      <section class="glass hero" aria-label="Your sprout">
+        <div class="hero-slot" data-hero-slot data-sprout></div>
       </section>
-
-      <div class="sec rk" style="--i:2"><h3>Your commitments</h3><span data-active>1 waiting</span></div>
-      <div class="commit-list rk" style="--i:3" data-commit-list></div>
+      <section class="glass name-card" data-name-card aria-label="Your name" hidden>
+        <h2 class="nc-title">Congratulations, you have a sprout!</h2>
+        <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="&hellip;" autocomplete="given-name" maxlength="20" enterkeyhint="done" aria-label="Your first name"></span></label>
+        <button class="btn wf-cta dim" type="button" data-name-next><span class="face">Continue</span></button>
+      </section>
+      <section class="glass steps-card" data-steps-card aria-label="Your next steps" hidden>
+        <span class="steps-lbl">Your next steps</span>
+        <ol class="steps" data-steps></ol>
+        <button class="btn ack" type="button" data-ack><span class="face">Got it</span></button>
+      </section>
+      <div data-map-slot></div>
     </div>
 
     <!-- ===== The project path: opens over the home, Back returns to it ===== -->
@@ -1105,6 +1138,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         <button class="pp-back" type="button" data-path-close><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Home</span></button>
         <button class="pp-icon" type="button" data-open aria-label="All check-ins"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
       </div>
+      <div class="xp-row mini enter" style="--i:1"><span class="lvl-chip" data-lvl-chip>Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></span>
+        <div class="xp-bar" role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div></div>
       <div class="pp-head enter" style="--i:1">
         <div class="pp-title"><h2 class="h-xl" data-pp-name>Hit the gym</h2><span class="sub" data-pp-sub>to feel good &middot; 3x a week</span></div>
         <span class="ring pp-ring"><svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-wk-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-wk-done>0/3</b></span>
@@ -1123,6 +1158,30 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         </div>
         <div class="pp-actions" data-sel-actions></div>
       </section>
+    </div>
+    <!-- a push notification, the reward moment and the level-up pour -->
+    <div class="notif" data-notif role="status" aria-live="polite">
+      <span class="ni-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14c-1-3-4-4-7-3 1 3 4 4 7 3zM12 13c1-3 4-5 7-4-1 3-4 5-7 4z"/></svg></span>
+      <span class="ni-t"><span class="ni-top"><b>Leverage</b><span>now</span></span><b data-notif-title>Your goal is live</b><span data-notif-body>Your first check-in is today.</span></span>
+    </div>
+    <div class="reward" data-reward role="dialog" aria-modal="true" aria-label="Reward unlocked" hidden>
+      <span class="rw-rays" aria-hidden="true"></span>
+      <div class="rw-card">
+        <span class="rw-kicker">Reward unlocked</span>
+        <div class="rw-box" aria-hidden="true">
+          <span class="rw-hub"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></span>
+          <span class="gift big"><span class="cube"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></span>
+        </div>
+        <h3>Project hub</h3>
+        <p data-reward-body>Your whole path, one day at a time.</p>
+        <span class="rw-xp">+30 XP</span>
+        <button class="btn" type="button" data-reward-go><span class="face">Open project hub</span></button>
+      </div>
+    </div>
+    <div class="lvlup" data-lvlup aria-live="assertive" hidden>
+      <span class="lu-stream" aria-hidden="true"></span>
+      <span class="lu-fill" aria-hidden="true"></span>
+      <div class="lu-core"><span class="lu-kicker">Level up</span><b class="lu-num" data-lu-num>2</b><span class="lu-name" data-lu-name>Sprout</span><span class="lu-note" data-lu-note>Keep your word and it keeps growing.</span></div>
     </div>
     <nav class="tabbar" aria-label="Main"></nav>
 </div></div></div>
@@ -1908,24 +1967,84 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       };
     } else {
       // The plant grows with your level: 0 seed, 1 sprout, 2 seedling, 3 sapling, 4 young tree, 5 tree in bloom.
-      const small = kind === 'sprout-sm', lv0 = host.dataset.level;
-      let stage = Math.max(0, Math.min(5, lv0 != null && lv0 !== '' ? +lv0 : 1)), stageT = stage;
+      // Below 1 it germinates like a real seed: it swells and splits along its seam, a root slips into the soil,
+      // the stem pushes up as a hook, then straightens, pulls its first two leaves free and leaves the husk behind.
+      const small = kind === 'sprout-sm', lv0 = host.dataset.level, PI = Math.PI;
+      let stage = Math.max(0, Math.min(5, lv0 != null && lv0 !== '' ? +lv0 : 1)), stageT = stage, wet = 0, wetT = 0;
       const mat = (c, o) => new T3.MeshStandardMaterial(Object.assign({ color: col(c), roughness: .5, envMapIntensity: .6 }, o || {}));
-      const soil = new T3.Mesh(new T3.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), mat(PAL.soil, { roughness: 1, envMapIntensity: .3 }));
+      const soilMat = mat(PAL.soil, { roughness: 1, envMapIntensity: .3 }), soilDry = col(PAL.soil), soilWet = col(blue ? 0x0c1838 : 0x3b1d0c);
+      const soil = new T3.Mesh(new T3.SphereGeometry(1, 64, 24, 0, PI * 2, 0, PI / 2), soilMat);
       soil.scale.set(.9, .42, .9); root.add(soil);
+      const crumbMat = mat(blue ? 0x0d1937 : 0x4a2712, { roughness: .9, envMapIntensity: .25, flatShading: true });
+      for (let i = 0; i < 30; i++) {                                    // crumbs of soil on the mound
+        const a2 = i * 2.39996, rr = .16 + (i % 10) / 10 * .66, m = new T3.Mesh(new T3.IcosahedronGeometry(.022 + (i % 4) * .011, 0), crumbMat);
+        m.position.set(Math.cos(a2) * rr, .42 * Math.sqrt(Math.max(0, 1 - (rr / .9) ** 2)), Math.sin(a2) * rr); m.rotation.set(i, i * .7, i * 1.3); root.add(m);
+      }
       const plant = new T3.Group(); plant.position.y = .3; root.add(plant);
       const bark = mat(PAL.stem, { roughness: .55 });
-      const trunk = new T3.Mesh(new T3.CylinderGeometry(.055, .085, 1, 14), bark); plant.add(trunk);
-      const seed = new T3.Mesh(new T3.SphereGeometry(.26, 36, 24), new T3.MeshPhysicalMaterial({ color: col(PAL.seed || PAL.stem), roughness: .3, clearcoat: 1, clearcoatRoughness: .15, envMapIntensity: .9 }));
-      plant.add(seed);
-      const leafMat = new T3.MeshPhysicalMaterial({ color: col(PAL.leaf), roughness: .4, clearcoat: .8, clearcoatRoughness: .25, envMapIntensity: .7 });
-      const leafGeo = new T3.SphereGeometry(1, 32, 16);
-      const mkLeaf = (side, turn) => {
+      const trunk = new T3.Mesh(new T3.CylinderGeometry(.042, .068, 1, 14), bark); plant.add(trunk);
+
+      // the seed: a striped, flattened teardrop in two halves that split along the seam
+      const seedTex = (() => {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+        const dark = blue ? '#0d1a3a' : '#2a2018', light = blue ? 'rgba(196,214,252,.5)' : 'rgba(239,230,212,.55)';
+        const bg = g.createLinearGradient(0, 0, 0, 256); bg.addColorStop(0, blue ? '#152a5a' : '#3a2c20'); bg.addColorStop(.5, dark); bg.addColorStop(1, blue ? '#0a1530' : '#1f1711');
+        g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 14; i++) {                                    // fine, broken pale streaks from tip to tail, like a real seed coat
+          const x = (i + .5) * 256 / 14 + Math.sin(i * 3.1) * 5, w = 1.6 + (i % 3) * 1.1, gr = g.createLinearGradient(x - w, 0, x + w, 0);
+          gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.5, light); gr.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = gr; for (let y = 0; y < 256;) { const h = 30 + Math.random() * 90; g.fillRect(x - w, y, w * 2, h); y += h + Math.random() * 14; }
+        }
+        for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(${blue ? '190,213,255' : '240,225,200'},${(Math.random() * .14).toFixed(3)})`; g.fillRect(Math.random() * 256, Math.random() * 256, 1, 2 + Math.random() * 6); }
+        const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; return t;
+      })();
+      const coatMat = new T3.MeshPhysicalMaterial({ map: seedTex, bumpMap: seedTex, bumpScale: .004, roughness: .5, clearcoat: .35, clearcoatRoughness: .4, envMapIntensity: .5, side: T3.DoubleSide });
+      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: .3, envMapIntensity: .6, side: T3.DoubleSide });
+      const prof = Array.from({ length: 41 }, (_, i) => { const y = -1 + i / 20; return new T3.Vector2(Math.max(.0005, Math.sqrt(Math.max(0, 1 - y * y)) * (1 - .45 * ((y + 1) / 2) ** 2)), y); });
+      const SX = .13, SY = .34, SZ = .25, HZ = .2;
+      const seedG = new T3.Group(), seedIn = new T3.Group(); seedIn.rotation.y = PI / 2; seedG.add(seedIn); plant.add(seedG);
+      const SEED_POS = new T3.Vector3(-.04, .3, .05), SEED_TILT = -.55;
+      const halves = [0, 1].map(k => {
+        const hinge = new T3.Group(); hinge.position.z = -HZ; seedIn.add(hinge);
+        const shellG = new T3.LatheGeometry(prof, 30, k * PI, PI); shellG.scale(SX, SY, SZ);
+        const sh = new T3.Shape(); prof.forEach((p, i) => (i ? sh.lineTo(p.x, p.y) : sh.moveTo(p.x, p.y))); for (let i = prof.length - 1; i >= 0; i--) sh.lineTo(-prof[i].x, prof[i].y);
+        const capG = new T3.ShapeGeometry(sh, 3); capG.rotateY(PI / 2); capG.scale(SX, SY * .97, SZ * .97);
+        const shell = new T3.Mesh(shellG, coatMat), cap = new T3.Mesh(capG, fleshMat);
+        shell.position.z = cap.position.z = HZ; cap.position.x = k ? -.004 : .004;
+        hinge.add(shell, cap); return hinge;
+      });
+      seedG.position.copy(SEED_POS); seedG.rotation.z = SEED_TILT; seedG.updateMatrixWorld(true);
+      const toPlant = v => v.applyMatrix4(seedIn.matrix).applyMatrix4(seedG.matrix);
+      const TIP = toPlant(new T3.Vector3(0, SY * .96, 0)), TAIL = toPlant(new T3.Vector3(0, -SY * .9, 0));
+
+      // the young stem and root are tubes rebuilt only while they're still changing
+      const stemTube = new T3.Mesh(new T3.BufferGeometry(), bark); plant.add(stemTube);
+      const rootMat = mat(blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6 });
+      const rootTube = new T3.Mesh(new T3.BufferGeometry(), rootMat); plant.add(rootTube);
+      let stemKey = '', rootKey = '', stemTop = 0;
+      const tubeFrom = (pts, r) => new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 30, r, 10, false);
+
+      // leaves: a real leaf outline, cupped and curving up toward the tip
+      const lf = new T3.Shape(); lf.moveTo(0, 0); lf.bezierCurveTo(.2, .5, .72, .5, 1.1, 0); lf.bezierCurveTo(.72, -.5, .2, -.5, 0, 0);
+      const leafGeo = new T3.ShapeGeometry(lf, 16), lp = leafGeo.attributes.position;
+      for (let i = 0; i < lp.count; i++) { const x = lp.getX(i), y = lp.getY(i); lp.setXYZ(i, x, .16 * x * x + .42 * y * y, y); }
+      leafGeo.computeVertexNormals();
+      const leafTex = (() => {                                           // a darker base, a pale midrib and fine side veins
+        const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
+        const c0 = blue ? '#1d4ed8' : '#2f8f2a', c1 = blue ? '#6fa0ff' : '#7bd66f', vein = blue ? 'rgba(220,232,255,.55)' : 'rgba(225,250,210,.55)';
+        const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+        g.strokeStyle = vein; g.lineCap = 'round'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 64); g.quadraticCurveTo(128, 62, 240, 64); g.stroke();
+        g.lineWidth = 1.4; for (let i = 1; i < 6; i++) { const x = i * 38; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 18, 64 + sd * 22, x + 40, 64 + sd * 44); g.stroke(); }); }
+        const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; t.repeat.set(1 / 1.1, 1); t.offset.set(0, .5); return t;
+      })();
+      const leafMat = new T3.MeshPhysicalMaterial({ map: leafTex, roughness: .5, clearcoat: .35, clearcoatRoughness: .35, envMapIntensity: .35, side: T3.DoubleSide });
+      const cot = new T3.Group(); plant.add(cot);                       // the first two leaves ride on the stem's tip
+      const mkLeaf = (side, turn, parent) => {
         const pv = new T3.Group(), m = new T3.Mesh(leafGeo, leafMat);
-        m.scale.set(.58, .1, .32); m.position.set(side * .52, .14, 0); m.rotation.z = side * .38;
-        pv.add(m); pv.rotation.y = turn || 0; plant.add(pv); return pv;
+        m.position.y = .03; m.rotation.set(.55, side < 0 ? PI : 0, .38);   // rolled a little toward the viewer
+        pv.add(m); pv.rotation.y = turn || 0; (parent || plant).add(pv); return pv;
       };
-      const L = mkLeaf(-1), R = mkLeaf(1);
+      const L = mkLeaf(-1, 0, cot), R = mkLeaf(1, 0, cot);
       const mid = [mkLeaf(-1, 1.2), mkLeaf(1, 1.2), mkLeaf(-1, 2.4), mkLeaf(1, -.6)];
       const branches = [0, 1, 2, 3].map(i => {
         const g2 = new T3.Group(), m = new T3.Mesh(new T3.CylinderGeometry(.028, .05, 1, 10), bark);
@@ -1940,40 +2059,64 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const m = new T3.Mesh(new T3.SphereGeometry(.065, 10, 8), bloomMat), th = i * 2.4, ph = .25 + (i % 6) * .2;
         m.position.set(Math.cos(th) * Math.sin(ph) * 1.02, Math.cos(ph) * .72 + .05, Math.sin(th) * Math.sin(ph) * 1.02); crown.add(m); return m;
       });
-      // what floats around the plant: water droplets on the blue (welcome) plant, coins elsewhere
-      const dropGeo = blue ? new T3.LatheGeometry(Array.from({ length: 25 }, (_, i) => {
-        const t = Math.PI * (1 - i / 24);                                // teardrop: round at the bottom, pointed at the top
-        return new T3.Vector2(Math.sin(t) * Math.sin(t / 2) * .62, Math.cos(t) * .5);
-      }), 40) : null;
-      const dropMat = blue ? new T3.MeshPhysicalMaterial({ color: col(0xa9c8ff), roughness: .04, metalness: 0, clearcoat: 1, clearcoatRoughness: .03,
-        envMapIntensity: 1.6, transparent: true, opacity: .85, emissive: col(0x1d4ed8), emissiveIntensity: .2 }) : null;
-      const coins = small ? [] : (blue ? [0, 1, 2, 3] : [0, 1, 2]).map(i => {
-        const g2 = new T3.Group();
-        if (blue) {
-          const m = new T3.Mesh(dropGeo, dropMat); m.scale.setScalar(.34 + (i % 2) * .08); g2.add(m);
-          const hi = new T3.Mesh(new T3.SphereGeometry(.03, 10, 8), new T3.MeshBasicMaterial({ color: 0xffffff }));   // a glint of light
-          hi.position.set(-.06, -.02, .13 + (i % 2) * .02); g2.add(hi);
-          scene.add(g2); return { g: g2, ph: i * 1.571, drop: true };
-        }
-        const cm = new T3.MeshStandardMaterial({ color: col(PAL.coin), metalness: 1, roughness: .2 });
-        const m = new T3.Mesh(new T3.CylinderGeometry(.2, .2, .05, 40), cm); m.rotation.x = Math.PI / 2; g2.add(m);
+      // coins orbit the plant on the other screens; the welcome plant keeps its space clear
+      const coins = (small || blue) ? [] : [0, 1, 2].map(i => {
+        const g2 = new T3.Group(), cm = new T3.MeshStandardMaterial({ color: col(PAL.coin), metalness: 1, roughness: .2 });
+        const m = new T3.Mesh(new T3.CylinderGeometry(.2, .2, .05, 40), cm); m.rotation.x = PI / 2; g2.add(m);
         g2.add(new T3.Mesh(new T3.TorusGeometry(.2, .022, 10, 40), cm)); scene.add(g2); return { g: g2, ph: i * 2.094 };
       });
       const ramp = (x, a2, b2) => Math.max(0, Math.min(1, (x - a2) / (b2 - a2)));
       const smooth = k => k * k * (3 - 2 * k);
       const tiny = v => Math.max(.001, v);
       let topY = 1.6;
+      // walk a stem from its base: it leans with the seed's tip, then bends over into a hook near the top
+      function stemPts(base, len, lean, hook) {
+        const N = 16, pts = [base.clone()]; let x = base.x, y = base.y, ang = lean;
+        for (let i = 1; i <= N; i++) {
+          const t = i / N; ang = lean * (1 - t) + hook * smooth(ramp(t, .4, 1));
+          x += Math.sin(ang) * len / N; y += Math.cos(ang) * len / N; pts.push(new T3.Vector3(x, y, base.z));
+        }
+        return { pts, ang };
+      }
       function shape(st) {
-        const shoot = smooth(ramp(st, .05, .9));                          // below 1 the seed swells, cracks and sends up a shoot
-        const h = st >= 1 ? 1.15 + (st - 1) * .5 : 1.15 * shoot, rf = st >= 1 ? 1 + (st - 1) * .7 : .75 + .25 * shoot;
-        const seedK = 1 - smooth(ramp(st, .62, 1)), swell = 1 + Math.min(st, .62) * .35;
-        const lift = .5 * seedK;                                         // the shoot pushes out of the top of the seed
-        trunk.scale.set(rf, tiny(h), rf); trunk.position.y = lift + h / 2;
-        seed.scale.set(tiny(seedK * swell), tiny(seedK * swell * 1.25), tiny(seedK * swell)); seed.position.y = .24 - (1 - seedK) * .14;
-        seed.rotation.z = Math.min(st, .62) * .5;
-        const sprout = 1 - smooth(ramp(st, 2.7, 3.5));                 // the first two leaves give way to the crown
-        const open = smooth(ramp(st, .5, 1));                           // the first leaves unfold as it sprouts
-        [L, R].forEach(p => { p.position.set(0, h + lift, 0); p.scale.setScalar(tiny(open * sprout * (1 + Math.max(0, st - 1) * .2))); });
+        const e1 = smooth(ramp(st, .02, .33)), e2 = smooth(ramp(st, .3, .66)), u = smooth(ramp(st, .62, 1));
+        const sprouted = st >= .999;
+        // the husk: swells, cracks, opens wide as the stem pulls free, then drops back and fades as the plant grows
+        const gone = smooth(ramp(st, 1.15, 1.9));
+        seedG.visible = gone < .999;
+        seedIn.scale.setScalar(tiny((1 + .08 * e1 - .1 * u) * (1 - gone)));
+        const a2 = .11 * e1 + .1 * e2 + 1.1 * u;
+        halves[0].rotation.y = a2; halves[1].rotation.y = -a2;
+        seedG.position.set(SEED_POS.x - .24 * u, SEED_POS.y - .1 * u, SEED_POS.z + .12 * u); seedG.rotation.z = SEED_TILT - .7 * u;
+        // the root: out of the tail end and down into the soil
+        const rl = .26 * e1 + .14 * e2 + .1 * u, rk = rl.toFixed(3);
+        rootTube.visible = rl > .01 && gone < .999;
+        if (rootTube.visible && rk !== rootKey) {
+          rootKey = rk; const rp = stemPts(TAIL, rl, PI * .82, .5).pts; rootTube.geometry.dispose(); rootTube.geometry = tubeFrom(rp, .02);
+        }
+        // the stem: first a hook pushing through, then upright on the spot where the plant will grow
+        let h, tip, tipAng = 0;
+        if (!sprouted) {
+          const len = .5 * e2 + .65 * u, base = TIP.clone().lerp(new T3.Vector3(0, 0, 0), u);
+          const lean = (.55 * (1 - u)), hook = PI * .92 * (1 - u) * e2;
+          stemTube.visible = len > .01;
+          const sk = `${len.toFixed(3)}|${u.toFixed(3)}`;
+          const w = stemPts(base, Math.max(.001, len), lean, hook);
+          if (stemTube.visible && sk !== stemKey) { stemKey = sk; stemTube.geometry.dispose(); stemTube.geometry = tubeFrom(w.pts, .045); }
+          tip = w.pts[w.pts.length - 1]; tipAng = w.ang; h = tip.y;
+          stemTop = Math.max(...w.pts.map(p => p.y));
+          trunk.visible = false;
+        } else {
+          stemTube.visible = false; trunk.visible = true;
+          h = 1.15 + (st - 1) * .5; tip = new T3.Vector3(0, h, 0); stemTop = h;
+          const rf = 1 + (st - 1) * .7; trunk.scale.set(rf, h, rf); trunk.position.y = h / 2;
+        }
+        const rf = sprouted ? 1 + (st - 1) * .7 : 1;
+        // the first two leaves: folded tight inside the hook, then they open
+        const fold = 1 - smooth(ramp(st, .78, 1)), sprout = 1 - smooth(ramp(st, 2.7, 3.5));
+        cot.position.copy(tip); cot.rotation.z = -tipAng;
+        const cs = .6 * (sprouted ? 1 + (st - 1) * .2 : .42 * smooth(ramp(st, .4, .66)) + .58 * u);   // cotyledons stay small next to the stem
+        [L, R].forEach(p => { p.scale.setScalar(tiny(cs * sprout)); p.children[0].rotation.z = .3 + fold * 1.2; p.children[0].rotation.x = .55 * (1 - fold); });
         const leaves = smooth(ramp(st, 1.3, 2.2)) * (1 - smooth(ramp(st, 3.6, 4.4)));   // more leaves along the stem
         mid.forEach((p, i) => { p.position.set(0, h * (.42 + i * .1), 0); p.scale.setScalar(tiny(leaves * .78)); });
         const br = smooth(ramp(st, 2.4, 3.4));                          // branches
@@ -1982,13 +2125,14 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         crown.position.y = h + .2 * cr; crown.scale.setScalar(tiny(cr * (.78 + Math.max(0, st - 3) * .2)));
         const bl = smooth(ramp(st, 4.4, 5));                            // blossoms at the top level
         blooms.forEach((m, i) => m.scale.setScalar(tiny(bl * (.8 + (i % 3) * .2))));
-        topY = .3 + Math.max(h + lift, .6) + Math.max(.35 * sprout * open, 1.35 * cr * (.78 + Math.max(0, st - 3) * .2));
+        topY = .3 + Math.max(stemTop, .6) + Math.max(.35 * sprout * (1 - fold), 1.35 * cr * (.78 + Math.max(0, st - 3) * .2));
       }
+      host._water = () => { wetT = Math.min(1, wetT + .4); };
       host._setStage = v => { stageT = Math.max(0, Math.min(5, v)); };
       host._getStage = () => stageT;
       let spin = 0, spinV = 0, hop = 0, growAt = 0, nowS = 0, dragX = null;
       if (host.hasAttribute('data-interactive')) {
-        const tgt = host.closest('[data-sprout]') || host;
+        const tgt = host;
         tgt.addEventListener('pointerdown', e => { dragX = e.clientX; });
         tgt.addEventListener('pointermove', e => { if (dragX == null) return; spinV += (e.clientX - dragX) * .005; dragX = e.clientX; });
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tgt.addEventListener(ev, () => { dragX = null; }));
@@ -1999,11 +2143,13 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       update = (s2, dt) => {
         nowS = s2; cxp += (tx - cxp) * .06;
         stage += (stageT - stage) * Math.min(1, (dt || .016) * 3.2); shape(stage);
+        wet += (wetT - wet) * Math.min(1, (dt || .016) * 2.5);
+        soilMat.color.copy(soilDry).lerp(soilWet, wet); soilMat.roughness = 1 - .55 * wet; coatMat.clearcoatRoughness = .3 - .22 * wet;
         spinV *= .94; spin += spinV; hop = Math.max(0, hop - .028);
         const g = Math.min(1, Math.max(0, s2 - growAt) / 1.1), back = 1 + 2.7 * Math.pow(g - 1, 3) + 1.7 * Math.pow(g - 1, 2);
         const jump = Math.sin(Math.min(1, hop) * Math.PI);
         root.scale.setScalar(Math.max(.01, back) * .8 * (1 + jump * .08));
-        root.rotation.y = Math.sin(s2 * .7) * .5 + cxp * 1.4 + spin; root.position.y = Math.sin(s2 * 1.4) * .04 + jump * .32;
+        root.rotation.y = (Math.sin(s2 * .7) * .5 + cxp * 1.4) * (.3 + .7 * Math.min(1, stage)) + spin; root.position.y = Math.sin(s2 * 1.4) * .04 + jump * .32;
         const flap = .09 + jump * .55;
         L.rotation.z = Math.sin(s2 * (1.7 + jump * 14)) * flap; R.rotation.z = -Math.sin(s2 * (1.7 + jump * 14) + .6) * flap;
         crown.rotation.z = Math.sin(s2 * 1.1) * .03 + jump * .08 * Math.sin(s2 * 20); crown.rotation.x = Math.sin(s2 * .9) * .025;
@@ -2011,19 +2157,19 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const kz = Math.min(1, stage);                                  // closer in while it's still a seed
         const vis = Math.max(2.3 + kz, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1), look = Math.max(.4 + .22 * kz, topY * .8 * .47);
         camera.position.set(0, look + .28, d); camera.lookAt(0, look, 0);
-        coins.forEach((kk, i) => {
+        coins.forEach(kk => {
           const sg = Math.max(1, stage), a2 = s2 * .8 + kk.ph, rr = .85 + (sg - 1) * .28, yy = .85 + (sg - 1) * .45;
           kk.g.position.set(Math.cos(a2) * rr, yy + Math.sin(a2 * 1.3) * .25, Math.sin(a2) * rr);
-          if (kk.drop) {                                                    // droplets bob and wobble like they're about to fall
-            kk.g.position.y += Math.sin(s2 * 2.6 + kk.ph * 2) * .08;
-            kk.g.rotation.set(Math.sin(s2 * 1.9 + kk.ph) * .12, 0, Math.sin(s2 * 2.3 + kk.ph) * .14);
-            const wob = 1 + Math.sin(s2 * 5 + kk.ph) * .04;
-            kk.g.scale.set(wob, 2 - wob, wob).multiplyScalar(Math.max(.01, g * smooth(ramp(stage, .8, 1))));
-          } else { kk.g.rotation.y = s2 * 2.2 + kk.ph; kk.g.scale.setScalar(Math.max(.01, g * smooth(ramp(stage, .8, 1)))); }
+          kk.g.rotation.y = s2 * 2.2 + kk.ph; kk.g.scale.setScalar(Math.max(.01, g * smooth(ramp(stage, .8, 1))));
         });
       };
     }
     host.innerHTML = ''; host.appendChild(renderer.domElement);
+    // follow the host's size (the welcome seed moves from full screen into a card)
+    if (window.ResizeObserver) new ResizeObserver(() => {
+      const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+      renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }).observe(host);
     let visible = true, t0 = 0, last = 0;
     new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(host);
     const frame = t => {
@@ -2083,6 +2229,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   const ROUNDS = 2, GAP = 74, PAD = 50, W = 366;
   let per = '', P, STOPS, LAST, H, pos, ROUND1_END, PCOUNT, tag, sel = 1, endDate = '';
   const ans = {};   // day number -> 'yes' | 'no'
+  const paid = new Set();   // days that already earned XP (changing an answer doesn't pay twice)
+  const xpOut = (n, from, label) => { const r = from.getBoundingClientRect(); scr.dispatchEvent(new CustomEvent('lv:xp', { detail: { xp: n, from: { getBoundingClientRect: () => r }, label } })); };
   const perOf = () => (PERIODS[map.dataset.per] ? map.dataset.per : 'week');
   function layout() {
     per = perOf(); P = PERIODS[per];
@@ -2263,6 +2411,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if (bd && !deadline) bd.textContent = `One ${per === 'year' ? 'week' : unit()} down. Keep it up all the way to your deadline.`;
     const cel = q('.cel'); if (cel) cel.dataset.toast = per === 'year' ? `${yesAll()} of ${times()} this year. Keep the pace.` : `${pName(pi)} hit: ${target()} of ${target()} for ${goalName()}.`;
     await app.celebrate(origin);
+    xpOut(deadline ? 120 : 60, q(`[data-stop="${sel}"]`) || btn, deadline ? 'Deadline met' : per === 'year' ? 'On pace' : `${pName(pi)} hit`);
     [h, pl, nm, bd].forEach((e, i) => { if (e) e.textContent = was[i]; });
   }
   function act(kind, btn) {
@@ -2275,7 +2424,9 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if (kind === 'undo') { delete ans[S.d]; render(true); return; }
     const t = target(), before = yesIn(S.pi);
     ans[S.d] = kind;
-    if (kind === 'yes' && UI.burst) UI.burst(q(`[data-stop="${sel}"]`), 22, 7);
+    const node = q(`[data-stop="${sel}"]`);
+    if (kind === 'yes' && UI.burst) UI.burst(node, 22, 7);
+    if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : 10, btn, kind === 'yes' ? 'Day logged' : 'Honest check-in'); }
     sel = Math.min(LAST, sel + 1);     // straight on to the next day
     render(true);
     if (kind === 'yes' && before < t && yesIn(S.pi) >= t) periodHit(S.pi, btn);
@@ -2315,8 +2466,12 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 })();
 </script>
 <script>
-/* Welcome: you land on your home with a seed. Water it three times, it sprouts and your goal goes live,
-   tell us your name, and the home fills in. Tap your goal to open its path; Back brings you home. */
+/* Welcome, as one journey:
+   1. Full screen: a seed. Tap it 3 times, the can sprays it each time, and it germinates into a sprout.
+   2. The screen settles into the home: the sprout in its card, then "Congratulations, you have a sprout! My name is ..."
+   3. The goal goes live (a notification) and the next steps appear. "Got it" opens a gift: the Project hub,
+      which unlocks the whole project path (one stop per day).
+   Every action earns XP that flies into the bar; a full bar is a new level (1 to 99), celebrated once, wherever you are. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   const app = scr.__app, UI = window.LeverageUI || {};
@@ -2325,37 +2480,10 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   if (UI.palette) UI.palette(['#2F6FED', '#5E94FA', '#8DB8FF', '#BFD5FF', '#FFFFFF', '#1D4ED8']);   // blue and white only
+  const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
-  /* ---------- Icons (all drawn in the same blue style) ---------- */
-  const P = {
-    dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
-    food: '<path d="M7 3v8a3 3 0 0 0 3 3v7M10 3v8M4 3v8a3 3 0 0 0 3 3M17 3c-2 2-3 5-3 8h3v10"/>',
-    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-    walk: '<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 2v4M7 12l3-4 4 1 2 3 3 1M12 9l-1 6"/>',
-    stretch: '<circle cx="12" cy="4" r="2"/><path d="M4 9l8 2 8-2M12 11v5l-4 5M12 16l4 5"/>',
-    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-    chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',
-    book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',
-    drop: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
-    wallet: '<path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/>',
-    mountain: '<path d="M3 20l6-10 4 6 2-3 6 7z"/><path d="M9 10l1.5 2.5"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    nosmoke: '<path d="M3 15h12v3H3zM18 15v3M21 15v3M3 3l18 18"/>',
-    noglass: '<path d="M7 3h10l-1 9a4 4 0 0 1-8 0zM12 16v5M8 21h8M3 3l18 18"/>',
-    run: '<circle cx="15" cy="4" r="2"/><path d="M6 21l3-6 3 2 1 4M5 11l4-3 4 1 2 3h4M10 8l-1 7"/>',
-    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
-    phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
-    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
-    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
-    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
-    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
-  };
-  const ic = (k, n = 22, w = 2.2) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.star}</svg>`;
-  P.lock = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
-
-  /* ---------- The goal comes from app onboarding (Hit the gym by default; try ?goal=Quit%20smoking).
-     The app reads what kind of goal it is so it counts progress in the right unit. ---------- */
+  /* ---------- The goal comes from app onboarding (Hit the gym by default; try ?goal=Quit%20smoking,
+     and ?per=day|week|month|year&times=N for the goal's period). ---------- */
   const TYPES = [
     { id: 'smoke', ask: 'Were you smoke-free', re: /smok|cigar|vap(e|ing)|nicotine|tobacco/i, times: 7, noun: ['smoke-free day', 'smoke-free days'] },
     { id: 'drink', ask: 'Were you alcohol-free', re: /alcohol|beer|wine|sober|booze|drinking/i, times: 7, noun: ['alcohol-free day', 'alcohol-free days'] },
@@ -2372,14 +2500,6 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   const DEFAULT = { id: 'other', times: 3, noun: ['check-in', 'check-ins'] };
   const classify = text => TYPES.find(t => t.re.test(text)) || DEFAULT;
 
-  /* ---------- Dates (the prototype's "today" is Wed, Dec 2) ---------- */
-  const TODAY = new Date(2026, 11, 2);
-  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-  const fmt = d => `${DAYS[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`;
-  // the goal's period comes from onboarding: per day, week, month or year
-  const timesLabel = t => (state.per === 'day' ? 'Every day' : `${t}x a ${state.per}`);
-
   /* ---------- State: nothing is remembered between visits ---------- */
   let goalText = 'Hit the gym';
   try { const g = new URLSearchParams(location.search).get('goal'); if (g && g.trim()) goalText = g.trim().slice(0, 40).replace(/^./, c => c.toUpperCase()); } catch (e) {}
@@ -2390,236 +2510,286 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if (/^(day|week|month|year)$/.test(p)) per = p;
     if (t > 0) perTimes = Math.min(per === 'week' ? 7 : per === 'month' ? 30 : 365, t);
   } catch (e) {}
-  const state = { name: '', goal: goalText, type, per, times: per === 'day' ? 7 : perTimes || (per === 'week' ? type.times : per === 'month' ? 12 : 100), why: /^hit the gym$/i.test(goalText) ? 'to feel good' : 'Just started', waters: 0, phase: 'seed' };
+  const state = { goal: goalText, type, per, times: per === 'day' ? 7 : perTimes || (per === 'week' ? type.times : per === 'month' ? 12 : 100),
+    why: /^hit the gym$/i.test(goalText) ? 'to feel good' : 'Just started', waters: 0, phase: 'seed', busy: false };
   const noun = n => type.noun[n === 1 ? 0 : 1];
+  const timesLabel = t => (state.per === 'day' ? 'Every day' : `${t}x a ${state.per}`);
 
   /* ---------- Fill in the goal everywhere it shows ---------- */
-  const meta = `<b>${esc(state.goal)}</b> &middot; ${timesLabel(state.times).toLowerCase()} &middot; $5 on the line`;
-  q('[data-goal-meta]').innerHTML = meta;
+  q('[data-intro-goal]').textContent = state.goal;
   q('[data-pp-name]').textContent = state.goal;
   q('[data-pp-sub]').innerHTML = `${esc(state.why)} &middot; ${timesLabel(state.times).toLowerCase()}`;
   q('[data-pp-times]').textContent = state.per === 'day' ? 'Every day' : `${state.times} times per ${state.per}`;
-  q('[data-pp-map]').dataset.per = state.per;
-  q('[data-pp-map]').dataset.times = state.times;
-  if (state.type.ask) q('[data-pp-map]').dataset.ask = state.type.ask;
-  q('[data-pp-map]').dataset.commit = `You committed to ${state.per === 'day' ? 'every day' : state.times + ' ' + noun(state.times) + ' a ' + state.per}`;
+  const map = q('[data-pp-map]');
+  map.dataset.per = state.per; map.dataset.times = state.times;
+  if (state.type.ask) map.dataset.ask = state.type.ask;
+  map.dataset.commit = `You committed to ${state.per === 'day' ? 'every day' : state.times + ' ' + noun(state.times) + ' a ' + state.per}`;
   document.title = 'Welcome';
-  // the counter shown for the current period: this week for daily/weekly goals, this month, or the whole year
-  const n7 = state.per === 'week' || state.per === 'day' ? Math.min(7, state.times) : state.times;
-  function pendingCard(sub) {
-    q('[data-commit-list]').innerHTML = `<button class="glass commit hov pending" type="button" data-pending>
-      <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/></svg><b>0/${n7}</b></span>
-      <span class="t"><b>${esc(state.goal)}</b><span>${sub}</span></span>
-      <span class="r"><b>$5</b><span>${timesLabel(state.times)}</span></span></button>`;
-  }
-  pendingCard('Waiting to be activated');
+  const setPhase = p => { state.phase = p; scr.dataset.phase = p; };
+  const k = () => scr.getBoundingClientRect().width / scr.offsetWidth || 1;          // the phone frame may be scaled
+  const local = el => { const r = el.getBoundingClientRect(), s = scr.getBoundingClientRect(), kk = k(); return { x: (r.left - s.left) / kk, y: (r.top - s.top) / kk, w: r.width / kk, h: r.height / kk }; };
 
-  /* ---------- Water drops from the can ---------- */
-  const cv = q('.drops'), g = cv.getContext('2d');
-  let drops = [], dropRaf = 0;
-  function pour(ms) {
+  /* ================= XP and levels (1 to 99) ================= */
+  const need = lv => 100 + (lv - 1) * 25;
+  const NAMES = [[1, 'Sprout'], [5, 'Seedling'], [15, 'Sapling'], [30, 'Young tree'], [60, 'Tree']];
+  const stageOf = lv => NAMES.filter(n => lv >= n[0]).length;          // the plant grows a stage at 5, 15, 30 and 60
+  const nameOf = lv => NAMES[stageOf(lv) - 1][1];
+  const xp = { lv: 1, cur: 0, celebrated: new Set([1]) };
+  function paintXP(animate) {
+    const pct = Math.min(100, xp.cur / need(xp.lv) * 100);
+    qa('[data-lv]').forEach(e => { e.textContent = xp.lv; });
+    qa('[data-lv-name]').forEach(e => { e.textContent = nameOf(xp.lv); });
+    qa('[data-xp-need]').forEach(e => { e.textContent = need(xp.lv); });
+    qa('.xp-bar').forEach(b => b.setAttribute('aria-valuenow', Math.round(pct)));
+    qa('[data-xp-fill]').forEach(f => {
+      if (!animate) f.style.transition = 'none';
+      f.style.width = pct + '%';
+      if (!animate) { void f.offsetWidth; f.style.transition = ''; }
+    });
+  }
+  function countUp(a, b) {
+    const els = qa('[data-xp-now]'), t0 = performance.now(), d = reduce ? 1 : 650;
+    const step = t => { const p = Math.min(1, (t - t0) / d), v = Math.round(a + (b - a) * (1 - Math.pow(1 - p, 3))); els.forEach(e => { e.textContent = v; }); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  // the bar in whichever view is on screen
+  const liveBar = () => qa('.xp-bar').find(b => { const v = b.closest('[data-view]'); return v && v.getAttribute('aria-hidden') !== 'true' && b.offsetParent; });
+  function fly(n, label, from, bar) {
+    const chip = document.createElement('span');
+    chip.className = 'xp-fly'; chip.innerHTML = `<b>+${n} XP</b>${label ? `<span>${esc(label)}</span>` : ''}`;
+    scr.appendChild(chip);
+    const a = local(from), f = local(bar), fill = bar.querySelector('[data-xp-fill]'), fw = fill ? local(fill).w : 0;
+    const x0 = a.x + a.w / 2, y0 = a.y + Math.min(a.h / 2, 60), x1 = f.x + Math.max(16, fw), y1 = f.y + f.h / 2;
+    const cw = chip.offsetWidth, ch = chip.offsetHeight;
+    const at = (x, y, s, o) => ({ transform: `translate(${x - cw / 2}px,${y - ch / 2}px) scale(${s})`, opacity: o });
+    const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 70;
+    const an = chip.animate([at(x0, y0, .6, 0), at(x0, y0 - 26, 1.08, 1), at(x0, y0 - 30, 1, 1), at(mx, my, .9, 1), at(x1, y1, .35, .9)],
+      { duration: 1250, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' });
+    return an.finished.then(() => chip.remove(), () => chip.remove());
+  }
+  let xpChain = Promise.resolve();
+  function award(n, from, label) { xpChain = xpChain.then(() => grant(n, from, label)).catch(() => {}); return xpChain; }
+  async function grant(n, from, label) {
+    const bar = liveBar();
+    if (bar && from && !reduce) await fly(n, label, from, bar);
+    let left = n;
+    while (left > 0) {
+      const add = Math.min(need(xp.lv) - xp.cur, left), was = xp.cur;
+      xp.cur += add; left -= add;
+      paintXP(true); countUp(was, xp.cur);
+      const b = liveBar(); if (b) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
+      await wait(750);
+      if (xp.cur >= need(xp.lv)) {
+        const grew = stageOf(xp.lv + 1) !== stageOf(xp.lv);
+        xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0;
+        await levelUp(xp.lv, grew);
+        paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = 0; });
+      }
+    }
+  }
+  /* A new level pours into the screen, once per level, on whichever screen you're on */
+  const lvl = q('[data-lvlup]');
+  async function levelUp(lv, grew) {
+    if (xp.celebrated.has(lv)) return;
+    xp.celebrated.add(lv);
+    const cel = q('.cel');
+    while (cel && !cel.hidden) await wait(250);                            // let a week's celebration finish first
+    q('[data-lu-num]').textContent = lv;
+    q('[data-lu-name]').textContent = nameOf(lv);
+    q('[data-lu-note]').textContent = grew ? `Your sprout grew into a ${nameOf(lv).toLowerCase()}.` : `${need(lv)} XP to level ${lv + 1}. Keep your word.`;
+    lvl.hidden = false; lvl.classList.remove('on', 'out'); void lvl.offsetWidth; lvl.classList.add('on');
+    setTimeout(() => { UI.rain && UI.rain(scr, 140); }, reduce ? 0 : 900);
+    qa('[data-lvl-chip]').forEach(c => { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
+    await new Promise(r => { const done = () => { lvl.removeEventListener('click', done); clearTimeout(t); r(); }; const t = setTimeout(done, reduce ? 300 : 3000); lvl.addEventListener('click', done); });
+    lvl.classList.add('out');
+    await wait(700);
+    lvl.hidden = true; lvl.classList.remove('on', 'out');
+    const gl = sproutGl();
+    if (grew && gl) { gl._setStage && gl._setStage(stageOf(lv)); gl._levelUp && gl._levelUp(); }
+  }
+  paintXP(false);
+  // the path reports what you did there (a day logged, a week hit)
+  scr.addEventListener('lv:xp', e => award(e.detail.xp, e.detail.from, e.detail.label));
+
+  /* ================= 1. Water the seed ================= */
+  const sproutGl = () => q('.gl[data-gl="sprout-blue"]');
+  const intro = q('[data-intro]'), can = q('.can'), cv = q('.drops'), g = cv.getContext('2d');
+  let drops = [], rings = [], raf = 0;
+  function seedPoint() {   // where the water should land: the top of the seed
+    const r = local(sproutGl()), i = local(intro);
+    return { x: r.x - i.x + r.w * .5, y: r.y - i.y + r.h * .42 };
+  }
+  function placeCan() {
+    const s = seedPoint();
+    can.style.left = (s.x + 26) + 'px'; can.style.top = (s.y - 150) + 'px';
+  }
+  function spray(ms) {
     if (reduce) return;
     cv.width = cv.offsetWidth * 2; cv.height = cv.offsetHeight * 2;
     const end = performance.now() + ms;
     const emit = () => {
-      const rose = q('[data-rose]').getBoundingClientRect(), c = cv.getBoundingClientRect(), k = c.width / cv.offsetWidth;
-      const x = (rose.left + rose.width / 2 - c.left) / k, y = (rose.top + rose.height - c.top) / k;
-      for (let i = 0; i < 4; i++) drops.push({ x: x + (Math.random() - .5) * 8, y, vx: -1.6 - Math.random() * 1.6, vy: .5 + Math.random(), life: 1 });
-      if (performance.now() < end) setTimeout(emit, 30);
+      const rose = local(q('[data-rose]')), i = local(intro), s = seedPoint();
+      const x = rose.x - i.x + rose.w * .3, y = rose.y - i.y + rose.h * .75;
+      for (let n = 0; n < 5; n++) {
+        const T = 22 + Math.random() * 8, tx = s.x + (Math.random() - .5) * 46, ty = s.y + (Math.random() - .2) * 18, gv = .32;
+        drops.push({ x: x + (Math.random() - .5) * 6, y, vx: (tx - x) / T, vy: (ty - y) / T - .5 * gv * T, g: gv, ty, life: 1, r: 1.4 + Math.random() * 1.4 });
+      }
+      if (performance.now() < end) setTimeout(emit, 28);
     };
-    setTimeout(emit, 260);
-    if (!dropRaf) dropRaf = requestAnimationFrame(tick);
+    emit();
+    if (!raf) raf = requestAnimationFrame(tick);
   }
   function tick() {
     const W = cv.offsetWidth, H = cv.offsetHeight;
     g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H);
+    g.lineCap = 'round';
     drops.forEach(d => {
-      d.vy += .28; d.x += d.vx; d.y += d.vy;
-      if (d.y > H - 46) { d.life -= .2; d.vy *= -.25; d.vx *= .6; }
-      g.globalAlpha = Math.max(0, d.life) * .9;
-      const gr = g.createRadialGradient(d.x, d.y, 0, d.x, d.y, 5); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(1, 'rgba(94,148,250,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(d.x, d.y, 5, 0, Math.PI * 2); g.fill();
+      d.vy += d.g; d.x += d.vx; d.y += d.vy;
+      if (!d.hit && d.y >= d.ty) {                                           // it lands: splash and ripple
+        d.hit = true; d.life = 0;
+        if (Math.random() < .35) drops.push({ x: d.x, y: d.ty, vx: (Math.random() - .5) * 3, vy: -1.5 - Math.random() * 2, g: .3, ty: d.ty + 8, life: .8, r: 1, hit: false, spl: true });
+        if (Math.random() < .06) rings.push({ x: d.x, y: d.ty + 4, r: 2, a: .5 });
+      }
+      if (d.spl && d.y >= d.ty) d.life = 0;
+      if (d.life <= 0) return;
+      const sp = Math.hypot(d.vx, d.vy), len = Math.min(14, sp * 1.6);
+      g.globalAlpha = d.life * .95; g.strokeStyle = d.spl ? '#DCE8FF' : 'rgba(220,234,255,.95)'; g.lineWidth = d.r * 1.6;
+      g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - d.vx / sp * len, d.y - d.vy / sp * len); g.stroke();
+      g.globalAlpha = d.life; g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(d.x, d.y, d.r * .9, 0, Math.PI * 2); g.fill();
     });
-    drops = drops.filter(d => d.life > 0 && d.y < H + 10);
-    dropRaf = drops.length ? requestAnimationFrame(tick) : 0;
+    rings.forEach(r => { r.r += .7; r.a -= .04; g.globalAlpha = Math.max(0, r.a); g.strokeStyle = '#8DB8FF'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(r.x, r.y, r.r * 1.8, r.r * .5, 0, 0, Math.PI * 2); g.stroke(); });
+    drops = drops.filter(d => d.life > 0 && d.y < H + 10); rings = rings.filter(r => r.a > 0);
+    g.globalAlpha = 1;
+    raf = drops.length || rings.length ? requestAnimationFrame(tick) : 0;
   }
-
-  /* ---------- 1. Water the seed three times: it sprouts and the goal goes live ---------- */
-  const sproutGl = () => q('[data-sprout] .gl');
-  const setPhase = p => { state.phase = p; scr.dataset.phase = p; };
-  const showPanel = p => qa('[data-panel]').forEach(el => { el.hidden = el.dataset.panel !== p; });
-  const can = q('.can');
-  can.classList.add('hint');
+  const MSG = ['Nice. Two more.', 'One more...', 'It sprouted!'];
   async function water() {
-    if (state.waters >= 3) return;
-    const n = ++state.waters;
-    q('[data-sprout-hint]').classList.add('gone');
-    can.classList.remove('hint', 'pour'); void can.offsetWidth; can.classList.add('pour');
-    pour(700);
+    if (state.waters >= 3 || state.busy) return;
+    state.busy = true;
+    const n = ++state.waters, gl = sproutGl();
+    placeCan();
+    can.classList.remove('in'); void can.offsetWidth; can.classList.add('in');      // the can swings in and tips
+    await wait(320);
+    spray(620);
+    await wait(420);
+    gl && gl._water && gl._water();
+    gl && gl._setStage && gl._setStage(n === 1 ? .33 : n === 2 ? .66 : 1);
+    gl && gl._poke && gl._poke(n === 3);
     qa('.grow-dots i').forEach((d, i) => d.classList.toggle('on', i < n));
-    const gl = sproutGl(), msg = q('[data-water-msg]');
-    await wait(650);
-    if (n < 3) {
-      gl && gl._setStage && gl._setStage(n === 1 ? .3 : .6);
-      gl && gl._poke && gl._poke(false);
-      msg.textContent = n === 1 ? 'Nice. Two more' : 'One more...';
-      setTimeout(() => can.classList.remove('pour'), reduce ? 0 : 700);
-      return;
+    q('[data-water-msg]').textContent = n < 3 ? MSG[n - 1] : 'Your goal is live';
+    await wait(380);
+    can.classList.remove('in');
+    state.busy = false;
+    if (n < 3) return;
+    q('[data-water-title]').textContent = MSG[2];
+    intro.classList.add('sprouted');
+    setTimeout(() => UI.burst && UI.burst(q('.intro-stage'), 90, 11), reduce ? 0 : 150);
+    await wait(1700);
+    toHome();
+  }
+
+  /* ================= 2. Into the card, the notification, then the next steps ================= */
+  const homeView = q('[data-view="home"]'), pathView = q('[data-view="path"]');
+  async function toHome() {
+    const gl = sproutGl(), slot = q('[data-hero-slot]');
+    const F = gl.getBoundingClientRect();
+    setPhase('home');
+    slot.appendChild(gl);
+    const L = gl.getBoundingClientRect(), kk = k();
+    if (!reduce && L.width) {
+      const s = F.height / L.height, dx = (F.left + F.width / 2 - L.left - L.width / 2) / kk, dy = (F.top + F.height / 2 - L.top - L.height / 2) / kk;
+      gl.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s})` }, { transform: 'none' }], { duration: 1050, easing: 'cubic-bezier(.6,0,.2,1)' });
     }
-    // third drop: it sprouts
-    gl && gl._setStage && gl._setStage(1);
-    gl && gl._poke && gl._poke(true);
-    msg.innerHTML = '<b>It sprouted!</b>';
-    setTimeout(() => showCare(), reduce ? 0 : 700);
-    setTimeout(() => can.classList.remove('pour'), reduce ? 0 : 700);
-    q('[data-chip-lbl]').textContent = 'Level 1';
-    q('[data-sprout]').setAttribute('aria-label', 'Your sprout, level 1. Tap or drag to play with it.');
-    setTimeout(() => UI.burst && UI.burst(q('[data-sprout]'), 90, 11), reduce ? 0 : 350);
-    pendingCard('Activated &middot; add your name to finish');
-    await wait(1500);
-    setPhase('name'); showPanel('name');
-    setTimeout(() => nameIn.focus({ preventScroll: true }), reduce ? 0 : 400);
+    q('[data-sprout]').setAttribute('aria-label', 'Your sprout, level 1');
+    await wait(1100);
+    intro.hidden = true;
+    award(30, slot, 'Seed watered');
+    await wait(500);
+    const nc = q('[data-name-card]'); nc.hidden = false; nc.classList.add('in');
+    setTimeout(() => nameIn.focus({ preventScroll: true }), reduce ? 0 : 500);
   }
 
-  /* ---------- The caretaker bubble: pops up from the sprout ---------- */
-  let careTimer = 0;
-  function showCare(ms) {
-    const b = q('[data-care]'); clearTimeout(careTimer);
-    b.hidden = false; b.classList.remove('out', 'pop'); void b.offsetWidth; b.classList.add('pop');
-    if (ms) careTimer = setTimeout(() => { b.classList.add('out'); careTimer = setTimeout(() => { b.hidden = true; }, reduce ? 0 : 400); }, ms);
-  }
-
-  /* ---------- 2. Your name ---------- */
+  /* ---------- Your name ---------- */
   const nameIn = q('[data-name]');
   const cleanName = v => v.trim().replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
   const syncName = () => q('[data-name-next]').classList.toggle('dim', !cleanName(nameIn.value));
   const fitName = () => { nameIn.style.width = Math.max(3, nameIn.value.length + 1) + 'ch'; };
   nameIn.addEventListener('input', () => { syncName(); fitName(); });
   nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitName(); } });
-  function submitName() {
-    const n = cleanName(nameIn.value);
-    if (!n) { nameIn.classList.remove('bad'); void nameIn.offsetWidth; nameIn.classList.add('bad'); nameIn.focus(); return; }
+  async function submitName() {
+    const n = cleanName(nameIn.value), nc = q('[data-name-card]');
+    if (!n || nc.classList.contains('out')) { if (!n) { nameIn.classList.remove('bad'); void nameIn.offsetWidth; nameIn.classList.add('bad'); nameIn.focus(); } return; }
     state.name = n; nameIn.blur();
-    reveal();
+    q('[data-hello]').textContent = `Hi, ${n}`;
+    nc.classList.add('out');
+    await wait(420);
+    nc.hidden = true;
+    notify(`${state.goal} is live`, `Nice to meet you, ${n}. Your first check-in is today.`);
+    award(15, q('[data-hello]'), 'Name added');
+    await wait(700);
+    showSteps();
+  }
+  fitName();
+  let notifTimer = 0;
+  function notify(title, body) {
+    const n = q('[data-notif]');
+    q('[data-notif-title]').textContent = title; q('[data-notif-body]').textContent = body;
+    n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
+    clearTimeout(notifTimer); notifTimer = setTimeout(() => n.classList.remove('on'), reduce ? 2500 : 3200);
+  }
+  function showSteps() {
+    const unit = state.per === 'day' ? 'day' : noun(1);
+    q('[data-steps]').innerHTML = [
+      ['Today', `Log your first ${unit}`],
+      ['Tomorrow', 'Check in again']
+    ].map(([w, t], i) => `<li class="step ${i ? 'later' : 'next'}" style="--k:${i}"><span class="step-dot" aria-hidden="true">${i + 1}</span><span class="step-when">${w}</span><b>${t}</b></li>`).join('');
+    const c = q('[data-steps-card]'); c.hidden = false; c.classList.add('in');
+  }
+  async function ack(btn) {
+    if (btn.disabled) return;
+    btn.disabled = true; btn.classList.add('ok');
+    btn.querySelector('.face').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Got it';
+    await award(20, btn, 'Next steps');
+    q('[data-steps-card]').classList.add('acked');
+    await wait(500);
+    openReward();
   }
 
-  /* ---------- 3. The home: what's next, and what you unlock as you grow ---------- */
-  const STAGES = ['Sprout', 'Seedling', 'Sapling', 'Young tree', 'Tree'];
-  const UNLOCK = ['', 'your streak', 'more goals', 'your stats', 'full bloom'];
-  const UNLOCK_SHORT = ['Now', 'Streak', 'More goals', 'Stats', 'Full bloom'];
-  const STAGE_IC = [
-    '<path d="M12 21v-7"/><path d="M12 14c-1-3-4-4-7-3 1 3 4 4 7 3zM12 13c1-3 4-5 7-4-1 3-4 5-7 4z"/>',
-    '<path d="M12 21V9"/><path d="M12 13c-1-2-4-3-6-2 1 2 4 3 6 2zM12 11c1-2 4-4 6-3-1 2-4 4-6 3zM12 9c-1-2-1-4 0-6 1 2 1 4 0 6z"/>',
-    '<path d="M12 21v-9M12 15l-4-3M12 13l4-3"/><circle cx="12" cy="8" r="4"/>',
-    '<path d="M12 21v-7M12 17l-3-2M12 16l3-2"/><path d="M7 14a4 4 0 0 1-1-7 5 5 0 0 1 9-2 4 4 0 0 1 3 7 4 4 0 0 1-5 2 4 4 0 0 1-6 0z"/>',
-    '<path d="M12 21v-6M12 18l-3-2M12 17l3-2"/><path d="M6 15a4 4 0 0 1-2-6 5 5 0 0 1 6-5 5 5 0 0 1 8 2 4 4 0 0 1 1 7 4 4 0 0 1-6 2 4 4 0 0 1-7 0z"/><circle cx="9" cy="9" r=".9" fill="currentColor"/><circle cx="14" cy="8" r=".9" fill="currentColor"/><circle cx="16" cy="12" r=".9" fill="currentColor"/>'
-  ];
-  // levels are earned by keeping pledges, counted in the goal's own unit
-  function growPlan() {
-    const at = [0, 2, 6, 14, 30];
-    return STAGES.map((name, i) => ({ name, n: at[i], req: i ? `${at[i]} ${noun(at[i])} kept` : 'Your first step', unlock: UNLOCK[i], short: UNLOCK_SHORT[i] }));
+  /* ================= 3. Reward unlocked: your map ================= */
+  const reward = q('[data-reward]');
+  function openReward() {
+    q('[data-reward-body]').textContent = `Your whole path for ${state.goal}, one day at a time.`;
+    reward.hidden = false; reward.classList.remove('on'); void reward.offsetWidth; reward.classList.add('on');
+    setTimeout(() => { UI.burst && UI.burst(q('.rw-box'), 70, 10); }, reduce ? 0 : 1000);
+    setTimeout(() => q('[data-reward-go]').focus({ preventScroll: true }), reduce ? 0 : 600);
   }
-  const growth = () => ({ lv: 1, frac: 0, plan: growPlan() });
-  function buildHome() {
-    const tomorrow = addDays(TODAY, 1), plan = growPlan();
-    q('[data-hello-home]').textContent = `Hi there, ${state.name}`;
-    q('[data-hero-tag]').textContent = 'Active · Day 1';
-    q('[data-hero-title]').textContent = `Your goal is live, ${state.name}`;
-    q('[data-hero-meta]').innerHTML = meta;
-    const steps = [
-      { st: 'done', when: 'Today', title: 'Sprout planted', sub: `${esc(state.goal)} is live` },
-      { st: 'next', when: `Tomorrow, ${fmt(tomorrow)}`, title: 'Keep your first pledge', sub: 'Check in to grow your sprout',
-        action: '<button class="gift mini" type="button" data-gift aria-label="Your next gift"><span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></button>' }
-    ];
-    q('[data-steps]').innerHTML = steps.map((x, i) => `<li class="step ${x.st}" style="--k:${i}">
-        <span class="step-dot" aria-hidden="true">${x.st === 'done' ? ic('check', 13, 3.4) : x.st === 'locked' ? ic('lock', 13, 2.6) : i + 1}</span>
-        <span class="step-t"><span class="step-when">${x.when}</span><b>${x.title}</b><span>${x.sub}</span></span>${x.action || ''}</li>`).join('');
-    const coins = Array.from({ length: Math.min(7, n7) }, (_, i) => `<i class="mr-coin${i === 0 ? ' next' : ''}">${i + 1}</i>`).join('<i class="mr-line"></i>');
-    q('[data-commit-list]').innerHTML = `<button class="glass commit road hov" type="button" data-open-path aria-label="Open the path for ${esc(state.goal)}">
-        <span class="commit-row">
-          <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b>0/${n7}</b></span>
-          <span class="t"><b>${esc(state.goal)}</b><span>${esc(state.why)}</span></span>
-          <span class="r"><b>$5 <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></b><span>${timesLabel(state.times)}</span></span>
-        </span>
-        <span class="mini-road" aria-hidden="true">${coins}<i class="mr-line"></i><i class="mr-coin mr-goal">${ic('star', 16, 2.4)}</i></span>
-        <span class="road-sub">First check-in tomorrow &middot; tap to see your path</span>
+  async function closeReward(go) {
+    if (reward.hidden || reward.classList.contains('out')) return;
+    reward.classList.add('out');
+    await wait(450);
+    reward.hidden = true; reward.classList.remove('on', 'out');
+    const card = buildMapCard();
+    await wait(350);
+    await award(30, card, 'Project hub');
+    if (go) { await wait(250); openPath(); }
+  }
+  function buildMapCard() {     // your commitment, now unlocked: it opens the project hub
+    const n7 = state.per === 'week' || state.per === 'day' ? Math.min(7, state.times) : state.times;
+    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Your commitments</h3><span>1 active</span></div>
+      <button class="glass commit map-card hov" type="button" data-open-path aria-label="Open the project hub for ${esc(state.goal)}">
+        <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-wk-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-wk-done>0/${n7}</b></span>
+        <span class="t"><b>${esc(state.goal)}</b><span>${esc(state.why)}</span></span>
+        <span class="r"><b>$5 ${CHEV}</b><span>${timesLabel(state.times)}</span></span>
       </button>`;
-    q('[data-active]').textContent = '1 active';
-    buildLadder();
-  }
-  function reveal() {
-    buildHome();
-    setPhase('home'); showPanel('home');
-    scr.classList.add('revealed');
-    setTimeout(() => { UI.rain && UI.rain(scr, 120); }, reduce ? 0 : 250);
-    setTimeout(levelUp, reduce ? 0 : 700);
-    setTimeout(() => showCare(5000), reduce ? 0 : 1500);
-    setTimeout(() => scr.classList.add('settled'), reduce ? 0 : 2200);
-    app && setTimeout(() => app.toast(`Welcome, ${state.name}. Your goal is live.`), reduce ? 0 : 900);
+    if (scr.__pathRender) scr.__pathRender();                          // the hub is ready with your goal before it opens
+    return q('.map-card');
   }
 
-  /* ---------- Growth ladder: preview each level on the 3D plant ---------- */
-  let peekTimer = 0, lapseTimers = [];
-  function setBadge(lv, label) {
-    const b = q('[data-lvl]'), svg = b.querySelector('svg').outerHTML;
-    b.innerHTML = `${svg}${label || 'Level ' + lv}<span class="lvl-name">&nbsp;&middot; ${STAGES[lv - 1]}</span>`;
-  }
-  function showStage(v, label) {
-    const gl = sproutGl(); if (gl) { gl.dataset.level = v; gl._setStage && gl._setStage(v); }
-    const lv = Math.max(1, Math.min(5, Math.floor(v + .001)));
-    setBadge(lv, label);
-    qa('.rung').forEach((r, i) => r.classList.toggle('peek', label != null && i === lv - 1));
-  }
-  const restStage = () => showStage(1);
-  function buildLadder() {
-    const g = growth(), box = q('[data-ladder]');
-    box.innerHTML = g.plan.map((p, i) => `<button class="rung${i + 1 === g.lv ? ' now' : ''}" type="button" data-stage="${i + 1}" aria-label="Level ${i + 1}, ${p.name}: ${p.req}${p.unlock ? ', unlocks ' + p.unlock : ''}">
-        <span class="rung-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STAGE_IC[i]}</svg></span><b>${p.name}</b><small>${p.short}</small></button>`).join('');
-    box.style.setProperty('--fill', '0');
-    restStage();
-  }
-  function stopLapse() { lapseTimers.forEach(clearTimeout); lapseTimers = []; clearTimeout(peekTimer); }
-  function peek(k) {
-    stopLapse(); q('[data-sprout-hint]').classList.add('gone');
-    const p = growPlan()[k - 1];
-    showStage(k, k === 1 ? 'Level 1' : `Level ${k} preview`);
-    app && app.toast(k === 1 ? `Level 1 · Sprout. You're here, ${state.name}.` : `Level ${k} · ${p.name}: ${p.req}. Unlocks ${p.unlock}.`);
-    peekTimer = setTimeout(restStage, reduce ? 1500 : 3400);
-  }
-  function timelapse() {
-    stopLapse(); q('[data-sprout-hint]').classList.add('gone');
-    const step = reduce ? 500 : 1100;
-    [2, 3, 4, 5].forEach((k, i) => lapseTimers.push(setTimeout(() => {
-      showStage(k, `Level ${k}`);
-      if (k === 5) UI.burst && UI.burst(q('[data-sprout]'), 70, 10);
-    }, i * step)));
-    lapseTimers.push(setTimeout(() => { restStage(); levelUp(); }, 4 * step + (reduce ? 400 : 1400)));
-    app && app.toast(`Keep your word and your sprout grows into a tree, ${state.name}.`);
-  }
-  function levelUp() {
-    const gl = sproutGl(); if (gl && gl._levelUp) gl._levelUp();
-    const badge = q('[data-lvl]'); badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
-    setTimeout(() => { UI.burst && UI.burst(q('[data-sprout]'), 80, 10); }, reduce ? 0 : 700);
-  }
-  let pokes = 0, downAt = null, moved = false;
-  function pokeSprout() {
-    const gl = sproutGl(); if (gl && gl._poke) gl._poke(false);
-    UI.burst && UI.burst(q('[data-sprout]'), 18, 6);
-    pokes++;
-    const nx = growPlan()[1];
-    const lines = [`Level 1 · Sprout. Keep ${nx.n} pledges and it becomes a seedling.`, 'Wheee!', 'It likes you.', `Every ${noun(1)} you keep grows it a little.`];
-    if (pokes === 1 || pokes % 4 === 0) app && app.toast(lines[pokes === 1 ? 0 : (pokes / 4) % lines.length | 0]);
-  }
-  q('[data-sprout]').addEventListener('pointerdown', e => { downAt = e.clientX; moved = false; });
-  q('[data-sprout]').addEventListener('pointermove', e => { if (downAt != null && Math.abs(e.clientX - downAt) > 8) moved = true; });
-  q('[data-sprout]').addEventListener('pointerup', () => { downAt = null; });
-
-  /* ---------- The project path: opens in place, Back returns home with everything as it was ---------- */
-  const homeView = q('[data-view="home"]'), pathView = q('[data-view="path"]');
+  /* ================= The map (project path): opens in place, Back returns home ================= */
   function openPath() {
     scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
     pathView.scrollTop = 0;
-    if (scr.__pathRender) scr.__pathRender();   // picks up the goal's weekly target and question
+    if (scr.__pathRender) scr.__pathRender();
     setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
   }
   function closePath() {
@@ -2627,36 +2797,30 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   }
 
   /* ---------- Clicks ---------- */
+  let pokes = 0;
   scr.addEventListener('click', e => {
     const t = e.target; let el;
+    if (t.closest('[data-lvlup]')) return;
+    if ((el = t.closest('[data-reward-go]'))) { closeReward(true); return; }
+    if (t.closest('[data-reward]')) { if (!t.closest('.rw-card')) closeReward(false); return; }
+    if ((el = t.closest('[data-notif]'))) { el.classList.remove('on'); return; }
     if ((el = t.closest('[data-path-close]'))) { closePath(); return; }
     if (scr.classList.contains('on-path')) { if (t.closest('.tabbar .tab:first-child')) closePath(); return; }
-    if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
-    if ((el = t.closest('[data-stage]'))) { peek(+el.dataset.stage); return; }
-    if ((el = t.closest('[data-lvl]'))) { timelapse(); moved = false; return; }
     if ((el = t.closest('[data-sprout]'))) {
-      if (moved) { moved = false; return; }
-      if (state.phase === 'seed') water(); else pokeSprout();
+      if (state.phase === 'seed') { water(); return; }
+      const gl = sproutGl(); gl && gl._poke && gl._poke(false);
+      UI.burst && UI.burst(el, 16, 6);
+      if (++pokes % 3 === 1) app && app.toast(`Level ${xp.lv} · ${nameOf(xp.lv)}. Every check-in earns XP and grows it.`);
       return;
     }
-    if ((el = t.closest('[data-sprout-chip]'))) {
-      if (state.phase === 'home') timelapse();
-      else app && app.toast(state.phase === 'seed' ? 'Tap the seed 3 times to water it.' : 'Add your name to finish.');
-      return;
-    }
-    if ((el = t.closest('[data-pending]'))) {
-      app && app.toast(state.phase === 'seed' ? `Water your seed to activate ${state.goal}.` : 'Add your name to finish.');
-      if (state.phase === 'name') nameIn.focus({ preventScroll: true });
-      return;
-    }
+    if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
+    if ((el = t.closest('[data-ack]'))) { ack(el); return; }
     if ((el = t.closest('[data-open-path]'))) { openPath(); return; }
-    if ((el = t.closest('[data-gift]'))) {
-      el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-      app && app.toast('Your first gift unlocks tomorrow. Check in to open it.');
-    }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && scr.classList.contains('on-path')) closePath(); });
-  syncName(); fitName();
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!reward.hidden) closeReward(false); else if (scr.classList.contains('on-path')) closePath();
+  });
 })();
 </script>
 </body>

@@ -1,5 +1,9 @@
-/* Welcome: you land on your home with a seed. Water it three times, it sprouts and your goal goes live,
-   tell us your name, and the home fills in. Tap your goal to open its path; Back brings you home. */
+/* Welcome, as one journey:
+   1. Full screen: a seed. Tap it 3 times, the can sprays it each time, and it germinates into a sprout.
+   2. The screen settles into the home: the sprout in its card, then "Congratulations, you have a sprout! My name is ..."
+   3. The goal goes live (a notification) and the next steps appear. "Got it" opens a gift: the Project hub,
+      which unlocks the whole project path (one stop per day).
+   Every action earns XP that flies into the bar; a full bar is a new level (1 to 99), celebrated once, wherever you are. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   const app = scr.__app, UI = window.LeverageUI || {};
@@ -8,37 +12,10 @@
   const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   if (UI.palette) UI.palette(['#2F6FED', '#5E94FA', '#8DB8FF', '#BFD5FF', '#FFFFFF', '#1D4ED8']);   // blue and white only
+  const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
-  /* ---------- Icons (all drawn in the same blue style) ---------- */
-  const P = {
-    dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
-    food: '<path d="M7 3v8a3 3 0 0 0 3 3v7M10 3v8M4 3v8a3 3 0 0 0 3 3M17 3c-2 2-3 5-3 8h3v10"/>',
-    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-    walk: '<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 2v4M7 12l3-4 4 1 2 3 3 1M12 9l-1 6"/>',
-    stretch: '<circle cx="12" cy="4" r="2"/><path d="M4 9l8 2 8-2M12 11v5l-4 5M12 16l4 5"/>',
-    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-    chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',
-    book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',
-    drop: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
-    wallet: '<path d="M3 7h18v12H3zM3 7l3-3h12l3 3M16 13h2"/>',
-    mountain: '<path d="M3 20l6-10 4 6 2-3 6 7z"/><path d="M9 10l1.5 2.5"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    nosmoke: '<path d="M3 15h12v3H3zM18 15v3M21 15v3M3 3l18 18"/>',
-    noglass: '<path d="M7 3h10l-1 9a4 4 0 0 1-8 0zM12 16v5M8 21h8M3 3l18 18"/>',
-    run: '<circle cx="15" cy="4" r="2"/><path d="M6 21l3-6 3 2 1 4M5 11l4-3 4 1 2 3h4M10 8l-1 7"/>',
-    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
-    phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
-    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
-    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
-    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
-    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
-  };
-  const ic = (k, n = 22, w = 2.2) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k] || P.star}</svg>`;
-  P.lock = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
-
-  /* ---------- The goal comes from app onboarding (Hit the gym by default; try ?goal=Quit%20smoking).
-     The app reads what kind of goal it is so it counts progress in the right unit. ---------- */
+  /* ---------- The goal comes from app onboarding (Hit the gym by default; try ?goal=Quit%20smoking,
+     and ?per=day|week|month|year&times=N for the goal's period). ---------- */
   const TYPES = [
     { id: 'smoke', ask: 'Were you smoke-free', re: /smok|cigar|vap(e|ing)|nicotine|tobacco/i, times: 7, noun: ['smoke-free day', 'smoke-free days'] },
     { id: 'drink', ask: 'Were you alcohol-free', re: /alcohol|beer|wine|sober|booze|drinking/i, times: 7, noun: ['alcohol-free day', 'alcohol-free days'] },
@@ -55,14 +32,6 @@
   const DEFAULT = { id: 'other', times: 3, noun: ['check-in', 'check-ins'] };
   const classify = text => TYPES.find(t => t.re.test(text)) || DEFAULT;
 
-  /* ---------- Dates (the prototype's "today" is Wed, Dec 2) ---------- */
-  const TODAY = new Date(2026, 11, 2);
-  const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-  const fmt = d => `${DAYS[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}`;
-  // the goal's period comes from onboarding: per day, week, month or year
-  const timesLabel = t => (state.per === 'day' ? 'Every day' : `${t}x a ${state.per}`);
-
   /* ---------- State: nothing is remembered between visits ---------- */
   let goalText = 'Hit the gym';
   try { const g = new URLSearchParams(location.search).get('goal'); if (g && g.trim()) goalText = g.trim().slice(0, 40).replace(/^./, c => c.toUpperCase()); } catch (e) {}
@@ -73,236 +42,286 @@
     if (/^(day|week|month|year)$/.test(p)) per = p;
     if (t > 0) perTimes = Math.min(per === 'week' ? 7 : per === 'month' ? 30 : 365, t);
   } catch (e) {}
-  const state = { name: '', goal: goalText, type, per, times: per === 'day' ? 7 : perTimes || (per === 'week' ? type.times : per === 'month' ? 12 : 100), why: /^hit the gym$/i.test(goalText) ? 'to feel good' : 'Just started', waters: 0, phase: 'seed' };
+  const state = { goal: goalText, type, per, times: per === 'day' ? 7 : perTimes || (per === 'week' ? type.times : per === 'month' ? 12 : 100),
+    why: /^hit the gym$/i.test(goalText) ? 'to feel good' : 'Just started', waters: 0, phase: 'seed', busy: false };
   const noun = n => type.noun[n === 1 ? 0 : 1];
+  const timesLabel = t => (state.per === 'day' ? 'Every day' : `${t}x a ${state.per}`);
 
   /* ---------- Fill in the goal everywhere it shows ---------- */
-  const meta = `<b>${esc(state.goal)}</b> &middot; ${timesLabel(state.times).toLowerCase()} &middot; $5 on the line`;
-  q('[data-goal-meta]').innerHTML = meta;
+  q('[data-intro-goal]').textContent = state.goal;
   q('[data-pp-name]').textContent = state.goal;
   q('[data-pp-sub]').innerHTML = `${esc(state.why)} &middot; ${timesLabel(state.times).toLowerCase()}`;
   q('[data-pp-times]').textContent = state.per === 'day' ? 'Every day' : `${state.times} times per ${state.per}`;
-  q('[data-pp-map]').dataset.per = state.per;
-  q('[data-pp-map]').dataset.times = state.times;
-  if (state.type.ask) q('[data-pp-map]').dataset.ask = state.type.ask;
-  q('[data-pp-map]').dataset.commit = `You committed to ${state.per === 'day' ? 'every day' : state.times + ' ' + noun(state.times) + ' a ' + state.per}`;
+  const map = q('[data-pp-map]');
+  map.dataset.per = state.per; map.dataset.times = state.times;
+  if (state.type.ask) map.dataset.ask = state.type.ask;
+  map.dataset.commit = `You committed to ${state.per === 'day' ? 'every day' : state.times + ' ' + noun(state.times) + ' a ' + state.per}`;
   document.title = 'Welcome';
-  // the counter shown for the current period: this week for daily/weekly goals, this month, or the whole year
-  const n7 = state.per === 'week' || state.per === 'day' ? Math.min(7, state.times) : state.times;
-  function pendingCard(sub) {
-    q('[data-commit-list]').innerHTML = `<button class="glass commit hov pending" type="button" data-pending>
-      <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/></svg><b>0/${n7}</b></span>
-      <span class="t"><b>${esc(state.goal)}</b><span>${sub}</span></span>
-      <span class="r"><b>$5</b><span>${timesLabel(state.times)}</span></span></button>`;
-  }
-  pendingCard('Waiting to be activated');
+  const setPhase = p => { state.phase = p; scr.dataset.phase = p; };
+  const k = () => scr.getBoundingClientRect().width / scr.offsetWidth || 1;          // the phone frame may be scaled
+  const local = el => { const r = el.getBoundingClientRect(), s = scr.getBoundingClientRect(), kk = k(); return { x: (r.left - s.left) / kk, y: (r.top - s.top) / kk, w: r.width / kk, h: r.height / kk }; };
 
-  /* ---------- Water drops from the can ---------- */
-  const cv = q('.drops'), g = cv.getContext('2d');
-  let drops = [], dropRaf = 0;
-  function pour(ms) {
+  /* ================= XP and levels (1 to 99) ================= */
+  const need = lv => 100 + (lv - 1) * 25;
+  const NAMES = [[1, 'Sprout'], [5, 'Seedling'], [15, 'Sapling'], [30, 'Young tree'], [60, 'Tree']];
+  const stageOf = lv => NAMES.filter(n => lv >= n[0]).length;          // the plant grows a stage at 5, 15, 30 and 60
+  const nameOf = lv => NAMES[stageOf(lv) - 1][1];
+  const xp = { lv: 1, cur: 0, celebrated: new Set([1]) };
+  function paintXP(animate) {
+    const pct = Math.min(100, xp.cur / need(xp.lv) * 100);
+    qa('[data-lv]').forEach(e => { e.textContent = xp.lv; });
+    qa('[data-lv-name]').forEach(e => { e.textContent = nameOf(xp.lv); });
+    qa('[data-xp-need]').forEach(e => { e.textContent = need(xp.lv); });
+    qa('.xp-bar').forEach(b => b.setAttribute('aria-valuenow', Math.round(pct)));
+    qa('[data-xp-fill]').forEach(f => {
+      if (!animate) f.style.transition = 'none';
+      f.style.width = pct + '%';
+      if (!animate) { void f.offsetWidth; f.style.transition = ''; }
+    });
+  }
+  function countUp(a, b) {
+    const els = qa('[data-xp-now]'), t0 = performance.now(), d = reduce ? 1 : 650;
+    const step = t => { const p = Math.min(1, (t - t0) / d), v = Math.round(a + (b - a) * (1 - Math.pow(1 - p, 3))); els.forEach(e => { e.textContent = v; }); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  // the bar in whichever view is on screen
+  const liveBar = () => qa('.xp-bar').find(b => { const v = b.closest('[data-view]'); return v && v.getAttribute('aria-hidden') !== 'true' && b.offsetParent; });
+  function fly(n, label, from, bar) {
+    const chip = document.createElement('span');
+    chip.className = 'xp-fly'; chip.innerHTML = `<b>+${n} XP</b>${label ? `<span>${esc(label)}</span>` : ''}`;
+    scr.appendChild(chip);
+    const a = local(from), f = local(bar), fill = bar.querySelector('[data-xp-fill]'), fw = fill ? local(fill).w : 0;
+    const x0 = a.x + a.w / 2, y0 = a.y + Math.min(a.h / 2, 60), x1 = f.x + Math.max(16, fw), y1 = f.y + f.h / 2;
+    const cw = chip.offsetWidth, ch = chip.offsetHeight;
+    const at = (x, y, s, o) => ({ transform: `translate(${x - cw / 2}px,${y - ch / 2}px) scale(${s})`, opacity: o });
+    const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 70;
+    const an = chip.animate([at(x0, y0, .6, 0), at(x0, y0 - 26, 1.08, 1), at(x0, y0 - 30, 1, 1), at(mx, my, .9, 1), at(x1, y1, .35, .9)],
+      { duration: 1250, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' });
+    return an.finished.then(() => chip.remove(), () => chip.remove());
+  }
+  let xpChain = Promise.resolve();
+  function award(n, from, label) { xpChain = xpChain.then(() => grant(n, from, label)).catch(() => {}); return xpChain; }
+  async function grant(n, from, label) {
+    const bar = liveBar();
+    if (bar && from && !reduce) await fly(n, label, from, bar);
+    let left = n;
+    while (left > 0) {
+      const add = Math.min(need(xp.lv) - xp.cur, left), was = xp.cur;
+      xp.cur += add; left -= add;
+      paintXP(true); countUp(was, xp.cur);
+      const b = liveBar(); if (b) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
+      await wait(750);
+      if (xp.cur >= need(xp.lv)) {
+        const grew = stageOf(xp.lv + 1) !== stageOf(xp.lv);
+        xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0;
+        await levelUp(xp.lv, grew);
+        paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = 0; });
+      }
+    }
+  }
+  /* A new level pours into the screen, once per level, on whichever screen you're on */
+  const lvl = q('[data-lvlup]');
+  async function levelUp(lv, grew) {
+    if (xp.celebrated.has(lv)) return;
+    xp.celebrated.add(lv);
+    const cel = q('.cel');
+    while (cel && !cel.hidden) await wait(250);                            // let a week's celebration finish first
+    q('[data-lu-num]').textContent = lv;
+    q('[data-lu-name]').textContent = nameOf(lv);
+    q('[data-lu-note]').textContent = grew ? `Your sprout grew into a ${nameOf(lv).toLowerCase()}.` : `${need(lv)} XP to level ${lv + 1}. Keep your word.`;
+    lvl.hidden = false; lvl.classList.remove('on', 'out'); void lvl.offsetWidth; lvl.classList.add('on');
+    setTimeout(() => { UI.rain && UI.rain(scr, 140); }, reduce ? 0 : 900);
+    qa('[data-lvl-chip]').forEach(c => { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
+    await new Promise(r => { const done = () => { lvl.removeEventListener('click', done); clearTimeout(t); r(); }; const t = setTimeout(done, reduce ? 300 : 3000); lvl.addEventListener('click', done); });
+    lvl.classList.add('out');
+    await wait(700);
+    lvl.hidden = true; lvl.classList.remove('on', 'out');
+    const gl = sproutGl();
+    if (grew && gl) { gl._setStage && gl._setStage(stageOf(lv)); gl._levelUp && gl._levelUp(); }
+  }
+  paintXP(false);
+  // the path reports what you did there (a day logged, a week hit)
+  scr.addEventListener('lv:xp', e => award(e.detail.xp, e.detail.from, e.detail.label));
+
+  /* ================= 1. Water the seed ================= */
+  const sproutGl = () => q('.gl[data-gl="sprout-blue"]');
+  const intro = q('[data-intro]'), can = q('.can'), cv = q('.drops'), g = cv.getContext('2d');
+  let drops = [], rings = [], raf = 0;
+  function seedPoint() {   // where the water should land: the top of the seed
+    const r = local(sproutGl()), i = local(intro);
+    return { x: r.x - i.x + r.w * .5, y: r.y - i.y + r.h * .42 };
+  }
+  function placeCan() {
+    const s = seedPoint();
+    can.style.left = (s.x + 26) + 'px'; can.style.top = (s.y - 150) + 'px';
+  }
+  function spray(ms) {
     if (reduce) return;
     cv.width = cv.offsetWidth * 2; cv.height = cv.offsetHeight * 2;
     const end = performance.now() + ms;
     const emit = () => {
-      const rose = q('[data-rose]').getBoundingClientRect(), c = cv.getBoundingClientRect(), k = c.width / cv.offsetWidth;
-      const x = (rose.left + rose.width / 2 - c.left) / k, y = (rose.top + rose.height - c.top) / k;
-      for (let i = 0; i < 4; i++) drops.push({ x: x + (Math.random() - .5) * 8, y, vx: -1.6 - Math.random() * 1.6, vy: .5 + Math.random(), life: 1 });
-      if (performance.now() < end) setTimeout(emit, 30);
+      const rose = local(q('[data-rose]')), i = local(intro), s = seedPoint();
+      const x = rose.x - i.x + rose.w * .3, y = rose.y - i.y + rose.h * .75;
+      for (let n = 0; n < 5; n++) {
+        const T = 22 + Math.random() * 8, tx = s.x + (Math.random() - .5) * 46, ty = s.y + (Math.random() - .2) * 18, gv = .32;
+        drops.push({ x: x + (Math.random() - .5) * 6, y, vx: (tx - x) / T, vy: (ty - y) / T - .5 * gv * T, g: gv, ty, life: 1, r: 1.4 + Math.random() * 1.4 });
+      }
+      if (performance.now() < end) setTimeout(emit, 28);
     };
-    setTimeout(emit, 260);
-    if (!dropRaf) dropRaf = requestAnimationFrame(tick);
+    emit();
+    if (!raf) raf = requestAnimationFrame(tick);
   }
   function tick() {
     const W = cv.offsetWidth, H = cv.offsetHeight;
     g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H);
+    g.lineCap = 'round';
     drops.forEach(d => {
-      d.vy += .28; d.x += d.vx; d.y += d.vy;
-      if (d.y > H - 46) { d.life -= .2; d.vy *= -.25; d.vx *= .6; }
-      g.globalAlpha = Math.max(0, d.life) * .9;
-      const gr = g.createRadialGradient(d.x, d.y, 0, d.x, d.y, 5); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(1, 'rgba(94,148,250,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(d.x, d.y, 5, 0, Math.PI * 2); g.fill();
+      d.vy += d.g; d.x += d.vx; d.y += d.vy;
+      if (!d.hit && d.y >= d.ty) {                                           // it lands: splash and ripple
+        d.hit = true; d.life = 0;
+        if (Math.random() < .35) drops.push({ x: d.x, y: d.ty, vx: (Math.random() - .5) * 3, vy: -1.5 - Math.random() * 2, g: .3, ty: d.ty + 8, life: .8, r: 1, hit: false, spl: true });
+        if (Math.random() < .06) rings.push({ x: d.x, y: d.ty + 4, r: 2, a: .5 });
+      }
+      if (d.spl && d.y >= d.ty) d.life = 0;
+      if (d.life <= 0) return;
+      const sp = Math.hypot(d.vx, d.vy), len = Math.min(14, sp * 1.6);
+      g.globalAlpha = d.life * .95; g.strokeStyle = d.spl ? '#DCE8FF' : 'rgba(220,234,255,.95)'; g.lineWidth = d.r * 1.6;
+      g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - d.vx / sp * len, d.y - d.vy / sp * len); g.stroke();
+      g.globalAlpha = d.life; g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(d.x, d.y, d.r * .9, 0, Math.PI * 2); g.fill();
     });
-    drops = drops.filter(d => d.life > 0 && d.y < H + 10);
-    dropRaf = drops.length ? requestAnimationFrame(tick) : 0;
+    rings.forEach(r => { r.r += .7; r.a -= .04; g.globalAlpha = Math.max(0, r.a); g.strokeStyle = '#8DB8FF'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(r.x, r.y, r.r * 1.8, r.r * .5, 0, 0, Math.PI * 2); g.stroke(); });
+    drops = drops.filter(d => d.life > 0 && d.y < H + 10); rings = rings.filter(r => r.a > 0);
+    g.globalAlpha = 1;
+    raf = drops.length || rings.length ? requestAnimationFrame(tick) : 0;
   }
-
-  /* ---------- 1. Water the seed three times: it sprouts and the goal goes live ---------- */
-  const sproutGl = () => q('[data-sprout] .gl');
-  const setPhase = p => { state.phase = p; scr.dataset.phase = p; };
-  const showPanel = p => qa('[data-panel]').forEach(el => { el.hidden = el.dataset.panel !== p; });
-  const can = q('.can');
-  can.classList.add('hint');
+  const MSG = ['Nice. Two more.', 'One more...', 'It sprouted!'];
   async function water() {
-    if (state.waters >= 3) return;
-    const n = ++state.waters;
-    q('[data-sprout-hint]').classList.add('gone');
-    can.classList.remove('hint', 'pour'); void can.offsetWidth; can.classList.add('pour');
-    pour(700);
+    if (state.waters >= 3 || state.busy) return;
+    state.busy = true;
+    const n = ++state.waters, gl = sproutGl();
+    placeCan();
+    can.classList.remove('in'); void can.offsetWidth; can.classList.add('in');      // the can swings in and tips
+    await wait(320);
+    spray(620);
+    await wait(420);
+    gl && gl._water && gl._water();
+    gl && gl._setStage && gl._setStage(n === 1 ? .33 : n === 2 ? .66 : 1);
+    gl && gl._poke && gl._poke(n === 3);
     qa('.grow-dots i').forEach((d, i) => d.classList.toggle('on', i < n));
-    const gl = sproutGl(), msg = q('[data-water-msg]');
-    await wait(650);
-    if (n < 3) {
-      gl && gl._setStage && gl._setStage(n === 1 ? .3 : .6);
-      gl && gl._poke && gl._poke(false);
-      msg.textContent = n === 1 ? 'Nice. Two more' : 'One more...';
-      setTimeout(() => can.classList.remove('pour'), reduce ? 0 : 700);
-      return;
+    q('[data-water-msg]').textContent = n < 3 ? MSG[n - 1] : 'Your goal is live';
+    await wait(380);
+    can.classList.remove('in');
+    state.busy = false;
+    if (n < 3) return;
+    q('[data-water-title]').textContent = MSG[2];
+    intro.classList.add('sprouted');
+    setTimeout(() => UI.burst && UI.burst(q('.intro-stage'), 90, 11), reduce ? 0 : 150);
+    await wait(1700);
+    toHome();
+  }
+
+  /* ================= 2. Into the card, the notification, then the next steps ================= */
+  const homeView = q('[data-view="home"]'), pathView = q('[data-view="path"]');
+  async function toHome() {
+    const gl = sproutGl(), slot = q('[data-hero-slot]');
+    const F = gl.getBoundingClientRect();
+    setPhase('home');
+    slot.appendChild(gl);
+    const L = gl.getBoundingClientRect(), kk = k();
+    if (!reduce && L.width) {
+      const s = F.height / L.height, dx = (F.left + F.width / 2 - L.left - L.width / 2) / kk, dy = (F.top + F.height / 2 - L.top - L.height / 2) / kk;
+      gl.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s})` }, { transform: 'none' }], { duration: 1050, easing: 'cubic-bezier(.6,0,.2,1)' });
     }
-    // third drop: it sprouts
-    gl && gl._setStage && gl._setStage(1);
-    gl && gl._poke && gl._poke(true);
-    msg.innerHTML = '<b>It sprouted!</b>';
-    setTimeout(() => showCare(), reduce ? 0 : 700);
-    setTimeout(() => can.classList.remove('pour'), reduce ? 0 : 700);
-    q('[data-chip-lbl]').textContent = 'Level 1';
-    q('[data-sprout]').setAttribute('aria-label', 'Your sprout, level 1. Tap or drag to play with it.');
-    setTimeout(() => UI.burst && UI.burst(q('[data-sprout]'), 90, 11), reduce ? 0 : 350);
-    pendingCard('Activated &middot; add your name to finish');
-    await wait(1500);
-    setPhase('name'); showPanel('name');
-    setTimeout(() => nameIn.focus({ preventScroll: true }), reduce ? 0 : 400);
+    q('[data-sprout]').setAttribute('aria-label', 'Your sprout, level 1');
+    await wait(1100);
+    intro.hidden = true;
+    award(30, slot, 'Seed watered');
+    await wait(500);
+    const nc = q('[data-name-card]'); nc.hidden = false; nc.classList.add('in');
+    setTimeout(() => nameIn.focus({ preventScroll: true }), reduce ? 0 : 500);
   }
 
-  /* ---------- The caretaker bubble: pops up from the sprout ---------- */
-  let careTimer = 0;
-  function showCare(ms) {
-    const b = q('[data-care]'); clearTimeout(careTimer);
-    b.hidden = false; b.classList.remove('out', 'pop'); void b.offsetWidth; b.classList.add('pop');
-    if (ms) careTimer = setTimeout(() => { b.classList.add('out'); careTimer = setTimeout(() => { b.hidden = true; }, reduce ? 0 : 400); }, ms);
-  }
-
-  /* ---------- 2. Your name ---------- */
+  /* ---------- Your name ---------- */
   const nameIn = q('[data-name]');
   const cleanName = v => v.trim().replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
   const syncName = () => q('[data-name-next]').classList.toggle('dim', !cleanName(nameIn.value));
   const fitName = () => { nameIn.style.width = Math.max(3, nameIn.value.length + 1) + 'ch'; };
   nameIn.addEventListener('input', () => { syncName(); fitName(); });
   nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitName(); } });
-  function submitName() {
-    const n = cleanName(nameIn.value);
-    if (!n) { nameIn.classList.remove('bad'); void nameIn.offsetWidth; nameIn.classList.add('bad'); nameIn.focus(); return; }
+  async function submitName() {
+    const n = cleanName(nameIn.value), nc = q('[data-name-card]');
+    if (!n || nc.classList.contains('out')) { if (!n) { nameIn.classList.remove('bad'); void nameIn.offsetWidth; nameIn.classList.add('bad'); nameIn.focus(); } return; }
     state.name = n; nameIn.blur();
-    reveal();
+    q('[data-hello]').textContent = `Hi, ${n}`;
+    nc.classList.add('out');
+    await wait(420);
+    nc.hidden = true;
+    notify(`${state.goal} is live`, `Nice to meet you, ${n}. Your first check-in is today.`);
+    award(15, q('[data-hello]'), 'Name added');
+    await wait(700);
+    showSteps();
+  }
+  fitName();
+  let notifTimer = 0;
+  function notify(title, body) {
+    const n = q('[data-notif]');
+    q('[data-notif-title]').textContent = title; q('[data-notif-body]').textContent = body;
+    n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
+    clearTimeout(notifTimer); notifTimer = setTimeout(() => n.classList.remove('on'), reduce ? 2500 : 3200);
+  }
+  function showSteps() {
+    const unit = state.per === 'day' ? 'day' : noun(1);
+    q('[data-steps]').innerHTML = [
+      ['Today', `Log your first ${unit}`],
+      ['Tomorrow', 'Check in again']
+    ].map(([w, t], i) => `<li class="step ${i ? 'later' : 'next'}" style="--k:${i}"><span class="step-dot" aria-hidden="true">${i + 1}</span><span class="step-when">${w}</span><b>${t}</b></li>`).join('');
+    const c = q('[data-steps-card]'); c.hidden = false; c.classList.add('in');
+  }
+  async function ack(btn) {
+    if (btn.disabled) return;
+    btn.disabled = true; btn.classList.add('ok');
+    btn.querySelector('.face').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Got it';
+    await award(20, btn, 'Next steps');
+    q('[data-steps-card]').classList.add('acked');
+    await wait(500);
+    openReward();
   }
 
-  /* ---------- 3. The home: what's next, and what you unlock as you grow ---------- */
-  const STAGES = ['Sprout', 'Seedling', 'Sapling', 'Young tree', 'Tree'];
-  const UNLOCK = ['', 'your streak', 'more goals', 'your stats', 'full bloom'];
-  const UNLOCK_SHORT = ['Now', 'Streak', 'More goals', 'Stats', 'Full bloom'];
-  const STAGE_IC = [
-    '<path d="M12 21v-7"/><path d="M12 14c-1-3-4-4-7-3 1 3 4 4 7 3zM12 13c1-3 4-5 7-4-1 3-4 5-7 4z"/>',
-    '<path d="M12 21V9"/><path d="M12 13c-1-2-4-3-6-2 1 2 4 3 6 2zM12 11c1-2 4-4 6-3-1 2-4 4-6 3zM12 9c-1-2-1-4 0-6 1 2 1 4 0 6z"/>',
-    '<path d="M12 21v-9M12 15l-4-3M12 13l4-3"/><circle cx="12" cy="8" r="4"/>',
-    '<path d="M12 21v-7M12 17l-3-2M12 16l3-2"/><path d="M7 14a4 4 0 0 1-1-7 5 5 0 0 1 9-2 4 4 0 0 1 3 7 4 4 0 0 1-5 2 4 4 0 0 1-6 0z"/>',
-    '<path d="M12 21v-6M12 18l-3-2M12 17l3-2"/><path d="M6 15a4 4 0 0 1-2-6 5 5 0 0 1 6-5 5 5 0 0 1 8 2 4 4 0 0 1 1 7 4 4 0 0 1-6 2 4 4 0 0 1-7 0z"/><circle cx="9" cy="9" r=".9" fill="currentColor"/><circle cx="14" cy="8" r=".9" fill="currentColor"/><circle cx="16" cy="12" r=".9" fill="currentColor"/>'
-  ];
-  // levels are earned by keeping pledges, counted in the goal's own unit
-  function growPlan() {
-    const at = [0, 2, 6, 14, 30];
-    return STAGES.map((name, i) => ({ name, n: at[i], req: i ? `${at[i]} ${noun(at[i])} kept` : 'Your first step', unlock: UNLOCK[i], short: UNLOCK_SHORT[i] }));
+  /* ================= 3. Reward unlocked: your map ================= */
+  const reward = q('[data-reward]');
+  function openReward() {
+    q('[data-reward-body]').textContent = `Your whole path for ${state.goal}, one day at a time.`;
+    reward.hidden = false; reward.classList.remove('on'); void reward.offsetWidth; reward.classList.add('on');
+    setTimeout(() => { UI.burst && UI.burst(q('.rw-box'), 70, 10); }, reduce ? 0 : 1000);
+    setTimeout(() => q('[data-reward-go]').focus({ preventScroll: true }), reduce ? 0 : 600);
   }
-  const growth = () => ({ lv: 1, frac: 0, plan: growPlan() });
-  function buildHome() {
-    const tomorrow = addDays(TODAY, 1), plan = growPlan();
-    q('[data-hello-home]').textContent = `Hi there, ${state.name}`;
-    q('[data-hero-tag]').textContent = 'Active · Day 1';
-    q('[data-hero-title]').textContent = `Your goal is live, ${state.name}`;
-    q('[data-hero-meta]').innerHTML = meta;
-    const steps = [
-      { st: 'done', when: 'Today', title: 'Sprout planted', sub: `${esc(state.goal)} is live` },
-      { st: 'next', when: `Tomorrow, ${fmt(tomorrow)}`, title: 'Keep your first pledge', sub: 'Check in to grow your sprout',
-        action: '<button class="gift mini" type="button" data-gift aria-label="Your next gift"><span class="cube" aria-hidden="true"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></button>' }
-    ];
-    q('[data-steps]').innerHTML = steps.map((x, i) => `<li class="step ${x.st}" style="--k:${i}">
-        <span class="step-dot" aria-hidden="true">${x.st === 'done' ? ic('check', 13, 3.4) : x.st === 'locked' ? ic('lock', 13, 2.6) : i + 1}</span>
-        <span class="step-t"><span class="step-when">${x.when}</span><b>${x.title}</b><span>${x.sub}</span></span>${x.action || ''}</li>`).join('');
-    const coins = Array.from({ length: Math.min(7, n7) }, (_, i) => `<i class="mr-coin${i === 0 ? ' next' : ''}">${i + 1}</i>`).join('<i class="mr-line"></i>');
-    q('[data-commit-list]').innerHTML = `<button class="glass commit road hov" type="button" data-open-path aria-label="Open the path for ${esc(state.goal)}">
-        <span class="commit-row">
-          <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b>0/${n7}</b></span>
-          <span class="t"><b>${esc(state.goal)}</b><span>${esc(state.why)}</span></span>
-          <span class="r"><b>$5 <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></b><span>${timesLabel(state.times)}</span></span>
-        </span>
-        <span class="mini-road" aria-hidden="true">${coins}<i class="mr-line"></i><i class="mr-coin mr-goal">${ic('star', 16, 2.4)}</i></span>
-        <span class="road-sub">First check-in tomorrow &middot; tap to see your path</span>
+  async function closeReward(go) {
+    if (reward.hidden || reward.classList.contains('out')) return;
+    reward.classList.add('out');
+    await wait(450);
+    reward.hidden = true; reward.classList.remove('on', 'out');
+    const card = buildMapCard();
+    await wait(350);
+    await award(30, card, 'Project hub');
+    if (go) { await wait(250); openPath(); }
+  }
+  function buildMapCard() {     // your commitment, now unlocked: it opens the project hub
+    const n7 = state.per === 'week' || state.per === 'day' ? Math.min(7, state.times) : state.times;
+    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Your commitments</h3><span>1 active</span></div>
+      <button class="glass commit map-card hov" type="button" data-open-path aria-label="Open the project hub for ${esc(state.goal)}">
+        <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-wk-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-wk-done>0/${n7}</b></span>
+        <span class="t"><b>${esc(state.goal)}</b><span>${esc(state.why)}</span></span>
+        <span class="r"><b>$5 ${CHEV}</b><span>${timesLabel(state.times)}</span></span>
       </button>`;
-    q('[data-active]').textContent = '1 active';
-    buildLadder();
-  }
-  function reveal() {
-    buildHome();
-    setPhase('home'); showPanel('home');
-    scr.classList.add('revealed');
-    setTimeout(() => { UI.rain && UI.rain(scr, 120); }, reduce ? 0 : 250);
-    setTimeout(levelUp, reduce ? 0 : 700);
-    setTimeout(() => showCare(5000), reduce ? 0 : 1500);
-    setTimeout(() => scr.classList.add('settled'), reduce ? 0 : 2200);
-    app && setTimeout(() => app.toast(`Welcome, ${state.name}. Your goal is live.`), reduce ? 0 : 900);
+    if (scr.__pathRender) scr.__pathRender();                          // the hub is ready with your goal before it opens
+    return q('.map-card');
   }
 
-  /* ---------- Growth ladder: preview each level on the 3D plant ---------- */
-  let peekTimer = 0, lapseTimers = [];
-  function setBadge(lv, label) {
-    const b = q('[data-lvl]'), svg = b.querySelector('svg').outerHTML;
-    b.innerHTML = `${svg}${label || 'Level ' + lv}<span class="lvl-name">&nbsp;&middot; ${STAGES[lv - 1]}</span>`;
-  }
-  function showStage(v, label) {
-    const gl = sproutGl(); if (gl) { gl.dataset.level = v; gl._setStage && gl._setStage(v); }
-    const lv = Math.max(1, Math.min(5, Math.floor(v + .001)));
-    setBadge(lv, label);
-    qa('.rung').forEach((r, i) => r.classList.toggle('peek', label != null && i === lv - 1));
-  }
-  const restStage = () => showStage(1);
-  function buildLadder() {
-    const g = growth(), box = q('[data-ladder]');
-    box.innerHTML = g.plan.map((p, i) => `<button class="rung${i + 1 === g.lv ? ' now' : ''}" type="button" data-stage="${i + 1}" aria-label="Level ${i + 1}, ${p.name}: ${p.req}${p.unlock ? ', unlocks ' + p.unlock : ''}">
-        <span class="rung-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STAGE_IC[i]}</svg></span><b>${p.name}</b><small>${p.short}</small></button>`).join('');
-    box.style.setProperty('--fill', '0');
-    restStage();
-  }
-  function stopLapse() { lapseTimers.forEach(clearTimeout); lapseTimers = []; clearTimeout(peekTimer); }
-  function peek(k) {
-    stopLapse(); q('[data-sprout-hint]').classList.add('gone');
-    const p = growPlan()[k - 1];
-    showStage(k, k === 1 ? 'Level 1' : `Level ${k} preview`);
-    app && app.toast(k === 1 ? `Level 1 · Sprout. You're here, ${state.name}.` : `Level ${k} · ${p.name}: ${p.req}. Unlocks ${p.unlock}.`);
-    peekTimer = setTimeout(restStage, reduce ? 1500 : 3400);
-  }
-  function timelapse() {
-    stopLapse(); q('[data-sprout-hint]').classList.add('gone');
-    const step = reduce ? 500 : 1100;
-    [2, 3, 4, 5].forEach((k, i) => lapseTimers.push(setTimeout(() => {
-      showStage(k, `Level ${k}`);
-      if (k === 5) UI.burst && UI.burst(q('[data-sprout]'), 70, 10);
-    }, i * step)));
-    lapseTimers.push(setTimeout(() => { restStage(); levelUp(); }, 4 * step + (reduce ? 400 : 1400)));
-    app && app.toast(`Keep your word and your sprout grows into a tree, ${state.name}.`);
-  }
-  function levelUp() {
-    const gl = sproutGl(); if (gl && gl._levelUp) gl._levelUp();
-    const badge = q('[data-lvl]'); badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop');
-    setTimeout(() => { UI.burst && UI.burst(q('[data-sprout]'), 80, 10); }, reduce ? 0 : 700);
-  }
-  let pokes = 0, downAt = null, moved = false;
-  function pokeSprout() {
-    const gl = sproutGl(); if (gl && gl._poke) gl._poke(false);
-    UI.burst && UI.burst(q('[data-sprout]'), 18, 6);
-    pokes++;
-    const nx = growPlan()[1];
-    const lines = [`Level 1 · Sprout. Keep ${nx.n} pledges and it becomes a seedling.`, 'Wheee!', 'It likes you.', `Every ${noun(1)} you keep grows it a little.`];
-    if (pokes === 1 || pokes % 4 === 0) app && app.toast(lines[pokes === 1 ? 0 : (pokes / 4) % lines.length | 0]);
-  }
-  q('[data-sprout]').addEventListener('pointerdown', e => { downAt = e.clientX; moved = false; });
-  q('[data-sprout]').addEventListener('pointermove', e => { if (downAt != null && Math.abs(e.clientX - downAt) > 8) moved = true; });
-  q('[data-sprout]').addEventListener('pointerup', () => { downAt = null; });
-
-  /* ---------- The project path: opens in place, Back returns home with everything as it was ---------- */
-  const homeView = q('[data-view="home"]'), pathView = q('[data-view="path"]');
+  /* ================= The map (project path): opens in place, Back returns home ================= */
   function openPath() {
     scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
     pathView.scrollTop = 0;
-    if (scr.__pathRender) scr.__pathRender();   // picks up the goal's weekly target and question
+    if (scr.__pathRender) scr.__pathRender();
     setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
   }
   function closePath() {
@@ -310,34 +329,28 @@
   }
 
   /* ---------- Clicks ---------- */
+  let pokes = 0;
   scr.addEventListener('click', e => {
     const t = e.target; let el;
+    if (t.closest('[data-lvlup]')) return;
+    if ((el = t.closest('[data-reward-go]'))) { closeReward(true); return; }
+    if (t.closest('[data-reward]')) { if (!t.closest('.rw-card')) closeReward(false); return; }
+    if ((el = t.closest('[data-notif]'))) { el.classList.remove('on'); return; }
     if ((el = t.closest('[data-path-close]'))) { closePath(); return; }
     if (scr.classList.contains('on-path')) { if (t.closest('.tabbar .tab:first-child')) closePath(); return; }
-    if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
-    if ((el = t.closest('[data-stage]'))) { peek(+el.dataset.stage); return; }
-    if ((el = t.closest('[data-lvl]'))) { timelapse(); moved = false; return; }
     if ((el = t.closest('[data-sprout]'))) {
-      if (moved) { moved = false; return; }
-      if (state.phase === 'seed') water(); else pokeSprout();
+      if (state.phase === 'seed') { water(); return; }
+      const gl = sproutGl(); gl && gl._poke && gl._poke(false);
+      UI.burst && UI.burst(el, 16, 6);
+      if (++pokes % 3 === 1) app && app.toast(`Level ${xp.lv} · ${nameOf(xp.lv)}. Every check-in earns XP and grows it.`);
       return;
     }
-    if ((el = t.closest('[data-sprout-chip]'))) {
-      if (state.phase === 'home') timelapse();
-      else app && app.toast(state.phase === 'seed' ? 'Tap the seed 3 times to water it.' : 'Add your name to finish.');
-      return;
-    }
-    if ((el = t.closest('[data-pending]'))) {
-      app && app.toast(state.phase === 'seed' ? `Water your seed to activate ${state.goal}.` : 'Add your name to finish.');
-      if (state.phase === 'name') nameIn.focus({ preventScroll: true });
-      return;
-    }
+    if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
+    if ((el = t.closest('[data-ack]'))) { ack(el); return; }
     if ((el = t.closest('[data-open-path]'))) { openPath(); return; }
-    if ((el = t.closest('[data-gift]'))) {
-      el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-      app && app.toast('Your first gift unlocks tomorrow. Check in to open it.');
-    }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && scr.classList.contains('on-path')) closePath(); });
-  syncName(); fitName();
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!reward.hidden) closeReward(false); else if (scr.classList.contains('on-path')) closePath();
+  });
 })();

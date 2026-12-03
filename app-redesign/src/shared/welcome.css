@@ -1,152 +1,207 @@
-/* ===================== Welcome: seed -> sprout -> name -> home, with the project path (blue, dark blue and white only) ===================== */
+/* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
 @keyframes riseIn{from{opacity:0;transform:perspective(900px) translateY(34px) rotateX(-24deg) scale(.97)}to{opacity:1;transform:none}}
 @keyframes shake{0%,100%{translate:0 0}20%{translate:-7px 0}40%{translate:6px 0}60%{translate:-4px 0}80%{translate:3px 0}}
-@keyframes okPop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
-.rk{animation:riseIn .9s var(--ease) both;animation-delay:calc(var(--i,0) * 110ms + 120ms)}
 
 /* keep the whole page in the blue family */
 .wtheme .aurora i:nth-child(2){background:radial-gradient(circle,rgba(141,184,255,.22),transparent 65%)}
 .wtheme .aurora i:nth-child(3){background:radial-gradient(circle,rgba(47,111,237,.3),transparent 65%)}
 .wtheme .aurora i:nth-child(4){background:radial-gradient(circle,rgba(29,78,216,.45),transparent 65%)}
-.wtheme .chip.blue{color:#DCE8FF;background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4)}
 .wtheme .tag{color:#DCE8FF;background:rgba(47,111,237,.35)}
 .wtheme .ring .val{stroke:#8DB8FF;filter:drop-shadow(0 0 4px rgba(141,184,255,.6))}
 .wtheme .btn .face{background:linear-gradient(115deg,#5E94FA 0%,#2F6FED 28%,#BFD5FF 50%,#2F6FED 72%,#5E94FA 100%);background-size:300% 100%}
-.wtheme .mini-sprout path:nth-child(1){fill:#16264F}
-.wtheme .mini-sprout path:nth-child(2){stroke:#9CC0FF}
-.wtheme .mini-sprout path:nth-child(3),.wtheme .mini-sprout path:nth-child(4){fill:#5E94FA}
 
+/* ---------- 1. Full screen: the seed ---------- */
+.intro{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:74px 24px 46px;
+  background:radial-gradient(120% 70% at 50% 58%,#12286A,transparent),radial-gradient(90% 55% at 50% 62%,rgba(47,111,237,.38),transparent 70%),linear-gradient(180deg,#081232,#050B1F 70%);
+  transition:background .9s,opacity .6s}
+.intro-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:riseIn .9s var(--ease) both .1s}
+.intro-title{margin:4px 0 0;font-size:32px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.intro-sub{margin:0;font-size:15px;font-weight:600;color:#BFD5FF;min-height:20px}
+.intro-stage{position:relative;flex:1;width:calc(100% + 48px);margin:0 -24px;min-height:0;cursor:pointer;touch-action:pan-y}
+.intro-stage .gl{position:absolute;inset:0;width:100%;height:100%}
+.intro-foot{display:flex;justify-content:center;animation:riseIn .9s var(--ease) both .3s}
+.grow-dots{display:flex;gap:9px}
+.grow-dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.16);transition:all .4s var(--spring)}
+.grow-dots i.on{background:#fff;box-shadow:0 0 14px rgba(191,213,255,.9);transform:scale(1.15)}
+.drops{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+/* the intro hands over to the home: its backdrop fades while the sprout flies into its card */
+.scr[data-phase="home"] .intro{opacity:0;pointer-events:none;background:transparent}
+.scr[data-phase="home"] .intro-head,.scr[data-phase="home"] .intro-foot{opacity:0;transform:translateY(-12px);transition:opacity .35s,transform .5s}
+.intro[hidden]{display:none}
 
-/* phases: the tab bar and the level ladder arrive with the home */
-.scr[data-phase="seed"] .tabbar,.scr[data-phase="name"] .tabbar{opacity:0;visibility:hidden;transform:translateY(30px)}
-.scr .tabbar{transition:opacity .6s,transform .7s var(--ease),visibility 0s}
-.scr:not([data-phase="home"]) .ladder,.scr:not([data-phase="home"]) .lvl-badge{display:none}
-.panel{animation:riseIn .7s var(--ease) both}
-.panel[hidden]{display:none}
-
-/* the stage: seed, watering can and drops */
-.sprout-stage{overflow:hidden}
-.drops{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.can{position:absolute;right:-6px;top:-4px;z-index:3;width:104px;height:80px;scale:.62;transform-origin:62% 70%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5));pointer-events:none;transition:opacity .5s,translate .6s var(--ease)}
-.can.pour{animation:canPour 1.2s var(--ease)}
-@keyframes canPour{0%{transform:none}25%,70%{transform:rotate(-40deg) translate(-6px,6px)}100%{transform:none}}
-.can.hint{animation:canHint 1.8s ease-in-out 3}
-@keyframes canHint{0%,100%{transform:none}50%{transform:rotate(-12deg) scale(1.06)}}
+/* the watering can: out of sight until you tap, then it swings in, tips and sprays */
+.can{position:absolute;left:60%;top:20%;z-index:4;width:104px;height:80px;transform-origin:30% 50%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5));pointer-events:none;
+  opacity:0;transform:translate(70px,-60px) rotate(18deg) scale(.8);transition:opacity .25s,transform .38s var(--ease)}
+.can.in{opacity:1;transform:rotate(-32deg)}
 .can-body{position:absolute;left:30px;top:26px;width:60px;height:46px;border-radius:12px 12px 16px 16px;
   background:linear-gradient(90deg,#1B43A8 0%,#8DB8FF 30%,#2F6FED 55%,#DCE8FF 74%,#1D4ED8 100%);box-shadow:inset 0 -6px 10px rgba(0,0,0,.25)}
 .can-body::before{content:"";position:absolute;left:6px;right:6px;top:8px;height:5px;border-radius:99px;background:rgba(255,255,255,.4)}
 .can-handle{position:absolute;left:52px;top:8px;width:40px;height:34px;border:6px solid #2F6FED;border-bottom:0;border-radius:24px 24px 0 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
 .can-spout{position:absolute;left:2px;top:30px;width:44px;height:9px;border-radius:5px;background:linear-gradient(180deg,#8DB8FF,#1B43A8);transform:rotate(-32deg);transform-origin:100% 50%}
 .can-rose{position:absolute;left:-8px;top:-5px;width:16px;height:19px;border-radius:5px 3px 3px 5px;background:linear-gradient(90deg,#DCE8FF,#2F6FED)}
-.can.hint{animation:canHint 1.8s ease-in-out infinite}
-.scr:not([data-phase="seed"]) .can{opacity:0;translate:40px -20px}
-.water-row{display:flex;align-items:center;gap:12px;margin-top:4px}
-.grow-dots{display:flex;gap:7px}
-.grow-dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.14);transition:all .4s var(--spring)}
-.grow-dots i.on{background:#fff;box-shadow:0 0 12px rgba(191,213,255,.9);transform:scale(1.15)}
-.water-msg{font-size:14px;font-weight:700;color:#BFD5FF}
 
-/* ---------- "My name is …" ---------- */
-.myname{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:2px;font-size:30px;line-height:1.25;font-weight:900;letter-spacing:-.03em;cursor:text}
+/* ---------- 2. Home ---------- */
+.scr[data-phase="seed"] .content[data-view="home"]{visibility:hidden}
+.scr[data-phase="seed"] .tabbar{opacity:0;visibility:hidden;transform:translateY(30px)}
+.scr .tabbar{transition:opacity .6s .5s,transform .7s var(--ease) .5s,visibility 0s}
+.scr[data-phase="home"] .home-head,.scr[data-phase="home"] .xp-row:not(.mini){animation:riseIn .8s var(--ease) both .35s}
+.scr[data-phase="home"] .hero{animation:heroIn .7s var(--ease) both}
+@keyframes heroIn{from{background-color:transparent;box-shadow:none;border-color:transparent}}
+.home-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF}
+
+/* level: said once, top right; the XP bar is the only progress on screen */
+.lvl-chip{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:99px;font-size:13px;font-weight:700;color:#DCE8FF;white-space:nowrap;
+  background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4)}
+.lvl-chip b{font-weight:900;color:#fff}
+.lvl-chip i{font-style:normal;opacity:.6}
+.lvl-chip.pop{animation:lvlPop .9s var(--spring)}
+@keyframes lvlPop{0%{transform:scale(.5)}55%{transform:scale(1.2)}100%{transform:none}}
+.xp-row{display:flex;align-items:center;gap:10px;margin-top:-4px}
+.xp-bar{position:relative;flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px rgba(141,184,255,.16);overflow:hidden}
+.xp-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;
+  background:linear-gradient(90deg,#1D4ED8,#2F6FED 35%,#8DB8FF 75%,#FFFFFF);box-shadow:0 0 12px rgba(141,184,255,.8);transition:width .75s cubic-bezier(.3,.9,.3,1)}
+.xp-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:220% 100%;animation:xpShine 2.6s linear infinite}
+@keyframes xpShine{from{background-position:120% 0}to{background-position:-120% 0}}
+.xp-bar.gain{animation:xpGain .6s var(--spring)}
+@keyframes xpGain{40%{transform:scaleY(1.45);box-shadow:0 0 18px rgba(141,184,255,.9)}}
+.xp-num{flex-shrink:0;font-size:12.5px;font-weight:700;color:#BFD5FF;font-variant-numeric:tabular-nums}
+.xp-num b{color:#fff;font-weight:900}
+.xp-row.mini{margin:2px 0 0}
+.xp-row.mini .xp-bar{height:10px}
+.xp-fly{position:absolute;left:0;top:0;z-index:70;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 13px 6px;border-radius:14px;pointer-events:none;white-space:nowrap;
+  color:#1D4ED8;background:radial-gradient(circle at 30% 20%,#FFFFFF,#E6EEFF 70%,#D2E0FB);box-shadow:0 5px 0 #6F86B8,0 0 26px rgba(141,184,255,.85)}
+.xp-fly b{font-size:16px;font-weight:900;line-height:1}
+.xp-fly span{font-size:10.5px;font-weight:700;color:#3A5BA8}
+
+/* the sprout's card: it ends right where the sprout does */
+.hero{position:relative;padding:0;overflow:hidden}
+.hero-slot{position:relative;height:200px;cursor:grab;touch-action:pan-y}
+.hero-slot .gl{position:absolute;left:0;right:0;bottom:-66px;top:4px;width:100%;height:auto;transform-origin:50% 50%}
+.hero-slot{height:190px}
+
+/* name, then the next steps: each card arrives on its own */
+.name-card,.steps-card{padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px}
+.name-card.in,.steps-card.in{animation:riseIn .7s var(--ease) both}
+.name-card.out{opacity:0;transform:translateY(-10px) scale(.97);transition:opacity .35s,transform .4s var(--ease)}
+.nc-title{margin:0;font-size:21px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+.myname{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:28px;line-height:1.25;font-weight:900;letter-spacing:-.03em;cursor:text}
 .mn-blank{display:inline-flex;min-width:0;max-width:100%}
 .mn-blank input{min-width:3ch;max-width:100%;padding:0 2px 2px;font:inherit;color:#fff;background:none;border:0;border-bottom:3px dashed rgba(141,184,255,.6);border-radius:0;outline:none;caret-color:#8DB8FF;transition:border-color .2s}
 .mn-blank input::placeholder{color:#5D6F99}
 .mn-blank input:focus{border-bottom-style:solid;border-bottom-color:#8DB8FF}
 .mn-blank input.bad{animation:shake .45s}
-
-.wf-cta .face{height:54px;font-size:17px}
+.wf-cta .face{height:50px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .wf-cta.dim{filter:saturate(.4) brightness(.8)}
-
-/* ---------- Home (Screen A layout) ---------- */
-.wtheme .chip.blue-soft{color:#BFD5FF;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(141,184,255,.25)}
-.sprout-stage{position:relative;height:150px}
-.sprout-stage .gl{width:180px;height:150px}
-.sprout-stage{cursor:grab;touch-action:pan-y}
-.sprout-stage:active{cursor:grabbing}
-.lvl-badge{position:absolute;top:12px;right:14px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:800;color:#1D4ED8;
-  background:radial-gradient(circle at 35% 25%,#FFFFFF,#DCE6FA 60%,#BFD0F2);box-shadow:0 4px 0 #6F86B8,0 10px 18px -8px rgba(191,213,255,.7)}
-.lvl-badge.pop{animation:lvlPop .9s var(--spring)}
-@keyframes lvlPop{0%{transform:scale(.4) rotate(-20deg)}55%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
-.sprout-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700;color:#BFD5FF;
-  background:rgba(13,23,52,.7);box-shadow:inset 0 0 0 1px rgba(141,184,255,.3);transition:opacity .4s;animation:hintPulse 2.4s ease-in-out infinite;pointer-events:none}
-.sprout-hint.gone{opacity:0;animation:none}
-@keyframes hintPulse{50%{transform:translateX(-50%) translateY(-3px)}}
-.ladder{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 14px 12px;padding:0}
-.ladder::before{content:"";position:absolute;left:10%;right:10%;top:15px;height:3px;border-radius:3px;background:rgba(141,184,255,.16)}
-.ladder::after{content:"";position:absolute;left:10%;top:15px;height:3px;border-radius:3px;width:calc(80% * var(--fill,0));background:linear-gradient(90deg,#8DB8FF,#fff);box-shadow:0 0 10px rgba(141,184,255,.7);transition:width .9s var(--ease)}
-.rung{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:0 0 2px;border:0;background:none;color:var(--faint);font:inherit;cursor:pointer;text-align:center}
-.rung-dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#7F93C2;
-  background:radial-gradient(circle at 35% 28%,#2E406E,#18264B 60%,#101B38);box-shadow:0 3px 0 #0A1330,inset 0 0 0 1px rgba(141,184,255,.18);transition:transform .35s var(--spring),box-shadow .3s}
-.rung-dot svg{width:18px;height:18px}
-.rung b{font-size:11px;font-weight:800;color:#A9B8DA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.rung small{font-size:10px;font-weight:700;line-height:1.2;color:var(--faint);overflow-wrap:anywhere}
-.rung.now .rung-dot{color:#2F6FED;background:radial-gradient(circle at 35% 25%,#fff,#DCE6FA 60%,#BFD0F2);box-shadow:0 3px 0 #6F86B8,0 0 16px rgba(191,213,255,.65);animation:bob 1.8s ease-in-out infinite}
-.rung.now b{color:#fff}
-.rung.peek .rung-dot{transform:translateY(-4px) scale(1.12);box-shadow:0 5px 0 #1B43A8,0 0 18px rgba(47,111,237,.85);color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6)}
-.rung:focus-visible{outline:2px solid #8DB8FF;outline-offset:2px;border-radius:12px}
-.lvl-badge .lvl-name{font-weight:700;opacity:.75}
-.steps-lbl{display:block;margin-top:6px;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.steps-card{gap:10px;padding:16px 16px 14px}
+.steps-lbl{display:block;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-.step{position:relative;display:flex;align-items:center;gap:12px;padding:8px 0}
-.step + .step::before{content:"";position:absolute;left:13px;top:-12px;width:2px;height:22px;background:linear-gradient(180deg,rgba(141,184,255,.5),rgba(141,184,255,.12))}
+.step{position:relative;display:flex;align-items:center;gap:12px;padding:7px 0;white-space:nowrap;animation:riseIn .6s var(--ease) both;animation-delay:calc(var(--k,0) * 140ms + 200ms)}
+.step + .step::before{content:"";position:absolute;left:13px;top:-11px;width:2px;height:22px;background:linear-gradient(180deg,rgba(141,184,255,.5),rgba(141,184,255,.12))}
 .step-dot{position:relative;z-index:1;flex-shrink:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:900;color:#A9B8DA;
   background:radial-gradient(circle at 35% 28%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 3px 0 #0A1330}
-.step.done .step-dot{color:#2F6FED;background:#fff;box-shadow:0 3px 0 #6F86B8,0 0 12px rgba(191,213,255,.6)}
-.step.next .step-dot,.step.now .step-dot{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 3px 0 #1B43A8,0 0 14px rgba(47,111,237,.7);animation:bob 1.8s ease-in-out infinite}
-.scr.revealed .step{animation:riseIn .7s var(--ease) both;animation-delay:calc(var(--k,0) * 140ms + 600ms)}
-.step-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.step-when{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8DB8FF}
+.step.next .step-dot{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 3px 0 #1B43A8,0 0 14px rgba(47,111,237,.7);animation:bob 1.8s ease-in-out infinite}
+.step-when{flex-shrink:0;width:78px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8DB8FF}
 .step.later .step-when{color:var(--faint)}
-.step-t b{font-size:15px;font-weight:800;line-height:1.25}
-.step-t > span:last-child{font-size:12.5px;color:var(--muted);line-height:1.3}
-.step-btn{flex-shrink:0;height:36px;padding:0 14px;border-radius:12px;font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 4px 0 #1B43A8}
-.step-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1B43A8}
-.gift.mini{width:44px;height:44px;border-radius:12px}
-.gift.mini .cube{width:26px;height:26px}
-.gift.mini .cube i::before{width:5px;margin-left:-2.5px}
-.gift.mini .cube .f{transform:translateZ(13px)}
-.gift.mini .cube .b{transform:rotateY(180deg) translateZ(13px)}
-.gift.mini .cube .l{transform:rotateY(-90deg) translateZ(13px)}
-.gift.mini .cube .r{transform:rotateY(90deg) translateZ(13px)}
-.gift.mini .cube .t{transform:rotateX(90deg) translateZ(13px);animation:lidHopS 2.4s ease-in-out infinite}
-.gift.mini .cube .t::after{height:5px;margin-top:-2.5px}
-@keyframes lidHopS{0%,70%,100%{transform:rotateX(90deg) translateZ(13px)}80%{transform:rotateX(90deg) translateZ(18px)}}
-/* 3D gift cube in blue and white */
-.gift{flex-shrink:0;width:72px;height:72px;display:grid;place-items:center;perspective:400px;border-radius:18px;cursor:pointer}
-.cube{position:relative;width:44px;height:44px;transform-style:preserve-3d;animation:giftSpin 7s linear infinite}
-.cube i{position:absolute;inset:0;border-radius:6px;background:linear-gradient(135deg,#5E94FA,#1D4ED8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.cube i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:linear-gradient(90deg,#FFFFFF,#BFD5FF)}
-.cube .f{transform:translateZ(22px)}
-.cube .b{transform:rotateY(180deg) translateZ(22px)}
-.cube .l{transform:rotateY(-90deg) translateZ(22px);filter:brightness(.8)}
-.cube .r{transform:rotateY(90deg) translateZ(22px);filter:brightness(.8)}
-.cube .t{transform:rotateX(90deg) translateZ(22px);background:linear-gradient(135deg,#8DB8FF,#2F6FED);animation:lidHop 2.4s ease-in-out infinite}
-.cube .t::after{content:"";position:absolute;top:50%;left:0;right:0;height:8px;margin-top:-4px;background:linear-gradient(180deg,#FFFFFF,#BFD5FF)}
-@keyframes giftSpin{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
-@keyframes lidHop{0%,70%,100%{transform:rotateX(90deg) translateZ(22px)}80%{transform:rotateX(90deg) translateZ(30px)}}
-.gift.shake .cube{animation:giftSpin 7s linear infinite,giftShake .5s ease-in-out}
-@keyframes giftShake{25%{translate:-4px 0}75%{translate:4px 0}}
+.step b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:800}
+.ack{margin-top:2px}
+.ack .face{height:44px;font-size:15px}
+.ack.ok{pointer-events:none}
+.ack.ok .face{background:rgba(255,255,255,.1);color:#BFD5FF;box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.35)}
+.steps-card.acked .ack{display:none}
 
-/* commitment card with its road to the deadline */
-.commit.road{flex-direction:column;align-items:stretch;gap:12px}
-.commit-row{display:flex;align-items:center;gap:14px}
-.mini-road{display:flex;align-items:center;gap:5px;padding:0 2px}
-.mr-coin{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:900;color:#A9B8DA;
-  background:radial-gradient(circle at 35% 28%,#3A4D80,#1D2C55 60%,#14203F);box-shadow:0 4px 0 #0A1330}
-.mr-coin.met{color:#2F6FED;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 4px 0 #6F86B8,0 0 14px rgba(191,213,255,.6)}
-.mr-coin.next{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 4px 0 #1B43A8,0 0 16px rgba(47,111,237,.6);animation:bob 1.8s ease-in-out infinite}
-.mr-coin.mr-goal{width:36px;height:36px;color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 50%,#9DB2DA);box-shadow:0 4px 0 #6F86B8,0 0 18px rgba(191,213,255,.5)}
-.mr-line{flex:1;min-width:6px;height:5px;border-radius:99px;background:rgba(255,255,255,.1)}
-.mr-line.on{background:linear-gradient(90deg,#FFFFFF,#8DB8FF);box-shadow:0 0 8px rgba(141,184,255,.6)}
-.road-sub{font-size:13px;font-weight:600;color:var(--muted)}
-.hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF}
+/* your commitment, once the project hub is unlocked: no progress line, just the card */
+.commit-sec{margin:4px 2px 10px;animation:riseIn .7s var(--ease) both}
+.map-card{animation:riseIn .8s var(--spring) both .1s}
+.map-card .r b svg{color:#8DB8FF}
 
-.commit.pending{box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.28)}
-.commit.pending .ring b{color:var(--faint)}
-.step.locked .step-dot{color:#8DB8FF;background:rgba(47,111,237,.14);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.4)}
-.step.locked b{color:#C9D6F5}
+/* ---------- A push notification ---------- */
+.notif{position:absolute;left:12px;right:12px;top:52px;z-index:45;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:22px;cursor:pointer;
+  background:rgba(20,34,74,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 40px -14px rgba(0,0,0,.75),inset 0 0 0 1px rgba(141,184,255,.25);
+  opacity:0;transform:translateY(-140%) scale(.96);pointer-events:none;transition:transform .5s var(--ease),opacity .35s}
+.notif.on{opacity:1;transform:none;pointer-events:auto;transition:transform .7s var(--spring),opacity .3s}
+.ni-ico{flex-shrink:0;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#5E94FA,#1D4ED8)}
+.ni-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ni-top{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8DB8FF}
+.ni-t > b{font-size:15px;font-weight:800}
+.ni-t > span:last-child{font-size:13px;color:#BFD5FF;line-height:1.3}
 
-/* ---------- Views: the path slides in over the home, Back slides it away ---------- */
+/* ---------- Reward unlocked: a gift box opens on the project hub ---------- */
+.reward{position:absolute;inset:0;z-index:55;display:grid;place-items:center;padding:24px;background:rgba(3,8,24,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .4s}
+.reward[hidden]{display:none}
+.reward.on{opacity:1}
+.reward.out{opacity:0}
+.rw-rays{position:absolute;left:50%;top:44%;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;pointer-events:none;opacity:0;
+  background:repeating-conic-gradient(from 0deg,rgba(191,213,255,.26) 0deg 6deg,rgba(191,213,255,0) 6deg 17deg);
+  -webkit-mask-image:radial-gradient(circle,#000 20%,transparent 62%);mask-image:radial-gradient(circle,#000 20%,transparent 62%)}
+.reward.on .rw-rays{animation:rwRays 1s ease-out .85s forwards,spin 30s linear infinite}
+@keyframes rwRays{to{opacity:1}}
+@keyframes spin{to{rotate:360deg}}
+.rw-card{position:relative;width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 20px 18px;border-radius:28px;text-align:center;color:#0B1A3F;
+  background:radial-gradient(circle at 50% 0%,#FFFFFF,#EAF1FF 70%);box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.6)}
+.reward.on .rw-card{animation:rwIn .7s var(--spring) both}
+@keyframes rwIn{from{opacity:0;transform:perspective(800px) translateY(60px) rotateX(30deg) scale(.85)}}
+.rw-kicker{font-size:11.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#2F6FED}
+.rw-box{position:relative;width:130px;height:120px;display:grid;place-items:center}
+.gift.big{width:120px;height:120px;perspective:500px;display:grid;place-items:center}
+.gift.big .cube{width:64px;height:64px;animation:giftSpinB 6s linear infinite}
+.gift.big .cube i{position:absolute;inset:0;border-radius:8px;background:linear-gradient(135deg,#5E94FA,#1D4ED8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.gift.big .cube i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:11px;margin-left:-5.5px;background:linear-gradient(90deg,#FFFFFF,#BFD5FF)}
+.gift.big .cube .f{transform:translateZ(32px)}
+.gift.big .cube .b{transform:rotateY(180deg) translateZ(32px)}
+.gift.big .cube .l{transform:rotateY(-90deg) translateZ(32px);filter:brightness(.82)}
+.gift.big .cube .r{transform:rotateY(90deg) translateZ(32px);filter:brightness(.82)}
+.gift.big .cube .t{transform:rotateX(90deg) translateZ(32px);background:linear-gradient(135deg,#8DB8FF,#2F6FED)}
+.gift.big .cube .t::after{content:"";position:absolute;top:50%;left:0;right:0;height:11px;margin-top:-5.5px;background:linear-gradient(180deg,#FFFFFF,#BFD5FF)}
+.cube{position:relative;transform-style:preserve-3d}
+@keyframes giftSpinB{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+/* shake, the lid pops, the box drops away and the hub rises out of it */
+.reward.on .gift.big{animation:giftShake .3s ease-in-out .3s 2,giftGone .45s ease-in 1.05s forwards}
+.reward.on .gift.big .cube .t{animation:lidOff .55s cubic-bezier(.3,.6,.4,1) .85s forwards}
+@keyframes giftShake{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes lidOff{to{transform:rotateX(90deg) translateZ(110px) rotateY(40deg);opacity:0}}
+@keyframes giftGone{to{transform:translateY(30px) scale(.6);opacity:0}}
+.rw-hub{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:22px;display:grid;place-items:center;color:#fff;opacity:0;
+  background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 6px 0 #1B43A8,0 0 40px rgba(47,111,237,.7)}
+.reward.on .rw-hub{animation:hubUp .8s var(--spring) 1s both}
+@keyframes hubUp{from{opacity:0;transform:translateY(30px) scale(.3) rotate(-20deg)}to{opacity:1;transform:none}}
+.rw-card h3{margin:2px 0 0;font-size:26px;font-weight:900;letter-spacing:-.02em}
+.rw-card p{margin:0;font-size:14px;line-height:1.4;color:#3A5BA8}
+.rw-xp{height:26px;padding:0 10px;border-radius:99px;display:grid;place-items:center;font-size:12.5px;font-weight:900;color:#1D4ED8;background:#DCE8FF}
+.reward.on h3,.reward.on .rw-card p,.reward.on .rw-xp,.reward.on .rw-card .btn{animation:riseIn .6s var(--ease) both 1.15s}
+.rw-card .btn{width:100%;margin-top:6px;background:#1B43A8;box-shadow:0 16px 24px -12px rgba(47,111,237,.75)}
+.rw-card .btn .face{height:50px;font-size:16px}
+
+/* ---------- Level up: it pours into the screen ---------- */
+.lvlup{position:absolute;inset:0;z-index:65;overflow:hidden;display:grid;place-items:center;cursor:pointer}
+.lvlup[hidden]{display:none}
+.lu-stream{position:absolute;left:50%;top:0;width:46px;height:100%;margin-left:-23px;border-radius:0 0 30px 30px;transform-origin:50% 0;transform:scaleY(0);
+  background:linear-gradient(90deg,rgba(29,78,216,.9),#8DB8FF 40%,#FFFFFF 55%,#5E94FA 70%,rgba(29,78,216,.9));box-shadow:0 0 40px rgba(141,184,255,.8)}
+.lu-fill{position:absolute;left:-10%;right:-10%;bottom:0;height:120%;transform:translateY(100%);
+  background:linear-gradient(180deg,rgba(94,148,250,.92),rgba(29,78,216,.95) 40%,rgba(8,20,60,.97))}
+.lu-fill::before{content:"";position:absolute;left:0;right:0;top:-26px;height:28px;
+  background:radial-gradient(28px 22px at 28px 28px,rgba(94,148,250,.92) 98%,transparent) 0 0/56px 28px repeat-x;animation:wave 1.2s linear infinite}
+@keyframes wave{to{background-position:56px 0}}
+.lvlup.on .lu-stream{animation:pourDown .45s cubic-bezier(.5,0,.8,.6) forwards,streamThin .5s ease-in .95s forwards}
+.lvlup.on .lu-fill{transform:translateY(8%);transition:transform 1.05s cubic-bezier(.3,.8,.3,1) .35s}
+@keyframes pourDown{to{transform:scaleY(1)}}
+@keyframes streamThin{to{transform:scaleY(1) scaleX(0);opacity:0}}
+.lvlup.out .lu-fill{transform:translateY(105%);transition:transform .7s cubic-bezier(.6,0,.4,1)}
+.lvlup.out .lu-core{opacity:0;transform:scale(.9);transition:opacity .35s,transform .35s}
+.lu-core{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:0 30px}
+.lu-core > *{opacity:0}
+.lvlup.on .lu-core > *{animation:luIn .7s var(--spring) both}
+.lvlup.on .lu-kicker{animation-delay:1s}
+.lvlup.on .lu-num{animation-delay:1.1s}
+.lvlup.on .lu-name{animation-delay:1.3s}
+.lvlup.on .lu-note{animation-delay:1.45s}
+@keyframes luIn{from{opacity:0;transform:translateY(24px) scale(.6)}to{opacity:1;transform:none}}
+.lu-kicker{font-size:13px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#DCE8FF}
+.lu-num{font-size:128px;font-weight:900;line-height:.95;letter-spacing:-.05em;color:#fff;text-shadow:0 0 40px rgba(191,213,255,.9),0 8px 0 rgba(13,38,110,.6)}
+.lu-name{height:32px;padding:0 14px;border-radius:99px;display:grid;place-items:center;font-size:15px;font-weight:900;color:#1D4ED8;background:#fff}
+.lu-note{margin-top:6px;max-width:260px;font-size:14.5px;font-weight:600;line-height:1.4;color:#DCE8FF}
+
+/* ---------- Views: the project hub slides in over the home, Back slides it away ---------- */
 .content[data-view]{transition:opacity .45s,transform .6s var(--ease),visibility 0s}
 .content.view-path{opacity:0;visibility:hidden;pointer-events:none;transform:perspective(1300px) translateX(46px) rotateY(-12deg);transition:opacity .45s,transform .6s var(--ease),visibility 0s .6s}
 .scr.on-path .content.view-path{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .45s .05s,transform .6s var(--ease),visibility 0s}
@@ -160,7 +215,8 @@
 .wtheme .tag.red-tag{color:#BFD5FF;background:rgba(141,184,255,.16)}
 .wtheme .tag.gold-tag{color:#DCE8FF;background:rgba(47,111,237,.35)}
 .wtheme .chip.gold{color:#DCE8FF;background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4)}
-.wtheme .chip.gold .coin{color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA)}
+.wtheme .chip.gold .coin{color:#1D4ED8;background:radial-gradient(circle at 35% 28%,#FFFFFF,#DCE6FA 55%,#9DB2DA);box-shadow:0 1.5px 0 #6F86B8}
+.wtheme button.chip.gold:hover{background:rgba(47,111,237,.4)}
 .wtheme .pill.met{color:#2F6FED;background:#fff}
 .wtheme .pill.missed{color:#BFD5FF;background:rgba(141,184,255,.16)}
 .wtheme .trail .lit{stroke:#8DB8FF}
@@ -168,9 +224,6 @@
 .wtheme .act .face{background:linear-gradient(180deg,#8DB8FF,#2F6FED)}
 .wtheme .act.x{background:#0B1533;box-shadow:none}
 .wtheme .act.x .face{color:#BFD5FF;background:linear-gradient(180deg,#22325F,#1A2850);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.4)}
-.scr[data-phase="home"] .can,.scr[data-phase="home"] .sprout-hint{display:none}
-.wtheme .chip.gold .coin{box-shadow:0 1.5px 0 #6F86B8}
-.wtheme button.chip.gold:hover{background:rgba(47,111,237,.4)}
 
 /* ---------- The celebration in blue and white ---------- */
 .wtheme .cel-glow{background:radial-gradient(circle at 50% 44%,rgba(141,184,255,.55),rgba(47,111,237,.18) 30%,transparent 50%)}
@@ -179,16 +232,3 @@
 .wtheme .letter .lc{color:#2F6FED;background:#EAF1FF;box-shadow:0 0 0 5px #F4F8FF,inset 0 0 0 2px #C9DAFB}
 .wtheme .letter .pl2{color:#1D4ED8;background:#EAF1FF}
 .wtheme .letter .btn{background:#1B43A8;box-shadow:0 16px 24px -12px rgba(47,111,237,.75)}
-
-/* "You're its caretaker now": a speech bubble from the sprout */
-.care-bubble{position:absolute;left:10px;top:14px;z-index:4;max-width:118px;padding:8px 11px 9px;border-radius:16px 16px 16px 6px;text-align:left;pointer-events:none;
-  display:flex;flex-direction:column;gap:2px;color:#1D4ED8;background:radial-gradient(circle at 30% 20%,#FFFFFF,#E6EEFF 70%,#D2E0FB);
-  box-shadow:0 5px 0 #6F86B8,0 14px 24px -10px rgba(191,213,255,.7);transform-origin:85% 100%}
-.care-bubble[hidden]{display:none}
-.care-bubble b{font-size:13px;font-weight:900;line-height:1.2}
-.care-bubble span{font-size:11.5px;font-weight:600;line-height:1.3;color:#3A5BA8}
-.care-bubble::after{content:"";position:absolute;right:-7px;bottom:12px;width:14px;height:14px;border-radius:2px;transform:rotate(45deg);background:#DCE6FB}
-.care-bubble.pop{animation:carePop .6s var(--spring) both,careFloat 3.2s ease-in-out .6s infinite}
-.care-bubble.out{opacity:0;transform:scale(.85) translateY(6px);transition:opacity .35s,transform .35s}
-@keyframes carePop{from{opacity:0;transform:perspective(500px) rotateX(-50deg) scale(.5) translateY(14px)}to{opacity:1;transform:none}}
-@keyframes careFloat{50%{translate:0 -3px}}
