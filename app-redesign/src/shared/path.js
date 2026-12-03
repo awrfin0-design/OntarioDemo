@@ -24,6 +24,7 @@
   const md = d => `${MON[d.getMonth()]} ${d.getDate()}`;
   // read late: the welcome page fills in the goal after this script runs
   const times = () => Math.max(1, +map.dataset.times || 3);
+  const money = () => '$' + (scr.dataset.money || 5);
   const goalName = () => ((q('[data-pp-name]') || {}).textContent || 'Hit the gym').trim();
   const ask = d => (map.dataset.ask || `Did you ${goalName().replace(/^./, c => c.toLowerCase())}`) + ` on ${LONG[d.getDay()]}?`;
 
@@ -31,6 +32,7 @@
   const PERIODS = {
     day:   { len: 7,  perRound: 2, label: 'Week',  target: () => 7 },              // every day counts; a weekly summary
     week:  { len: 7,  perRound: 2, label: 'Week',  target: t => Math.min(7, t) },
+    fortnight: { len: 14, perRound: 1, label: 'Stretch', unit: '2-week stretch', target: t => Math.min(14, t) },
     month: { len: 30, perRound: 1, label: 'Month', target: t => Math.min(30, t) },
     year:  { len: 7,  perRound: 2, label: 'Week',  target: t => Math.max(1, Math.ceil(t * 7 / 365)) }   // weekly pace toward the yearly total
   };
@@ -61,7 +63,7 @@
   const seg = (a, b) => `M ${px(a)} ${a.y} C ${px(a)} ${a.y - GAP * .55}, ${px(b)} ${b.y + GAP * .55}, ${px(b)} ${b.y}`;
   const target = () => P.target(times());
   const pName = pi => `${P.label} ${pi + 1}`;
-  const unit = () => P.label.toLowerCase();
+  const unit = () => P.unit || P.label.toLowerCase();
   const daysIn = pi => STOPS.filter(s => s.k === 'day' && s.pi === pi).map(s => s.d);
   const yesIn = pi => daysIn(pi).filter(d => ans[d] === 'yes').length;
   const noIn = pi => daysIn(pi).filter(d => ans[d] === 'no').length;
@@ -127,7 +129,7 @@
     const S = STOPS[s];
     if (st === 'start') return map.dataset.commit || `You committed to ${times()} a ${per}`;
     if (st === 'week') return `${md(S.from)} – ${md(S.to)}`;
-    if (st === 'deadline') return `${S.r ? 'Second' : 'First'} deadline · $5 on the line`;
+    if (st === 'deadline') return `${S.r ? 'Second' : 'First'} deadline · ${money()} on the line`;
     if (st === 'finish') return endDate ? 'Keep going until then' : 'Keep going until you’re ready';
     if (st === 'locked') return `Opens after ${fmt(ROUND1_END)}`;
     if (st === 'yes' || st === 'no') return soFar(S.pi);
@@ -146,9 +148,9 @@
     if (st === 'start') return `<p class="pp-note">Day 1 was <b>Wed, Dec 2</b>. Every day after it is a stop: just answer <b>yes or no</b>.</p>`;
     if (st === 'week') return `<p class="pp-note">${periodNote(S.pi)}</p>`;
     if (st === 'deadline') {
-      if (per === 'year') return `<p class="pp-note"><b>${yesAll()} of ${times()}</b> for the year so far. Stay on pace each week and your <b>$5 stays yours</b>.</p>`;
+      if (per === 'year') return `<p class="pp-note"><b>${yesAll()} of ${times()}</b> for the year so far. Stay on pace each week and your <b>${money()} stays yours</b>.</p>`;
       const ps = Array.from({ length: P.perRound }, (_, i) => S.r * P.perRound + i), t = target();
-      return `<p class="pp-note">${ps.map(p => `${pName(p)}: <b>${yesIn(p)} of ${t}</b>`).join(' · ')}<br>Hit ${t} every ${unit()} and your <b>$5 stays yours</b>.</p>`;
+      return `<p class="pp-note">${ps.map(p => `${pName(p)}: <b>${yesIn(p)} of ${t}</b>`).join(' · ')}<br>Hit ${t} every ${unit()} and your <b>${money()} stays yours</b>.</p>`;
     }
     if (st === 'locked') return `<p class="pp-note">This round opens once you reach <b>${fmt(ROUND1_END)}</b>.</p>`;
     if (st === 'finish') return `<label class="act wide ghost pp-date"><span class="face">${endDate ? 'Change end date' : 'Set an end date'}</span><input type="date" data-pp-end min="2026-12-16" max="2027-12-31" aria-label="Pick an end date"></label>
@@ -263,7 +265,7 @@
     const h = q('.cel h4'), pl = q('.cel .pl2'), nm = q('.cel .nm'), bd = q('.cel .bd');
     const was = [h, pl, nm, bd].map(e => e && e.textContent);
     if (h) h.textContent = deadline ? 'Deadline met!' : per === 'year' ? 'On pace!' : `${pName(pi)} done!`;
-    if (pl) pl.textContent = deadline ? 'Your $5 stays yours' : `${target()} of ${target()} this ${unit()}`;
+    if (pl) pl.textContent = deadline ? `Your ${money()} stays yours` : `${target()} of ${target()} this ${unit()}`;
     if (nm) nm.textContent = goalName();
     if (bd && !deadline) bd.textContent = `One ${per === 'year' ? 'week' : unit()} down. Keep it up all the way to your deadline.`;
     const cel = q('.cel'); if (cel) cel.dataset.toast = per === 'year' ? `${yesAll()} of ${times()} this year. Keep the pace.` : `${pName(pi)} hit: ${target()} of ${target()} for ${goalName()}.`;

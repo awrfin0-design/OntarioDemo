@@ -1577,12 +1577,23 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         for (let i = 0; i < gp.count; i++) gp.setY(i, groundY(gp.getX(i), gp.getZ(i)));
         G.computeVertexNormals();
         const tex = (draw, n) => { const cv = document.createElement('canvas'); cv.width = cv.height = n; draw(cv.getContext('2d'), n); return new T3.CanvasTexture(cv); };
-        const soilTex = tex((g, n) => {                                   // fine earth: specks and soft patches
-          g.fillStyle = '#4a5878'; g.fillRect(0, 0, n, n);
-          for (let i = 0; i < 260; i++) { const x = Math.random() * n, y = Math.random() * n, r = 6 + Math.random() * 30, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${Math.random() < .5 ? '22,30,60' : '110,124,160'},.16)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
-          for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${Math.random() < .55 ? '12,18,40' : '150,165,200'},${(.12 + Math.random() * .25).toFixed(2)})`; g.fillRect(Math.random() * n, Math.random() * n, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6); }
-        }, 1024);
+        const earth = (base, dk, lt) => (g, n) => {                       // fine earth: specks and soft patches
+          g.fillStyle = base; g.fillRect(0, 0, n, n);
+          for (let i = 0; i < 260; i++) { const x = Math.random() * n, y = Math.random() * n, r = 6 + Math.random() * 30, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${Math.random() < .5 ? dk : lt},.16)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+          for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${Math.random() < .55 ? dk : lt},${(.12 + Math.random() * .25).toFixed(2)})`; g.fillRect(Math.random() * n, Math.random() * n, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6); }
+        };
+        const soilTex = tex(earth('#4a5878', '12,18,40', '150,165,200'), 1024);
         soilTex.encoding = T3.sRGBEncoding;
+        // light mode: the same field in daylight (pale blue-grey earth)
+        let dayTex = null, isDay = null;
+        const darkDry = soilDry.clone(), darkWet = soilWet.clone();
+        host._day = on => {
+          if (on === isDay) return; isDay = on;
+          if (on && !dayTex) { dayTex = tex(earth('#c3cfe9', '70,88,140', '240,245,255'), 1024); dayTex.encoding = T3.sRGBEncoding; }
+          soilMat.map = on ? dayTex : soilTex; soilMat.needsUpdate = true;
+          soilDry.copy(on ? col(0xb4c2e4) : darkDry); soilWet.copy(on ? col(0x7d90c2) : darkWet);
+          pebbleMat.color.copy(col(on ? 0x8a9bc6 : 0x2a3a66)); crumbMatP().color.copy(col(on ? 0x6f82b5 : 0x0d1937));
+        };
         const fade = tex((g, n) => { const gr = g.createRadialGradient(n / 2, n / 2, n * .06, n / 2, n / 2, n / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(.45, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, n, n); }, 256);
         soilMat.map = soilTex; soilMat.alphaMap = fade; soilMat.transparent = true;
         const field = new T3.Group(); root.add(field); field.add(new T3.Mesh(G, soilMat));
@@ -1831,7 +1842,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const frame = t => {
       if (!host.isConnected) { renderer.dispose(); return; }
       if (!t0) { t0 = t; last = t; }
-      if (visible) { update((t - t0) / 1000, (t - last) / 1000); renderer.render(scene, camera); }
+      if (host._day) host._day(!!host.closest('.light'));
+      if (visible && !host.closest('[data-phase="onb"]')) { update((t - t0) / 1000, (t - last) / 1000); renderer.render(scene, camera); }   // resting under onboarding
       last = t; requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);

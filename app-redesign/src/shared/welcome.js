@@ -33,35 +33,45 @@
   const classify = text => TYPES.find(t => t.re.test(text)) || DEFAULT;
 
   /* ---------- State: nothing is remembered between visits ---------- */
-  let goalText = 'Hit the gym';
-  try { const g = new URLSearchParams(location.search).get('goal'); if (g && g.trim()) goalText = g.trim().slice(0, 40).replace(/^./, c => c.toUpperCase()); } catch (e) {}
-  const type = classify(goalText);
-  let per = type.times >= 7 ? 'day' : 'week', perTimes = 0;
-  try {
-    const sp = new URLSearchParams(location.search), p = sp.get('per'), t = parseInt(sp.get('times'), 10);
-    if (/^(day|week|month|year)$/.test(p)) per = p;
-    if (t > 0) perTimes = Math.min(per === 'week' ? 7 : per === 'month' ? 30 : 365, t);
-  } catch (e) {}
-  const state = { goal: goalText, type, per, times: per === 'day' ? 7 : perTimes || (per === 'week' ? type.times : per === 'month' ? 12 : 100),
-    why: /^hit the gym$/i.test(goalText) ? 'to feel good' : 'Just started', waters: 0, phase: 'seed', busy: false };
-  const noun = n => type.noun[n === 1 ? 0 : 1];
-  const timesLabel = t => (state.per === 'day' ? 'Every day' : `${t}x a ${state.per}`);
-
-  /* ---------- Fill in the goal everywhere it shows ---------- */
-  q('[data-intro-goal]').textContent = state.goal;
-  q('[data-pp-name]').textContent = state.goal;
-  q('[data-pp-sub]').innerHTML = `${esc(state.why)} &middot; ${timesLabel(state.times).toLowerCase()}`;
-  q('[data-pp-times]').textContent = state.per === 'day' ? 'Every day' : `${state.times} times per ${state.per}`;
-  const map = q('[data-pp-map]');
-  map.dataset.per = state.per; map.dataset.times = state.times;
-  if (state.type.ask) map.dataset.ask = state.type.ask;
-  map.dataset.commit = `You committed to ${state.per === 'day' ? 'every day' : state.times + ' ' + noun(state.times) + ' a ' + state.per}`;
-  // more commitments (?also=Read 20 pages,Meditate): they can all be logged from this one path
+  const PERS = /^(day|week|fortnight|month|year)$/;
+  const capMax = p => (p === 'week' ? 7 : p === 'fortnight' ? 14 : p === 'month' ? 30 : 365);
+  const state = { goal: 'Hit the gym', type: DEFAULT, per: 'week', times: 3, why: 'to feel good', pledge: 5, grace: 7, waters: 0, phase: scr.dataset.phase || 'seed', busy: false };
   let also = [];
-  try { also = (new URLSearchParams(location.search).get('also') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3).map(x => x.slice(0, 32).replace(/^./, c => c.toUpperCase())); } catch (e) {}
-  if (also.length) map.dataset.others = JSON.stringify(also);
+  const noun = n => state.type.noun[n === 1 ? 0 : 1];
+  const PERW = { day: 'day', week: 'week', fortnight: '2 weeks', month: 'month', year: 'year' };
+  const timesLabel = t => (state.per === 'day' ? 'Every day' : state.per === 'fortnight' ? `${t}x every 2 weeks` : `${t}x a ${state.per}`);
+  const money = () => '$' + state.pledge;
+  const map = q('[data-pp-map]');
+  // the goal comes from onboarding (or the link: ?goal=Quit%20smoking&per=day|week|month|year&times=N&also=A,B)
+  function setGoal(o) {
+    const goal = (o.goal || 'Hit the gym').trim().slice(0, 40).replace(/^./, c => c.toUpperCase());
+    const type = classify(goal);
+    let per = PERS.test(o.per) ? o.per : type.times >= 7 ? 'day' : 'week';
+    const t = parseInt(o.times, 10) > 0 ? Math.min(capMax(per), parseInt(o.times, 10)) : 0;
+    Object.assign(state, { goal, type, per, times: per === 'day' ? 7 : t || (per === 'week' ? type.times : per === 'fortnight' ? type.times * 2 : per === 'month' ? 12 : 100),
+      why: o.why ? (/^(to|so)\b/i.test(o.why) ? o.why : 'to ' + o.why) : /^hit the gym$/i.test(goal) ? 'to feel good' : 'Just started' });
+    if (o.pledge !== undefined && o.pledge !== null) state.pledge = Math.max(0, o.pledge | 0);
+    if (o.grace) state.grace = o.grace;
+    q('[data-intro-goal]').textContent = state.goal;
+    q('[data-pp-name]').textContent = state.goal;
+    q('[data-pp-sub]').innerHTML = `${esc(state.why)} &middot; ${timesLabel(state.times).toLowerCase()}`;
+    q('[data-pp-times]').textContent = state.per === 'day' ? 'Every day' : `${state.times} times per ${PERW[state.per]}`;
+    qa('[data-stake]').forEach(e => { e.textContent = state.pledge ? `${money()} on the line` : 'No money on the line'; });
+    scr.dataset.money = state.pledge;
+    map.dataset.per = state.per; map.dataset.times = state.times;
+    if (state.type.ask) map.dataset.ask = state.type.ask; else delete map.dataset.ask;
+    map.dataset.commit = `You committed to ${state.per === 'day' ? 'every day' : state.times + ' ' + noun(state.times) + (state.per === 'fortnight' ? ' every 2 weeks' : ' a ' + state.per)}`;
+    if (also.length) map.dataset.others = JSON.stringify(also);
+  }
+  try {
+    const sp = new URLSearchParams(location.search);
+    also = (sp.get('also') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3).map(x => x.slice(0, 32).replace(/^./, c => c.toUpperCase()));
+    setGoal({ goal: sp.get('goal') || '', per: sp.get('per'), times: sp.get('times') });
+  } catch (e) { setGoal({}); }
   document.title = 'Welcome';
   const setPhase = p => { state.phase = p; scr.dataset.phase = p; };
+  // onboarding hands over here: your answers become the seed you water
+  scr.__startSeed = o => { if (o) setGoal(o); setPhase('seed'); };
   const k = () => scr.getBoundingClientRect().width / scr.offsetWidth || 1;          // the phone frame may be scaled
   const local = el => { const r = el.getBoundingClientRect(), s = scr.getBoundingClientRect(), kk = k(); return { x: (r.left - s.left) / kk, y: (r.top - s.top) / kk, w: r.width / kk, h: r.height / kk }; };
 
@@ -396,12 +406,12 @@
       <button class="card3d commit map-card" type="button" data-open-path data-tilt3d aria-label="Open the project hub for ${esc(state.goal)}">
         ${ring({ r: 'data-wk-ring', d: 'data-wk-done' }, `0/${n7}`)}
         <span class="t"><b>${esc(state.goal)}</b><span>${esc(state.why)}</span></span>
-        <span class="r"><b>$5 ${CHEV}</b><span>${timesLabel(state.times)}</span></span>
+        <span class="r"><b>${money()} ${CHEV}</b><span>${timesLabel(state.times)}</span></span>
       </button>
       ${also.map((g, i) => `<button class="card3d commit map-card also" type="button" data-open-path data-tilt3d style="--k:${i + 1}" aria-label="Open the project hub for ${esc(g)}">
         ${ring({ r: `data-also-ring="${i}"`, d: `data-also-done="${i}"` }, '0/7')}
         <span class="t"><b>${esc(g)}</b><span>Log it from any path</span></span>
-        <span class="r"><b>$5 ${CHEV}</b><span>Every day</span></span>
+        <span class="r"><b>${money()} ${CHEV}</b><span>Every day</span></span>
       </button>`).join('')}
       </div>`;
     qa('.map-card').forEach(tilt3d);

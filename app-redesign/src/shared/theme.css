@@ -1,0 +1,146 @@
+/* ===================== Light and dark =====================
+   Dark is the default design. Light keeps the same blue family on white: deep-blue ink, white slabs, soft blue shadows.
+   It follows the device setting, and the toggle beside the phone overrides it. */
+
+/* the toggle (demo controls, beside the phone) */
+.theme-tg{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 10px;border-radius:99px;font:800 14px/1 inherit;color:#DCE8FF;cursor:pointer;
+  background:rgba(20,34,74,.85);box-shadow:inset 0 0 0 1px rgba(141,184,255,.35),0 10px 24px -10px rgba(0,0,0,.6);backdrop-filter:blur(8px)}
+.theme-tg .tg-sun{position:relative;width:16px;height:16px;border-radius:50%;background:#FDE68A;box-shadow:0 0 0 3px rgba(253,230,138,.25)}
+html[data-theme="light"] .theme-tg{color:#1D3A80;background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px rgba(47,111,237,.25),0 10px 24px -12px rgba(30,60,140,.5)}
+html[data-theme="light"] .theme-tg .tg-sun{background:#1D3A80;box-shadow:inset -5px -3px 0 0 #fff;transform:rotate(-30deg)}
+
+/* the page around the phone */
+html[data-theme="light"] body{color:#0B1A45;background:radial-gradient(1400px 800px at 50% -10%,#FFFFFF 0%,#E8EFFD 55%,#D7E2FA 100%)}
+html[data-theme="light"] .ph{background:linear-gradient(160deg,#D9DFEA,#AEB8CC 40%);box-shadow:0 0 0 1.5px #C2CADB inset,0 50px 90px -30px rgba(30,60,140,.45),0 0 0 1px rgba(0,0,0,.04)}
+
+/* ---------- tokens ---------- */
+.scr.light{--bg:#F1F5FE;--ink:#0B1A45;--muted:#4A5B85;--faint:#5F72A0;--glass:rgba(255,255,255,.72);--glass-b:rgba(47,111,237,.16);--line:rgba(11,26,69,.08);
+  --ob-ink:#0B1A45;--ob-sub:#4A5B85;--ob-acc:#2F6FED;--ob-field:#FFFFFF;--ob-fieldb:rgba(47,111,237,.22);--ob-chip:#EEF3FE;--ob-chipb:rgba(47,111,237,.2);
+  --ob-bg:radial-gradient(110% 60% at 50% 30%,#FFFFFF,transparent),radial-gradient(90% 50% at 50% 34%,rgba(141,184,255,.35),transparent 70%),linear-gradient(180deg,#F4F8FF,#E2EAFB 75%);
+  --ob-coin:linear-gradient(170deg,#FFFFFF,#EEF3FE);--ob-coin-edge:#C9D7F5;--ob-soil:#6C80B4;--ob-bgsolid:#F1F5FE;
+  color:var(--ink)}
+.scr.light .island{background:#05070C}
+.scr.light .aurora i:nth-child(1){background:radial-gradient(circle,rgba(141,184,255,.45),transparent 65%)}
+.scr.light .aurora i:nth-child(2){background:radial-gradient(circle,rgba(191,213,255,.55),transparent 65%)}
+.scr.light .aurora i:nth-child(3){background:radial-gradient(circle,rgba(141,184,255,.3),transparent 65%)}
+.scr.light .aurora i:nth-child(4){background:radial-gradient(circle,rgba(94,148,250,.25),transparent 65%)}
+
+/* ---------- slabs and chips ---------- */
+.scr.light .card3d{background:linear-gradient(165deg,#FFFFFF 0%,#F5F8FF 55%,#EAF0FD 100%);
+  box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px rgba(47,111,237,.14),0 7px 0 #CFDBF5,0 7px 0 1px rgba(47,111,237,.12),0 28px 34px -16px rgba(30,60,140,.32)}
+.scr.light .card3d::before{background:radial-gradient(280px circle at var(--gx,25%) var(--gy,0%),rgba(141,184,255,.22),transparent 62%)}
+.scr.light .card3d:active{box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px rgba(47,111,237,.14),0 3px 0 #CFDBF5,0 14px 22px -12px rgba(30,60,140,.35)}
+.scr.light .btn{background:#1B43A8;box-shadow:0 16px 24px -12px rgba(47,111,237,.55)}
+.scr.light .tag,.scr.light .tag.gold-tag{color:#1D4ED8;background:rgba(47,111,237,.12)}
+.scr.light .chip{color:#1D3A80;background:rgba(47,111,237,.1);box-shadow:inset 0 0 0 1px rgba(47,111,237,.18)}
+.scr.light .chip.gold{color:#1D3A80;background:rgba(47,111,237,.1);box-shadow:inset 0 0 0 1px rgba(47,111,237,.25)}
+.scr.light .chip.gold .coin{color:#fff;background:radial-gradient(circle at 35% 28%,#8DB8FF,#2F6FED 60%,#1D4ED8);box-shadow:0 1.5px 0 #1B43A8}
+.scr.light button.chip.gold:hover{background:rgba(47,111,237,.18)}
+.scr.light .lvl-chip{color:#1D3A80;background:rgba(47,111,237,.1);box-shadow:inset 0 0 0 1px rgba(47,111,237,.22)}
+.scr.light .lvl-chip b{color:#0B1A45}
+.scr.light .ring .tr{stroke:rgba(47,111,237,.14)}
+.scr.light .ring .val{stroke:#2F6FED;filter:none}
+.scr.light .glass{background:rgba(255,255,255,.75);border-color:rgba(47,111,237,.14);box-shadow:0 18px 30px -20px rgba(30,60,140,.35)}
+
+/* ---------- onboarding ---------- */
+.scr.light .ob-h.mega em{text-shadow:0 0 30px rgba(94,148,250,.3)}
+.scr.light .ob-per,.scr.light .ob-coin{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(47,111,237,.16),0 5px 0 var(--ob-coin-edge)}
+.scr.light .ob-per.on,.scr.light .ob-coin.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 2px #8DB8FF,0 5px 0 #1B43A8}
+.scr.light .sg{box-shadow:inset 0 0 0 1px var(--ob-chipb),0 3px 0 #D5E0F7}
+.scr.light .sg.on{box-shadow:0 0 0 2px #8DB8FF,0 3px 0 #1B43A8}
+.scr.light .ob-field input:focus{box-shadow:0 0 0 4px rgba(94,148,250,.2)}
+.scr.light .ob-warn{background:linear-gradient(165deg,#FFFFFF,#FFF5F5 70%,#FDEDED)}
+.scr.light .ob-warn .wt{color:#DC2626;background:rgba(239,68,68,.1);box-shadow:inset 0 0 0 1.5px rgba(239,68,68,.3)}
+.scr.light .ob-slide{background:#EAF1FF}
+.scr.light .sl-lbl{background-image:linear-gradient(100deg,#2F6FED 40%,#8DB8FF 50%,#2F6FED 60%)}
+.scr.light .art-tag .str{border-color:#2F6FED}
+.scr.light .art-tag::before{background:radial-gradient(circle,rgba(141,184,255,.45),rgba(141,184,255,.12) 70%)}
+.scr.light .art-target .board{box-shadow:inset -6px -6px 14px rgba(10,30,100,.2),10px 0 0 -2px #A9BCE4,10px 8px 18px -4px rgba(30,60,140,.35)}
+.scr.light .art-saw .ball.a{background:radial-gradient(circle at 32% 28%,#fff,#DCE6FA 45%,#8DA6D8)}
+.scr.light .art-saw .pivot::after{opacity:.8}
+.scr.light .sys{background:rgba(11,26,69,.25)}
+.scr.light .sys-box{color:#000;background:rgba(242,242,247,.96)}
+.scr.light .sys-box p{color:rgba(0,0,0,.7)}
+.scr.light .sys-btns button{color:#0A6CFF;border-top-color:rgba(0,0,0,.12)}
+
+/* ---------- the seed ---------- */
+.scr.light .intro{background:radial-gradient(120% 70% at 50% 58%,#FFFFFF,transparent),radial-gradient(90% 55% at 50% 62%,rgba(141,184,255,.45),transparent 70%),linear-gradient(180deg,#F4F8FF,#DFE8FB 70%)}
+.scr.light .intro-sub{color:#4A5B85}
+.scr.light .grow-dots i{background:rgba(47,111,237,.16)}
+.scr.light .grow-dots i.on{background:#2F6FED;box-shadow:0 0 14px rgba(47,111,237,.5)}
+
+/* ---------- home ---------- */
+.scr.light .hello,.scr.light .motto{color:#2F6FED}
+.scr.light .motto::before{background:#2F6FED;box-shadow:0 0 8px rgba(47,111,237,.5)}
+.scr.light .xp-bar{background:rgba(47,111,237,.1);box-shadow:inset 0 1px 2px rgba(30,60,140,.18),inset 0 0 0 1px rgba(47,111,237,.14)}
+.scr.light .xp-num{color:#4A5B85}
+.scr.light .xp-num b{color:#0B1A45}
+.scr.light .hero-glow{background:radial-gradient(closest-side,rgba(141,184,255,.55),rgba(141,184,255,.18) 60%,transparent)}
+.scr.light .mn-blank input{color:#0B1A45;border-bottom-color:rgba(47,111,237,.5);caret-color:#2F6FED}
+.scr.light .mn-blank input::placeholder{color:#9DB2DA}
+.scr.light .mn-blank input:focus{border-bottom-color:#2F6FED}
+.scr.light .cal{box-shadow:0 4px 0 #A9BCE4,0 10px 14px -6px rgba(30,60,140,.35),inset 0 0 0 1px rgba(47,111,237,.12)}
+.scr.light .step3.later .cal{color:#1D3A80;background:linear-gradient(180deg,#EEF3FE,#DCE6FA);box-shadow:0 4px 0 #C2D1F0,0 10px 14px -6px rgba(30,60,140,.25),inset 0 0 0 1px rgba(47,111,237,.16)}
+.scr.light .step3.later .cal i{color:#2F6FED;background:rgba(47,111,237,.14)}
+.scr.light .step3.later .cal em{color:#5F72A0}
+.scr.light .step3 + .step3::before{border-left-color:rgba(47,111,237,.3)}
+.scr.light .s-xp{color:#1D4ED8;background:rgba(47,111,237,.1);box-shadow:inset 0 0 0 1px rgba(47,111,237,.25)}
+.scr.light .step3.next .s-xp{color:#fff;background:#2F6FED;box-shadow:0 2px 0 #1B43A8}
+.scr.light .ack.ok .face{color:#2F6FED;background:#EEF3FE;box-shadow:inset 0 0 0 1.5px rgba(47,111,237,.3)}
+.scr.light .today-btn{color:#1D4ED8;background:rgba(47,111,237,.1);box-shadow:inset 0 0 0 1px rgba(47,111,237,.3)}
+.scr.light .today-btn b{color:#0B1A45}
+.scr.light .today-btn.all,.scr.light .today-btn.all b{color:#fff;background:linear-gradient(160deg,#5E94FA,#2F6FED)}
+.scr.light .today-btn:hover{background:rgba(47,111,237,.18)}
+
+/* ---------- sheets ---------- */
+.scr.light .levels{background:rgba(11,26,69,.32)}
+.scr.light .lv-x{color:#2F6FED;background:rgba(47,111,237,.08)}
+.scr.light .tier{background:#fff;box-shadow:inset 0 0 0 1px rgba(47,111,237,.1)}
+.scr.light .ti-ico{color:#2F6FED;background:rgba(47,111,237,.1)}
+.scr.light .tier.cur{color:#fff;background:linear-gradient(120deg,#5E94FA,#2F6FED);box-shadow:0 0 0 1.5px #8DB8FF,0 10px 22px -8px rgba(47,111,237,.6)}
+.scr.light .tier.cur .ti-lv{color:#DCE8FF}
+.scr.light .ti-ok{color:#fff;background:#2F6FED}
+.scr.light .earn li{color:#1D3A80;background:#fff;box-shadow:inset 0 0 0 1px rgba(47,111,237,.1)}
+.scr.light .earn b{color:#2F6FED}
+.scr.light .td-n{color:#2F6FED}
+.scr.light .td-row{background:#fff;box-shadow:inset 0 0 0 1px rgba(47,111,237,.12)}
+.scr.light .td-row.yes{background:#EAF1FF}
+.scr.light .td-b{color:#2F6FED;background:#fff;box-shadow:inset 0 0 0 1px rgba(47,111,237,.25)}
+.scr.light .td-b.ok{color:#fff;background:linear-gradient(160deg,#5E94FA,#2F6FED);box-shadow:0 4px 0 #1B43A8}
+.scr.light .td-ctr{background:#EEF3FE}
+.scr.light .td-ctr button{color:#2F6FED}
+.scr.light .td-ctr button:hover{background:rgba(47,111,237,.1)}
+.scr.light .td-addb{color:#2F6FED}
+.scr.light .td-addb:hover{background:rgba(47,111,237,.08)}
+.scr.light .td-sug .chip{color:#1D4ED8;background:rgba(47,111,237,.1);box-shadow:inset 0 0 0 1px rgba(47,111,237,.25)}
+.scr.light .td-set span:last-child{color:#4A5B85}
+.scr.light .td-all.done .face{color:#2F6FED;background:linear-gradient(160deg,#EEF3FE,#FFFFFF)}
+
+/* ---------- the road ---------- */
+.scr.light .pp-back{color:#1D3A80;background:rgba(47,111,237,.08);box-shadow:inset 0 0 0 1px rgba(47,111,237,.14)}
+.scr.light .pp-icon{color:#1D3A80;background:rgba(47,111,237,.08);box-shadow:inset 0 0 0 1px rgba(47,111,237,.14)}
+.scr.light .pp-back:hover,.scr.light .pp-icon:hover{background:rgba(47,111,237,.16)}
+.scr.light .pnode .coin3d{color:#5F72A0;background:radial-gradient(circle at 35% 28%,#FFFFFF,#E4ECFC 55%,#BCCCEC);box-shadow:0 5px 0 #A9BCE4,0 12px 16px -8px rgba(30,60,140,.35)}
+.scr.light .pnode.next .coin3d,.scr.light .pnode.today .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 22px rgba(47,111,237,.5)}
+.scr.light .pnode.yes .coin3d,.scr.light .pnode.met .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#C6F7D9,#3DD47A 45%,#16A34A);box-shadow:0 5px 0 #15803D,0 0 18px rgba(34,197,94,.4)}
+.scr.light .pnode.no .coin3d,.scr.light .pnode.missed .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#FFD0D0,#F25C5C 45%,#C62828);box-shadow:0 5px 0 #9F1D1D}
+.scr.light .pnode .wk{color:#1D3A80;background:linear-gradient(180deg,#FFFFFF,#E4ECFC);box-shadow:0 5px 0 #A9BCE4,0 12px 16px -8px rgba(30,60,140,.3),inset 0 0 0 1.5px rgba(47,111,237,.25)}
+.scr.light .pnode .wk b{color:#0B1A45}
+.scr.light .pnode.week.hit .wk,.scr.light .pnode.week.hit .wk b{color:#fff}
+.scr.light .pnode.day.sel .wd,.scr.light .pnode.day.today .wd,.scr.light .pnode.day.next .wd{color:#2F6FED}
+.scr.light .pnode.locked .lk{color:#2F6FED;background:#fff;box-shadow:0 0 0 2px #DCE6FA}
+.scr.light .pnode.sel::after{border-color:#2F6FED;box-shadow:0 0 14px rgba(47,111,237,.4)}
+.scr.light .ptag{color:#0B1A45;background:rgba(255,255,255,.97);box-shadow:inset 0 0 0 1px rgba(47,111,237,.25),0 12px 22px -10px rgba(30,60,140,.45)}
+.scr.light .ptag::after{box-shadow:inset -1px -1px 0 rgba(47,111,237,.25)}
+.scr.light .pa-row{background:#fff;box-shadow:inset 0 0 0 1px rgba(47,111,237,.12)}
+.scr.light .pa-row.yes{background:#EAF1FF}
+.scr.light .pa-b.x{color:#2F6FED;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(47,111,237,.3)}
+.scr.light .pa-state.no{color:#C62828;background:#FDECEC}
+.scr.light .act.x{background:#C9D7F5;box-shadow:none}
+.scr.light .act.x .face{color:#1D3A80;background:linear-gradient(180deg,#FFFFFF,#EEF3FE);box-shadow:inset 0 0 0 1.5px rgba(47,111,237,.3)}
+.scr.light .tabbar{background:rgba(255,255,255,.8);border-top-color:rgba(47,111,237,.12)}
+.scr.light .tab{color:#6B7DA8}
+.scr.light .tab.on{color:#2F6FED}
+.scr.light .tab:hover{color:#2F6FED}
+.scr.light .fab{border-color:#F1F5FE}
+.scr.light .trail .seg.todo{filter:drop-shadow(0 0 4px rgba(47,111,237,.45))}
