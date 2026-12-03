@@ -590,3 +590,5 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .org-del{color:#FCA5A5!important}
 .demo-xp.skip{background:linear-gradient(180deg,#22325F,#1A2850)}
 .demo-xp[hidden]{display:none}
+.rp-days.many .rp-d:nth-child(n+8) i{display:none}
+.rp-days.many{row-gap:5px}

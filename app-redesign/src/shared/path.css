@@ -230,3 +230,29 @@
 @media (prefers-reduced-motion:reduce){.pp-actions .act.go,.pp-unstarted .pnode.start .pstart{animation:none}}
 .ps-b{cursor:pointer;color:#DCE8FF;font-weight:800}
 .ps-b:hover{background:rgba(255,255,255,.12)}
+
+/* ---------- Several times a day: the coin wears a ring, one arc per time of day ---------- */
+.pnode .dose{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;pointer-events:none;overflow:visible;transform:rotate(-90deg)}
+.pnode .dose circle{fill:none;stroke:rgba(141,184,255,.28);stroke-width:4;stroke-linecap:round;transition:stroke .5s,filter .5s}
+.pnode .dose circle.on{stroke:#5FD7F6;filter:drop-shadow(0 0 4px rgba(95,215,246,.9))}
+.pnode.yes .dose circle{stroke:#3DD47A;filter:drop-shadow(0 0 4px rgba(61,212,122,.8))}
+.pnode.no .dose circle:not(.on){stroke:rgba(242,92,92,.45)}
+.pnode.future .dose{opacity:.45}
+.pnode.part .coin3d{color:#fff;box-shadow:0 5px 0 #0A1330,0 0 0 2px rgba(95,215,246,.5),0 0 18px rgba(95,215,246,.4)}
+.pnode.dosed .coin3d{animation:linkPop .6s var(--spring)}
+/* the day, inside the panel: a small timeline of its doses */
+.pp-dose{display:flex;align-items:flex-start;justify-content:center;gap:0;padding:2px 4px 4px}
+.pd{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:54px}
+.pd b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;color:#BFD5FF;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.3);transition:background .4s,box-shadow .4s}
+.pd i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+.pd.on b{color:#fff;background:linear-gradient(180deg,#5FD7F6,#2F6FED);box-shadow:0 3px 0 #1B43A8,0 0 14px rgba(95,215,246,.6);animation:coinIn .6s var(--spring)}
+.pd.on i{color:#BFD5FF}
+.pd.next b{color:#fff;box-shadow:inset 0 0 0 2px #8DB8FF,0 0 14px rgba(141,184,255,.45);animation:bob 1.8s ease-in-out infinite}
+.pd-l{flex:1;max-width:34px;height:3px;margin-top:17px;border-radius:3px;background:rgba(141,184,255,.2)}
+.pd-l.on{background:linear-gradient(90deg,#5FD7F6,#2F6FED)}
+.pa-c{flex-shrink:0;font-size:12.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:2px}
+/* ---------- Monthly: pace checks along the month ---------- */
+.pnode.pace .wk{width:52px;height:40px;border-radius:12px;background:linear-gradient(180deg,#24366A,#18254B);box-shadow:0 4px 0 #0A1330,inset 0 0 0 1.5px rgba(141,184,255,.3)}
+.pnode.pace .wk b{font-size:14px}
+.pnode.pace.hit .wk{background:linear-gradient(180deg,#5FD7F6,#2F6FED);box-shadow:0 4px 0 #1B43A8,0 0 18px rgba(95,215,246,.5)}
+@media (prefers-reduced-motion:reduce){.pd.next b{animation:none}}

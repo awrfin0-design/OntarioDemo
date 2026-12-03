@@ -35,7 +35,7 @@
 
   // every commitment that has started by that day; quick ones (sleep, steps, counts) log their own way, the rest are yes / no
   function items(t) {
-    return scr.__commits().map((c, j) => ({ j, name: c.goal, kind: c.quick ? kindOf(c.goal) : { k: 'check' }, main: j === 0 }))
+    return scr.__commits().map((c, j) => ({ j, name: c.goal, kind: c.dose > 1 ? { k: 'count', goal: c.dose, step: 1, dose: true } : c.quick ? kindOf(c.goal) : { k: 'check' }, main: j === 0 }))
       .filter(it => !t || t.live[it.j]);
   }
   const stateOf = (t, it) => t.ans[it.j];
@@ -62,7 +62,7 @@
     return `Optional today · ${i.yes}/${i.target} this ${u}`;
   }
   function row(t, it) {
-    const st = stateOf(t, it), key = `${t.d}:${it.j}`, K = it.kind, c = counts[key] || 0;
+    const st = stateOf(t, it), key = `${t.d}:${it.j}`, K = it.kind, c = K.dose ? (t.cnt[it.j] || 0) : counts[key] || 0;
     let sub = '', ctl = '';
     if (it.kind.k === 'check') sub = noteFor(t, it);
     if (st) {
@@ -334,6 +334,7 @@
     if ((el = t.closest('[data-td-undo]'))) { scr.__pathLog(T.d, +el.dataset.tdUndo, 'undo', el); return; }
     if ((el = t.closest('[data-td-step]'))) {
       const j = +el.dataset.tdStep, it = items(T).find(x => x.j === j), key = `${T.d}:${j}`, K = it.kind;
+      if (K.dose) { scr.__pathLog(T.d, j, +el.dataset.n > 0 ? 'one' : 'less', el); render(); return; }
       counts[key] = Math.max(0, (counts[key] || 0) + (+el.dataset.n) * (K.step || 1));
       if (K.k === 'count' && counts[key] >= K.goal) { counts[key] = K.goal; scr.__pathLog(T.d, j, 'yes', el); }
       else render();

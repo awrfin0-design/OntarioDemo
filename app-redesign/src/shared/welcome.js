@@ -41,7 +41,7 @@
   let folders = [];
   const noun = (n, c = state) => c.type.noun[n === 1 ? 0 : 1];
   const PERW = { day: 'day', week: 'week', fortnight: '2 weeks', month: 'month', year: 'year' };
-  const timesLabel = (t, c = state) => (c.per === 'day' ? 'Every day' : c.per === 'fortnight' ? `${t}x every 2 weeks` : `${t}x a ${c.per}`);
+  const timesLabel = (t, c = state) => (c.per === 'day' ? (c.dose > 1 ? `${c.dose}x a day` : 'Every day') : c.per === 'fortnight' ? `${t}x every 2 weeks` : `${t}x a ${c.per}`);
   const money = (c = state) => '$' + c.pledge;
   const map = q('[data-pp-map]');
   // one commitment, from onboarding answers (or the link)
@@ -50,7 +50,7 @@
     const type = classify(goal);
     const per = PERS.test(o.per) ? o.per : type.times >= 7 ? 'day' : 'week';
     const t = parseInt(o.times, 10) > 0 ? Math.min(capMax(per), parseInt(o.times, 10)) : 0;
-    return { goal, type, per, start: start || 0, folder: '', quick: !!o.quick, due: [],
+    return { goal, type, per, start: start || 0, folder: '', quick: !!o.quick, due: [], dose: per === 'day' ? Math.max(1, Math.min(12, t || 1)) : 1,
       times: per === 'day' ? 7 : t || (per === 'week' ? type.times : per === 'fortnight' ? type.times * 2 : per === 'month' ? 12 : 100),
       why: o.why ? (/^(to|so)\b/i.test(o.why) ? o.why : 'to ' + o.why) : /^hit the gym$/i.test(goal) ? 'to feel good' : 'Just started',
       pledge: o.pledge != null && o.pledge !== '' ? Math.max(0, o.pledge | 0) : 5, grace: o.grace || 7 };
@@ -63,15 +63,15 @@
     if (/^(more|less|daily|better)$/.test(w) || /(ing|tion|ment|ness)$/.test(w)) return `Did you stick to ${low}`;
     return 'Did you ' + low;
   }
-  const commitText = c => `You committed to ${c.per === 'day' ? 'every day' : c.times + ' ' + noun(c.times, c) + (c.per === 'fortnight' ? ' every 2 weeks' : ' a ' + c.per)}`;
+  const commitText = c => `You committed to ${c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day, every day` : 'every day') : c.times + ' ' + noun(c.times, c) + (c.per === 'fortnight' ? ' every 2 weeks' : ' a ' + c.per)}`;
   // what the road, the Today list and the cards read
-  scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, ask: askFor(c), commit: commitText(c) }));
+  scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, dose: c.dose || 1, ask: askFor(c), commit: commitText(c) }));
   // the road's header shows whichever commitment it's open on
   function showHeader(i) {
     const c = commits[i] || commits[0];
     q('[data-pp-name]').textContent = c.goal;
     q('[data-pp-sub]').textContent = c.why;
-    q('[data-pp-times]').textContent = c.per === 'day' ? 'Every day' : `${c.times} times per ${PERW[c.per]}`;
+    q('[data-pp-times]').textContent = c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day` : 'Every day') : `${c.times} times per ${PERW[c.per]}`;
     qa('[data-stake]').forEach(e => { e.textContent = c.pledge ? `${money(c)} on the line` : 'No money on the line'; });
     scr.dataset.money = c.pledge;
     map.dataset.active = commits.indexOf(c); map.dataset.per = c.per; map.dataset.times = c.times;
@@ -407,9 +407,9 @@
     // then: the next check-in on the first road (never on today or tomorrow)
     const i0 = t.info[0];
     if (i0) {
-      const len = i0.to - i0.from + 1; let end = i0.to, pi = i0.pi;
-      while (end <= T + 1) { end += len; pi++; }
-      const lab = `${i0.per === 'month' ? 'Month' : i0.per === 'fortnight' ? 'Stretch' : 'Week'} ${pi + 1}`;
+      let nx = i0;
+      while (nx.to <= T + 1 && scr.__pathInfo) nx = scr.__pathInfo(0, nx.to + 1);
+      const end = nx.to, lab = nx.label || `Week ${nx.pi + 1}`;
       rows.push({ d: end, top: lab, text: `${lab} check-in${c0.pledge ? ` · $${c0.pledge} on the line` : ''}`, cls: 'later end', xp: '+60 XP', j: 0, kind: 'end' });
     }
     return rows;
@@ -510,13 +510,13 @@
   const KIND = { day: 'Daily', week: 'Weekly', fortnight: 'Every 2 weeks', month: 'Monthly', year: 'Yearly' };
   const kindIco = per => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KG[per] || KG.week}</svg>`;
   // what the kind means for you: how many days out of the period
-  const desc = c => (c.per === 'day' ? 'Every day counts' : c.per === 'week' ? `${c.times} of 7 days` : c.per === 'fortnight' ? `${c.times} of 14 days` : c.per === 'month' ? `${c.times} of 30 days` : `${c.times} a year`);
+  const desc = c => (c.per === 'day' ? (c.dose > 1 ? `${c.dose}x every day` : 'Every day counts') : c.per === 'week' ? `${c.times} of 7 days` : c.per === 'fortnight' ? `${c.times} of 14 days` : c.per === 'month' ? `${c.times}x a month` : `${c.times} a year`);
   const target = c => (c.per === 'day' ? 7 : c.per === 'week' ? Math.min(7, c.times) : c.per === 'fortnight' ? Math.min(14, c.times) : c.per === 'month' ? Math.min(30, c.times) : c.times);
   // the ring's track is cut into one notch per check-in the period asks for: 7 for a daily goal, 3 for 3x a week...
   function ring(j, c) {
-    const n = Math.min(14, target(c)), g = n > 1 ? 3 : 0, d = 100 / n - g;
-    const now = scr.__pathPeriod ? scr.__pathPeriod(j) : null, y = now ? now.yes : 0;
-    return `<span class="ring kr"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="${d.toFixed(2)} ${g}"/><circle class="val" data-c-ring="${j}" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="${Math.min(1, y / target(c)) * 100} 100"/></svg><b data-c-done="${j}">${y}/${target(c)}</b></span>`;
+    const now = scr.__pathPeriod ? scr.__pathPeriod(j) : null, y = now ? now.yes : 0, tg = now ? now.target : target(c);
+    const n = Math.min(14, tg), g = n > 1 ? 3 : 0, d = 100 / n - g;
+    return `<span class="ring kr"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="${d.toFixed(2)} ${g}"/><circle class="val" data-c-ring="${j}" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="${Math.min(1, y / tg) * 100} 100"/></svg><b data-c-done="${j}">${y}/${tg}</b></span>`;
   }
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.pledge, 0);
