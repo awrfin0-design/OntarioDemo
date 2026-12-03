@@ -878,8 +878,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 /* ---------- The road: green where you did it, red where you didn't, neon for what's still ahead ---------- */
 .trail .seg{fill:none;stroke-width:5.5;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke .6s,opacity .6s}
 .trail .seg.todo{stroke:url(#gNeon);filter:drop-shadow(0 0 5px rgba(95,215,246,.85))}
-.trail .seg.yes{stroke:#3DD47A;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(61,212,122,.85));animation:segOn .7s ease-out}
-.trail .seg.no{stroke:#F25C5C;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(242,92,92,.8));animation:segOn .7s ease-out}
+.trail .seg.yes{stroke:#3DD47A;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(61,212,122,.85));animation:segOn 1.6s cubic-bezier(.45,0,.2,1)}
+.trail .seg.no{stroke:#F25C5C;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(242,92,92,.8));animation:segOn 1.6s cubic-bezier(.45,0,.2,1)}
 @keyframes segOn{from{stroke-dashoffset:100}}
 .trail.igniting .seg.todo{animation:neonIn .36s cubic-bezier(.3,.7,.4,1) var(--d,0ms) forwards}
 .trail.ignited .seg.todo{stroke-dashoffset:0;animation:neonBreath 3.2s ease-in-out infinite}
@@ -917,6 +917,46 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   border:2px solid #DFF8FF;box-shadow:0 0 16px #5FD7F6,inset 0 0 12px rgba(95,215,246,.6);animation:linkRing .9s ease-out forwards}
 @keyframes linkPop{0%{transform:scale(1)}35%{transform:scale(1.22);filter:brightness(1.5)}100%{transform:scale(1)}}
 @keyframes linkRing{from{transform:scale(.8);opacity:1}to{transform:scale(2.3);opacity:0}}
+
+/* ---------- The answer fills in, slowly ---------- */
+.trail .fill-glow{fill:none;stroke-width:15;stroke-linecap:round;stroke-dasharray:100 100;opacity:.55;filter:blur(4px)}
+.trail .fill-glow.yes{stroke:#86EFAC}
+.trail .fill-glow.no{stroke:#FCA5A5}
+.trail .comet-head.bead.yes{stroke:#F0FFF4;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #3DD47A) drop-shadow(0 0 28px #3DD47A)}
+.trail .comet-head.bead.no{stroke:#FFF1F1;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #F25C5C)}
+/* the coin waits for the light before it turns */
+.pnode.day.pending .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 26px rgba(47,111,237,.75);animation:pendBreath 1.6s ease-in-out}
+.pnode.day.pending .coin3d svg{opacity:0}
+@keyframes pendBreath{60%{transform:scale(1.06)}85%{transform:scale(1.14);filter:brightness(1.35)}}
+.pnode.landed .coin3d{animation:landPop .9s var(--spring)}
+.pnode.landed::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;
+  border:2.5px solid #BBF7D0;box-shadow:0 0 18px #3DD47A,inset 0 0 12px rgba(61,212,122,.6);animation:linkRing 1.1s ease-out forwards}
+.pnode.no.landed::after{border-color:#FECACA;box-shadow:0 0 18px #F25C5C,inset 0 0 12px rgba(242,92,92,.5)}
+@keyframes landPop{0%{transform:scale(.6);filter:brightness(2)}45%{transform:scale(1.28);filter:brightness(1.4)}100%{transform:scale(1);filter:none}}
+
+/* ---------- Before Start: the road waits, dim ---------- */
+.pp-unstarted .trail .seg.todo{opacity:.3}
+.pp-unstarted .pnode.start .pstart{animation:startGlow 1.8s ease-in-out infinite}
+@keyframes startGlow{50%{box-shadow:0 5px 0 #173F9E,0 0 26px rgba(95,160,255,.85),inset 0 1px 0 rgba(255,255,255,.35)}}
+.pp-actions .act.go .face{font-size:16.5px;letter-spacing:.04em;text-transform:uppercase}
+.pp-actions .act.go{animation:goPulse 2s ease-in-out infinite}
+@keyframes goPulse{50%{filter:brightness(1.12) drop-shadow(0 0 14px rgba(95,160,255,.6))}}
+
+/* ---------- A stop that isn't open yet: a small countdown ---------- */
+.pp-lock{align-self:center;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;font-size:12.5px;font-weight:700;color:var(--muted);
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(141,184,255,.22)}
+.pp-lock b{color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+.pp-lock svg{color:#8DB8FF}
+.pp-actions.col .act.ghost{flex:none}
+
+/* ---------- An answered day: centred ---------- */
+.pp-actions.done{flex-direction:column;justify-content:center;gap:4px}
+.pp-done{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.pp-done .pp-note{flex:none}
+.pp-actions.done .undo{margin:0;height:32px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.pp-actions .act.go,.pp-unstarted .pnode.start .pstart{animation:none}}
+.ps-b{cursor:pointer;color:#DCE8FF;font-weight:800}
+.ps-b:hover{background:rgba(255,255,255,.12)}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -1422,6 +1462,95 @@ button.card3d:active{translate:0 4px}
 
 .demo-xp.day{background:linear-gradient(180deg,#22325F,#1A2850)}
 .h-date.pop{animation:riseIn .6s var(--spring)}
+
+/* ---------- Card: the kind chip and its line sit side by side, never on top of each other ---------- */
+.map-card .t .kind{display:flex;align-items:center;gap:6px;flex-wrap:wrap;row-gap:4px;margin:0;font-size:12.5px;line-height:1.2;color:var(--muted)}
+.map-card .t .kind .kd{display:inline-flex;flex-shrink:0;margin:0}
+.map-card .t .kind em{display:inline;margin:0;font-style:normal;white-space:nowrap}
+
+/* ---------- The ring's breakdown ---------- */
+.map-card .ring.kr,.pp-ring{cursor:help}
+.pp-ring{cursor:pointer;border-radius:50%}
+.pp-ring:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.7)}
+.ring-pop{position:absolute;z-index:80;padding:12px 12px 11px;border-radius:18px;pointer-events:none;color:#fff;
+  background:rgba(12,22,52,.97);box-shadow:inset 0 0 0 1px rgba(141,184,255,.35),0 18px 34px -10px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:9px}
+.ring-pop[hidden]{display:none}
+.ring-pop.in{animation:rpIn .28s var(--ease) both}
+@keyframes rpIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.ring-pop::before{content:"";position:absolute;left:var(--ax,50%);top:-6px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:inherit;box-shadow:inset 1px 1px 0 rgba(141,184,255,.35)}
+.ring-pop.up::before{top:auto;bottom:-6px;box-shadow:inset -1px -1px 0 rgba(141,184,255,.35)}
+.rp-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}
+.rp-h i{font-style:normal;font-weight:600;color:var(--muted);font-size:12px}
+.rp-h b{font-size:15px;font-weight:900}
+.rp-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.rp-d{display:flex;flex-direction:column;align-items:center;gap:3px}
+.rp-d i{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+.rp-d b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;color:#BFD5FF;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(141,184,255,.22)}
+.rp-days.many .rp-d b{width:24px;height:24px;font-size:11px}
+.rp-d.yes b{color:#fff;background:#22C55E;box-shadow:0 2px 0 #15803D}
+.rp-d.no b{color:#fff;background:#EF4444;box-shadow:0 2px 0 #9F1D1D}
+.rp-d.now b{color:#fff;background:#2F6FED;box-shadow:0 0 0 2px rgba(141,184,255,.6)}
+.rp-d.open b{box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.55)}
+.rp-d.fut b{opacity:.45}
+.rp-s{margin:0;font-size:12.5px;color:var(--muted)}
+.rp-s b{color:#fff}
+.rp-s.ok{color:#86EFAC;font-weight:700}
+.rp-s.bad{color:#FCA5A5;font-weight:700}
+.rp-c{margin:0;display:flex;gap:8px;align-items:flex-start;padding:8px 9px;border-radius:12px;font-size:12px;line-height:1.35;color:#DCE8FF;background:rgba(239,68,68,.1);box-shadow:inset 0 0 0 1px rgba(248,113,113,.25)}
+.rp-c b{color:#fff}
+.rp-w{flex-shrink:0;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#FCA5A5;background:rgba(239,68,68,.2)}
+
+/* ---------- A failed period: XP drains in red, the plant wilts ---------- */
+.xp-fly.neg{color:#B91C1C;background:radial-gradient(circle at 30% 20%,#FFFFFF,#FDECEC 70%,#F8D0D0);box-shadow:0 5px 0 #B45555,0 0 26px rgba(248,113,113,.7)}
+.xp-fly.neg span{color:#B45555}
+.xp-bar.loss{animation:xpLoss .9s ease-out}
+@keyframes xpLoss{0%,100%{box-shadow:inset 0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px rgba(141,184,255,.16)}25%{transform:translateX(-3px);box-shadow:0 0 16px rgba(248,113,113,.9),inset 0 0 0 1.5px rgba(248,113,113,.8)}50%{transform:translateX(3px)}75%{transform:translateX(-1px)}}
+.wither{animation:wither 2.4s ease-in-out}
+@keyframes wither{30%{filter:saturate(.3) brightness(.8) drop-shadow(0 0 18px rgba(248,113,113,.35))}}
+.rl-cost{display:block;margin-top:8px;font-size:13px;font-weight:800;color:#FCA5A5}
+@media (prefers-reduced-motion:reduce){.wither,.xp-bar.loss,.ring-pop.in{animation:none}}
+
+/* ---------- Next steps: never cut off; the dates open your road ---------- */
+.s-t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+button.cal{padding:0;border:0;font:inherit;cursor:pointer;transition:filter .2s,translate .15s}
+button.cal:hover{filter:brightness(1.08)}
+button.cal:active{translate:0 3px}
+button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
+.cal.nope{animation:shake .45s}
+/* once the hub is yours, the card settles into a quiet "Up next" */
+.steps-card.settled{gap:10px;padding:14px 14px 14px}
+.steps-card.settled .steps{gap:8px}
+.steps-card.settled .cal{width:46px;height:48px;border-radius:12px}
+.steps-card.settled .cal i{font-size:7px;padding:2px 0 1px}
+.steps-card.settled .cal b{margin-top:4px;font-size:17px}
+.steps-card.settled .cal em{font-size:8px}
+.steps-card.settled .step3 + .step3::before{left:22px;top:-9px;height:10px}
+.steps-card.settled .s-t{font-size:14px;font-weight:700}
+.steps-card.settled .s-xp{height:24px;font-size:11px}
+.steps-card.settled .step3.next .cal{animation:none}
+.steps-card.settled .step3.end .cal i{background:linear-gradient(180deg,#FBBF24,#D97706);color:#fff}
+.steps-card .step3.done .s-t{text-decoration:none;color:var(--muted)}
+.steps-card .step3.done .s-xp{color:#fff;background:#22C55E;box-shadow:0 2px 0 #15803D}
+
+/* ---------- Commitments header: count, Organize, Today ---------- */
+.commit-sec [data-active]{margin-left:0;min-width:22px;height:22px;padding:0 7px;border-radius:99px;display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:#BFD5FF;background:rgba(47,111,237,.25)}
+.commit-sec:has(.org-btn) [data-active],.commit-sec:has(.today-btn:not([hidden])) [data-active]{display:inline-grid}
+.commit-sec h3{margin-right:0}
+.commit-sec .org-btn{margin-left:auto}
+
+/* ---------- Organize: folders you can move up and down ---------- */
+.org-folders{flex-direction:column;flex-wrap:nowrap}
+.org-f{display:flex;height:44px;padding:0 4px 0 12px;border-radius:14px;transition:background .3s}
+.org-f b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.org-n{min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.1)}
+.org-f button{width:32px;height:32px}
+.org-f button:disabled{opacity:.3;cursor:default}
+.org-f button:disabled:hover{background:none}
+.org-f.moved{animation:orgMoved .6s var(--ease)}
+@keyframes orgMoved{30%{background:rgba(94,148,250,.45)}}
+.org-del{color:#FCA5A5!important}
+.demo-xp.skip{background:linear-gradient(180deg,#22325F,#1A2850)}
+.demo-xp[hidden]{display:none}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -1925,6 +2054,24 @@ html[data-theme="light"] .ph{background:linear-gradient(160deg,#D9DFEA,#AEB8CC 4
 .scr.light .onb-scrim{background:rgba(160,180,225,.5)}
 .scr.light .onb.as-sheet{box-shadow:0 -24px 60px -12px rgba(30,60,140,.35),inset 0 1px 0 #fff}
 html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180deg,#3B5BA8,#22325F)}
+.scr.light .ring-pop{color:#0B1A45;background:#fff;box-shadow:0 0 0 1px rgba(47,111,237,.18),0 18px 34px -12px rgba(11,26,69,.35)}
+.scr.light .ring-pop::before{box-shadow:inset 1px 1px 0 rgba(47,111,237,.18)}
+.scr.light .rp-h i,.scr.light .rp-s{color:#5B6B8F}
+.scr.light .rp-s b,.scr.light .rp-c b{color:#0B1A45}
+.scr.light .rp-d b{color:#2F6FED;background:#EEF3FF;box-shadow:inset 0 0 0 1px rgba(47,111,237,.2)}
+.scr.light .rp-d.yes b,.scr.light .rp-d.no b,.scr.light .rp-d.now b{color:#fff}
+.scr.light .rp-d.yes b{background:#22C55E}
+.scr.light .rp-d.no b{background:#EF4444}
+.scr.light .rp-d.now b{background:#2F6FED}
+.scr.light .rp-s.ok{color:#15803D}
+.scr.light .rp-s.bad,.scr.light .rl-cost{color:#DC2626}
+.scr.light .rp-c{color:#3B4A6B;background:#FDF1F1;box-shadow:inset 0 0 0 1px rgba(220,38,38,.18)}
+.scr.light .pp-lock{color:#5B6B8F;background:#EEF3FF;box-shadow:inset 0 0 0 1px rgba(47,111,237,.2)}
+.scr.light .pp-lock b{color:#0B1A45}
+.scr.light .pp-lock svg{color:#2F6FED}
+.scr.light .commit-sec [data-active]{color:#2F6FED;background:#EAF1FF}
+.scr.light .org-n{background:#fff}
+.scr.light .org-del{color:#DC2626!important}
 </style>
 </head>
 <body>
@@ -2159,7 +2306,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <div class="xp-row mini enter" style="--i:1"><button class="lvl-chip" type="button" data-lvl-chip data-levels aria-label="See all levels">Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></button>
         <div class="xp-bar" role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div><button class="streak-chip" type="button" data-streak hidden aria-label="Your streak"><span class="mf" aria-hidden="true"></span><b data-streak-n>0</b></button></div>
       <div class="pp-head enter" style="--i:1">
-        <div class="pp-title"><h2 class="h-xl" data-pp-name>Hit the gym</h2><span class="sub" data-pp-sub>to feel good &middot; 3x a week</span></div>
+        <div class="pp-title"><h2 class="h-xl" data-pp-name>Hit the gym</h2><span class="sub" data-pp-sub>to feel good</span></div>
         <div class="pp-hero" data-pp-hero aria-label="Your plant" role="img"></div>
         <span class="ring pp-ring"><svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-wk-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-wk-done>0/3</b></span>
       </div>
@@ -2267,7 +2414,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     <nav class="tabbar" aria-label="Main"></nav>
 </div></div></div>
 <!-- demo build only: skip ahead to try the level 2 and 3 unlocks -->
-<div class="demo-bar"><button class="theme-tg" type="button" data-theme-tg aria-label="Switch to light mode"><span class="tg-sun" aria-hidden="true"></span><span data-theme-lbl>Light</span></button><button class="demo-xp" type="button" data-demo-xp aria-label="Demo: add 200 XP"><b>+200 XP</b><span>demo</span></button><button class="demo-xp day" type="button" data-demo-day aria-label="Demo: move on to the next day"><b>+1 day</b><span>demo</span></button></div>
+<div class="demo-bar"><button class="theme-tg" type="button" data-theme-tg aria-label="Switch to light mode"><span class="tg-sun" aria-hidden="true"></span><span data-theme-lbl>Light</span></button><button class="demo-xp skip" type="button" data-demo-skip aria-label="Demo: skip the intro questions and go to the seed"><b>Skip intro</b><span>demo</span></button><button class="demo-xp" type="button" data-demo-xp aria-label="Demo: add 200 XP"><b>+200 XP</b><span>demo</span></button><button class="demo-xp day" type="button" data-demo-day aria-label="Demo: move on to the next day"><b>+1 day</b><span>demo</span></button></div>
 </main>
 
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60" aria-hidden="true"></canvas>
@@ -3270,6 +3417,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       host._water = () => { wetT = Math.min(1, wetT + .4); };
       host._setStage = v => { stageT = Math.max(0, Math.min(5, v)); };
       host._getStage = () => stageT;
+      // health: 0 = thriving, 1 = badly wilted. Leaves droop and brown, eased in slowly.
+      let wilt = 0, wiltT = 0; const leafBase = leafMat.color.clone(), crownBase = crownMat.color.clone(), dead = col(0x8a6a3a), deadLeaf = new T3.Color(.62, .5, .3);
+      host._wilt = k => { wiltT = Math.max(0, Math.min(1, k)); };
+      host._getWilt = () => wiltT;
       let spin = 0, spinV = 0, hop = 0, growAt = 0, nowS = 0, dragX = null, zoom = +host.dataset.zoom || 1;
       if (host.hasAttribute('data-interactive')) {
         const tgt = host;
@@ -3303,8 +3454,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
           root.scale.setScalar(Math.max(.01, back) * .8 * (1 + jump * .08));
           root.rotation.y = (Math.sin(s2 * .7) * .5 + cxp * 1.4) * (.3 + .7 * Math.min(1, stage)) + spin; root.position.y = Math.sin(s2 * 1.4) * .04 + jump * .32;
         }
-        const flap = .09 + jump * .55;
-        L.rotation.z = Math.sin(s2 * (1.7 + jump * 14)) * flap; R.rotation.z = -Math.sin(s2 * (1.7 + jump * 14) + .6) * flap;
+        wilt += (wiltT - wilt) * Math.min(1, (dt || .016) * .45);       // slowly but surely
+        const ws = Math.sqrt(wilt);                                       // the first wilt already shows
+        leafMat.color.copy(leafBase).lerp(deadLeaf, ws * .85); crownMat.color.copy(crownBase).lerp(dead, ws * .8);
+        const flap = (.09 + jump * .55) * (1 - ws * .7), sag = ws * .95;
+        L.rotation.z = Math.sin(s2 * (1.7 + jump * 14)) * flap + sag; R.rotation.z = -Math.sin(s2 * (1.7 + jump * 14) + .6) * flap - sag;
+        mid.forEach((p, i) => { p.children[0].rotation.z = .38 - ws * (1.1 + (i % 3) * .15); });
+        crown.scale.multiplyScalar(1 - ws * .12); crown.position.y -= ws * .12;
+        if (pano) plant.rotation.z += ws * .14;
         crown.rotation.z = Math.sin(s2 * 1.1) * .03 + jump * .08 * Math.sin(s2 * 20); crown.rotation.x = Math.sin(s2 * .9) * .025;
         // keep the whole plant in frame as it grows
         const kz = Math.min(1, stage);                                  // closer in while it's still a seed
@@ -3391,7 +3548,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     : [{ goal: goalName(), per: map.dataset.per, times: +map.dataset.times || 3, start: 0, ask: map.dataset.ask, commit: map.dataset.commit, pledge: +scr.dataset.money || 5 }]
       .concat(legacy().map(g => ({ goal: g, per: 'day', times: 7, start: 0 })));
   const book = [];                       // per commitment: its answers (absolute day -> 'yes' | 'no') and the days that already paid XP
-  const B = j => book[j] || (book[j] = { ans: {}, paid: new Set() });
+  const B = j => book[j] || (book[j] = { ans: {}, paid: new Set(), started: false, failed: new Set() });
   const PL = per => PERIODS[per] || PERIODS.week;
   // how a commitment's current period stands on a given day
   function pinfo(j, d) {
@@ -3433,12 +3590,20 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const noIn = pi => daysIn(pi).filter(d => ans[d] === 'no').length;
   const daysLeft = pi => P.len - yesIn(pi) - noIn(pi);
   const yesAll = () => Object.values(ans).filter(v => v === 'yes').length;
+  const begun = () => !!B(active).started;
+  const dn = d => d - S0 + 1;                           // the day's number on this road: Day 1, Day 2, ...
   const periodOf = s => { const S = STOPS[s]; return S.pi != null ? S.pi : s === LAST ? PCOUNT - 1 : 0; };
   // a stop is open once its day has come: today and before. Checkpoints open when their last day has come.
-  const reach = i => { const S = STOPS[i]; if (!S) return false; if (S.k === 'start') return true; if (S.k === 'day') return S.d <= TODAY; if (S.k === 'finish') return S0 + PCOUNT * P.len - 1 <= TODAY; return S.end <= TODAY; };
+  const reach = i => { const S = STOPS[i]; if (!S) return false; if (S.k === 'start') return true; if (!begun()) return false; if (S.k === 'day') return S.d <= TODAY; if (S.k === 'finish') return S0 + PCOUNT * P.len - 1 <= TODAY; return S.end <= TODAY; };
   const maxSel = () => { let m = 0; while (m < LAST && reach(m + 1)) m++; return m; };
   const dayStop = d => STOPS.findIndex(s => s.k === 'day' && s.d === d);
-  const homeSel = () => { const t = dayStop(TODAY); return t >= 0 ? t : maxSel(); };
+  const homeSel = () => { if (!begun()) return 0; const t = dayStop(TODAY); return t >= 0 ? t : maxSel(); };
+  // when a stop that isn't open yet opens: the start of its day, on the prototype's calendar with the real time of day
+  const opensDay = i => { const S = STOPS[i]; return S.k === 'day' ? S.d : S.k === 'finish' ? S0 + PCOUNT * P.len - 1 : S.end; };
+  const msTo = d => { const n = new Date(), mid = new Date(n); mid.setHours(24, 0, 0, 0); return Math.max(0, (d - TODAY - 1) * 864e5 + (mid - n)); };
+  const p2 = n => String(n).padStart(2, '0');
+  const left = (ms, secs) => { const t = Math.floor(ms / 1000), D = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), sx = t % 60;
+    return D ? `${D}d ${h}h${secs ? ' ' + p2(m) + 'm' : ''}` : `${h}h ${p2(m)}m${secs ? ' ' + p2(sx) + 's' : ''}`; };
 
   function build() {
     qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pgrid').forEach(n => n.remove());
@@ -3453,7 +3618,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const nodes = STOPS.map((s, i) => {
       const st = `left:${pos[i].x.toFixed(1)}%;top:${pos[i].y}px`;
       if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Start, ${fmt(dateOf(S0))}"><span class="pstart">${FLAG(15)}Start</span></button>`;
-      if (s.k === 'day') return `<button class="pnode day" type="button" data-stop="${i}" style="${st}" aria-label="${fmt(dateOf(s.d))}"><span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]}</i></button>`;
+      if (s.k === 'day') return `<button class="pnode day" type="button" data-stop="${i}" style="${st}" aria-label="Day ${dn(s.d)}, ${fmt(dateOf(s.d))}"><span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]}</i></button>`;
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} check"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
@@ -3481,17 +3646,18 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const S = STOPS[s];
     if (S.k !== 'day') return S.k;
     if (ans[S.d]) return ans[S.d];
+    if (!begun()) return 'future';
     return S.d === TODAY ? 'today' : S.d < TODAY ? 'late' : 'future';
   }
   const TAG = { start: ['Start', 'soft'], week: ['Check', 'soft'], deadline: ['Deadline', 'gold-tag'], finish: ['Finish line', 'gold-tag'],
     today: ['Today', ''], late: ['Not logged', 'soft'], future: ['Coming up', 'soft'], yes: ['Yes', 'green-tag'], no: ['No', 'red-tag'] };
-  const tagWord = (s, st) => (st === 'week' ? pName(STOPS[s].pi) : TAG[st][0]);
+  const tagWord = (s, st) => (st === 'week' ? pName(STOPS[s].pi) : STOPS[s].k === 'day' && st === 'future' ? `Day ${dn(STOPS[s].d)}` : TAG[st][0]);
   const soFar = pi => (per === 'year' ? `${yesAll()} of ${times()} this year so far` : `${pName(pi)} · ${yesIn(pi)} of ${target()} so far`);
   const perText = () => (per === 'day' ? 'every day' : `${times()}x ${per === 'fortnight' ? 'every 2 weeks' : 'a ' + per}`);
   function title(s) {
     const S = STOPS[s];
-    if (S.k === 'start') return `Started ${fmt(dateOf(S0))}`;
-    if (S.k === 'day') return fmt(dateOf(S.d));
+    if (S.k === 'start') return begun() ? `Started ${fmt(dateOf(S0))}` : 'Ready when you are';
+    if (S.k === 'day') return `Day ${dn(S.d)} · ${fmt(dateOf(S.d))}`;
     if (S.k === 'week') return `${pName(S.pi)}: ${yesIn(S.pi)} of ${target()}`;
     if (S.k === 'deadline') return fmt(S.to);
     return endDate ? `Ends ${endDate}` : 'Your finish line';
@@ -3499,6 +3665,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function sub(s, st) {
     const S = STOPS[s];
     if (st === 'start') return C().commit || map.dataset.commit || `You committed to ${perText()}`;
+    if (!reach(s)) return !begun() ? 'Tap Start to open Day 1' : S.k === 'day' ? 'You can log this day once it comes' : S.k === 'finish' ? 'Opens after your last deadline' : `Opens on ${fmt(dateOf(opensDay(s)))}`;
     if (st === 'week') return `${md(S.from)} – ${md(S.to)}`;
     if (st === 'deadline') return `${S.r ? 'Second' : 'First'} deadline · ${money()} on the line`;
     if (st === 'finish') return endDate ? 'Keep going until then' : 'Keep going until you’re ready';
@@ -3516,11 +3683,18 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   function actions(s, st) {
     const S = STOPS[s];
+    if (!reach(s)) {
+      const timer = begun() ? `<span class="pp-lock">${LOCK(14)} Opens in <b data-pp-timer="${opensDay(s)}">${left(msTo(opensDay(s)), true)}</b></span>` : '';
+      return `${timer}<button class="act wide ghost" type="button" data-pp="${begun() ? 'today' : 'home'}"><span class="face">${begun() ? 'Back to today' : 'Go to Start'}</span></button>`;
+    }
     if (st === 'start') {
       const g = C().grace;
+      if (!begun()) return `<button class="act wide go" type="button" data-pp="begin"><span class="face">${FLAG(17)} Start Day 1</span></button>
+        <div class="pp-start"><span class="ps-l"><b>${money()}</b> on the line</span>${g ? `<span class="ps-l"><b>${g} days</b> to report</span>` : ''}<button class="ps-l ps-b" type="button" data-pp="pledge">Change pledge</button></div>`;
       return `<div class="pp-start"><span class="ps-l"><b>${money()}</b> on the line</span><span class="ps-l"><b>${perText().replace(/^./, c => c.toUpperCase())}</b></span>${g ? `<span class="ps-l"><b>${g} days</b> to report</span>` : ''}</div>
         <div class="pp-row"><button class="act wide ghost" type="button" data-pp="pledge"><span class="face">Change pledge</span></button>
-        <button class="act wide" type="button" data-pp="today"><span class="face">Go to today ${CHEV}</span></button></div>`;
+        ${begun() ? `<button class="act wide" type="button" data-pp="today"><span class="face">Go to today ${CHEV}</span></button>`
+          : `<button class="act wide go" type="button" data-pp="begin"><span class="face">${FLAG(17)} Start</span></button>`}</div>`;
     }
     if (st === 'week') return `<p class="pp-note">${periodNote(S.pi)}</p>`;
     if (st === 'deadline') {
@@ -3531,15 +3705,17 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (st === 'finish') return `<label class="act wide ghost pp-date"><span class="face">${endDate ? 'Change end date' : 'Set an end date'}</span><input type="date" data-pp-end min="2026-12-16" max="2027-12-31" aria-label="Pick an end date"></label>
       <button class="act wide" type="button" data-pp="ready"><span class="face">${CHK(18)} I'm ready</span></button>`;
     if (st === 'yes' || st === 'no') {
-      return `<span class="pill ${st === 'yes' ? 'met' : 'missed'}">${st === 'yes' ? CHK(12) + ' Yes' : XX(11) + ' No'}</span><span class="pp-note" style="text-align:left">${st === 'yes' ? `Counts toward this ${per === 'year' ? 'year' : unit()}` : 'Doesn’t count, and that’s okay'}</span><button class="undo" type="button" data-pp="undo">Change</button>`;
+      return `<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : 'missed'}">${st === 'yes' ? CHK(12) + ' Yes' : XX(11) + ' No'}</span><span class="pp-note">${st === 'yes' ? `Counts toward this ${per === 'year' ? 'year' : unit()}` : 'Doesn’t count this time'}</span></div><button class="undo" type="button" data-pp="undo">Change</button>`;
     }
     const day = DAYS[dateOf(S.d).getDay()];
     return `<button class="act x" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
   }
+  const LOCK = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
   const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   const short = s => {
     const S = STOPS[s];
+    if (!reach(s) && begun()) return 'opens in ' + left(msTo(opensDay(s)));
     if (S.k === 'start') return md(dateOf(S0));
     if (S.k === 'day') return md(dateOf(S.d));
     if (S.k === 'week') return `${yesIn(S.pi)}/${target()}`;
@@ -3559,19 +3735,17 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function render(moved) {
     ensure();
     const t = target(), mx = maxSel();
-    if (sel > mx) sel = mx;
     qa('[data-stop]').forEach(b => {
       const s = +b.dataset.stop, S = STOPS[s], st = stateOf(s), open = reach(s);
       if (S.k === 'day') {
         b.classList.remove('today', 'late', 'future', 'yes', 'no'); b.classList.add(st);
-        const face = b.querySelector('.coin3d'), d = dateOf(S.d), want = st === 'yes' || st === 'no' ? st : 'date';
+        const face = b.querySelector('.coin3d'), want = st === 'yes' || st === 'no' ? st : 'date';
         if (face.dataset.face !== want) {
           face.dataset.face = want;
-          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? XX(14) : `<b>${d.getDate()}</b>`;
+          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? XX(14) : `<b>${dn(S.d)}</b>`;
         }
       } else b.classList.toggle('future', !open);
-      // the days ahead are there to see, not to tap
-      b.disabled = !open;
+      // the days ahead can be looked at (with a countdown), not logged
       if (!b.dataset.label) b.dataset.label = b.getAttribute('aria-label') || '';
       b.setAttribute('aria-label', b.dataset.label + (open ? '' : ' (not open yet)'));
       if (S.k === 'week' || S.k === 'deadline') b.classList.toggle('hit', yesIn(S.pi) >= t);
@@ -3607,11 +3781,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     q('[data-sel-title]').textContent = title(sel);
     q('[data-sel-sub]').textContent = sub(sel, st);
     q('[data-sel-actions]').innerHTML = actions(sel, st);
-    q('[data-sel-actions]').classList.toggle('col', st === 'start');
+    q('[data-sel-actions]').classList.toggle('col', st === 'start' || !reach(sel));
+    q('[data-sel-actions]').classList.toggle('done', st === 'yes' || st === 'no');
+    scr.classList.toggle('pp-unstarted', !begun());
     renderAlso(st);
     q('[data-sel="-1"]').disabled = sel <= 0;
     const nx = q('[data-sel="1"]'); nx.disabled = sel >= mx;
     nx.setAttribute('aria-label', sel >= mx && sel < LAST ? 'Next stop (not open yet)' : 'Next stop');
+    tick();
     // the board pivots around the selected stop and glides so that stop sits in the map's sweet spot
     const mh = map.clientHeight || 316, py = pos[sel].y;
     plane.style.setProperty('--oy', py + 'px');
@@ -3639,12 +3816,17 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function missCheck(j, d) {
     const c = commits()[j], i = pinfo(j, d); if (!c || !i) return;
     const missed = c.per === 'day' || i.yes + i.left === i.target - 1;
-    scr.dispatchEvent(new CustomEvent('path:miss', { detail: Object.assign({ d, goal: c.goal, pledge: c.pledge != null ? c.pledge : +scr.dataset.money || 5, missed, date: fmt(dateOf(d)) }, i) }));
+    fail(j, d, i, missed);
+  }
+  function fail(j, d, i, missed, ended) {
+    const c = commits()[j], f = B(j).failed, first = missed && !f.has(i.pi);
+    if (missed) f.add(i.pi);
+    scr.dispatchEvent(new CustomEvent('path:miss', { detail: Object.assign({ d, goal: c.goal, pledge: c.pledge != null ? c.pledge : +scr.dataset.money || 5, missed, first, ended: !!ended, date: fmt(dateOf(d)) }, i) }));
   }
   // log any commitment on any open day
   function logAny(d, j, a, btn) {
     if (d > TODAY) return false;
-    const bk = B(j), key = d;
+    const bk = B(j), key = d; bk.started = true;
     if (a === 'undo') { delete bk.ans[key]; told(d, j, a, streak()); return true; }
     const was = streak();
     bk.ans[key] = a; told(d, j, a, was);
@@ -3662,7 +3844,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   // after a day is in: the earliest open day still waiting for an answer, or stay put
   const nextOpen = from => { const i = STOPS.findIndex(s => s.k === 'day' && s.d <= TODAY && !ans[s.d]); return i >= 0 ? i : from; };
-  function move(dir) { const n = Math.max(0, Math.min(maxSel(), sel + dir)); if (n !== sel) { sel = n; render(true); } }
+  function move(dir) { const n = Math.max(0, sel + dir); if (dir > 0 && n > maxSel()) return; if (n !== sel) { sel = n; render(true); } }
+  // the countdown on a stop that isn't open yet ticks every second (in the panel) and every minute (on the tag)
+  function tick() {
+    const el = q('[data-pp-timer]'); if (el) el.textContent = left(msTo(+el.dataset.ppTimer), true);
+    if (tag && STOPS && STOPS[sel] && !reach(sel) && begun()) { const st = stateOf(sel), w = tagWord(sel, st) + ' · ' + short(sel); if (tag.textContent !== w) tag.textContent = w; }
+  }
+  setInterval(() => { if (scr.offsetParent !== null || scr.id === 'pscr') tick(); }, 1000);
 
   async function periodHit(pi, btn) {
     const r = btn.getBoundingClientRect(), origin = { getBoundingClientRect: () => r };
@@ -3681,20 +3869,51 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   // a logged day sends a pulse of light down the road to the next stop, which flares as it connects
   function link(i, kind) {
-    const svg = q('svg.trail'), base = q(`[data-seg="${i + 1}"]`); if (!svg || !base) return;
+    const svg = q('svg.trail'), base = q(`[data-seg="${i + 1}"]`); if (!svg || !base) return Promise.resolve();
     qa('[data-seg].charged').forEach(p => p.classList.remove('charged'));
     const next = q(`[data-stop="${i + 1}"]`);
-    if (UI.reduce) { base.classList.add('charged'); return; }
+    if (UI.reduce) { base.classList.add('charged'); return Promise.resolve(); }
     const ns = 'http://www.w3.org/2000/svg', d = base.getAttribute('d');
     const mk = cls => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '100'); p.setAttribute('class', cls); svg.appendChild(p); return p; };
     const tail = mk('comet' + (kind === 'no' ? ' dim' : '')), head = mk('comet-head' + (kind === 'no' ? ' dim' : ''));
-    const o = { duration: 950, delay: 420, easing: 'cubic-bezier(.55,0,.35,1)', fill: 'both' };
+    const o = { duration: kind === 'start' ? 1700 : 1400, delay: 120, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' };
     tail.animate([{ strokeDashoffset: 42 }, { strokeDashoffset: -100 }], o);
-    head.animate([{ strokeDashoffset: 2 }, { strokeDashoffset: -100 }], o).finished.then(() => {
+    return head.animate([{ strokeDashoffset: 2 }, { strokeDashoffset: -100 }], o).finished.then(() => {
       tail.remove(); head.remove();
       base.classList.add('charged');
       if (next) { next.classList.remove('linked'); void next.offsetWidth; next.classList.add('linked'); setTimeout(() => next.classList.remove('linked'), 1200); }
     }, () => { tail.remove(); head.remove(); });
+  }
+  // the answer fills the road into its day, slowly: a bright bead rides the stretch, the stretch fills in behind it,
+  // and the coin only turns once the light gets there
+  const FILL = 1600;
+  function fill(i, kind) {
+    const svg = q('svg.trail'), base = q(`[data-seg="${i}"]`), node = q(`[data-stop="${i}"]`);
+    if (!svg || !base || UI.reduce) return Promise.resolve();
+    if (node) node.classList.add('pending');
+    const ns = 'http://www.w3.org/2000/svg', d = base.getAttribute('d');
+    const mk = cls => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '100'); p.setAttribute('class', cls); svg.appendChild(p); return p; };
+    const glow = mk('fill-glow ' + kind), head = mk('comet-head bead ' + kind);
+    const o = { duration: FILL, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' };
+    base.getAnimations().forEach(a => a.cancel());
+    base.animate([{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], o);
+    glow.animate([{ strokeDashoffset: 100, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: .85 }, { strokeDashoffset: 0, opacity: 0 }], o);
+    return head.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: -99 }], o).finished.then(() => {
+      glow.remove(); head.remove();
+      if (!node) return;
+      node.classList.remove('pending', 'landed'); void node.offsetWidth; node.classList.add('landed');
+      if (kind === 'yes' && UI.burst) UI.burst(node, 24, 8);
+      setTimeout(() => node.classList.remove('landed'), 1300);
+    }, () => { glow.remove(); head.remove(); node && node.classList.remove('pending'); });
+  }
+  // Start: the flag waves, the light runs out to Day 1, and the road comes on
+  function begin() {
+    const b = B(active); if (b.started) return; b.started = true;
+    const st = q('[data-stop="0"]'); if (UI.burst && st) UI.burst(st, 26, 8);
+    render(false);
+    xpOut(10, st || map, 'Started');
+    scr.dispatchEvent(new CustomEvent('path:start', { detail: { j: active } }));
+    link(0, 'start').then(() => { sel = homeSel(); render(true); ignite(); });
   }
   // the streak follows your first commitment, day by day up to today
   const streak = () => { const a = B(0).ans; let n = 0; for (let d = commits()[0] ? commits()[0].start || 0 : 0; a[d]; d++) n = a[d] === 'yes' ? n + 1 : 0; return n; };
@@ -3706,22 +3925,28 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     }
     if (kind === 'today') { const i = homeSel(); if (i !== sel) { sel = i; render(true); } return; }
     if (kind === 'pledge') { scr.dispatchEvent(new CustomEvent('path:pledge', { detail: { j: active } })); return; }
+    if (kind === 'begin') { begin(); return; }
+    if (kind === 'home') { if (sel) { sel = 0; render(true); } return; }
     const S = STOPS[sel]; if (S.k !== 'day' || S.d > TODAY) return;
+    B(active).started = true;
     if (kind === 'undo') { delete ans[S.d]; render(true); told(S.d, active, 'undo', streak()); return; }
-    const t = target(), before = yesIn(S.pi), was = streak(), at = sel;
+    const t = target(), before = yesIn(S.pi), was = streak(), at = sel, stopsNow = STOPS;
     ans[S.d] = kind;
-    const node = q(`[data-stop="${sel}"]`);
-    if (kind === 'yes' && UI.burst) UI.burst(node, 22, 7);
     if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : 10, btn, kind === 'yes' ? 'Day logged' : 'Honest check-in'); }
-    // on to the next open day, unless other commitments still wait on this one
+    // the light fills in to the day, then runs on to the next stop; after that, on to the next open day
+    // (unless other commitments still wait on this one)
     const list = others(S.d), waiting = list.length && !list.every(o => B(o.j).ans[S.d]);
-    if (!waiting) sel = nextOpen(sel);
-    render(true);
-    link(at, kind);
+    render(false);
+    fill(at, kind).then(() => link(at, kind)).then(() => {
+      if (waiting || sel !== at || STOPS !== stopsNow) return;
+      const n = nextOpen(at); if (n !== sel) { sel = n; render(true); }
+    });
     told(S.d, active, kind, was);
     if (waiting) setTimeout(() => { const box = q('[data-pp-also]'); box && box.scrollIntoView({ block: 'nearest', behavior: UI.reduce ? 'auto' : 'smooth' }); }, 250);
-    if (kind === 'yes' && before < t && yesIn(S.pi) >= t) periodHit(S.pi, btn);
-    if (kind === 'no') missCheck(active, S.d);
+    // the big moments wait for the light to land
+    const later = UI.reduce ? 0 : FILL + 150, node = q(`[data-stop="${at}"]`), j0 = active, d0 = S.d;
+    if (kind === 'yes' && before < t && yesIn(S.pi) >= t) setTimeout(() => periodHit(S.pi, node || btn), later);
+    if (kind === 'no') setTimeout(() => missCheck(j0, d0), later);
   }
 
   let p0 = null, swiped = false;
@@ -3730,7 +3955,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const t = e.target; let el;
     if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
     if ((el = t.closest('[data-stop]'))) {
-      const s = +el.dataset.stop; if (el.disabled || !reach(s)) return;
+      const s = +el.dataset.stop;
+      if (STOPS[s].k === 'start' && !begun()) { if (s !== sel) { sel = s; render(true); } begin(); return; }   // the START pill itself starts you off
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
       if (s !== sel) { sel = s; render(true); } return;
     }
@@ -3767,18 +3993,43 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     ensure();
     if (want < 0 || want > TODAY) return null;
     const cs = commits();
-    return { d: want, date: dateOf(want), today: want === TODAY, ans: cs.map((c, j) => B(j).ans[want]), live: cs.map(c => (c.start || 0) <= want), info: cs.map((c, j) => pinfo(j, want)) };
+    return { d: want, date: dateOf(want), today: want === TODAY, ans: cs.map((c, j) => B(j).ans[want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), info: cs.map((c, j) => pinfo(j, want)) };
   };
   scr.__pathLog = (d, j, a, btn) => {
-    ensure();
+    ensure(); B(j).started = true;
     if (j === active) { const i = dayStop(d); if (i < 0 || d > TODAY) return; sel = i; act(a, btn); }
     else if (logAny(d, j, a, btn)) render(false);
   };
   scr.__pathPeriod = j => pinfo(j, Math.max(TODAY, (commits()[j] || {}).start || 0));
   scr.__pathStreak = streak;
+  // jump to a day (or the check-in that ends on it) on the open road
+  scr.__pathGo = (d, kind) => {
+    ensure();
+    let i = kind === 'end' ? STOPS.findIndex(s2 => s2.end === d) : dayStop(d);
+    if (i < 0) i = homeSel();
+    if (i !== sel) { sel = i; render(true); }
+  };
+  // one period, day by day: for the ring's breakdown. j = commitment; on the open road, the period of the selected stop
+  scr.__pathWeek = j => {
+    ensure();
+    const c = commits()[j]; if (!c) return null;
+    const onRoad = j === active && STOPS && STOPS[sel] && STOPS[sel].k !== 'start';
+    const i = pinfo(j, onRoad ? (STOPS[sel].d != null ? STOPS[sel].d : (STOPS[sel].end != null ? STOPS[sel].end : TODAY)) : Math.max(TODAY, c.start || 0));
+    const A = B(j).ans, s0 = c.start || 0, days = [];
+    for (let d = i.from; d <= i.to; d++) { const x = dateOf(d); days.push({ d, n: d - s0 + 1, wd: DAYS[x.getDay()], date: md(x), a: A[d] || '', today: d === TODAY, future: d > TODAY }); }
+    return Object.assign({}, i, { days, goal: c.goal, pledge: c.pledge != null ? c.pledge : 5, label: `${PL(c.per).label} ${i.pi + 1}`, range: `${md(dateOf(i.from))} – ${md(dateOf(i.to))}`, failed: B(j).failed.has(i.pi), started: !!B(j).started });
+  };
   // demo: a new day comes round
   scr.__pathDay = n => {
-    if (n != null && n !== TODAY) { TODAY = Math.max(0, n); ensure(); sel = homeSel(); render(true); scr.dispatchEvent(new CustomEvent('path:day', { detail: { d: TODAY, date: dateOf(TODAY) } })); }
+    if (n != null && n !== TODAY) {
+      const was = TODAY; TODAY = Math.max(0, n); ensure(); sel = homeSel(); render(true);
+      scr.dispatchEvent(new CustomEvent('path:day', { detail: { d: TODAY, date: dateOf(TODAY) } }));
+      // a period that just ended short of its number has failed, logged or not
+      commits().forEach((c, j) => {
+        if (!B(j).started) return;
+        for (let d = Math.max(was, c.start || 0); d < TODAY; d++) { const i = pinfo(j, d); if (i && i.to === d && i.yes < i.target && !B(j).failed.has(i.pi)) fail(j, d, i, true, true); }
+      });
+    }
     return TODAY;
   };
   scr.__pathDate = n => dateOf(n == null ? TODAY : n);
@@ -3822,7 +4073,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     { id: 'climb', ask: 'Did you train', re: /climb|mountain|hik(e|ing)|trek|summit|peak|trail/i, times: 4, noun: ['training session', 'training sessions'] },
     { id: 'run', ask: 'Did you get your run in', re: /\brun|jog|marathon|\b(5|10)k\b|cycl|bik(e|ing)|swim|cardio/i, times: 3, noun: ['run', 'runs'] },
     { id: 'gym', re: /gym|work ?out|lift|weights|strength|fitness|exercise|train/i, times: 3, noun: ['session', 'sessions'] },
-    { id: 'sleep', ask: 'Did you sleep well', re: /sleep|bed ?time|insomnia|wake up/i, times: 7, noun: ['good night', 'good nights'] },
+    { id: 'sleep', ask: 'Did you sleep well', re: /sleep|bed ?time|insomnia|wake up/i, times: 7, noun: ['night', 'nights'] },
     { id: 'mind', ask: 'Did you do your session', re: /meditat|anxi|stress|journal|mindful|calm|breath/i, times: 5, noun: ['session', 'sessions'] },
     { id: 'diet', ask: 'Did you stay on plan', re: /diet|weight|eat|nutrition|sugar|calori|meal|food/i, times: 5, noun: ['on-plan day', 'on-plan days'] },
     { id: 'learn', ask: 'Did you study', re: /read|book|study|learn|language|spanish|french|course|exam/i, times: 5, noun: ['study session', 'study sessions'] },
@@ -3855,19 +4106,27 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       why: o.why ? (/^(to|so)\b/i.test(o.why) ? o.why : 'to ' + o.why) : /^hit the gym$/i.test(goal) ? 'to feel good' : 'Just started',
       pledge: o.pledge != null && o.pledge !== '' ? Math.max(0, o.pledge | 0) : 5, grace: o.grace || 7 };
   }
+  // the daily question asks about exactly what you committed to: "Sleep by 10pm" -> "Did you sleep by 10pm"
+  function askFor(c) {
+    const g = c.goal.trim(), low = g.replace(/^./, x => x.toLowerCase()), w = low.split(/\s+/)[0];
+    if (/^(quit|stop|no|don'?t|never|avoid|cut)\b/i.test(g)) return c.type.ask && /free$/.test(c.type.ask) ? c.type.ask : `Did you stick to “${low}”`;
+    if (/^be$/.test(w)) return 'Were you ' + low.replace(/^be\s+/, '');
+    if (/^(more|less|daily|better)$/.test(w) || /(ing|tion|ment|ness)$/.test(w)) return `Did you stick to ${low}`;
+    return 'Did you ' + low;
+  }
   const commitText = c => `You committed to ${c.per === 'day' ? 'every day' : c.times + ' ' + noun(c.times, c) + (c.per === 'fortnight' ? ' every 2 weeks' : ' a ' + c.per)}`;
   // what the road, the Today list and the cards read
-  scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, ask: c.type.ask, commit: commitText(c) }));
+  scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, ask: askFor(c), commit: commitText(c) }));
   // the road's header shows whichever commitment it's open on
   function showHeader(i) {
     const c = commits[i] || commits[0];
     q('[data-pp-name]').textContent = c.goal;
-    q('[data-pp-sub]').innerHTML = `${esc(c.why)} &middot; ${timesLabel(c.times, c).toLowerCase()}`;
+    q('[data-pp-sub]').textContent = c.why;
     q('[data-pp-times]').textContent = c.per === 'day' ? 'Every day' : `${c.times} times per ${PERW[c.per]}`;
     qa('[data-stake]').forEach(e => { e.textContent = c.pledge ? `${money(c)} on the line` : 'No money on the line'; });
     scr.dataset.money = c.pledge;
     map.dataset.active = commits.indexOf(c); map.dataset.per = c.per; map.dataset.times = c.times;
-    if (c.type.ask) map.dataset.ask = c.type.ask; else delete map.dataset.ask;
+    map.dataset.ask = askFor(c);
     map.dataset.commit = commitText(c);
   }
   // the goal comes from onboarding (or the link: ?goal=Quit%20smoking&per=day|week|month|year&times=N&also=A,B)
@@ -3934,7 +4193,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const liveBar = () => qa('.xp-bar').find(b => { const v = b.closest('[data-view]'); return v && v.getAttribute('aria-hidden') !== 'true' && b.offsetParent; });
   function fly(n, label, from, bar) {
     const chip = document.createElement('span');
-    chip.className = 'xp-fly'; chip.innerHTML = `<b>+${n} XP</b>${label ? `<span>${esc(label)}</span>` : ''}`;
+    chip.className = 'xp-fly' + (n < 0 ? ' neg' : ''); chip.innerHTML = `<b>${n < 0 ? '−' + -n : '+' + n} XP</b>${label ? `<span>${esc(label)}</span>` : ''}`;
     scr.appendChild(chip);
     const a = local(from), f = local(bar), fill = bar.querySelector('[data-xp-fill]'), fw = fill ? local(fill).w : 0;
     const x0 = a.x + a.w / 2, y0 = a.y + Math.min(a.h / 2, 60), x1 = f.x + Math.max(16, fw), y1 = f.y + f.h / 2;
@@ -3947,6 +4206,16 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   let xpChain = Promise.resolve();
   function award(n, from, label) { xpChain = xpChain.then(() => grant(n, from, label)).catch(() => {}); return xpChain; }
+  // a failed week costs XP: a red chip flies in and the bar drains (never below 0, never a level down)
+  function lose(n, from, label) { xpChain = xpChain.then(() => drain(n, from, label)).catch(() => {}); return xpChain; }
+  async function drain(n, from, label) {
+    const bar = liveBar();
+    if (bar && from && !reduce) await fly(-n, label, from, bar);
+    const was = xp.cur; xp.cur = Math.max(0, xp.cur - n);
+    paintXP(true); countUp(was, xp.cur);
+    qa('.xp-bar').forEach(b => { b.classList.remove('gain', 'loss'); void b.offsetWidth; b.classList.add('loss'); });
+    await wait(reduce ? 0 : 900);
+  }
   async function grant(n, from, label) {
     const bar = liveBar();
     if (bar && from && !reduce) await fly(n, label, from, bar);
@@ -3967,7 +4236,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   /* A new level pours into the screen, once per level, on whichever screen you're on.
      Your plant rises out of the liquid and visibly grows: every level adds something to it. */
   const lvl = q('[data-lvlup]'), luStage = q('[data-lu-stage]');
-  const UNLOCKS = { 2: 'your Today list', 3: 'streaks', 4: 'folders to organize your commitments' };   // new tools arrive as you level up
+  const UNLOCKS = { 2: 'your Today list', 3: 'streaks' };   // new tools arrive as you level up
   async function levelUp(lv) {
     if (xp.celebrated.has(lv)) return;
     xp.celebrated.add(lv);
@@ -4041,8 +4310,6 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // the path reports what you did there (a day logged, a week hit)
   scr.addEventListener('lv:xp', e => {
     award(e.detail.xp, e.detail.from, e.detail.label);
-    const first = q('.step3.next');                                   // today's step is done once a day is logged
-    if (first && /Day logged|Honest/.test(e.detail.label || '')) { first.classList.add('done'); first.querySelector('.s-xp').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; }
   });
 
   /* ================= 1. Water the seed ================= */
@@ -4163,15 +4430,66 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     showSteps();
   }
   fitName();
+  /* ---------- Next steps: during the welcome, today and tomorrow. Once your hub is yours, the card stays as a quiet
+     "Up next": today, tomorrow, then your next check-in. There is always a next thing to do, and every date is tappable. ---------- */
+  let stepsMode = 'intro', stepsSig = '';
+  const WD3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const dayDate = n => (scr.__pathDate ? scr.__pathDate(n) : new Date(2026, 11, 2 + n));
+  function stepsData() {
+    const T = scr.__pathDay ? scr.__pathDay() : 0;
+    if (stepsMode === 'intro') {
+      const unit = state.per === 'day' ? 'day' : noun(1);
+      return [{ d: T, top: 'Today', text: `Log your first ${unit}`, cls: 'next', xp: '+25 XP', j: 0 },
+        { d: T + 1, top: 'Tomorrow', text: 'Check in again', cls: 'later', xp: '+25 XP', j: 0 }];
+    }
+    const t = scr.__pathToday && scr.__pathToday(), cs = scr.__commits(); if (!t || !cs.length) return [];
+    const live = cs.map((c, j) => j).filter(j => t.live[j]), rows = [];
+    const c0 = cs[0], dayN = (c, d) => d - (c.start || 0) + 1;
+    // today
+    const unstarted = live.filter(j => !t.started[j]), todo = live.filter(j => t.started[j] && !t.ans[j]);
+    if (unstarted.length) rows.push({ d: T, top: 'Today', text: `Press Start on “${cs[unstarted[0]].goal}”`, cls: 'next', xp: '+10 XP', j: unstarted[0] });
+    else if (todo.length) rows.push({ d: T, top: 'Today', text: todo.length === 1 ? `Log ${cs[todo[0]].goal}` : `Log ${todo.length} commitments`, cls: 'next', xp: `+${25 * todo.length} XP`, j: todo[0] });
+    else rows.push({ d: T, top: 'Today', text: 'All logged for today', cls: 'next done', done: true, j: 0 });
+    // tomorrow: what still needs doing this period, or simply the next day on the road
+    const short = live.map(j => ({ j, i: t.info[j] })).filter(o => cs[o.j].per !== 'day' && o.i && o.i.yes < o.i.target && o.i.to >= T + 1 && o.i.yes + o.i.left >= o.i.target);
+    if (short.length) { const o = short[0], n = o.i.target - o.i.yes; rows.push({ d: T + 1, top: 'Tomorrow', text: `${cs[o.j].goal}: ${n} more this ${o.i.unit}`, cls: 'later', xp: '+25 XP', j: o.j }); }
+    else rows.push({ d: T + 1, top: 'Tomorrow', text: `Check in for Day ${dayN(c0, T + 1)}`, cls: 'later', xp: '+25 XP', j: 0 });
+    // then: the next check-in on the first road (never on today or tomorrow)
+    const i0 = t.info[0];
+    if (i0) {
+      const len = i0.to - i0.from + 1; let end = i0.to, pi = i0.pi;
+      while (end <= T + 1) { end += len; pi++; }
+      const lab = `${i0.per === 'month' ? 'Month' : i0.per === 'fortnight' ? 'Stretch' : 'Week'} ${pi + 1}`;
+      rows.push({ d: end, top: lab, text: `${lab} check-in${c0.pledge ? ` · $${c0.pledge} on the line` : ''}`, cls: 'later end', xp: '+60 XP', j: 0, kind: 'end' });
+    }
+    return rows;
+  }
+  function paintSteps() {
+    const card = q('[data-steps-card]'); if (!card || card.hidden) return;
+    const rows = stepsData(), sig = stepsMode + JSON.stringify(rows);
+    if (sig === stepsSig) return; stepsSig = sig;
+    card.classList.toggle('settled', stepsMode === 'live');
+    card.querySelector('.steps-lbl').textContent = stepsMode === 'live' ? 'Up next' : 'Your next steps';
+    q('[data-steps]').innerHTML = rows.map((o, i) => {
+      const dt = dayDate(o.d), wd = WD3[dt.getDay()];
+      return `<li class="step3 ${o.cls}" style="--k:${i}">
+        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="${o.top}, ${wd} ${MON3[dt.getMonth()]} ${dt.getDate()}: open on your path"><i>${esc(o.top)}</i><b>${dt.getDate()}</b><em>${wd}</em></button>
+        <b class="s-t">${esc(o.text)}</b><span class="s-xp">${o.done ? TICK : o.xp}</span></li>`;
+    }).join('');
+  }
   function showSteps() {
-    const unit = state.per === 'day' ? 'day' : noun(1);
-    q('[data-steps]').innerHTML = [
-      ['Today', 'Wed', 2, `Log your first ${unit}`],
-      ['Tomorrow', 'Thu', 3, 'Check in again']
-    ].map(([w, wd, d, t], i) => `<li class="step3 ${i ? 'later' : 'next'}" style="--k:${i}">
-        <span class="cal" aria-label="${w}, ${wd} Dec ${d}"><i>${w}</i><b>${d}</b><em>${wd}</em></span>
-        <b class="s-t">${t}</b><span class="s-xp">+25 XP</span></li>`).join('');
     const c = q('[data-steps-card]'); c.hidden = false; c.classList.add('in');
+    stepsSig = ''; paintSteps();
+  }
+  scr.__paintSteps = () => { stepsSig = ''; paintSteps(); };
+  ['path:log', 'path:start', 'path:day', 'lv:up'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintSteps, 30)));
+  // a date on the card opens that day on your road (tomorrow shows its countdown)
+  function calOpen(el) {
+    if (!ready()) { app && app.toast(stepsMode === 'intro' ? 'Tap “Got it” to unlock your path first.' : 'Claim your project hub first.'); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); return; }
+    const j = +el.dataset.calJ || 0;
+    openPath(j);
+    setTimeout(() => scr.__pathGo && scr.__pathGo(+el.dataset.cal, el.dataset.calK), reduce ? 0 : 80);
   }
   async function ack(btn) {
     if (btn.disabled) return;
@@ -4200,6 +4518,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     reward.hidden = true; reward.classList.remove('on', 'out', 'pull');
     hubNew = true;
     const card = buildMapCard(), home = q('[data-view="home"]');
+    stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
     home.scrollTo({ top: home.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
     await wait(700);
     await award(30, card, 'Project hub');
@@ -4215,6 +4534,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     demo.classList.remove('hit'); void demo.offsetWidth; demo.classList.add('hit');
     award(200, liveBar() || demo, 'Demo boost');
   });
+  const demoSkip = document.querySelector('[data-demo-skip]');
+  const syncSkip = () => { if (demoSkip) demoSkip.hidden = state.phase !== 'onb'; };
+  if (demoSkip) demoSkip.addEventListener('click', () => { if (state.phase === 'onb' && scr.__obSkip) scr.__obSkip(); syncSkip(); });
+  new MutationObserver(syncSkip).observe(scr, { attributes: true, attributeFilter: ['data-phase'] }); syncSkip();
   if (demoDay) demoDay.addEventListener('click', () => {
     if (!ready()) { app && app.toast('Finish the welcome first, then skip ahead.'); return; }
     demoDay.classList.remove('hit'); void demoDay.offsetWidth; demoDay.classList.add('hit');
@@ -4225,7 +4548,6 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const d = e.detail.date;
     qa('.h-date').forEach(h => { h.textContent = `${LONGD[d.getDay()]}, ${MONS[d.getMonth()]} ${d.getDate()}`; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); });
     if (scr.__todayPaint) scr.__todayPaint();
-    const sc = q('[data-steps-card]'); if (sc) sc.hidden = true;          // yesterday's next steps are done with
   });
 
   /* ---------- Your commitments: one card each, its kind at a glance ---------- */
@@ -4258,9 +4580,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   const open = new Set();                                                  // folders you've opened
   function buildMapCard() {
-    const lv4 = xp.lv >= 4, loose = commits.map((c, j) => [c, j]).filter(([c]) => !c.folder || !folders.includes(c.folder));
+    const lv4 = true, loose = commits.map((c, j) => [c, j]).filter(([c]) => !c.folder || !folders.includes(c.folder));
     let k = 0;
-    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>${lv4 ? 'Commitments' : 'Your commitments'}</h3><span data-active>${commits.length} active</span>${lv4 ? ORG_BTN : ''}${TODAY_BTN}</div>
+    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Commitments</h3><span data-active>${commits.length}</span>${ORG_BTN}${TODAY_BTN}</div>
       <div class="commit-stack">
       ${loose.map(([c, j]) => card(c, j, k++)).join('')}
       ${lv4 ? folders.map(f => {
@@ -4286,7 +4608,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     UI.burst && UI.burst(mine, 30, 8);
     award(40, mine, 'New commitment');
   };
-  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 4 && q('.map-card')) { buildMapCard(); const b = q('[data-org]'); if (b) b.classList.add('new'); } });
+
 
   /* ---------- Change a pledge: tap the $ on a card, or the chip on the road ---------- */
   const stakeSheet = q('[data-stake-sheet]'), stakeIn = q('[data-stake-in]');
@@ -4324,8 +4646,15 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   /* ---------- Organize: folders for your commitments (level 4) ---------- */
   const orgSheet = q('[data-org-sheet]');
   function paintOrg() {
-    q('[data-org-folders]').innerHTML = folders.length ? folders.map((f, i) => `<span class="org-f">${FOLDER}<b>${esc(f)}</b><button type="button" data-org-del="${i}" aria-label="Delete folder ${esc(f)}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>`).join('')
-      : '<p class="org-none">No folders yet. Try “Health” or “Morning”.</p>';
+    const UP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+    const DN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    const XS = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    q('[data-org-folders]').innerHTML = folders.length ? folders.map((f, i) => {
+      const n = commits.filter(c => c.folder === f).length;
+      return `<div class="org-f" data-org-row="${i}">${FOLDER}<b>${esc(f)}</b><span class="org-n">${n}</span>
+        <button type="button" data-org-mv="${i}" data-dir="-1"${i ? '' : ' disabled'} aria-label="Move ${esc(f)} up">${UP}</button><button type="button" data-org-mv="${i}" data-dir="1"${i < folders.length - 1 ? '' : ' disabled'} aria-label="Move ${esc(f)} down">${DN}</button>
+        <button type="button" class="org-del" data-org-del="${i}" aria-label="Delete folder ${esc(f)}">${XS}</button></div>`;
+    }).join('') : '<p class="org-none">No folders yet. Try “Health” or “Morning”.</p>';
     q('[data-org-list]').innerHTML = commits.map((c, j) => `<li><span class="pa-ico">${esc(c.goal.slice(0, 1).toUpperCase())}</span><b>${esc(c.goal)}</b>
       <label class="org-sel"><span class="sr">Folder for ${esc(c.goal)}</span><select data-org-pick="${j}"${folders.length ? '' : ' disabled'}><option value="">No folder</option>${folders.map(f => `<option${c.folder === f ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select></label></li>`).join('');
   }
@@ -4335,6 +4664,12 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     folders.push(v); open.add(v); inp.value = ''; paintOrg(); buildMapCard();
   }
   orgSheet.addEventListener('submit', e => { e.preventDefault(); addFolder(); });
+  function moveFolder(i, dir) {
+    const k2 = i + dir; if (k2 < 0 || k2 >= folders.length) return;
+    [folders[i], folders[k2]] = [folders[k2], folders[i]];
+    paintOrg(); buildMapCard();
+    const row = q(`[data-org-row="${k2}"]`); if (row) { row.classList.add('moved'); const b = row.querySelector(`[data-dir="${dir}"]`); (b && !b.disabled ? b : row.querySelector('[data-org-mv]:not(:disabled)') || row).focus(); }
+  }
   orgSheet.addEventListener('change', e => {
     const s2 = e.target.closest('[data-org-pick]'); if (!s2) return;
     commits[+s2.dataset.orgPick].folder = s2.value; if (s2.value) open.add(s2.value); buildMapCard();
@@ -4352,14 +4687,15 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     q('[data-rl-kick]').textContent = it.missed ? `Missed · ${c.goal}` : `${c.goal} · ${it.date}`;
     if (it.missed && amt > 0) {
       q('[data-rl-h]').textContent = `Release $${amt}`;
-      q('[data-rl-p]').innerHTML = c.per === 'day' ? `You didn’t ${esc(c.goal.replace(/^./, x => x.toLowerCase()))} on ${it.date}. On your honor, release the <b>$${amt}</b> you pledged.`
-        : `This ${it.unit} can’t reach <b>${it.target}</b> anymore (${it.yes} of ${it.target}). On your honor, release the <b>$${amt}</b> you pledged.`;
+      q('[data-rl-p]').innerHTML = (c.per === 'day' ? `You didn’t ${esc(c.goal.replace(/^./, x => x.toLowerCase()))} on ${it.date}. On your honor, release the <b>$${amt}</b> you pledged.`
+        : `This ${it.unit} ${it.ended ? 'ended short of' : 'can’t reach'} <b>${it.target}</b> (${it.yes} of ${it.target}). On your honor, release the <b>$${amt}</b> you pledged.`)
+        + (it.first ? `<span class="rl-cost">−${PENALTY} XP · your plant wilts a little</span>` : '');
       q('[data-rl-later]').textContent = `Not now · you have ${c.grace} day${c.grace === 1 ? '' : 's'}`;
       rlSlide.classList.remove('ok', 'snap'); rlSlide.querySelector('.sl-lbl').textContent = `Slide to release $${amt}`; relMode('due');
     } else {
       const need = Math.max(0, it.target - it.yes);
       q('[data-rl-h]').textContent = it.missed ? 'Nothing to release' : 'Still in reach';
-      q('[data-rl-p]').innerHTML = it.missed ? 'No money was on the line for this one. Being honest still counts.'
+      q('[data-rl-p]').innerHTML = it.missed ? 'No money was on the line for this one. Being honest still counts.' + (it.first ? `<span class="rl-cost">−${PENALTY} XP · your plant wilts a little</span>` : '')
         : `No funds due. <b>${need} more</b> this ${it.unit} and your <b>$${amt}</b> stays yours · ${it.left} day${it.left === 1 ? '' : 's'} left.`;
       relMode('ok');
     }
@@ -4397,11 +4733,66 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   rlKnob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); relDone(); } });
   // it waits its turn: a level-up, a celebration or the streak being doused plays out first
   const busyFx = () => ['[data-lvlup]', '[data-streakfx]', '.cel'].some(sl => { const el = q(sl); return el && !el.hidden; });
+  /* ---------- Your plant's health: every failed period wilts it a little more; days you show up bring it back ---------- */
+  const PENALTY = 30;
+  let wilt = 0;
+  function setWilt(v, show) {
+    wilt = Math.max(0, Math.min(1, v));
+    qa('[data-gl="sprout-blue"]').forEach(g => g._wilt && g._wilt(wilt));
+    scr.dataset.wilt = wilt > .5 ? 'bad' : wilt > 0 ? 'some' : '';
+    if (show) qa('[data-pp-hero], [data-hero-slot]').forEach(h => { h.classList.remove('wither'); void h.offsetWidth; h.classList.add('wither'); setTimeout(() => h.classList.remove('wither'), 2600); });
+  }
+  scr.__wilt = v => (v == null ? wilt : setWilt(v, true));
+  scr.addEventListener('path:log', e => { if (e.detail.a === 'yes' && wilt > 0) setWilt(wilt - .06); });
+  async function penalize(it) {
+    const from = q('[data-pp-hero]') && q('[data-pp-hero]').offsetParent ? q('[data-pp-hero]') : (q('[data-hero-slot]') || scr);
+    setWilt(wilt + .25, true);
+    await lose(PENALTY, from, it.per === 'day' ? 'Missed a day' : `${it.unit.replace(/^./, x => x.toUpperCase())} missed`);
+  }
   scr.addEventListener('path:miss', async e => {
     const it = Object.assign({}, e.detail);
     await wait(150); while (busyFx()) await wait(250);
+    if (it.first) await penalize(it);
     if (rel.hidden) relShow(it); else relQ.push(it);
   });
+
+  /* ---------- The ring: hover (or tap the one on the road) to see the period day by day, and what a miss costs ---------- */
+  const pop = document.createElement('div'); pop.className = 'ring-pop'; pop.hidden = true; pop.setAttribute('role', 'tooltip'); pop.id = 'ringPop'; scr.appendChild(pop);
+  let popFor = null, popT = 0;
+  const PCK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const PXX = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function popHTML(w) {
+    const hit = w.yes >= w.target, dead = !hit && w.yes + w.left < w.target, daily = w.per === 'day';
+    const head = `<div class="rp-h"><span>${esc(w.label)} <i>${esc(w.range)}</i></span><b>${w.yes}/${w.target}</b></div>`;
+    const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="Day ${x.n} · ${x.wd} ${x.date}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.n}</b></span>`).join('')}</div>`;
+    const status = hit ? `<p class="rp-s ok">${daily ? 'Perfect week' : esc(w.label) + ' hit'}. Your $${w.pledge} stays yours.</p>`
+      : dead || w.failed ? `<p class="rp-s bad">${esc(w.label)} missed · ${w.yes} of ${w.target}</p>`
+      : `<p class="rp-s"><b>${w.target - w.yes} more</b> to hit ${w.target} · ${w.left} day${w.left === 1 ? '' : 's'} left</p>`;
+    const cost = hit ? '' : `<p class="rp-c"><span class="rp-w" aria-hidden="true">!</span><span>${daily ? 'Miss a day' : `Miss ${w.target}`}: ${w.pledge ? `<b>$${w.pledge}</b> released, ` : ''}<b>−${PENALTY} XP</b> and your plant wilts.</span></p>`;
+    return head + days + status + cost;
+  }
+  function popShow(el) {
+    const card = el.closest('[data-open-path]'), j = card ? +card.dataset.openPath : +(map.dataset.active || 0);
+    const w = scr.__pathWeek && scr.__pathWeek(j); if (!w) return;
+    clearTimeout(popT); popFor = el;
+    pop.innerHTML = popHTML(w); pop.hidden = false; el.setAttribute('aria-describedby', 'ringPop');
+    const r = local(el), sw = scr.clientWidth, pw = Math.min(272, sw - 24);
+    pop.style.width = pw + 'px';
+    const x = Math.max(12, Math.min(sw - pw - 12, r.x + r.w / 2 - pw / 2)), below = r.y + r.h + 10, ph = pop.offsetHeight;
+    const y = below + ph > scr.clientHeight - 8 ? r.y - ph - 10 : below;
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+    pop.style.setProperty('--ax', (r.x + r.w / 2 - x) + 'px'); pop.classList.toggle('up', y < r.y);
+    pop.classList.remove('in'); void pop.offsetWidth; pop.classList.add('in');
+  }
+  function popHide(now) { clearTimeout(popT); popT = setTimeout(() => { pop.hidden = true; if (popFor) popFor.removeAttribute('aria-describedby'); popFor = null; }, now ? 0 : 120); }
+  const ringEl = t => t && t.closest && t.closest('.pp-ring, .map-card .ring.kr');
+  scr.addEventListener('pointerover', e => { const el = ringEl(e.target); if (el && e.pointerType !== 'touch' && el !== popFor) popShow(el); });
+  scr.addEventListener('pointerout', e => { const el = ringEl(e.target); if (el && !el.contains(e.relatedTarget)) popHide(); });
+  scr.addEventListener('focusin', e => { const el = ringEl(e.target); if (el) popShow(el); });
+  scr.addEventListener('focusout', e => { if (ringEl(e.target)) popHide(); });
+  scr.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) popHide(true); });
+  scr.addEventListener('path:log', () => { if (popFor && !pop.hidden) setTimeout(() => popFor && popShow(popFor), 60); });
+  const ppRing = q('.pp-ring'); if (ppRing) { ppRing.tabIndex = 0; ppRing.setAttribute('role', 'button'); ppRing.setAttribute('aria-label', 'This period, day by day'); }
 
   /* ================= The map (project path): opens in place, Back returns home ================= */
   function openPath(i = 0) {
@@ -4416,6 +4807,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
   }
   function closePath() {
+    popHide(true);
     scr.classList.remove('on-path'); pathView.setAttribute('aria-hidden', 'true'); homeView.setAttribute('aria-hidden', 'false');
     const gl = sproutGl(); if (gl && gl.closest('[data-pp-hero]')) { q('[data-hero-slot]').appendChild(gl); gl.dataset.zoom = '.74'; gl.dataset.mini = ''; }
   }
@@ -4423,6 +4815,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   /* ---------- Taken before the shared screens get them: the + makes a new commitment, the $ chip edits the pledge ---------- */
   scr.addEventListener('click', e => {
     const t = e.target; let el;
+    if ((el = t.closest('.pp-ring'))) { e.stopPropagation(); if (popFor === el && !pop.hidden) popHide(true); else popShow(el); return; }
+    if (!pop.hidden && !t.closest('.ring-pop')) popHide(true);
     if ((el = t.closest('.fab'))) {
       e.stopPropagation(); e.preventDefault();
       el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn'); setTimeout(() => el.classList.remove('turn'), 600);
@@ -4450,6 +4844,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     }
     if (t.closest('[data-org-sheet]')) {
       if (t.closest('[data-org-close]') || t.closest('[data-org-done]') || !t.closest('.lv-sheet')) { hideSheet(orgSheet); return; }
+      if ((el = t.closest('[data-org-mv]'))) { moveFolder(+el.dataset.orgMv, +el.dataset.dir); return; }
       if ((el = t.closest('[data-org-del]'))) { const f = folders[+el.dataset.orgDel]; folders.splice(+el.dataset.orgDel, 1); commits.forEach(c => { if (c.folder === f) c.folder = ''; }); paintOrg(); buildMapCard(); }
       return;
     }
@@ -4471,6 +4866,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
     if ((el = t.closest('[data-ack]'))) { ack(el); return; }
     if ((el = t.closest('[data-org]'))) { el.classList.remove('new'); paintOrg(); showSheet(orgSheet); return; }
+    if ((el = t.closest('[data-cal]'))) { calOpen(el); return; }
     if ((el = t.closest('[data-fold]'))) { const f = el.dataset.fold; if (open.has(f)) open.delete(f); else open.add(f); const box = el.closest('.fold'); box.classList.toggle('open', open.has(f)); el.setAttribute('aria-expanded', open.has(f)); return; }
     if ((el = t.closest('[data-edit-pledge]'))) { openStake(+el.dataset.editPledge); return; }
     if ((el = t.closest('[data-release-open]'))) { const j = +el.dataset.releaseOpen, c = commits[j]; if (c.due.length) relShow(Object.assign({}, c.due[0], { fromDue: true, src: c.due[0] })); return; }
@@ -5229,6 +5625,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   if (scrim) scrim.addEventListener('click', closeAdd);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'add' && sysEl.hidden) closeAdd(); });
 
+  // demo: skip the questions and go straight to the seed
+  scr.__obSkip = () => {
+    if (mode !== 'intro' || onb.hidden) return;
+    run++; typing = null;
+    scr.__startSeed && scr.__startSeed(null);
+    onb.hidden = true;
+  };
   // start: the first slide writes itself
   if (!skip) slide(0);
 })();

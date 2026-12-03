@@ -41,7 +41,7 @@
     : [{ goal: goalName(), per: map.dataset.per, times: +map.dataset.times || 3, start: 0, ask: map.dataset.ask, commit: map.dataset.commit, pledge: +scr.dataset.money || 5 }]
       .concat(legacy().map(g => ({ goal: g, per: 'day', times: 7, start: 0 })));
   const book = [];                       // per commitment: its answers (absolute day -> 'yes' | 'no') and the days that already paid XP
-  const B = j => book[j] || (book[j] = { ans: {}, paid: new Set() });
+  const B = j => book[j] || (book[j] = { ans: {}, paid: new Set(), started: false, failed: new Set() });
   const PL = per => PERIODS[per] || PERIODS.week;
   // how a commitment's current period stands on a given day
   function pinfo(j, d) {
@@ -83,12 +83,20 @@
   const noIn = pi => daysIn(pi).filter(d => ans[d] === 'no').length;
   const daysLeft = pi => P.len - yesIn(pi) - noIn(pi);
   const yesAll = () => Object.values(ans).filter(v => v === 'yes').length;
+  const begun = () => !!B(active).started;
+  const dn = d => d - S0 + 1;                           // the day's number on this road: Day 1, Day 2, ...
   const periodOf = s => { const S = STOPS[s]; return S.pi != null ? S.pi : s === LAST ? PCOUNT - 1 : 0; };
   // a stop is open once its day has come: today and before. Checkpoints open when their last day has come.
-  const reach = i => { const S = STOPS[i]; if (!S) return false; if (S.k === 'start') return true; if (S.k === 'day') return S.d <= TODAY; if (S.k === 'finish') return S0 + PCOUNT * P.len - 1 <= TODAY; return S.end <= TODAY; };
+  const reach = i => { const S = STOPS[i]; if (!S) return false; if (S.k === 'start') return true; if (!begun()) return false; if (S.k === 'day') return S.d <= TODAY; if (S.k === 'finish') return S0 + PCOUNT * P.len - 1 <= TODAY; return S.end <= TODAY; };
   const maxSel = () => { let m = 0; while (m < LAST && reach(m + 1)) m++; return m; };
   const dayStop = d => STOPS.findIndex(s => s.k === 'day' && s.d === d);
-  const homeSel = () => { const t = dayStop(TODAY); return t >= 0 ? t : maxSel(); };
+  const homeSel = () => { if (!begun()) return 0; const t = dayStop(TODAY); return t >= 0 ? t : maxSel(); };
+  // when a stop that isn't open yet opens: the start of its day, on the prototype's calendar with the real time of day
+  const opensDay = i => { const S = STOPS[i]; return S.k === 'day' ? S.d : S.k === 'finish' ? S0 + PCOUNT * P.len - 1 : S.end; };
+  const msTo = d => { const n = new Date(), mid = new Date(n); mid.setHours(24, 0, 0, 0); return Math.max(0, (d - TODAY - 1) * 864e5 + (mid - n)); };
+  const p2 = n => String(n).padStart(2, '0');
+  const left = (ms, secs) => { const t = Math.floor(ms / 1000), D = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), sx = t % 60;
+    return D ? `${D}d ${h}h${secs ? ' ' + p2(m) + 'm' : ''}` : `${h}h ${p2(m)}m${secs ? ' ' + p2(sx) + 's' : ''}`; };
 
   function build() {
     qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pgrid').forEach(n => n.remove());
@@ -103,7 +111,7 @@
     const nodes = STOPS.map((s, i) => {
       const st = `left:${pos[i].x.toFixed(1)}%;top:${pos[i].y}px`;
       if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Start, ${fmt(dateOf(S0))}"><span class="pstart">${FLAG(15)}Start</span></button>`;
-      if (s.k === 'day') return `<button class="pnode day" type="button" data-stop="${i}" style="${st}" aria-label="${fmt(dateOf(s.d))}"><span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]}</i></button>`;
+      if (s.k === 'day') return `<button class="pnode day" type="button" data-stop="${i}" style="${st}" aria-label="Day ${dn(s.d)}, ${fmt(dateOf(s.d))}"><span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]}</i></button>`;
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} check"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
@@ -131,17 +139,18 @@
     const S = STOPS[s];
     if (S.k !== 'day') return S.k;
     if (ans[S.d]) return ans[S.d];
+    if (!begun()) return 'future';
     return S.d === TODAY ? 'today' : S.d < TODAY ? 'late' : 'future';
   }
   const TAG = { start: ['Start', 'soft'], week: ['Check', 'soft'], deadline: ['Deadline', 'gold-tag'], finish: ['Finish line', 'gold-tag'],
     today: ['Today', ''], late: ['Not logged', 'soft'], future: ['Coming up', 'soft'], yes: ['Yes', 'green-tag'], no: ['No', 'red-tag'] };
-  const tagWord = (s, st) => (st === 'week' ? pName(STOPS[s].pi) : TAG[st][0]);
+  const tagWord = (s, st) => (st === 'week' ? pName(STOPS[s].pi) : STOPS[s].k === 'day' && st === 'future' ? `Day ${dn(STOPS[s].d)}` : TAG[st][0]);
   const soFar = pi => (per === 'year' ? `${yesAll()} of ${times()} this year so far` : `${pName(pi)} · ${yesIn(pi)} of ${target()} so far`);
   const perText = () => (per === 'day' ? 'every day' : `${times()}x ${per === 'fortnight' ? 'every 2 weeks' : 'a ' + per}`);
   function title(s) {
     const S = STOPS[s];
-    if (S.k === 'start') return `Started ${fmt(dateOf(S0))}`;
-    if (S.k === 'day') return fmt(dateOf(S.d));
+    if (S.k === 'start') return begun() ? `Started ${fmt(dateOf(S0))}` : 'Ready when you are';
+    if (S.k === 'day') return `Day ${dn(S.d)} · ${fmt(dateOf(S.d))}`;
     if (S.k === 'week') return `${pName(S.pi)}: ${yesIn(S.pi)} of ${target()}`;
     if (S.k === 'deadline') return fmt(S.to);
     return endDate ? `Ends ${endDate}` : 'Your finish line';
@@ -149,6 +158,7 @@
   function sub(s, st) {
     const S = STOPS[s];
     if (st === 'start') return C().commit || map.dataset.commit || `You committed to ${perText()}`;
+    if (!reach(s)) return !begun() ? 'Tap Start to open Day 1' : S.k === 'day' ? 'You can log this day once it comes' : S.k === 'finish' ? 'Opens after your last deadline' : `Opens on ${fmt(dateOf(opensDay(s)))}`;
     if (st === 'week') return `${md(S.from)} – ${md(S.to)}`;
     if (st === 'deadline') return `${S.r ? 'Second' : 'First'} deadline · ${money()} on the line`;
     if (st === 'finish') return endDate ? 'Keep going until then' : 'Keep going until you’re ready';
@@ -166,11 +176,18 @@
   }
   function actions(s, st) {
     const S = STOPS[s];
+    if (!reach(s)) {
+      const timer = begun() ? `<span class="pp-lock">${LOCK(14)} Opens in <b data-pp-timer="${opensDay(s)}">${left(msTo(opensDay(s)), true)}</b></span>` : '';
+      return `${timer}<button class="act wide ghost" type="button" data-pp="${begun() ? 'today' : 'home'}"><span class="face">${begun() ? 'Back to today' : 'Go to Start'}</span></button>`;
+    }
     if (st === 'start') {
       const g = C().grace;
+      if (!begun()) return `<button class="act wide go" type="button" data-pp="begin"><span class="face">${FLAG(17)} Start Day 1</span></button>
+        <div class="pp-start"><span class="ps-l"><b>${money()}</b> on the line</span>${g ? `<span class="ps-l"><b>${g} days</b> to report</span>` : ''}<button class="ps-l ps-b" type="button" data-pp="pledge">Change pledge</button></div>`;
       return `<div class="pp-start"><span class="ps-l"><b>${money()}</b> on the line</span><span class="ps-l"><b>${perText().replace(/^./, c => c.toUpperCase())}</b></span>${g ? `<span class="ps-l"><b>${g} days</b> to report</span>` : ''}</div>
         <div class="pp-row"><button class="act wide ghost" type="button" data-pp="pledge"><span class="face">Change pledge</span></button>
-        <button class="act wide" type="button" data-pp="today"><span class="face">Go to today ${CHEV}</span></button></div>`;
+        ${begun() ? `<button class="act wide" type="button" data-pp="today"><span class="face">Go to today ${CHEV}</span></button>`
+          : `<button class="act wide go" type="button" data-pp="begin"><span class="face">${FLAG(17)} Start</span></button>`}</div>`;
     }
     if (st === 'week') return `<p class="pp-note">${periodNote(S.pi)}</p>`;
     if (st === 'deadline') {
@@ -181,15 +198,17 @@
     if (st === 'finish') return `<label class="act wide ghost pp-date"><span class="face">${endDate ? 'Change end date' : 'Set an end date'}</span><input type="date" data-pp-end min="2026-12-16" max="2027-12-31" aria-label="Pick an end date"></label>
       <button class="act wide" type="button" data-pp="ready"><span class="face">${CHK(18)} I'm ready</span></button>`;
     if (st === 'yes' || st === 'no') {
-      return `<span class="pill ${st === 'yes' ? 'met' : 'missed'}">${st === 'yes' ? CHK(12) + ' Yes' : XX(11) + ' No'}</span><span class="pp-note" style="text-align:left">${st === 'yes' ? `Counts toward this ${per === 'year' ? 'year' : unit()}` : 'Doesn’t count, and that’s okay'}</span><button class="undo" type="button" data-pp="undo">Change</button>`;
+      return `<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : 'missed'}">${st === 'yes' ? CHK(12) + ' Yes' : XX(11) + ' No'}</span><span class="pp-note">${st === 'yes' ? `Counts toward this ${per === 'year' ? 'year' : unit()}` : 'Doesn’t count this time'}</span></div><button class="undo" type="button" data-pp="undo">Change</button>`;
     }
     const day = DAYS[dateOf(S.d).getDay()];
     return `<button class="act x" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
   }
+  const LOCK = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
   const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   const short = s => {
     const S = STOPS[s];
+    if (!reach(s) && begun()) return 'opens in ' + left(msTo(opensDay(s)));
     if (S.k === 'start') return md(dateOf(S0));
     if (S.k === 'day') return md(dateOf(S.d));
     if (S.k === 'week') return `${yesIn(S.pi)}/${target()}`;
@@ -209,19 +228,17 @@
   function render(moved) {
     ensure();
     const t = target(), mx = maxSel();
-    if (sel > mx) sel = mx;
     qa('[data-stop]').forEach(b => {
       const s = +b.dataset.stop, S = STOPS[s], st = stateOf(s), open = reach(s);
       if (S.k === 'day') {
         b.classList.remove('today', 'late', 'future', 'yes', 'no'); b.classList.add(st);
-        const face = b.querySelector('.coin3d'), d = dateOf(S.d), want = st === 'yes' || st === 'no' ? st : 'date';
+        const face = b.querySelector('.coin3d'), want = st === 'yes' || st === 'no' ? st : 'date';
         if (face.dataset.face !== want) {
           face.dataset.face = want;
-          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? XX(14) : `<b>${d.getDate()}</b>`;
+          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? XX(14) : `<b>${dn(S.d)}</b>`;
         }
       } else b.classList.toggle('future', !open);
-      // the days ahead are there to see, not to tap
-      b.disabled = !open;
+      // the days ahead can be looked at (with a countdown), not logged
       if (!b.dataset.label) b.dataset.label = b.getAttribute('aria-label') || '';
       b.setAttribute('aria-label', b.dataset.label + (open ? '' : ' (not open yet)'));
       if (S.k === 'week' || S.k === 'deadline') b.classList.toggle('hit', yesIn(S.pi) >= t);
@@ -257,11 +274,14 @@
     q('[data-sel-title]').textContent = title(sel);
     q('[data-sel-sub]').textContent = sub(sel, st);
     q('[data-sel-actions]').innerHTML = actions(sel, st);
-    q('[data-sel-actions]').classList.toggle('col', st === 'start');
+    q('[data-sel-actions]').classList.toggle('col', st === 'start' || !reach(sel));
+    q('[data-sel-actions]').classList.toggle('done', st === 'yes' || st === 'no');
+    scr.classList.toggle('pp-unstarted', !begun());
     renderAlso(st);
     q('[data-sel="-1"]').disabled = sel <= 0;
     const nx = q('[data-sel="1"]'); nx.disabled = sel >= mx;
     nx.setAttribute('aria-label', sel >= mx && sel < LAST ? 'Next stop (not open yet)' : 'Next stop');
+    tick();
     // the board pivots around the selected stop and glides so that stop sits in the map's sweet spot
     const mh = map.clientHeight || 316, py = pos[sel].y;
     plane.style.setProperty('--oy', py + 'px');
@@ -289,12 +309,17 @@
   function missCheck(j, d) {
     const c = commits()[j], i = pinfo(j, d); if (!c || !i) return;
     const missed = c.per === 'day' || i.yes + i.left === i.target - 1;
-    scr.dispatchEvent(new CustomEvent('path:miss', { detail: Object.assign({ d, goal: c.goal, pledge: c.pledge != null ? c.pledge : +scr.dataset.money || 5, missed, date: fmt(dateOf(d)) }, i) }));
+    fail(j, d, i, missed);
+  }
+  function fail(j, d, i, missed, ended) {
+    const c = commits()[j], f = B(j).failed, first = missed && !f.has(i.pi);
+    if (missed) f.add(i.pi);
+    scr.dispatchEvent(new CustomEvent('path:miss', { detail: Object.assign({ d, goal: c.goal, pledge: c.pledge != null ? c.pledge : +scr.dataset.money || 5, missed, first, ended: !!ended, date: fmt(dateOf(d)) }, i) }));
   }
   // log any commitment on any open day
   function logAny(d, j, a, btn) {
     if (d > TODAY) return false;
-    const bk = B(j), key = d;
+    const bk = B(j), key = d; bk.started = true;
     if (a === 'undo') { delete bk.ans[key]; told(d, j, a, streak()); return true; }
     const was = streak();
     bk.ans[key] = a; told(d, j, a, was);
@@ -312,7 +337,13 @@
   }
   // after a day is in: the earliest open day still waiting for an answer, or stay put
   const nextOpen = from => { const i = STOPS.findIndex(s => s.k === 'day' && s.d <= TODAY && !ans[s.d]); return i >= 0 ? i : from; };
-  function move(dir) { const n = Math.max(0, Math.min(maxSel(), sel + dir)); if (n !== sel) { sel = n; render(true); } }
+  function move(dir) { const n = Math.max(0, sel + dir); if (dir > 0 && n > maxSel()) return; if (n !== sel) { sel = n; render(true); } }
+  // the countdown on a stop that isn't open yet ticks every second (in the panel) and every minute (on the tag)
+  function tick() {
+    const el = q('[data-pp-timer]'); if (el) el.textContent = left(msTo(+el.dataset.ppTimer), true);
+    if (tag && STOPS && STOPS[sel] && !reach(sel) && begun()) { const st = stateOf(sel), w = tagWord(sel, st) + ' · ' + short(sel); if (tag.textContent !== w) tag.textContent = w; }
+  }
+  setInterval(() => { if (scr.offsetParent !== null || scr.id === 'pscr') tick(); }, 1000);
 
   async function periodHit(pi, btn) {
     const r = btn.getBoundingClientRect(), origin = { getBoundingClientRect: () => r };
@@ -331,20 +362,51 @@
   }
   // a logged day sends a pulse of light down the road to the next stop, which flares as it connects
   function link(i, kind) {
-    const svg = q('svg.trail'), base = q(`[data-seg="${i + 1}"]`); if (!svg || !base) return;
+    const svg = q('svg.trail'), base = q(`[data-seg="${i + 1}"]`); if (!svg || !base) return Promise.resolve();
     qa('[data-seg].charged').forEach(p => p.classList.remove('charged'));
     const next = q(`[data-stop="${i + 1}"]`);
-    if (UI.reduce) { base.classList.add('charged'); return; }
+    if (UI.reduce) { base.classList.add('charged'); return Promise.resolve(); }
     const ns = 'http://www.w3.org/2000/svg', d = base.getAttribute('d');
     const mk = cls => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '100'); p.setAttribute('class', cls); svg.appendChild(p); return p; };
     const tail = mk('comet' + (kind === 'no' ? ' dim' : '')), head = mk('comet-head' + (kind === 'no' ? ' dim' : ''));
-    const o = { duration: 950, delay: 420, easing: 'cubic-bezier(.55,0,.35,1)', fill: 'both' };
+    const o = { duration: kind === 'start' ? 1700 : 1400, delay: 120, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' };
     tail.animate([{ strokeDashoffset: 42 }, { strokeDashoffset: -100 }], o);
-    head.animate([{ strokeDashoffset: 2 }, { strokeDashoffset: -100 }], o).finished.then(() => {
+    return head.animate([{ strokeDashoffset: 2 }, { strokeDashoffset: -100 }], o).finished.then(() => {
       tail.remove(); head.remove();
       base.classList.add('charged');
       if (next) { next.classList.remove('linked'); void next.offsetWidth; next.classList.add('linked'); setTimeout(() => next.classList.remove('linked'), 1200); }
     }, () => { tail.remove(); head.remove(); });
+  }
+  // the answer fills the road into its day, slowly: a bright bead rides the stretch, the stretch fills in behind it,
+  // and the coin only turns once the light gets there
+  const FILL = 1600;
+  function fill(i, kind) {
+    const svg = q('svg.trail'), base = q(`[data-seg="${i}"]`), node = q(`[data-stop="${i}"]`);
+    if (!svg || !base || UI.reduce) return Promise.resolve();
+    if (node) node.classList.add('pending');
+    const ns = 'http://www.w3.org/2000/svg', d = base.getAttribute('d');
+    const mk = cls => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '100'); p.setAttribute('class', cls); svg.appendChild(p); return p; };
+    const glow = mk('fill-glow ' + kind), head = mk('comet-head bead ' + kind);
+    const o = { duration: FILL, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' };
+    base.getAnimations().forEach(a => a.cancel());
+    base.animate([{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], o);
+    glow.animate([{ strokeDashoffset: 100, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: .85 }, { strokeDashoffset: 0, opacity: 0 }], o);
+    return head.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: -99 }], o).finished.then(() => {
+      glow.remove(); head.remove();
+      if (!node) return;
+      node.classList.remove('pending', 'landed'); void node.offsetWidth; node.classList.add('landed');
+      if (kind === 'yes' && UI.burst) UI.burst(node, 24, 8);
+      setTimeout(() => node.classList.remove('landed'), 1300);
+    }, () => { glow.remove(); head.remove(); node && node.classList.remove('pending'); });
+  }
+  // Start: the flag waves, the light runs out to Day 1, and the road comes on
+  function begin() {
+    const b = B(active); if (b.started) return; b.started = true;
+    const st = q('[data-stop="0"]'); if (UI.burst && st) UI.burst(st, 26, 8);
+    render(false);
+    xpOut(10, st || map, 'Started');
+    scr.dispatchEvent(new CustomEvent('path:start', { detail: { j: active } }));
+    link(0, 'start').then(() => { sel = homeSel(); render(true); ignite(); });
   }
   // the streak follows your first commitment, day by day up to today
   const streak = () => { const a = B(0).ans; let n = 0; for (let d = commits()[0] ? commits()[0].start || 0 : 0; a[d]; d++) n = a[d] === 'yes' ? n + 1 : 0; return n; };
@@ -356,22 +418,28 @@
     }
     if (kind === 'today') { const i = homeSel(); if (i !== sel) { sel = i; render(true); } return; }
     if (kind === 'pledge') { scr.dispatchEvent(new CustomEvent('path:pledge', { detail: { j: active } })); return; }
+    if (kind === 'begin') { begin(); return; }
+    if (kind === 'home') { if (sel) { sel = 0; render(true); } return; }
     const S = STOPS[sel]; if (S.k !== 'day' || S.d > TODAY) return;
+    B(active).started = true;
     if (kind === 'undo') { delete ans[S.d]; render(true); told(S.d, active, 'undo', streak()); return; }
-    const t = target(), before = yesIn(S.pi), was = streak(), at = sel;
+    const t = target(), before = yesIn(S.pi), was = streak(), at = sel, stopsNow = STOPS;
     ans[S.d] = kind;
-    const node = q(`[data-stop="${sel}"]`);
-    if (kind === 'yes' && UI.burst) UI.burst(node, 22, 7);
     if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : 10, btn, kind === 'yes' ? 'Day logged' : 'Honest check-in'); }
-    // on to the next open day, unless other commitments still wait on this one
+    // the light fills in to the day, then runs on to the next stop; after that, on to the next open day
+    // (unless other commitments still wait on this one)
     const list = others(S.d), waiting = list.length && !list.every(o => B(o.j).ans[S.d]);
-    if (!waiting) sel = nextOpen(sel);
-    render(true);
-    link(at, kind);
+    render(false);
+    fill(at, kind).then(() => link(at, kind)).then(() => {
+      if (waiting || sel !== at || STOPS !== stopsNow) return;
+      const n = nextOpen(at); if (n !== sel) { sel = n; render(true); }
+    });
     told(S.d, active, kind, was);
     if (waiting) setTimeout(() => { const box = q('[data-pp-also]'); box && box.scrollIntoView({ block: 'nearest', behavior: UI.reduce ? 'auto' : 'smooth' }); }, 250);
-    if (kind === 'yes' && before < t && yesIn(S.pi) >= t) periodHit(S.pi, btn);
-    if (kind === 'no') missCheck(active, S.d);
+    // the big moments wait for the light to land
+    const later = UI.reduce ? 0 : FILL + 150, node = q(`[data-stop="${at}"]`), j0 = active, d0 = S.d;
+    if (kind === 'yes' && before < t && yesIn(S.pi) >= t) setTimeout(() => periodHit(S.pi, node || btn), later);
+    if (kind === 'no') setTimeout(() => missCheck(j0, d0), later);
   }
 
   let p0 = null, swiped = false;
@@ -380,7 +448,8 @@
     const t = e.target; let el;
     if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
     if ((el = t.closest('[data-stop]'))) {
-      const s = +el.dataset.stop; if (el.disabled || !reach(s)) return;
+      const s = +el.dataset.stop;
+      if (STOPS[s].k === 'start' && !begun()) { if (s !== sel) { sel = s; render(true); } begin(); return; }   // the START pill itself starts you off
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
       if (s !== sel) { sel = s; render(true); } return;
     }
@@ -417,18 +486,43 @@
     ensure();
     if (want < 0 || want > TODAY) return null;
     const cs = commits();
-    return { d: want, date: dateOf(want), today: want === TODAY, ans: cs.map((c, j) => B(j).ans[want]), live: cs.map(c => (c.start || 0) <= want), info: cs.map((c, j) => pinfo(j, want)) };
+    return { d: want, date: dateOf(want), today: want === TODAY, ans: cs.map((c, j) => B(j).ans[want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), info: cs.map((c, j) => pinfo(j, want)) };
   };
   scr.__pathLog = (d, j, a, btn) => {
-    ensure();
+    ensure(); B(j).started = true;
     if (j === active) { const i = dayStop(d); if (i < 0 || d > TODAY) return; sel = i; act(a, btn); }
     else if (logAny(d, j, a, btn)) render(false);
   };
   scr.__pathPeriod = j => pinfo(j, Math.max(TODAY, (commits()[j] || {}).start || 0));
   scr.__pathStreak = streak;
+  // jump to a day (or the check-in that ends on it) on the open road
+  scr.__pathGo = (d, kind) => {
+    ensure();
+    let i = kind === 'end' ? STOPS.findIndex(s2 => s2.end === d) : dayStop(d);
+    if (i < 0) i = homeSel();
+    if (i !== sel) { sel = i; render(true); }
+  };
+  // one period, day by day: for the ring's breakdown. j = commitment; on the open road, the period of the selected stop
+  scr.__pathWeek = j => {
+    ensure();
+    const c = commits()[j]; if (!c) return null;
+    const onRoad = j === active && STOPS && STOPS[sel] && STOPS[sel].k !== 'start';
+    const i = pinfo(j, onRoad ? (STOPS[sel].d != null ? STOPS[sel].d : (STOPS[sel].end != null ? STOPS[sel].end : TODAY)) : Math.max(TODAY, c.start || 0));
+    const A = B(j).ans, s0 = c.start || 0, days = [];
+    for (let d = i.from; d <= i.to; d++) { const x = dateOf(d); days.push({ d, n: d - s0 + 1, wd: DAYS[x.getDay()], date: md(x), a: A[d] || '', today: d === TODAY, future: d > TODAY }); }
+    return Object.assign({}, i, { days, goal: c.goal, pledge: c.pledge != null ? c.pledge : 5, label: `${PL(c.per).label} ${i.pi + 1}`, range: `${md(dateOf(i.from))} – ${md(dateOf(i.to))}`, failed: B(j).failed.has(i.pi), started: !!B(j).started });
+  };
   // demo: a new day comes round
   scr.__pathDay = n => {
-    if (n != null && n !== TODAY) { TODAY = Math.max(0, n); ensure(); sel = homeSel(); render(true); scr.dispatchEvent(new CustomEvent('path:day', { detail: { d: TODAY, date: dateOf(TODAY) } })); }
+    if (n != null && n !== TODAY) {
+      const was = TODAY; TODAY = Math.max(0, n); ensure(); sel = homeSel(); render(true);
+      scr.dispatchEvent(new CustomEvent('path:day', { detail: { d: TODAY, date: dateOf(TODAY) } }));
+      // a period that just ended short of its number has failed, logged or not
+      commits().forEach((c, j) => {
+        if (!B(j).started) return;
+        for (let d = Math.max(was, c.start || 0); d < TODAY; d++) { const i = pinfo(j, d); if (i && i.to === d && i.yes < i.target && !B(j).failed.has(i.pi)) fail(j, d, i, true, true); }
+      });
+    }
     return TODAY;
   };
   scr.__pathDate = n => dateOf(n == null ? TODAY : n);

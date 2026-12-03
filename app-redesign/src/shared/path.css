@@ -151,8 +151,8 @@
 /* ---------- The road: green where you did it, red where you didn't, neon for what's still ahead ---------- */
 .trail .seg{fill:none;stroke-width:5.5;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke .6s,opacity .6s}
 .trail .seg.todo{stroke:url(#gNeon);filter:drop-shadow(0 0 5px rgba(95,215,246,.85))}
-.trail .seg.yes{stroke:#3DD47A;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(61,212,122,.85));animation:segOn .7s ease-out}
-.trail .seg.no{stroke:#F25C5C;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(242,92,92,.8));animation:segOn .7s ease-out}
+.trail .seg.yes{stroke:#3DD47A;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(61,212,122,.85));animation:segOn 1.6s cubic-bezier(.45,0,.2,1)}
+.trail .seg.no{stroke:#F25C5C;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 8px rgba(242,92,92,.8));animation:segOn 1.6s cubic-bezier(.45,0,.2,1)}
 @keyframes segOn{from{stroke-dashoffset:100}}
 .trail.igniting .seg.todo{animation:neonIn .36s cubic-bezier(.3,.7,.4,1) var(--d,0ms) forwards}
 .trail.ignited .seg.todo{stroke-dashoffset:0;animation:neonBreath 3.2s ease-in-out infinite}
@@ -190,3 +190,43 @@
   border:2px solid #DFF8FF;box-shadow:0 0 16px #5FD7F6,inset 0 0 12px rgba(95,215,246,.6);animation:linkRing .9s ease-out forwards}
 @keyframes linkPop{0%{transform:scale(1)}35%{transform:scale(1.22);filter:brightness(1.5)}100%{transform:scale(1)}}
 @keyframes linkRing{from{transform:scale(.8);opacity:1}to{transform:scale(2.3);opacity:0}}
+
+/* ---------- The answer fills in, slowly ---------- */
+.trail .fill-glow{fill:none;stroke-width:15;stroke-linecap:round;stroke-dasharray:100 100;opacity:.55;filter:blur(4px)}
+.trail .fill-glow.yes{stroke:#86EFAC}
+.trail .fill-glow.no{stroke:#FCA5A5}
+.trail .comet-head.bead.yes{stroke:#F0FFF4;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #3DD47A) drop-shadow(0 0 28px #3DD47A)}
+.trail .comet-head.bead.no{stroke:#FFF1F1;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #F25C5C)}
+/* the coin waits for the light before it turns */
+.pnode.day.pending .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 26px rgba(47,111,237,.75);animation:pendBreath 1.6s ease-in-out}
+.pnode.day.pending .coin3d svg{opacity:0}
+@keyframes pendBreath{60%{transform:scale(1.06)}85%{transform:scale(1.14);filter:brightness(1.35)}}
+.pnode.landed .coin3d{animation:landPop .9s var(--spring)}
+.pnode.landed::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;
+  border:2.5px solid #BBF7D0;box-shadow:0 0 18px #3DD47A,inset 0 0 12px rgba(61,212,122,.6);animation:linkRing 1.1s ease-out forwards}
+.pnode.no.landed::after{border-color:#FECACA;box-shadow:0 0 18px #F25C5C,inset 0 0 12px rgba(242,92,92,.5)}
+@keyframes landPop{0%{transform:scale(.6);filter:brightness(2)}45%{transform:scale(1.28);filter:brightness(1.4)}100%{transform:scale(1);filter:none}}
+
+/* ---------- Before Start: the road waits, dim ---------- */
+.pp-unstarted .trail .seg.todo{opacity:.3}
+.pp-unstarted .pnode.start .pstart{animation:startGlow 1.8s ease-in-out infinite}
+@keyframes startGlow{50%{box-shadow:0 5px 0 #173F9E,0 0 26px rgba(95,160,255,.85),inset 0 1px 0 rgba(255,255,255,.35)}}
+.pp-actions .act.go .face{font-size:16.5px;letter-spacing:.04em;text-transform:uppercase}
+.pp-actions .act.go{animation:goPulse 2s ease-in-out infinite}
+@keyframes goPulse{50%{filter:brightness(1.12) drop-shadow(0 0 14px rgba(95,160,255,.6))}}
+
+/* ---------- A stop that isn't open yet: a small countdown ---------- */
+.pp-lock{align-self:center;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;font-size:12.5px;font-weight:700;color:var(--muted);
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(141,184,255,.22)}
+.pp-lock b{color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+.pp-lock svg{color:#8DB8FF}
+.pp-actions.col .act.ghost{flex:none}
+
+/* ---------- An answered day: centred ---------- */
+.pp-actions.done{flex-direction:column;justify-content:center;gap:4px}
+.pp-done{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.pp-done .pp-note{flex:none}
+.pp-actions.done .undo{margin:0;height:32px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.pp-actions .act.go,.pp-unstarted .pnode.start .pstart{animation:none}}
+.ps-b{cursor:pointer;color:#DCE8FF;font-weight:800}
+.ps-b:hover{background:rgba(255,255,255,.12)}

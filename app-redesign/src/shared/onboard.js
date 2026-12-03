@@ -389,6 +389,13 @@
   if (scrim) scrim.addEventListener('click', closeAdd);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'add' && sysEl.hidden) closeAdd(); });
 
+  // demo: skip the questions and go straight to the seed
+  scr.__obSkip = () => {
+    if (mode !== 'intro' || onb.hidden) return;
+    run++; typing = null;
+    scr.__startSeed && scr.__startSeed(null);
+    onb.hidden = true;
+  };
   // start: the first slide writes itself
   if (!skip) slide(0);
 })();

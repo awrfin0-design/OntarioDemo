@@ -501,3 +501,92 @@ button.card3d:active{translate:0 4px}
 
 .demo-xp.day{background:linear-gradient(180deg,#22325F,#1A2850)}
 .h-date.pop{animation:riseIn .6s var(--spring)}
+
+/* ---------- Card: the kind chip and its line sit side by side, never on top of each other ---------- */
+.map-card .t .kind{display:flex;align-items:center;gap:6px;flex-wrap:wrap;row-gap:4px;margin:0;font-size:12.5px;line-height:1.2;color:var(--muted)}
+.map-card .t .kind .kd{display:inline-flex;flex-shrink:0;margin:0}
+.map-card .t .kind em{display:inline;margin:0;font-style:normal;white-space:nowrap}
+
+/* ---------- The ring's breakdown ---------- */
+.map-card .ring.kr,.pp-ring{cursor:help}
+.pp-ring{cursor:pointer;border-radius:50%}
+.pp-ring:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.7)}
+.ring-pop{position:absolute;z-index:80;padding:12px 12px 11px;border-radius:18px;pointer-events:none;color:#fff;
+  background:rgba(12,22,52,.97);box-shadow:inset 0 0 0 1px rgba(141,184,255,.35),0 18px 34px -10px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:9px}
+.ring-pop[hidden]{display:none}
+.ring-pop.in{animation:rpIn .28s var(--ease) both}
+@keyframes rpIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.ring-pop::before{content:"";position:absolute;left:var(--ax,50%);top:-6px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);background:inherit;box-shadow:inset 1px 1px 0 rgba(141,184,255,.35)}
+.ring-pop.up::before{top:auto;bottom:-6px;box-shadow:inset -1px -1px 0 rgba(141,184,255,.35)}
+.rp-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}
+.rp-h i{font-style:normal;font-weight:600;color:var(--muted);font-size:12px}
+.rp-h b{font-size:15px;font-weight:900}
+.rp-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.rp-d{display:flex;flex-direction:column;align-items:center;gap:3px}
+.rp-d i{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+.rp-d b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;color:#BFD5FF;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(141,184,255,.22)}
+.rp-days.many .rp-d b{width:24px;height:24px;font-size:11px}
+.rp-d.yes b{color:#fff;background:#22C55E;box-shadow:0 2px 0 #15803D}
+.rp-d.no b{color:#fff;background:#EF4444;box-shadow:0 2px 0 #9F1D1D}
+.rp-d.now b{color:#fff;background:#2F6FED;box-shadow:0 0 0 2px rgba(141,184,255,.6)}
+.rp-d.open b{box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.55)}
+.rp-d.fut b{opacity:.45}
+.rp-s{margin:0;font-size:12.5px;color:var(--muted)}
+.rp-s b{color:#fff}
+.rp-s.ok{color:#86EFAC;font-weight:700}
+.rp-s.bad{color:#FCA5A5;font-weight:700}
+.rp-c{margin:0;display:flex;gap:8px;align-items:flex-start;padding:8px 9px;border-radius:12px;font-size:12px;line-height:1.35;color:#DCE8FF;background:rgba(239,68,68,.1);box-shadow:inset 0 0 0 1px rgba(248,113,113,.25)}
+.rp-c b{color:#fff}
+.rp-w{flex-shrink:0;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#FCA5A5;background:rgba(239,68,68,.2)}
+
+/* ---------- A failed period: XP drains in red, the plant wilts ---------- */
+.xp-fly.neg{color:#B91C1C;background:radial-gradient(circle at 30% 20%,#FFFFFF,#FDECEC 70%,#F8D0D0);box-shadow:0 5px 0 #B45555,0 0 26px rgba(248,113,113,.7)}
+.xp-fly.neg span{color:#B45555}
+.xp-bar.loss{animation:xpLoss .9s ease-out}
+@keyframes xpLoss{0%,100%{box-shadow:inset 0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px rgba(141,184,255,.16)}25%{transform:translateX(-3px);box-shadow:0 0 16px rgba(248,113,113,.9),inset 0 0 0 1.5px rgba(248,113,113,.8)}50%{transform:translateX(3px)}75%{transform:translateX(-1px)}}
+.wither{animation:wither 2.4s ease-in-out}
+@keyframes wither{30%{filter:saturate(.3) brightness(.8) drop-shadow(0 0 18px rgba(248,113,113,.35))}}
+.rl-cost{display:block;margin-top:8px;font-size:13px;font-weight:800;color:#FCA5A5}
+@media (prefers-reduced-motion:reduce){.wither,.xp-bar.loss,.ring-pop.in{animation:none}}
+
+/* ---------- Next steps: never cut off; the dates open your road ---------- */
+.s-t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+button.cal{padding:0;border:0;font:inherit;cursor:pointer;transition:filter .2s,translate .15s}
+button.cal:hover{filter:brightness(1.08)}
+button.cal:active{translate:0 3px}
+button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
+.cal.nope{animation:shake .45s}
+/* once the hub is yours, the card settles into a quiet "Up next" */
+.steps-card.settled{gap:10px;padding:14px 14px 14px}
+.steps-card.settled .steps{gap:8px}
+.steps-card.settled .cal{width:46px;height:48px;border-radius:12px}
+.steps-card.settled .cal i{font-size:7px;padding:2px 0 1px}
+.steps-card.settled .cal b{margin-top:4px;font-size:17px}
+.steps-card.settled .cal em{font-size:8px}
+.steps-card.settled .step3 + .step3::before{left:22px;top:-9px;height:10px}
+.steps-card.settled .s-t{font-size:14px;font-weight:700}
+.steps-card.settled .s-xp{height:24px;font-size:11px}
+.steps-card.settled .step3.next .cal{animation:none}
+.steps-card.settled .step3.end .cal i{background:linear-gradient(180deg,#FBBF24,#D97706);color:#fff}
+.steps-card .step3.done .s-t{text-decoration:none;color:var(--muted)}
+.steps-card .step3.done .s-xp{color:#fff;background:#22C55E;box-shadow:0 2px 0 #15803D}
+
+/* ---------- Commitments header: count, Organize, Today ---------- */
+.commit-sec [data-active]{margin-left:0;min-width:22px;height:22px;padding:0 7px;border-radius:99px;display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:#BFD5FF;background:rgba(47,111,237,.25)}
+.commit-sec:has(.org-btn) [data-active],.commit-sec:has(.today-btn:not([hidden])) [data-active]{display:inline-grid}
+.commit-sec h3{margin-right:0}
+.commit-sec .org-btn{margin-left:auto}
+
+/* ---------- Organize: folders you can move up and down ---------- */
+.org-folders{flex-direction:column;flex-wrap:nowrap}
+.org-f{display:flex;height:44px;padding:0 4px 0 12px;border-radius:14px;transition:background .3s}
+.org-f b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.org-n{min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.1)}
+.org-f button{width:32px;height:32px}
+.org-f button:disabled{opacity:.3;cursor:default}
+.org-f button:disabled:hover{background:none}
+.org-f.moved{animation:orgMoved .6s var(--ease)}
+@keyframes orgMoved{30%{background:rgba(94,148,250,.45)}}
+.org-del{color:#FCA5A5!important}
+.demo-xp.skip{background:linear-gradient(180deg,#22325F,#1A2850)}
+.demo-xp[hidden]{display:none}
