@@ -768,9 +768,10 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pnode .medal svg{rotate:-45deg}
 .pnode.milestone{border-radius:16px}
 /* days: one small coin per day, weekday over the date */
-.pnode.day .coin3d{width:40px;height:40px;display:flex;flex-direction:column;gap:0;line-height:1}
-.pnode.day .coin3d .wd{font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
-.pnode.day .coin3d b{font-size:15px;font-weight:900}
+.pnode.day .coin3d{width:40px;height:40px;display:grid;place-items:center;line-height:1}
+.pnode.day .coin3d b{display:block;font-size:16px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;transform:translateY(.5px)}
+.pnode.day .wd{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);white-space:nowrap;pointer-events:none}
+.pnode.day.sel .wd,.pnode.day.today .wd,.pnode.day.next .wd{color:#BFD5FF}
 .pnode.today .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 26px rgba(47,111,237,.75);animation:bob 1.8s ease-in-out infinite}
 .pnode.yes .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#C6F7D9,#3DD47A 45%,#16A34A);box-shadow:0 5px 0 #15803D,0 0 22px rgba(34,197,94,.55);animation:coinIn .9s var(--spring)}
 .pnode.no .coin3d{color:#F8B4B4;background:radial-gradient(circle at 35% 28%,#3A2E4A,#241B33 60%,#171126);box-shadow:0 5px 0 #0A0714;animation:coinIn .9s var(--spring)}
@@ -837,6 +838,26 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .content.pp{padding-bottom:132px}
 .pp-actions .act.ghost{background:#0B1533;box-shadow:none}
 .pp-actions .act.ghost .face{color:#fff;background:linear-gradient(180deg,#22325F,#1A2850);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.45)}
+
+/* ---------- Other commitments, logged from the same road ---------- */
+.pp-also{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);animation:paIn .5s var(--ease) both}
+@keyframes paIn{from{opacity:0;transform:translateY(10px)}}
+.pp-also[hidden]{display:none}
+.pp-also{scroll-margin-bottom:128px}
+.pa-h{display:flex;justify-content:space-between;align-items:center;padding:0 2px 2px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.pa-h b{font-size:12px;color:var(--muted);letter-spacing:0}
+.pa-row{display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 8px;border-radius:14px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .3s}
+.pa-ico{flex-shrink:0;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(160deg,#5E94FA,#2459D6);box-shadow:0 3px 0 #1B43A8}
+.pa-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;font-weight:800}
+.pa-b{flex-shrink:0;width:38px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 3px 0 #1B43A8;transition:transform .15s}
+.pa-b.x{color:#BFD5FF;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.35)}
+.pa-b:active{transform:translateY(2px)}
+.pa-state{flex-shrink:0;height:30px;padding:0 11px;border-radius:99px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800}
+.pa-state.yes{color:#16A34A;background:#E8FBEF}
+.pa-state.no{color:#F8B4B4;background:rgba(242,92,92,.14)}
+.pa-row.yes{background:rgba(255,255,255,.08)}
+.wtheme .pa-state.yes{color:#2F6FED;background:#fff}
+.wtheme .pa-state.no{color:#BFD5FF;background:rgba(141,184,255,.16)}
 </style>
 </head>
 <body>
@@ -864,7 +885,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         <span class="ring pp-ring"><svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-wk-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-wk-done>0/3</b></span>
       </div>
       <div class="pp-chips enter" style="--i:2"><button class="chip gold" type="button" data-info="deadline"><span class="coin">$</span>$5 on the line</button><span class="chip">3 times per week</span></div>
-      <div class="v3-map pp-map enter" style="--i:3" data-pp-map data-times="3" data-commit="You committed to 3 sessions a week" tabindex="0" aria-label="Your path, one stop per day. Swipe or use the arrow keys to move between days.">
+      <div class="v3-map pp-map enter" style="--i:3" data-pp-map data-times="3" data-others='["Read 20 pages","Meditate"]' data-commit="You committed to 3 sessions a week" tabindex="0" aria-label="Your path, one stop per day. Swipe or use the arrow keys to move between days.">
         <div class="v3-plane pp-plane">
         <div class="v3-sparks" aria-hidden="true"></div>
         </div>
@@ -1740,7 +1761,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         pv.add(m); pv.rotation.y = turn || 0; (parent || plant).add(pv); return pv;
       };
       const L = mkLeaf(-1, 0, cot), R = mkLeaf(1, 0, cot);
-      const mid = [mkLeaf(-1, 1.2), mkLeaf(1, 1.2), mkLeaf(-1, 2.4), mkLeaf(1, -.6)];
+      const mid = [0, 1, 2, 3].map(i => mkLeaf(1, .6 + i * 2.4));       // spiralling up the stem, like real leaves
       const branches = [0, 1, 2, 3].map(i => {
         const g2 = new T3.Group(), m = new T3.Mesh(new T3.CylinderGeometry(.028, .05, 1, 10), bark);
         m.position.y = .5; g2.add(m); g2.rotation.set(0, i * 1.57 + .4, .78 + (i % 2) * .12); plant.add(g2); return g2;
@@ -1777,12 +1798,12 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const e1 = smooth(ramp(st, .02, .33)), e2 = smooth(ramp(st, .3, .66)), u = smooth(ramp(st, .62, 1));
         const sprouted = st >= .999;
         // the husk: swells, cracks, opens wide as the stem pulls free, then drops back and fades as the plant grows
-        const gone = smooth(ramp(st, 1.15, 1.9));
+        const gone = smooth(ramp(st, .9, 1));
         seedG.visible = gone < .999;
         seedIn.scale.setScalar(tiny((1 + .08 * e1 - .1 * u) * (1 - gone)));
         const a2 = .11 * e1 + .1 * e2 + 1.1 * u;
         halves[0].rotation.y = a2; halves[1].rotation.y = -a2;
-        seedG.position.set(SEED_POS.x - .24 * u, SEED_POS.y - .1 * u, SEED_POS.z + .12 * u); seedG.rotation.z = SEED_TILT - .7 * u;
+        seedG.position.set(SEED_POS.x - .24 * u, SEED_POS.y - .1 * u - .12 * gone, SEED_POS.z + .12 * u); seedG.rotation.z = SEED_TILT - .7 * u;
         // the root: out of the tail end and down into the soil
         const rl = .26 * e1 + .14 * e2 + .1 * u, rk = rl.toFixed(3);
         rootTube.visible = rl > .01 && gone < .999;
@@ -1813,7 +1834,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const cs = .6 * (sprouted ? 1 + (st - 1) * .2 : .42 * smooth(ramp(st, .4, .66)) + .58 * u);   // cotyledons stay small next to the stem
         [L, R].forEach(p => { p.scale.setScalar(tiny(cs * sprout)); p.children[0].rotation.z = .3 + fold * 1.2; p.children[0].rotation.x = .55 * (1 - fold); });
         const leaves = smooth(ramp(st, 1.3, 2.2)) * (1 - smooth(ramp(st, 3.6, 4.4)));   // more leaves along the stem
-        mid.forEach((p, i) => { p.position.set(0, h * (.42 + i * .1), 0); p.scale.setScalar(tiny(leaves * .78)); });
+        mid.forEach((p, i) => { p.position.set(0, h * (.3 + i * .14), 0); p.scale.setScalar(tiny(leaves * (.62 - i * .06) * smooth(ramp(st, 1.3 + i * .18, 1.7 + i * .18)))); });
         const br = smooth(ramp(st, 2.4, 3.4));                          // branches
         branches.forEach((g2, i) => { g2.position.y = h * (.58 + (i % 2) * .1); g2.scale.set(rf * .75, tiny(br * (.55 + Math.max(0, st - 2.4) * .22)), rf * .75); });
         const cr = smooth(ramp(st, 3, 4.6));                            // leafy crown
@@ -1825,7 +1846,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       host._water = () => { wetT = Math.min(1, wetT + .4); };
       host._setStage = v => { stageT = Math.max(0, Math.min(5, v)); };
       host._getStage = () => stageT;
-      let spin = 0, spinV = 0, hop = 0, growAt = 0, nowS = 0, dragX = null;
+      let spin = 0, spinV = 0, hop = 0, growAt = 0, nowS = 0, dragX = null, zoom = +host.dataset.zoom || 1;
       if (host.hasAttribute('data-interactive')) {
         const tgt = host;
         tgt.addEventListener('pointerdown', e => { dragX = e.clientX; });
@@ -1850,7 +1871,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         crown.rotation.z = Math.sin(s2 * 1.1) * .03 + jump * .08 * Math.sin(s2 * 20); crown.rotation.x = Math.sin(s2 * .9) * .025;
         // keep the whole plant in frame as it grows
         const kz = Math.min(1, stage);                                  // closer in while it's still a seed
-        const vis = Math.max(2.3 + kz, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1), look = Math.max(.4 + .22 * kz, topY * .8 * .47);
+        zoom += ((+host.dataset.zoom || 1) - zoom) * .06;                 // the page can frame it closer (eased, so moves stay smooth)
+        const vis = Math.max(2.3 + kz, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1) * (zoom + (1 - zoom) * Math.min(1, Math.max(0, stage - 1.5) / 2)), look = Math.max(.4 + .22 * kz, topY * .8 * .47);
         camera.position.set(0, look + .28, d); camera.lookAt(0, look, 0);
         coins.forEach(kk => {
           const sg = Math.max(1, stage), a2 = s2 * .8 + kk.ph, rr = .85 + (sg - 1) * .28, yy = .85 + (sg - 1) * .45;
@@ -1927,6 +1949,10 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   const paid = new Set();   // days that already earned XP (changing an answer doesn't pay twice)
   const xpOut = (n, from, label) => { const r = from.getBoundingClientRect(); scr.dispatchEvent(new CustomEvent('lv:xp', { detail: { xp: n, from: { getBoundingClientRect: () => r }, label } })); };
   const perOf = () => (PERIODS[map.dataset.per] ? map.dataset.per : 'week');
+  // more commitments ride along: on any day you can log them here too, so one visit checks in on everything
+  const others = () => { try { return JSON.parse(map.dataset.others || '[]'); } catch (e) { return []; } };
+  const alsoAns = {};   // 'day:index' -> 'yes' | 'no'
+  const alsoPaid = new Set();
   function layout() {
     per = perOf(); P = PERIODS[per];
     STOPS = [{ k: 'start' }]; PCOUNT = ROUNDS * P.perRound;
@@ -1963,7 +1989,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const nodes = STOPS.map((s, i) => {
       const st = `left:${pos[i].x.toFixed(1)}%;top:${pos[i].y}px`;
       if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Start, Wed Dec 2"><span class="pstart">Start</span></button>`;
-      if (s.k === 'day') return `<button class="pnode day${s.r ? ' locked' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${fmt(dateOf(s.d))}"><span class="coin3d"></span>${s.r ? `<i class="lk">${LOCK(10)}</i>` : ''}</button>`;
+      if (s.k === 'day') return `<button class="pnode day${s.r ? ' locked' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${fmt(dateOf(s.d))}"><span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]}</i>${s.r ? `<i class="lk">${LOCK(10)}</i>` : ''}</button>`;
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} check"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
@@ -2060,7 +2086,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const face = b.querySelector('.coin3d'), d = dateOf(S.d), want = st === 'yes' || st === 'no' ? st : 'date';
         if (face.dataset.face !== want) {
           face.dataset.face = want;
-          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? XX(14) : `<i class="wd">${DAYS[d.getDay()]}</i><b>${d.getDate()}</b>`;
+          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? XX(14) : `<b>${d.getDate()}</b>`;
         }
       }
       if (S.k === 'week' || S.k === 'deadline') b.classList.toggle('hit', yesIn(S.pi) >= t);
@@ -2085,12 +2111,47 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     q('[data-sel-title]').textContent = title(sel);
     q('[data-sel-sub]').textContent = sub(sel, st);
     q('[data-sel-actions]').innerHTML = actions(sel, st);
+    renderAlso(st);
     q('[data-sel="-1"]').disabled = sel <= 0;
     q('[data-sel="1"]').disabled = sel >= LAST;
     // the board pivots around the selected stop and glides so that stop sits in the map's sweet spot
     const mh = map.clientHeight || 316, py = pos[sel].y;
     plane.style.setProperty('--oy', py + 'px');
     plane.style.setProperty('--cam', (mh * .6 - py).toFixed(1) + 'px');
+  }
+  function renderAlso(st) {
+    const list = others(), S = STOPS[sel];
+    let box = q('[data-pp-also]');
+    if (!list.length) { if (box) box.hidden = true; return; }
+    if (!box) { box = document.createElement('div'); box.className = 'pp-also'; box.dataset.ppAlso = ''; q('[data-sel-actions]').after(box); }
+    const open = S.k === 'day' && st !== 'locked' && st !== 'todo';
+    box.hidden = !open;
+    list.forEach((g, i) => {            // a running count on each commitment's card
+      const n = Object.keys(alsoAns).filter(k2 => k2.endsWith(':' + i) && alsoAns[k2] === 'yes').length;
+      qa(`[data-also-done="${i}"]`).forEach(e => { e.textContent = `${n}/7`; });
+      qa(`[data-also-ring="${i}"]`).forEach(c => c.setAttribute('stroke-dasharray', `${Math.min(1, n / 7) * 100} 100`));
+    });
+    if (!open) return;
+    const d = dateOf(S.d), done = list.filter((_, i) => alsoAns[`${S.d}:${i}`]).length;
+    box.innerHTML = `<div class="pa-h"><span>Also on ${DAYS[d.getDay()]}, ${md(d)}</span><b>${done}/${list.length}</b></div>` + list.map((g, i) => {
+      const a = alsoAns[`${S.d}:${i}`];
+      const right = a ? `<button class="pa-state ${a}" type="button" data-also-undo="${i}" aria-label="${g}: ${a === 'yes' ? 'done' : 'missed'}. Tap to change.">${a === 'yes' ? CHK(13) + ' Done' : XX(11) + ' Missed'}</button>`
+        : `<button class="pa-b x" type="button" data-also="${i}" data-also-a="no" aria-label="${g}: no">${XX(13)}</button><button class="pa-b" type="button" data-also="${i}" data-also-a="yes" aria-label="${g}: yes">${CHK(15)}</button>`;
+      return `<div class="pa-row${a ? ' ' + a : ''}"><span class="pa-ico">${g.slice(0, 1)}</span><span class="pa-n">${g}</span>${right}</div>`;
+    }).join('');
+  }
+  function alsoAct(i, a, btn) {
+    const S = STOPS[sel]; if (S.k !== 'day') return;
+    const key = `${S.d}:${i}`;
+    if (a === 'undo') { delete alsoAns[key]; render(false); return; }
+    alsoAns[key] = a;
+    if (a === 'yes' && UI.burst) UI.burst(btn, 14, 6);
+    if (!alsoPaid.has(key)) { alsoPaid.add(key); xpOut(a === 'yes' ? 25 : 10, btn, a === 'yes' ? others()[i] : 'Honest check-in'); }
+    const list = others();
+    if (ans[S.d] && list.every((_, j) => alsoAns[`${S.d}:${j}`])) {      // everything for this day is in: on to the next
+      app.toast && app.toast(`All ${list.length + 1} commitments logged for ${fmt(dateOf(S.d))}.`);
+      sel = Math.min(LAST, sel + 1); render(true);
+    } else render(false);
   }
   function move(dir) { const n = Math.max(0, Math.min(LAST, sel + dir)); if (n !== sel) { sel = n; render(true); } }
 
@@ -2122,8 +2183,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const node = q(`[data-stop="${sel}"]`);
     if (kind === 'yes' && UI.burst) UI.burst(node, 22, 7);
     if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : 10, btn, kind === 'yes' ? 'Day logged' : 'Honest check-in'); }
-    sel = Math.min(LAST, sel + 1);     // straight on to the next day
+    // straight on to the next day, unless other commitments still wait on this one
+    const waiting = others().length && !others().every((_, i) => alsoAns[`${S.d}:${i}`]);
+    if (!waiting) sel = Math.min(LAST, sel + 1);
     render(true);
+    if (waiting) setTimeout(() => { const box = q('[data-pp-also]'); box && box.scrollIntoView({ block: 'nearest', behavior: UI.reduce ? 'auto' : 'smooth' }); }, 250);
     if (kind === 'yes' && before < t && yesIn(S.pi) >= t) periodHit(S.pi, btn);
     else if (kind === 'no' && per !== 'year' && yesIn(S.pi) + daysLeft(S.pi) === t - 1)
       app.toast(per === 'day' ? 'A missed day. Being honest is what makes the pledge work.' : `${pName(S.pi)} can’t reach ${t} anymore. Being honest is what makes the pledge work.`);
@@ -2136,6 +2200,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
     if ((el = t.closest('[data-stop]'))) { const s = +el.dataset.stop; if (s !== sel) { sel = s; render(true); } return; }
     if ((el = t.closest('.pp-date'))) { const d = el.querySelector('input'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }
+    if ((el = t.closest('[data-also]'))) { alsoAct(+el.dataset.also, el.dataset.alsoA, el); return; }
+    if ((el = t.closest('[data-also-undo]'))) { alsoAct(+el.dataset.alsoUndo, 'undo', el); return; }
     if ((el = t.closest('[data-pp]'))) { act(el.dataset.pp, el); }
   });
   scr.addEventListener('change', e => {

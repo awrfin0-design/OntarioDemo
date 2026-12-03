@@ -41,9 +41,10 @@
 .pnode .medal svg{rotate:-45deg}
 .pnode.milestone{border-radius:16px}
 /* days: one small coin per day, weekday over the date */
-.pnode.day .coin3d{width:40px;height:40px;display:flex;flex-direction:column;gap:0;line-height:1}
-.pnode.day .coin3d .wd{font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
-.pnode.day .coin3d b{font-size:15px;font-weight:900}
+.pnode.day .coin3d{width:40px;height:40px;display:grid;place-items:center;line-height:1}
+.pnode.day .coin3d b{display:block;font-size:16px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;transform:translateY(.5px)}
+.pnode.day .wd{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);white-space:nowrap;pointer-events:none}
+.pnode.day.sel .wd,.pnode.day.today .wd,.pnode.day.next .wd{color:#BFD5FF}
 .pnode.today .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 26px rgba(47,111,237,.75);animation:bob 1.8s ease-in-out infinite}
 .pnode.yes .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#C6F7D9,#3DD47A 45%,#16A34A);box-shadow:0 5px 0 #15803D,0 0 22px rgba(34,197,94,.55);animation:coinIn .9s var(--spring)}
 .pnode.no .coin3d{color:#F8B4B4;background:radial-gradient(circle at 35% 28%,#3A2E4A,#241B33 60%,#171126);box-shadow:0 5px 0 #0A0714;animation:coinIn .9s var(--spring)}
@@ -110,3 +111,23 @@
 .content.pp{padding-bottom:132px}
 .pp-actions .act.ghost{background:#0B1533;box-shadow:none}
 .pp-actions .act.ghost .face{color:#fff;background:linear-gradient(180deg,#22325F,#1A2850);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.45)}
+
+/* ---------- Other commitments, logged from the same road ---------- */
+.pp-also{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);animation:paIn .5s var(--ease) both}
+@keyframes paIn{from{opacity:0;transform:translateY(10px)}}
+.pp-also[hidden]{display:none}
+.pp-also{scroll-margin-bottom:128px}
+.pa-h{display:flex;justify-content:space-between;align-items:center;padding:0 2px 2px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.pa-h b{font-size:12px;color:var(--muted);letter-spacing:0}
+.pa-row{display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 8px;border-radius:14px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .3s}
+.pa-ico{flex-shrink:0;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(160deg,#5E94FA,#2459D6);box-shadow:0 3px 0 #1B43A8}
+.pa-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;font-weight:800}
+.pa-b{flex-shrink:0;width:38px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 3px 0 #1B43A8;transition:transform .15s}
+.pa-b.x{color:#BFD5FF;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.35)}
+.pa-b:active{transform:translateY(2px)}
+.pa-state{flex-shrink:0;height:30px;padding:0 11px;border-radius:99px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800}
+.pa-state.yes{color:#16A34A;background:#E8FBEF}
+.pa-state.no{color:#F8B4B4;background:rgba(242,92,92,.14)}
+.pa-row.yes{background:rgba(255,255,255,.08)}
+.wtheme .pa-state.yes{color:#2F6FED;background:#fff}
+.wtheme .pa-state.no{color:#BFD5FF;background:rgba(141,184,255,.16)}

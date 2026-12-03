@@ -1,6 +1,6 @@
 /* Welcome, as one journey:
    1. Full screen: a seed. Tap it 3 times, the can sprays it each time, and it germinates into a sprout.
-   2. The screen settles into the home: the sprout in its card, then "Congratulations, you have a sprout! My name is ..."
+   2. The screen settles into the home: the sprout stands on its own above the cards, then "Congratulations, you have a sprout! My name is ..."
    3. The goal goes live (a notification) and the next steps appear. "Got it" opens a gift: the Project hub,
       which unlocks the whole project path (one stop per day).
    Every action earns XP that flies into the bar; a full bar is a new level (1 to 99), celebrated once, wherever you are. */
@@ -56,6 +56,10 @@
   map.dataset.per = state.per; map.dataset.times = state.times;
   if (state.type.ask) map.dataset.ask = state.type.ask;
   map.dataset.commit = `You committed to ${state.per === 'day' ? 'every day' : state.times + ' ' + noun(state.times) + ' a ' + state.per}`;
+  // more commitments (?also=Read 20 pages,Meditate): they can all be logged from this one path
+  let also = [];
+  try { also = (new URLSearchParams(location.search).get('also') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3).map(x => x.slice(0, 32).replace(/^./, c => c.toUpperCase())); } catch (e) {}
+  if (also.length) map.dataset.others = JSON.stringify(also);
   document.title = 'Welcome';
   const setPhase = p => { state.phase = p; scr.dataset.phase = p; };
   const k = () => scr.getBoundingClientRect().width / scr.offsetWidth || 1;          // the phone frame may be scaled
@@ -66,6 +70,21 @@
   const NAMES = [[1, 'Sprout'], [5, 'Seedling'], [15, 'Sapling'], [30, 'Young tree'], [60, 'Tree']];
   const stageOf = lv => NAMES.filter(n => lv >= n[0]).length;          // the plant grows a stage at 5, 15, 30 and 60
   const nameOf = lv => NAMES[stageOf(lv) - 1][1];
+  // every level grows the plant a little; a new tier is a new kind of plant
+  const stageFor = lv => { const i = stageOf(lv), a = NAMES[i - 1][0], b = (NAMES[i] || [100])[0]; return Math.min(5, i + (lv - a) / (b - a) * .9); };
+  const GROWTH = [[1.3, 'New leaves'], [2.4, 'Its first branches'], [3, 'A leafy crown'], [4.4, 'Its first blossoms']];
+  function modText(lv) {
+    if (stageOf(lv) !== stageOf(lv - 1)) return `It grew into a ${nameOf(lv).toLowerCase()}`;
+    const a = stageFor(lv - 1), b = stageFor(lv), g = GROWTH.find(([t]) => a < t && b >= t);
+    return '+ ' + (g ? g[1] : ['A thicker stem', 'Bigger leaves', 'A taller stem', 'Bigger leaves'][lv % 4]);
+  }
+  const TIER_ICO = [
+    '<path d="M12 21v-8"/><path d="M12 14c-1-3-4-4-6.5-3 1 2.8 4 3.8 6.5 3zM12 13c1-3 4-4.5 6.5-3.5-1 2.8-4 4.3-6.5 3.5z"/>',
+    '<path d="M12 21V8"/><path d="M12 16c-1-2.5-3.5-3.5-6-2.6 1 2.5 3.6 3.4 6 2.6zM12 15c1-2.5 3.5-3.5 6-2.6-1 2.5-3.6 3.4-6 2.6zM12 10c-.8-2.3-3-3.2-5-2.5.8 2.2 3 3 5 2.5zM12 9.5c.8-2.3 3-3.2 5-2.5-.8 2.2-3 3-5 2.5z"/>',
+    '<path d="M12 21v-7"/><path d="M12 15l-3-3M12 17l3-3"/><circle cx="12" cy="9" r="4.5"/>',
+    '<path d="M12 21v-6"/><path d="M12 16l-3.5-3M12 17.5l3.5-3"/><path d="M6.5 13a4 4 0 0 1 .8-7.9A5 5 0 0 1 16.7 5 4 4 0 0 1 17.5 13z"/>',
+    '<path d="M12 21v-5"/><path d="M5.5 15.5a4.2 4.2 0 0 1 .3-8.3 6 6 0 0 1 12.4 0 4.2 4.2 0 0 1 .3 8.3z"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="14.5" cy="8.5" r=".9" fill="currentColor"/><circle cx="15" cy="12" r=".9" fill="currentColor"/>'];
+  const tierSvg = i => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TIER_ICO[i]}</svg>`;
   const xp = { lv: 1, cur: 0, celebrated: new Set([1]) };
   function paintXP(animate) {
     const pct = Math.min(100, xp.cur / need(xp.lv) * 100);
@@ -112,36 +131,80 @@
       const b = liveBar(); if (b) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
       await wait(750);
       if (xp.cur >= need(xp.lv)) {
-        const grew = stageOf(xp.lv + 1) !== stageOf(xp.lv);
         xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0;
-        await levelUp(xp.lv, grew);
+        await levelUp(xp.lv);
         paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = 0; });
       }
     }
   }
-  /* A new level pours into the screen, once per level, on whichever screen you're on */
-  const lvl = q('[data-lvlup]');
-  async function levelUp(lv, grew) {
+  /* A new level pours into the screen, once per level, on whichever screen you're on.
+     Your plant rises out of the liquid and visibly grows: every level adds something to it. */
+  const lvl = q('[data-lvlup]'), luStage = q('[data-lu-stage]');
+  async function levelUp(lv) {
     if (xp.celebrated.has(lv)) return;
     xp.celebrated.add(lv);
     const cel = q('.cel');
     while (cel && !cel.hidden) await wait(250);                            // let a week's celebration finish first
     q('[data-lu-num]').textContent = lv;
     q('[data-lu-name]').textContent = nameOf(lv);
-    q('[data-lu-note]').textContent = grew ? `Your sprout grew into a ${nameOf(lv).toLowerCase()}.` : `${need(lv)} XP to level ${lv + 1}. Keep your word.`;
-    lvl.hidden = false; lvl.classList.remove('on', 'out'); void lvl.offsetWidth; lvl.classList.add('on');
-    setTimeout(() => { UI.rain && UI.rain(scr, 140); }, reduce ? 0 : 900);
+    q('[data-lu-mod]').textContent = modText(lv);
+    q('[data-lu-note]').textContent = `${need(lv)} XP to level ${lv + 1}`;
+    lvl.hidden = false; lvl.classList.remove('on', 'out', 'grown'); void lvl.offsetWidth; lvl.classList.add('on');
+    const gl = sproutGl(), home = q('[data-hero-slot]');
+    await wait(1050);                                                       // the screen has filled
+    if (gl) { luStage.appendChild(gl); gl.classList.remove('lu-in'); void gl.offsetWidth; gl.classList.add('lu-in'); }
+    await wait(900);
+    if (gl) { gl._setStage && gl._setStage(stageFor(lv)); gl._poke && gl._poke(true); }
+    lvl.classList.add('grown');
+    UI.burst && UI.burst(luStage, 60, 10);
+    setTimeout(() => { UI.rain && UI.rain(scr, 120); }, reduce ? 0 : 200);
     qa('[data-lvl-chip]').forEach(c => { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
-    await new Promise(r => { const done = () => { lvl.removeEventListener('click', done); clearTimeout(t); r(); }; const t = setTimeout(done, reduce ? 300 : 3000); lvl.addEventListener('click', done); });
+    await new Promise(r => { const done = () => { lvl.removeEventListener('click', done); clearTimeout(t); r(); }; const t = setTimeout(done, reduce ? 300 : 3400); lvl.addEventListener('click', done); });
     lvl.classList.add('out');
-    await wait(700);
-    lvl.hidden = true; lvl.classList.remove('on', 'out');
-    const gl = sproutGl();
-    if (grew && gl) { gl._setStage && gl._setStage(stageOf(lv)); gl._levelUp && gl._levelUp(); }
+    await wait(650);
+    if (gl) { gl.classList.remove('lu-in'); home.appendChild(gl); gl.classList.remove('settle'); void gl.offsetWidth; gl.classList.add('settle'); }
+    lvl.hidden = true; lvl.classList.remove('on', 'out', 'grown');
   }
+
+  /* ---------- All the levels: tap "Level N · Name" ---------- */
+  const sheet = q('[data-levels-sheet]');
+  function openLevels() {
+    const cur = stageOf(xp.lv) - 1;
+    q('[data-tiers]').innerHTML = NAMES.map(([a, n], i) => {
+      const b = (NAMES[i + 1] || [100])[0] - 1, st = i < cur ? 'done' : i === cur ? 'cur' : 'locked';
+      const right = st === 'cur' ? '<span class="ti-here">You’re here</span>' : st === 'done'
+        ? '<span class="ti-ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
+        : '<span class="ti-lock"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>';
+      return `<li class="tier ${st}" style="--k:${i}"><span class="ti-ico">${tierSvg(i)}</span><b>${n}</b><span class="ti-lv">Level ${a}–${b}</span>${right}</li>`;
+    }).join('');
+    paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });
+    sheet.hidden = false; sheet.classList.remove('on'); void sheet.offsetWidth; sheet.classList.add('on');
+    setTimeout(() => q('[data-levels-close]').focus({ preventScroll: true }), reduce ? 0 : 350);
+  }
+  async function closeLevels() {
+    if (sheet.hidden || sheet.classList.contains('out')) return;
+    sheet.classList.add('out'); await wait(320); sheet.hidden = true; sheet.classList.remove('on', 'out');
+  }
+
+  /* ---------- Cards are slabs that tilt toward your finger ---------- */
+  function tilt3d(el) {
+    if (reduce || el.__tilt) return; el.__tilt = true;
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      el.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg'); el.style.setProperty('--ry', (x * 11).toFixed(2) + 'deg');
+      el.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%'); el.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%');
+      el.classList.add('tilting');
+    });
+    el.addEventListener('pointerleave', () => { el.classList.remove('tilting'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+  }
+  qa('[data-tilt3d]').forEach(tilt3d);
   paintXP(false);
   // the path reports what you did there (a day logged, a week hit)
-  scr.addEventListener('lv:xp', e => award(e.detail.xp, e.detail.from, e.detail.label));
+  scr.addEventListener('lv:xp', e => {
+    award(e.detail.xp, e.detail.from, e.detail.label);
+    const first = q('.step3.next');                                   // today's step is done once a day is logged
+    if (first && /Day logged|Honest/.test(e.detail.label || '')) { first.classList.add('done'); first.querySelector('.s-xp').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; }
+  });
 
   /* ================= 1. Water the seed ================= */
   const sproutGl = () => q('.gl[data-gl="sprout-blue"]');
@@ -226,7 +289,7 @@
     const gl = sproutGl(), slot = q('[data-hero-slot]');
     const F = gl.getBoundingClientRect();
     setPhase('home');
-    slot.appendChild(gl);
+    slot.appendChild(gl); gl.dataset.zoom = '.74';                  // closer in now that it stands on its own
     const L = gl.getBoundingClientRect(), kk = k();
     if (!reduce && L.width) {
       const s = F.height / L.height, dx = (F.left + F.width / 2 - L.left - L.width / 2) / kk, dy = (F.top + F.height / 2 - L.top - L.height / 2) / kk;
@@ -272,9 +335,11 @@
   function showSteps() {
     const unit = state.per === 'day' ? 'day' : noun(1);
     q('[data-steps]').innerHTML = [
-      ['Today', `Log your first ${unit}`],
-      ['Tomorrow', 'Check in again']
-    ].map(([w, t], i) => `<li class="step ${i ? 'later' : 'next'}" style="--k:${i}"><span class="step-dot" aria-hidden="true">${i + 1}</span><span class="step-when">${w}</span><b>${t}</b></li>`).join('');
+      ['Today', 'Wed', 2, `Log your first ${unit}`],
+      ['Tomorrow', 'Thu', 3, 'Check in again']
+    ].map(([w, wd, d, t], i) => `<li class="step3 ${i ? 'later' : 'next'}" style="--k:${i}">
+        <span class="cal" aria-label="${w}, ${wd} Dec ${d}"><i>${w}</i><b>${d}</b><em>${wd}</em></span>
+        <b class="s-t">${t}</b><span class="s-xp">+25 XP</span></li>`).join('');
     const c = q('[data-steps-card]'); c.hidden = false; c.classList.add('in');
   }
   async function ack(btn) {
@@ -305,14 +370,23 @@
     await award(30, card, 'Project hub');
     if (go) { await wait(250); openPath(); }
   }
-  function buildMapCard() {     // your commitment, now unlocked: it opens the project hub
+  function buildMapCard() {     // your commitments, now unlocked: each opens the project hub
     const n7 = state.per === 'week' || state.per === 'day' ? Math.min(7, state.times) : state.times;
-    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Your commitments</h3><span>1 active</span></div>
-      <button class="glass commit map-card hov" type="button" data-open-path aria-label="Open the project hub for ${esc(state.goal)}">
-        <span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-wk-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-wk-done>0/${n7}</b></span>
+    const ring = (attr, txt) => `<span class="ring"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" ${attr.r} cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b ${attr.d}>${txt}</b></span>`;
+    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Your commitments</h3><span>${1 + also.length} active</span></div>
+      <div class="commit-stack">
+      <button class="card3d commit map-card" type="button" data-open-path data-tilt3d aria-label="Open the project hub for ${esc(state.goal)}">
+        ${ring({ r: 'data-wk-ring', d: 'data-wk-done' }, `0/${n7}`)}
         <span class="t"><b>${esc(state.goal)}</b><span>${esc(state.why)}</span></span>
         <span class="r"><b>$5 ${CHEV}</b><span>${timesLabel(state.times)}</span></span>
-      </button>`;
+      </button>
+      ${also.map((g, i) => `<button class="card3d commit map-card also" type="button" data-open-path data-tilt3d style="--k:${i + 1}" aria-label="Open the project hub for ${esc(g)}">
+        ${ring({ r: `data-also-ring="${i}"`, d: `data-also-done="${i}"` }, '0/7')}
+        <span class="t"><b>${esc(g)}</b><span>Log it from any path</span></span>
+        <span class="r"><b>$5 ${CHEV}</b><span>Every day</span></span>
+      </button>`).join('')}
+      </div>`;
+    qa('.map-card').forEach(tilt3d);
     if (scr.__pathRender) scr.__pathRender();                          // the hub is ready with your goal before it opens
     return q('.map-card');
   }
@@ -333,6 +407,9 @@
   scr.addEventListener('click', e => {
     const t = e.target; let el;
     if (t.closest('[data-lvlup]')) return;
+    if ((el = t.closest('[data-levels-close]'))) { closeLevels(); return; }
+    if (t.closest('[data-levels-sheet]')) { if (!t.closest('.lv-sheet')) closeLevels(); return; }
+    if ((el = t.closest('[data-levels]'))) { openLevels(); return; }
     if ((el = t.closest('[data-reward-go]'))) { closeReward(true); return; }
     if (t.closest('[data-reward]')) { if (!t.closest('.rw-card')) closeReward(false); return; }
     if ((el = t.closest('[data-notif]'))) { el.classList.remove('on'); return; }
@@ -342,7 +419,7 @@
       if (state.phase === 'seed') { water(); return; }
       const gl = sproutGl(); gl && gl._poke && gl._poke(false);
       UI.burst && UI.burst(el, 16, 6);
-      if (++pokes % 3 === 1) app && app.toast(`Level ${xp.lv} · ${nameOf(xp.lv)}. Every check-in earns XP and grows it.`);
+      if (++pokes % 3 === 1) app && app.toast(`Level ${xp.lv} · ${nameOf(xp.lv)}. Every level grows it a little.`);
       return;
     }
     if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
@@ -351,6 +428,6 @@
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!reward.hidden) closeReward(false); else if (scr.classList.contains('on-path')) closePath();
+    if (!sheet.hidden) closeLevels(); else if (!reward.hidden) closeReward(false); else if (scr.classList.contains('on-path')) closePath();
   });
 })();

@@ -1641,7 +1641,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         pv.add(m); pv.rotation.y = turn || 0; (parent || plant).add(pv); return pv;
       };
       const L = mkLeaf(-1, 0, cot), R = mkLeaf(1, 0, cot);
-      const mid = [mkLeaf(-1, 1.2), mkLeaf(1, 1.2), mkLeaf(-1, 2.4), mkLeaf(1, -.6)];
+      const mid = [0, 1, 2, 3].map(i => mkLeaf(1, .6 + i * 2.4));       // spiralling up the stem, like real leaves
       const branches = [0, 1, 2, 3].map(i => {
         const g2 = new T3.Group(), m = new T3.Mesh(new T3.CylinderGeometry(.028, .05, 1, 10), bark);
         m.position.y = .5; g2.add(m); g2.rotation.set(0, i * 1.57 + .4, .78 + (i % 2) * .12); plant.add(g2); return g2;
@@ -1678,12 +1678,12 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const e1 = smooth(ramp(st, .02, .33)), e2 = smooth(ramp(st, .3, .66)), u = smooth(ramp(st, .62, 1));
         const sprouted = st >= .999;
         // the husk: swells, cracks, opens wide as the stem pulls free, then drops back and fades as the plant grows
-        const gone = smooth(ramp(st, 1.15, 1.9));
+        const gone = smooth(ramp(st, .9, 1));
         seedG.visible = gone < .999;
         seedIn.scale.setScalar(tiny((1 + .08 * e1 - .1 * u) * (1 - gone)));
         const a2 = .11 * e1 + .1 * e2 + 1.1 * u;
         halves[0].rotation.y = a2; halves[1].rotation.y = -a2;
-        seedG.position.set(SEED_POS.x - .24 * u, SEED_POS.y - .1 * u, SEED_POS.z + .12 * u); seedG.rotation.z = SEED_TILT - .7 * u;
+        seedG.position.set(SEED_POS.x - .24 * u, SEED_POS.y - .1 * u - .12 * gone, SEED_POS.z + .12 * u); seedG.rotation.z = SEED_TILT - .7 * u;
         // the root: out of the tail end and down into the soil
         const rl = .26 * e1 + .14 * e2 + .1 * u, rk = rl.toFixed(3);
         rootTube.visible = rl > .01 && gone < .999;
@@ -1714,7 +1714,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const cs = .6 * (sprouted ? 1 + (st - 1) * .2 : .42 * smooth(ramp(st, .4, .66)) + .58 * u);   // cotyledons stay small next to the stem
         [L, R].forEach(p => { p.scale.setScalar(tiny(cs * sprout)); p.children[0].rotation.z = .3 + fold * 1.2; p.children[0].rotation.x = .55 * (1 - fold); });
         const leaves = smooth(ramp(st, 1.3, 2.2)) * (1 - smooth(ramp(st, 3.6, 4.4)));   // more leaves along the stem
-        mid.forEach((p, i) => { p.position.set(0, h * (.42 + i * .1), 0); p.scale.setScalar(tiny(leaves * .78)); });
+        mid.forEach((p, i) => { p.position.set(0, h * (.3 + i * .14), 0); p.scale.setScalar(tiny(leaves * (.62 - i * .06) * smooth(ramp(st, 1.3 + i * .18, 1.7 + i * .18)))); });
         const br = smooth(ramp(st, 2.4, 3.4));                          // branches
         branches.forEach((g2, i) => { g2.position.y = h * (.58 + (i % 2) * .1); g2.scale.set(rf * .75, tiny(br * (.55 + Math.max(0, st - 2.4) * .22)), rf * .75); });
         const cr = smooth(ramp(st, 3, 4.6));                            // leafy crown
@@ -1726,7 +1726,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       host._water = () => { wetT = Math.min(1, wetT + .4); };
       host._setStage = v => { stageT = Math.max(0, Math.min(5, v)); };
       host._getStage = () => stageT;
-      let spin = 0, spinV = 0, hop = 0, growAt = 0, nowS = 0, dragX = null;
+      let spin = 0, spinV = 0, hop = 0, growAt = 0, nowS = 0, dragX = null, zoom = +host.dataset.zoom || 1;
       if (host.hasAttribute('data-interactive')) {
         const tgt = host;
         tgt.addEventListener('pointerdown', e => { dragX = e.clientX; });
@@ -1751,7 +1751,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         crown.rotation.z = Math.sin(s2 * 1.1) * .03 + jump * .08 * Math.sin(s2 * 20); crown.rotation.x = Math.sin(s2 * .9) * .025;
         // keep the whole plant in frame as it grows
         const kz = Math.min(1, stage);                                  // closer in while it's still a seed
-        const vis = Math.max(2.3 + kz, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1), look = Math.max(.4 + .22 * kz, topY * .8 * .47);
+        zoom += ((+host.dataset.zoom || 1) - zoom) * .06;                 // the page can frame it closer (eased, so moves stay smooth)
+        const vis = Math.max(2.3 + kz, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1) * (zoom + (1 - zoom) * Math.min(1, Math.max(0, stage - 1.5) / 2)), look = Math.max(.4 + .22 * kz, topY * .8 * .47);
         camera.position.set(0, look + .28, d); camera.lookAt(0, look, 0);
         coins.forEach(kk => {
           const sg = Math.max(1, stage), a2 = s2 * .8 + kk.ph, rr = .85 + (sg - 1) * .28, yy = .85 + (sg - 1) * .45;

@@ -40,6 +40,10 @@
   const paid = new Set();   // days that already earned XP (changing an answer doesn't pay twice)
   const xpOut = (n, from, label) => { const r = from.getBoundingClientRect(); scr.dispatchEvent(new CustomEvent('lv:xp', { detail: { xp: n, from: { getBoundingClientRect: () => r }, label } })); };
   const perOf = () => (PERIODS[map.dataset.per] ? map.dataset.per : 'week');
+  // more commitments ride along: on any day you can log them here too, so one visit checks in on everything
+  const others = () => { try { return JSON.parse(map.dataset.others || '[]'); } catch (e) { return []; } };
+  const alsoAns = {};   // 'day:index' -> 'yes' | 'no'
+  const alsoPaid = new Set();
   function layout() {
     per = perOf(); P = PERIODS[per];
     STOPS = [{ k: 'start' }]; PCOUNT = ROUNDS * P.perRound;
@@ -76,7 +80,7 @@
     const nodes = STOPS.map((s, i) => {
       const st = `left:${pos[i].x.toFixed(1)}%;top:${pos[i].y}px`;
       if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Start, Wed Dec 2"><span class="pstart">Start</span></button>`;
-      if (s.k === 'day') return `<button class="pnode day${s.r ? ' locked' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${fmt(dateOf(s.d))}"><span class="coin3d"></span>${s.r ? `<i class="lk">${LOCK(10)}</i>` : ''}</button>`;
+      if (s.k === 'day') return `<button class="pnode day${s.r ? ' locked' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${fmt(dateOf(s.d))}"><span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]}</i>${s.r ? `<i class="lk">${LOCK(10)}</i>` : ''}</button>`;
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} check"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
@@ -173,7 +177,7 @@
         const face = b.querySelector('.coin3d'), d = dateOf(S.d), want = st === 'yes' || st === 'no' ? st : 'date';
         if (face.dataset.face !== want) {
           face.dataset.face = want;
-          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? XX(14) : `<i class="wd">${DAYS[d.getDay()]}</i><b>${d.getDate()}</b>`;
+          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? XX(14) : `<b>${d.getDate()}</b>`;
         }
       }
       if (S.k === 'week' || S.k === 'deadline') b.classList.toggle('hit', yesIn(S.pi) >= t);
@@ -198,12 +202,47 @@
     q('[data-sel-title]').textContent = title(sel);
     q('[data-sel-sub]').textContent = sub(sel, st);
     q('[data-sel-actions]').innerHTML = actions(sel, st);
+    renderAlso(st);
     q('[data-sel="-1"]').disabled = sel <= 0;
     q('[data-sel="1"]').disabled = sel >= LAST;
     // the board pivots around the selected stop and glides so that stop sits in the map's sweet spot
     const mh = map.clientHeight || 316, py = pos[sel].y;
     plane.style.setProperty('--oy', py + 'px');
     plane.style.setProperty('--cam', (mh * .6 - py).toFixed(1) + 'px');
+  }
+  function renderAlso(st) {
+    const list = others(), S = STOPS[sel];
+    let box = q('[data-pp-also]');
+    if (!list.length) { if (box) box.hidden = true; return; }
+    if (!box) { box = document.createElement('div'); box.className = 'pp-also'; box.dataset.ppAlso = ''; q('[data-sel-actions]').after(box); }
+    const open = S.k === 'day' && st !== 'locked' && st !== 'todo';
+    box.hidden = !open;
+    list.forEach((g, i) => {            // a running count on each commitment's card
+      const n = Object.keys(alsoAns).filter(k2 => k2.endsWith(':' + i) && alsoAns[k2] === 'yes').length;
+      qa(`[data-also-done="${i}"]`).forEach(e => { e.textContent = `${n}/7`; });
+      qa(`[data-also-ring="${i}"]`).forEach(c => c.setAttribute('stroke-dasharray', `${Math.min(1, n / 7) * 100} 100`));
+    });
+    if (!open) return;
+    const d = dateOf(S.d), done = list.filter((_, i) => alsoAns[`${S.d}:${i}`]).length;
+    box.innerHTML = `<div class="pa-h"><span>Also on ${DAYS[d.getDay()]}, ${md(d)}</span><b>${done}/${list.length}</b></div>` + list.map((g, i) => {
+      const a = alsoAns[`${S.d}:${i}`];
+      const right = a ? `<button class="pa-state ${a}" type="button" data-also-undo="${i}" aria-label="${g}: ${a === 'yes' ? 'done' : 'missed'}. Tap to change.">${a === 'yes' ? CHK(13) + ' Done' : XX(11) + ' Missed'}</button>`
+        : `<button class="pa-b x" type="button" data-also="${i}" data-also-a="no" aria-label="${g}: no">${XX(13)}</button><button class="pa-b" type="button" data-also="${i}" data-also-a="yes" aria-label="${g}: yes">${CHK(15)}</button>`;
+      return `<div class="pa-row${a ? ' ' + a : ''}"><span class="pa-ico">${g.slice(0, 1)}</span><span class="pa-n">${g}</span>${right}</div>`;
+    }).join('');
+  }
+  function alsoAct(i, a, btn) {
+    const S = STOPS[sel]; if (S.k !== 'day') return;
+    const key = `${S.d}:${i}`;
+    if (a === 'undo') { delete alsoAns[key]; render(false); return; }
+    alsoAns[key] = a;
+    if (a === 'yes' && UI.burst) UI.burst(btn, 14, 6);
+    if (!alsoPaid.has(key)) { alsoPaid.add(key); xpOut(a === 'yes' ? 25 : 10, btn, a === 'yes' ? others()[i] : 'Honest check-in'); }
+    const list = others();
+    if (ans[S.d] && list.every((_, j) => alsoAns[`${S.d}:${j}`])) {      // everything for this day is in: on to the next
+      app.toast && app.toast(`All ${list.length + 1} commitments logged for ${fmt(dateOf(S.d))}.`);
+      sel = Math.min(LAST, sel + 1); render(true);
+    } else render(false);
   }
   function move(dir) { const n = Math.max(0, Math.min(LAST, sel + dir)); if (n !== sel) { sel = n; render(true); } }
 
@@ -235,8 +274,11 @@
     const node = q(`[data-stop="${sel}"]`);
     if (kind === 'yes' && UI.burst) UI.burst(node, 22, 7);
     if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : 10, btn, kind === 'yes' ? 'Day logged' : 'Honest check-in'); }
-    sel = Math.min(LAST, sel + 1);     // straight on to the next day
+    // straight on to the next day, unless other commitments still wait on this one
+    const waiting = others().length && !others().every((_, i) => alsoAns[`${S.d}:${i}`]);
+    if (!waiting) sel = Math.min(LAST, sel + 1);
     render(true);
+    if (waiting) setTimeout(() => { const box = q('[data-pp-also]'); box && box.scrollIntoView({ block: 'nearest', behavior: UI.reduce ? 'auto' : 'smooth' }); }, 250);
     if (kind === 'yes' && before < t && yesIn(S.pi) >= t) periodHit(S.pi, btn);
     else if (kind === 'no' && per !== 'year' && yesIn(S.pi) + daysLeft(S.pi) === t - 1)
       app.toast(per === 'day' ? 'A missed day. Being honest is what makes the pledge work.' : `${pName(S.pi)} can’t reach ${t} anymore. Being honest is what makes the pledge work.`);
@@ -249,6 +291,8 @@
     if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
     if ((el = t.closest('[data-stop]'))) { const s = +el.dataset.stop; if (s !== sel) { sel = s; render(true); } return; }
     if ((el = t.closest('.pp-date'))) { const d = el.querySelector('input'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }
+    if ((el = t.closest('[data-also]'))) { alsoAct(+el.dataset.also, el.dataset.alsoA, el); return; }
+    if ((el = t.closest('[data-also-undo]'))) { alsoAct(+el.dataset.alsoUndo, 'undo', el); return; }
     if ((el = t.closest('[data-pp]'))) { act(el.dataset.pp, el); }
   });
   scr.addEventListener('change', e => {
