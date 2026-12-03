@@ -1,8 +1,8 @@
 /* Unlocked as you level up, kept out of the way until then:
-   Level 2: the Today list. Every commitment due today in one place, one tap each, "All done" for the lot.
+   Level 2: the Today list. Every commitment for the day you're on, one tap each, "All done" for the lot.
             Counted goals get a counter, limits count down, sleep and steps fill in from Health.
-            A check-in reminder can log everything straight from the notification.
-   Level 3: streaks. A flame that grows with every day you show up; an honest "no" puts it out with a bucket of water. */
+            Once everything for the day is in: all set, see you tomorrow.
+   Level 3: streaks. A 3D fire that catches with every day you show up; an honest "no" puts it out with a bucket of water. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr || !scr.__pathToday) return;
   const app = scr.__app || {}, UI = window.LeverageUI || {};
@@ -27,21 +27,12 @@
     return { k: 'check' };
   }
   const SUGGEST = ['Sleep 8 hours', 'Walk 8,000 steps', '50 crunches', 'Under 5 cigarettes', 'Read 20 pages', 'Drink 8 glasses of water'];
-  const counts = {};
-  const letter = n => (n.replace(/^(under|over|max|no)\s+/i, '').replace(/^[\d,]+\s*/, '').trim() || n).slice(0, 1).toUpperCase();     // 'day:j' -> number counted so far today
+  const counts = {};     // 'day:j' -> number counted so far that day
+  const letter = n => (n.replace(/^(under|over|max|no)\s+/i, '').replace(/^[\d,]+\s*/, '').trim() || n).slice(0, 1).toUpperCase();
 
   const on = { today: false, streak: false };
   const sheet = q('[data-today-sheet]');
   let cur = null, adding = false;
-  // the list keeps its own day: it starts where the road is and only ever moves forward
-  let day = null;
-  function today() {
-    if (day == null) { const t = scr.__pathToday(); if (!t) return null; day = t.d; }
-    let t = scr.__pathToday(day);
-    return t;
-  }
-  const complete = t => { const p = progress(t); return p.done === p.all; };
-  const nextAfter = d => scr.__pathToday(null, d);
 
   function items() {
     const g = scr.__goal();
@@ -49,14 +40,19 @@
   }
   const stateOf = (t, it) => it.j < 0 ? t.main : t.also[it.j];
   function progress(t) { const its = items(); return { done: its.filter(it => stateOf(t, it)).length, all: its.length }; }
+  // "today" is the day you're on: the latest day you've logged anything for (Wed, Dec 2 until then)
+  function today() {
+    let last = 0;
+    for (let d = 0, t; (t = scr.__pathToday(d)); d++) if (t.main || t.also.some(Boolean)) last = d;
+    return scr.__pathToday(last);
+  }
 
   /* ---------- The small button: on home next to your commitments, and the list icon on the road ---------- */
   function paint() {
-    let t = today(); if (t && complete(t) && sheet.hidden) { const n = nextAfter(t.d); if (n) { day = n.d; t = n; } }
-    const p = t ? progress(t) : { done: 0, all: items().length };
-    qa('[data-today]').forEach(b => { b.hidden = !on.today; b.classList.toggle('all', !!t && p.done === p.all); });
-    qa('[data-today-n]').forEach(e => { e.textContent = `${p.done}/${p.all}`; });
-    const ic = q('.view-path [data-open]'); if (ic) { ic.classList.toggle('td-dot', on.today && !!t && p.done < p.all); }
+    const t = today(), p = t ? progress(t) : { done: 0, all: items().length }, all = !!t && p.done === p.all;
+    qa('[data-today]').forEach(b => { b.hidden = !on.today; b.classList.toggle('all', all); b.setAttribute('aria-label', all ? 'Today: all set' : `Today: ${p.done} of ${p.all} logged`); });
+    qa('[data-today-n]').forEach(e => { e.textContent = all ? 'All set' : `${p.done}/${p.all}`; });
+    const ic = q('.view-path [data-open]'); if (ic) ic.classList.toggle('td-dot', on.today && !!t && !all);
   }
   scr.__todayPaint = paint;
 
@@ -93,21 +89,21 @@
   }
   function render() {
     const t = scr.__pathToday(cur);
-    if (!t) { sheet.querySelector('[data-td-list]').innerHTML = '<li class="td-empty">Your first two weeks are all logged.</li>'; return; }
-    cur = t.d;
+    if (!t) return;
     const its = items(), p = progress(t), all = p.done === p.all;
     q('[data-td-date]').textContent = dayName(t.date);
     q('[data-td-n]').textContent = `${p.done}/${p.all}`;
     q('[data-td-bar]').style.width = (p.done / p.all * 100) + '%';
     q('[data-td-list]').innerHTML = its.map(it => row(t, it)).join('');
-    const next = nextAfter(t.d);
     const left = SUGGEST.filter(s => !its.some(it => it.name.toLowerCase() === s.toLowerCase()));
     q('[data-td-add]').innerHTML = its.length >= 10 ? '' : adding
       ? `<div class="td-sug">${left.map(s => `<button class="chip" type="button" data-td-new="${esc(s)}">${PLUS}${esc(s)}</button>`).join('')}</div>`
       : `<button class="td-addb" type="button" data-td-adding>${PLUS}Add a commitment</button>`;
+    sheet.classList.toggle('all-set', all);
+    q('[data-td-done]').hidden = !all;
     const btn = q('[data-td-all]'), face = btn.querySelector('.face');
     btn.classList.toggle('done', all);
-    face.innerHTML = all ? (next && next.d !== t.d ? `All logged ${CHK} &nbsp;Next: ${DAYS[next.date.getDay()]} →` : `All logged ${CHK}`) : `All done · ${p.all - p.done} left`;
+    face.innerHTML = all ? `See you tomorrow` : `All done · ${p.all - p.done} left`;
     // sleep and steps arrive on their own
     its.filter(it => it.kind.k === 'auto' && !stateOf(t, it)).forEach(it => {
       const d = t.d;
@@ -116,8 +112,8 @@
   }
   function open() {
     if (!on.today) return;
-    let t = today(); if (t && complete(t)) { const n = nextAfter(t.d); if (n) day = n.d; }
-    cur = day; adding = false; render(); paint();
+    const t = today(); if (!t) return;
+    cur = t.d; adding = false; render(); paint();
     sheet.hidden = false; sheet.classList.remove('on'); void sheet.offsetWidth; sheet.classList.add('on');
     setTimeout(() => q('[data-today-close]').focus({ preventScroll: true }), reduce ? 0 : 350);
   }
@@ -125,36 +121,162 @@
     if (sheet.hidden || sheet.classList.contains('out')) return;
     sheet.classList.add('out'); await wait(320); sheet.hidden = true; sheet.classList.remove('on', 'out');
     if (scr.__pathRender) scr.__pathRender();
+    paint();
   }
   async function logAll(from) {
     const t = scr.__pathToday(cur); if (!t) return;
-    const todo = items().filter(it => !stateOf(t, it));
-    for (const it of todo) {
+    for (const it of items().filter(it => !stateOf(t, it))) {
       if (it.kind.k === 'count') counts[`${t.d}:${it.j}`] = it.kind.goal;
       const r = q(`[data-td-row="${it.j}"]`);
       scr.__pathLog(t.d, it.j, 'yes', (r && r.offsetParent) ? r : from);
       await wait(160);
     }
   }
-
-  /* ---------- Unlocks ---------- */
   function unlockToday() {
     if (on.today) return;
     on.today = true; paint();
     qa('[data-today]').forEach(b => { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new'); });
     app.toast && app.toast('Unlocked: your Today list. Log every commitment in one place.');
-    // and the reminder that does the logging for you
-    setTimeout(() => {
-      const t = today(); if (!t) return;
-      const p = progress(t); if (p.done >= p.all) return;
-      scr.__notify && scr.__notify('Evening check-in', `${p.all - p.done} of ${p.all} still to log for ${dayName(t.date)}.`, [['logall', `${CHK.replace('16', '14').replace('16', '14')} Log all`, true], ['open', 'Open list']]);
-    }, reduce ? 0 : 5200);
   }
 
-  /* ---------- Streaks: a flame you keep lit ---------- */
+  /* ================= Streaks: a real fire, in 3D ================= */
+  function makeFire(host) {
+    const T = window.THREE; if (!T || !host) return null;
+    const W = 280, H = 280, PR = Math.min(2, window.devicePixelRatio || 1);
+    let rd; try { rd = new T.WebGLRenderer({ alpha: true, antialias: true }); } catch (e) { return null; }
+    rd.setPixelRatio(PR); rd.setSize(W, H); rd.outputEncoding = T.sRGBEncoding; host.appendChild(rd.domElement);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, W / H, .1, 40);
+    scene.add(new T.HemisphereLight(0x8db8ff, 0x0b1636, .55));
+    const key = new T.DirectionalLight(0xbfd5ff, .35); key.position.set(-2, 3, 2); scene.add(key);
+    const fireLight = new T.PointLight(0xff8a3a, 0, 5, 2); fireLight.position.set(0, .45, 0); scene.add(fireLight);
+    // a ring of stones and three crossed logs
+    const stoneMat = new T.MeshStandardMaterial({ color: 0x3a4766, roughness: .85, flatShading: true });
+    for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2, m = new T.Mesh(new T.DodecahedronGeometry(.11 + (i % 3) * .025, 0), stoneMat); m.position.set(Math.cos(a) * .62, .06, Math.sin(a) * .62); m.rotation.set(i, i * 1.7, i * .4); m.scale.y = .7; scene.add(m); }
+    const logMat = new T.MeshStandardMaterial({ color: 0x4a2c1c, roughness: .9 });
+    const coalMat = new T.MeshStandardMaterial({ color: 0x1a0c06, roughness: .7, emissive: 0xff4d12, emissiveIntensity: 0 });
+    for (let i = 0; i < 3; i++) {
+      const g = new T.Group(), body = new T.Mesh(new T.CylinderGeometry(.075, .085, .86, 10), logMat);
+      body.rotation.z = Math.PI / 2; g.add(body);
+      [-.43, .43].forEach(x => { const c = new T.Mesh(new T.CircleGeometry(.078, 12), coalMat); c.position.x = x; c.rotation.y = x < 0 ? -Math.PI / 2 : Math.PI / 2; g.add(c); });
+      g.rotation.y = i * Math.PI / 3; g.position.y = .08 + i * .055; g.rotation.z = (i - 1) * .12; scene.add(g);
+    }
+    const bed = new T.Mesh(new T.CircleGeometry(.5, 32), new T.MeshBasicMaterial({ color: 0xff5a14, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
+    bed.rotation.x = -Math.PI / 2; bed.position.y = .02; scene.add(bed);
+    // the flame: hundreds of glowing particles rising, cooling from white to orange to red as they go
+    const N = 520, geo = new T.BufferGeometry(), seed = new Float32Array(N), off = new Float32Array(N);
+    for (let i = 0; i < N; i++) { seed[i] = Math.random(); off[i] = Math.random(); }
+    geo.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3));
+    geo.setAttribute('aSeed', new T.BufferAttribute(seed, 1)); geo.setAttribute('aOff', new T.BufferAttribute(off, 1));
+    const U = { uTime: { value: 0 }, uPower: { value: 0 }, uPx: { value: PR } };
+    const flame = new T.Points(geo, new T.ShaderMaterial({
+      uniforms: U, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: `attribute float aSeed; attribute float aOff; uniform float uTime, uPower, uPx; varying float vAge;
+        void main(){ float age = fract(uTime * (.85 + aSeed * .7) + aOff); vAge = age;
+          float ang = aSeed * 6.2831 + uTime * (1. + aSeed);
+          float rad = .24 * sqrt(fract(aSeed * 7.13)) * (1. - age * .78);
+          vec3 p = vec3(cos(ang) * rad, .14 + age * 1.25 * uPower, sin(ang) * rad);
+          p.x += sin(uTime * 4. + aSeed * 20. + age * 7.) * .07 * age; p.z += cos(uTime * 3.3 + aSeed * 13.) * .06 * age;
+          vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
+          gl_PointSize = pow(1. - age, .7) * (95. + 70. * aSeed) * (.35 + .65 * uPower) * uPx / -mv.z; }`,
+      fragmentShader: `varying float vAge; uniform float uPower;
+        void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; float a = smoothstep(.5, .0, d);
+          vec3 c = mix(vec3(1., .96, .78), vec3(1., .6, .14), smoothstep(.0, .32, vAge));
+          c = mix(c, vec3(.92, .2, .06), smoothstep(.32, .75, vAge));
+          float al = a * (1. - smoothstep(.5, 1., vAge)) * .5 * min(1., uPower * 1.5);
+          gl_FragColor = vec4(c * al, al); }`
+    }));
+    scene.add(flame);
+    // sparks drifting up out of it
+    const NE = 46, eg = new T.BufferGeometry(), es = new Float32Array(NE), eo = new Float32Array(NE);
+    for (let i = 0; i < NE; i++) { es[i] = Math.random(); eo[i] = Math.random(); }
+    eg.setAttribute('position', new T.BufferAttribute(new Float32Array(NE * 3), 3));
+    eg.setAttribute('aSeed', new T.BufferAttribute(es, 1)); eg.setAttribute('aOff', new T.BufferAttribute(eo, 1));
+    const embers = new T.Points(eg, new T.ShaderMaterial({
+      uniforms: U, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: `attribute float aSeed; attribute float aOff; uniform float uTime, uPower, uPx; varying float vA;
+        void main(){ float age = fract(uTime * (.22 + aSeed * .2) + aOff); vA = (1. - age) * step(.35, uPower);
+          vec3 p = vec3(sin(aSeed * 40. + uTime * 1.7) * (.1 + age * .45), .3 + age * 2.1, cos(aSeed * 31. + uTime * 1.3) * (.1 + age * .4));
+          vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = (6. + 6. * aSeed) * uPx * (1.4 - age) / -mv.z * 3.; }`,
+      fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; float a = smoothstep(.5, .1, d) * vA; gl_FragColor = vec4(vec3(1., .72, .3) * a, a); }`
+    }));
+    scene.add(embers);
+    const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,170,80,1)'); gr.addColorStop(.4, 'rgba(255,110,30,.45)'); gr.addColorStop(1, 'rgba(255,80,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
+    const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 }));
+    glow.position.y = .55; scene.add(glow);
+    // the bucket, the water and the steam
+    const metal = new T.MeshStandardMaterial({ color: 0x5e94fa, metalness: .55, roughness: .32, side: T.DoubleSide });
+    const bucket = new T.Group(), pail = new T.Group(); bucket.add(pail);
+    pail.add(new T.Mesh(new T.CylinderGeometry(.27, .2, .4, 28, 1, true), metal));
+    const btm = new T.Mesh(new T.CircleGeometry(.2, 28), metal); btm.rotation.x = Math.PI / 2; btm.position.y = -.2; pail.add(btm);
+    const rim = new T.Mesh(new T.TorusGeometry(.27, .018, 8, 32), new T.MeshStandardMaterial({ color: 0xbfd5ff, metalness: .7, roughness: .25 })); rim.rotation.x = Math.PI / 2; rim.position.y = .2; pail.add(rim);
+    const handle = new T.Mesh(new T.TorusGeometry(.27, .01, 6, 24, Math.PI), rim.material); handle.position.y = .2; pail.add(handle);
+    const surf = new T.Mesh(new T.CircleGeometry(.25, 28), new T.MeshStandardMaterial({ color: 0x8de3ff, roughness: .15, metalness: .1, emissive: 0x1d4ed8, emissiveIntensity: .25 })); surf.rotation.x = -Math.PI / 2; surf.position.y = .14; pail.add(surf);
+    bucket.visible = false; scene.add(bucket);
+    const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(.5, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+    const ND = 220, dPos = new Float32Array(ND * 3).fill(-99), dVel = new Float32Array(ND * 3), dg = new T.BufferGeometry();
+    dg.setAttribute('position', new T.BufferAttribute(dPos, 3));
+    const drops = new T.Points(dg, new T.PointsMaterial({ size: .075, map: dotTex, color: 0x9fe8ff, transparent: true, depthWrite: false, opacity: .95 }));
+    scene.add(drops);
+    const steam = Array.from({ length: 16 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: 0xdce8ff, transparent: true, depthWrite: false, opacity: 0 })); scene.add(s); return { s, t0: 0, x: 0, z: 0, on: false }; });
+    let mode = 'idle', t0 = 0, power = 0, target = 1, raf = 0, last = 0, di = 0;
+    const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+    const back = x => { x = Math.min(1, Math.max(0, x)); const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+    const mouth = new T.Vector3();
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+      const t = (now - t0) / 1000, dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+      U.uTime.value = now / 1000;
+      if (mode === 'ignite') power = target * back(t / 1.1);
+      if (mode === 'douse') {
+        // the bucket swings in, tips over the flame, pours, and leaves
+        bucket.visible = t < 3;
+        const inK = ease(t / .6), tilt = ease((t - .55) / .45), outK = ease((t - 2.1) / .6);
+        bucket.position.set(.95 - .3 * inK + 1.2 * outK, 1.95 - .55 * inK + 1 * outK, .1);
+        bucket.rotation.z = 2.05 * tilt - .8 * outK;
+        surf.visible = t < 1.15;
+        if (t > .95 && t < 1.7) for (let k = 0; k < 5; k++) {              // water off the lip
+          pail.localToWorld(mouth.set(-.26, .2, (Math.random() - .5) * .3));
+          const i = di++ % ND; dPos.set([mouth.x, mouth.y, mouth.z], i * 3);
+          dVel.set([-.6 - Math.random() * .9, -.2 - Math.random() * .6, (Math.random() - .5) * .5], i * 3);
+        }
+        power = t < 1.2 ? 1 : Math.max(0, 1 - ease((t - 1.2) / .8));
+        if (t > 1.25 && t < 2.6) steam.forEach(p => { if (!p.on && Math.random() < .08) { p.on = true; p.t0 = t; p.x = (Math.random() - .5) * .5; p.z = (Math.random() - .5) * .5; } });
+      }
+      for (let i = 0; i < ND; i++) {                                     // drops fall, and fizz out on the fire
+        if (dPos[i * 3 + 1] < -50) continue;
+        dVel[i * 3 + 1] -= 7 * dt;
+        dPos[i * 3] += dVel[i * 3] * dt; dPos[i * 3 + 1] += dVel[i * 3 + 1] * dt; dPos[i * 3 + 2] += dVel[i * 3 + 2] * dt;
+        if (dPos[i * 3 + 1] < .12) dPos[i * 3 + 1] = -99;
+      }
+      dg.attributes.position.needsUpdate = true;
+      steam.forEach(p => {
+        if (!p.on) { p.s.material.opacity = 0; return; }
+        const k = (t - p.t0) / 1.8; if (k > 1) { p.on = false; return; }
+        p.s.position.set(p.x * (1 + k), .3 + k * 1.5, p.z * (1 + k)); p.s.scale.setScalar(.18 + k * .55); p.s.material.opacity = Math.sin(k * Math.PI) * .22;
+      });
+      U.uPower.value = power;
+      const flick = .85 + .15 * Math.sin(now / 70) * Math.sin(now / 113);
+      fireLight.intensity = 3.2 * power * flick; glow.material.opacity = .9 * power * flick; glow.scale.setScalar(1.2 + power * .9);
+      coalMat.emissiveIntensity = mode === 'douse' && t > 1.6 ? Math.max(0, .9 - (t - 1.6)) : .25 + power * .9 * flick;
+      bed.material.opacity = .35 * power * flick;
+      const a = Math.sin(now / 2600) * .55 + .25;                          // the camera circles slowly: it's a real fire, you see it from all sides
+      cam.position.set(Math.sin(a) * 3.3, 1.35, Math.cos(a) * 3.3); cam.lookAt(0, .62, 0);
+      rd.render(scene, cam);
+    }
+    return {
+      play(m, pilot) {
+        cancelAnimationFrame(raf); t0 = performance.now(); last = 0; mode = m === 'douse' ? 'douse' : 'ignite';
+        target = pilot ? .4 : 1; power = mode === 'douse' ? 1 : 0; bucket.visible = false; surf.visible = true;
+        dPos.fill(-99); steam.forEach(p => { p.on = false; });
+        raf = requestAnimationFrame(frame);
+      },
+      stop() { cancelAnimationFrame(raf); }
+    };
+  }
+
   const fx = q('[data-streakfx]');
-  let streakN = 0, fxBusy = Promise.resolve();
-  const lvlBusy = async () => { const l = q('[data-lvlup]'), c = q('.cel'); while ((l && !l.hidden) || (c && !c.hidden)) await new Promise(r => setTimeout(r, 250)); };
+  let fire = null, streakN = 0, fxBusy = Promise.resolve();
+  const busy = async () => { const l = q('[data-lvlup]'), c = q('.cel'); while ((l && !l.hidden) || (c && !c.hidden)) await new Promise(r => setTimeout(r, 250)); };
   function paintStreak(n) {
     streakN = n;
     qa('[data-streak]').forEach(b => { b.hidden = !on.streak; b.classList.toggle('out', n === 0); b.setAttribute('aria-label', `${n}-day streak`); });
@@ -165,37 +287,32 @@
     const step = t => { const p = Math.min(1, (t - t0) / (reduce ? 1 : ms)); el.textContent = Math.round(a + (b - a) * p); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
+  const TEXT = {
+    reveal: to => to ? 'Unlocked: streaks. Show up every day to keep it lit.' : 'Unlocked: streaks. Log your next yes to light it.',
+    light: () => 'It’s lit. Come back tomorrow to keep it burning.',
+    douse: () => 'Doused. Your honest no still counts. Light a new one tomorrow.'
+  };
   async function showFx(mode, from, to) {
-    await lvlBusy();
+    await busy();
     const num = q('[data-sf-num]');
     fx.className = 'streakfx'; fx.hidden = false; void fx.offsetWidth;
-    if (mode === 'reveal') {
-      num.textContent = 0; q('[data-sf-t]').textContent = to === 1 ? 'day streak' : 'day streak';
-      q('[data-sf-sub]').textContent = to ? 'Unlocked: streaks. Show up every day to keep it lit.' : 'Unlocked: streaks. Log your next yes to light it.';
-      fx.classList.add('on', 'reveal'); fx.classList.toggle('pilot', !to);
-      await wait(700); count(num, 0, to, 700);
-    } else if (mode === 'light') {             // a new streak catches
-      num.textContent = 0; q('[data-sf-t]').textContent = 'day streak';
-      q('[data-sf-sub]').textContent = 'It’s lit. Come back tomorrow to keep it burning.';
-      fx.classList.add('on', 'light');
-      await wait(650); count(num, 0, to, 400);
-    } else {
-      num.textContent = from; q('[data-sf-t]').textContent = 'day streak';
-      q('[data-sf-sub]').textContent = 'Doused. Your honest no still counts. Light a new one tomorrow.';
-      fx.classList.add('on', 'douse');
-      await wait(1500); fx.classList.add('doused'); num.classList.add('shake'); count(num, from, 0, 500);
-    }
-    await new Promise(r => { const done = () => { fx.removeEventListener('click', done); clearTimeout(tm); r(); }; const tm = setTimeout(done, reduce ? 300 : mode === 'reveal' ? 3400 : mode === 'light' ? 2600 : 3600); fx.addEventListener('click', done); });
+    if (!fire) fire = makeFire(q('[data-fire3d]'));
+    q('[data-sf-t]').textContent = 'day streak';
+    q('[data-sf-sub]').textContent = TEXT[mode](to);
+    num.textContent = mode === 'douse' ? from : 0;
+    fx.classList.add('on', mode);
+    fire && fire.play(mode, mode === 'reveal' && !to);
+    if (mode === 'douse') { await wait(1500); fx.classList.add('doused'); num.classList.add('shake'); count(num, from, 0, 500); }
+    else { await wait(650); count(num, 0, to, 500); }
+    await new Promise(r => { const done = () => { fx.removeEventListener('click', done); clearTimeout(tm); r(); }; const tm = setTimeout(done, reduce ? 300 : mode === 'light' ? 2800 : 3600); fx.addEventListener('click', done); });
     fx.classList.add('leave'); await wait(400);
+    fire && fire.stop();
     fx.hidden = true; fx.className = 'streakfx'; num.classList.remove('shake');
     paintStreak(to);
     qa('[data-streak]').forEach(b => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); });
   }
   const queueFx = (...a) => { fxBusy = fxBusy.then(() => showFx(...a)).catch(() => {}); };
-  function unlockStreak() {
-    if (on.streak) return;
-    on.streak = true; queueFx('reveal', 0, scr.__pathStreak());
-  }
+  function unlockStreak() { if (on.streak) return; on.streak = true; queueFx('reveal', 0, scr.__pathStreak()); }
 
   /* ---------- Wiring ---------- */
   scr.addEventListener('lv:up', e => { if (e.detail.lv >= 2) unlockToday(); if (e.detail.lv >= 3) unlockStreak(); });
@@ -207,11 +324,7 @@
       else { paintStreak(streak); if (a === 'yes') qa('[data-streak]').forEach(b => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }); }
     }
     paint();
-    if (!sheet.hidden) { if (cur != null && e.detail.d !== cur) return; render(); }
-  });
-  scr.addEventListener('notif:act', e => {
-    if (e.detail === 'open') open();
-    if (e.detail === 'logall') { const t = today(); cur = t && t.d; logAll(q('[data-notif]')); }
+    if (!sheet.hidden && e.detail.d === cur) render();
   });
   scr.addEventListener('click', e => {
     const t = e.target; let el;
@@ -233,11 +346,7 @@
     }
     if (t.closest('[data-td-adding]')) { adding = true; render(); return; }
     if ((el = t.closest('[data-td-new]'))) { adding = false; scr.__addAlso(el.dataset.tdNew); render(); paint(); return; }
-    if (t.closest('[data-td-all]')) {
-      const p = progress(T);
-      if (p.done === p.all) { const n = nextAfter(T.d); if (n) { day = cur = n.d; render(); paint(); } else close(); return; }
-      logAll(t.closest('[data-td-all]'));
-    }
+    if (t.closest('[data-td-all]')) { const p = progress(T); if (p.done === p.all) close(); else logAll(t.closest('[data-td-all]')); }
   }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) { e.stopPropagation(); close(); } }, true);
   paint();

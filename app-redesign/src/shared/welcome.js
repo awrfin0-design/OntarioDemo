@@ -1,7 +1,7 @@
 /* Welcome, as one journey:
    1. Full screen: a seed. Tap it 3 times, the can sprays it each time, and it germinates into a sprout.
    2. The screen settles into the home: the sprout stands on its own above the cards, then "Congratulations, you have a sprout! My name is ..."
-   3. The goal goes live (a notification) and the next steps appear. "Got it" opens a gift: the Project hub,
+   3. The next steps appear. "Got it" opens a gift: the Project hub,
       which unlocks the whole project path (one stop per day).
    Every action earns XP that flies into the bar; a full bar is a new level (1 to 99), celebrated once, wherever you are. */
 (() => {
@@ -72,11 +72,13 @@
   const nameOf = lv => NAMES[stageOf(lv) - 1][1];
   // every level grows the plant a little; a new tier is a new kind of plant
   const stageFor = lv => { const i = stageOf(lv), a = NAMES[i - 1][0], b = (NAMES[i] || [100])[0]; return Math.min(5, i + (lv - a) / (b - a) * .9); };
-  const GROWTH = [[1.3, 'New leaves'], [2.4, 'Its first branches'], [3, 'A leafy crown'], [4.4, 'Its first blossoms']];
+  const GROWTH = [[2.4, 'Its first branches'], [3, 'A leafy crown'], [4.4, 'Its first blossoms']];
   function modText(lv) {
     if (stageOf(lv) !== stageOf(lv - 1)) return `It grew into a ${nameOf(lv).toLowerCase()}`;
     const a = stageFor(lv - 1), b = stageFor(lv), g = GROWTH.find(([t]) => a < t && b >= t);
-    return '+ ' + (g ? g[1] : ['A thicker stem', 'Bigger leaves', 'A taller stem', 'Bigger leaves'][lv % 4]);
+    if (g) return '+ ' + g[1];
+    const leaf = [0, 1, 2, 3, 4, 5, 6, 7].some(i => a < 1.18 + i * .2 && b >= 1.18 + i * .2);
+    return '+ ' + (leaf && b < 3.6 ? 'A new leaf and a taller stem' : ['A thicker stem', 'Bigger leaves', 'A taller stem', 'Deeper green'][lv % 4]);
   }
   const TIER_ICO = [
     '<path d="M12 21v-8"/><path d="M12 14c-1-3-4-4-6.5-3 1 2.8 4 3.8 6.5 3zM12 13c1-3 4-4.5 6.5-3.5-1 2.8-4 4.3-6.5 3.5z"/>',
@@ -295,7 +297,7 @@
     toHome();
   }
 
-  /* ================= 2. Into the card, the notification, then the next steps ================= */
+  /* ================= 2. Into the card, then the next steps ================= */
   const homeView = q('[data-view="home"]'), pathView = q('[data-view="path"]');
   async function toHome() {
     const gl = sproutGl(), slot = q('[data-hero-slot]');
@@ -331,22 +333,11 @@
     nc.classList.add('out');
     await wait(420);
     nc.hidden = true;
-    notify(`${state.goal} is live`, `Nice to meet you, ${n}. Your first check-in is today.`);
     award(15, q('[data-hello]'), 'Name added');
     await wait(700);
     showSteps();
   }
   fitName();
-  let notifTimer = 0;
-  function notify(title, body, acts) {      // acts: [[key, label, primary?]] become one-tap buttons on the banner
-    const n = q('[data-notif]'), box = q('[data-notif-acts]');
-    q('[data-notif-title]').textContent = title; q('[data-notif-body]').textContent = body;
-    box.innerHTML = (acts || []).map(([k, l, p]) => `<button class="ni-act${p ? ' pri' : ''}" type="button" data-notif-act="${k}">${l}</button>`).join('');
-    box.hidden = !(acts && acts.length);
-    n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
-    clearTimeout(notifTimer); notifTimer = setTimeout(() => n.classList.remove('on'), reduce ? 2500 : acts ? 9000 : 3200);
-  }
-  scr.__notify = notify;
   function showSteps() {
     const unit = state.per === 'day' ? 'day' : noun(1);
     q('[data-steps]').innerHTML = [
@@ -443,8 +434,6 @@
     if ((el = t.closest('[data-levels]'))) { openLevels(); return; }
     if ((el = t.closest('[data-reward-go]'))) { closeReward(true); return; }
     if (t.closest('[data-reward]')) { if (!t.closest('.rw-card')) closeReward(false); return; }
-    if ((el = t.closest('[data-notif-act]'))) { q('[data-notif]').classList.remove('on'); scr.dispatchEvent(new CustomEvent('notif:act', { detail: el.dataset.notifAct })); return; }
-    if ((el = t.closest('[data-notif]'))) { el.classList.remove('on'); return; }
     if ((el = t.closest('[data-path-close]'))) { closePath(); return; }
     if ((el = t.closest('[data-pp-hero]'))) { const gl = sproutGl(); gl && gl._poke && gl._poke(false); UI.burst && UI.burst(el, 12, 5); return; }
     if (scr.classList.contains('on-path')) { if (t.closest('.tabbar .tab:first-child')) closePath(); return; }
