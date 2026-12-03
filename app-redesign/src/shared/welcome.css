@@ -120,7 +120,7 @@ button.card3d:active{translate:0 4px}
 .cal{flex-shrink:0;width:58px;height:60px;border-radius:14px;display:flex;flex-direction:column;align-items:center;overflow:hidden;color:#1D4ED8;
   background:linear-gradient(180deg,#FFFFFF,#DCE6FA);box-shadow:0 4px 0 #6F86B8,0 10px 14px -6px rgba(0,0,0,.6);transform:translateZ(16px)}
 .cal i{display:block;width:100%;padding:3px 0 2px;font-style:normal;font-size:7.5px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;text-align:center;color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED)}
-.cal b{margin-top:5px;font-size:21px;font-weight:900;line-height:1}
+.cal b{margin-top:7px;font-size:21px;font-weight:900;line-height:1}
 .cal em{margin-top:2px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#5D7AB8}
 .step3.later .cal{color:#DCE8FF;background:linear-gradient(180deg,#2C427D,#1B2B58);box-shadow:0 4px 0 #0A1330,0 10px 14px -6px rgba(0,0,0,.6),inset 0 0 0 1px rgba(141,184,255,.25)}
 .step3.later .cal i{background:rgba(141,184,255,.22)}
@@ -617,3 +617,6 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 /* the road in the hub is a little shorter, so today's buttons sit clear of the tab bar */
 .view-path .pp-map{height:272px}
 .commit-sec:has(.today-btn:not([hidden])) .org-btn~.today-btn{margin-left:0}
+
+/* the calendar icons: just the coloured binding strip, no Today/Tomorrow words */
+.cal i{height:9px;padding:0;font-size:0}

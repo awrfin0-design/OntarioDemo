@@ -67,6 +67,8 @@
   const commitText = c => `You committed to ${c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day, every day` : 'every day') : c.times + ' ' + noun(c.times, c) + (c.per === 'fortnight' ? ' every 2 weeks' : ' a ' + c.per)}`;
   // what the road, the Today list and the cards read
   scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, short: c.short, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, dose: c.dose || 1, ask: askFor(c), commit: commitText(c) }));
+  // the short first week's number, picked on the road when it wasn't asked at sign-up
+  scr.__setShort = (j, n) => { const c = commits[j]; if (c && c.per === 'week') c.short = Math.max(1, n | 0); };
   // the road's header shows whichever commitment it's open on
   function showHeader(i) {
     const c = commits[i] || commits[0];
@@ -382,7 +384,7 @@
     if (stepsMode === 'intro') {
       const unit = state.per === 'day' ? 'day' : noun(1);
       return [{ d: T, top: 'Today', text: `Log your first ${unit}`, cls: 'next', xp: '+25 XP', j: 0 },
-        { d: T + 1, top: 'Tomorrow', text: 'Check in again', cls: 'later', xp: '+25 XP', j: 0 }];
+        { d: T + 1, top: 'Tomorrow', text: 'Check in again tomorrow', cls: 'later', xp: '+25 XP', j: 0 }];
     }
     const t = scr.__pathToday && scr.__pathToday(), cs = scr.__commits(); if (!t || !cs.length) return [];
     // today: head over and check in (done once everything is in), then tomorrow's check-in. Always two, always something next.
@@ -400,7 +402,7 @@
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       const dt = dayDate(o.d), wd = WD3[dt.getDay()];
       return `<li class="step3 ${o.cls}" style="--k:${i}">
-        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="${o.top}, ${wd} ${MON3[dt.getMonth()]} ${dt.getDate()}: open on your path"><i>${esc(o.top)}</i><b>${dt.getDate()}</b><em>${wd}</em></button>
+        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="${o.top}, ${wd} ${MON3[dt.getMonth()]} ${dt.getDate()}: open on your path"><i aria-hidden="true"></i><b>${dt.getDate()}</b><em>${wd}</em></button>
         <b class="s-t">${esc(o.text)}</b><span class="s-xp">${o.done ? TICK : o.xp}</span></li>`;
     }).join('');
   }
@@ -703,7 +705,7 @@
   function popHTML(w) {
     const hit = w.yes >= w.target, dead = !hit && w.yes + w.left < w.target, daily = w.per === 'day';
     const head = `<div class="rp-h"><span>${esc(w.label)} <i>${esc(w.range)}</i></span><b>${w.yes}/${w.target}</b></div>`;
-    const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="Day ${x.n} · ${x.wd} ${x.date}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.n}</b></span>`).join('')}</div>`;
+    const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.a === 'no' && !w.failed ? 'no inplay' : x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="Day ${x.n} · ${x.wd} ${x.date}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.n}</b></span>`).join('')}</div>`;
     const status = hit ? `<p class="rp-s ok">${daily ? 'Perfect week' : esc(w.label) + ' hit'}. Your $${w.pledge} stays yours.</p>`
       : dead || w.failed ? `<p class="rp-s bad">${esc(w.label)} can’t reach ${w.target} · ${w.yes} of ${w.target}</p>`
       : `<p class="rp-s"><b>${w.target - w.yes} more</b> to hit ${w.target} · ${w.left} day${w.left === 1 ? '' : 's'} left</p>`;
