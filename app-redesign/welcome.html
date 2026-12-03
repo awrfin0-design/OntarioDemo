@@ -1585,9 +1585,14 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 
 /* ---------- Commitments header: count, Organize, Today ---------- */
 .commit-sec [data-active]{margin-left:0;min-width:22px;height:22px;padding:0 7px;border-radius:99px;display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:#BFD5FF;background:rgba(47,111,237,.25)}
-.commit-sec:has(.org-btn) [data-active],.commit-sec:has(.today-btn:not([hidden])) [data-active]{display:inline-grid}
+.commit-sec:has(.org-btn) [data-active]{display:inline-grid}
+.commit-sec:has(.today-btn:not([hidden])) [data-active]{display:none}
 .commit-sec h3{margin-right:0}
 .commit-sec .org-btn{margin-left:auto}
+.commit-sec{min-width:0}
+.commit-sec h3{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.commit-sec .org-btn,.commit-sec .today-btn,.commit-sec [data-active]{flex-shrink:0}
+.today-btn b[hidden]{display:none}
 
 /* ---------- Organize: folders you can move up and down ---------- */
 .org-folders{flex-direction:column;flex-wrap:nowrap}
@@ -1622,6 +1627,7 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 @media (prefers-reduced-motion:reduce){.spot-ring,.spot-tip svg{animation:none}}
 /* the road in the hub is a little shorter, so today's buttons sit clear of the tab bar */
 .view-path .pp-map{height:272px}
+.commit-sec:has(.today-btn:not([hidden])) .org-btn~.today-btn{margin-left:0}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -5141,7 +5147,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function paint() {
     const t = today(), p = t ? progress(t) : { done: 0, all: 1 }, all = !!t && p.done === p.all;
     qa('[data-today]').forEach(b => { b.hidden = !on.today; b.classList.toggle('all', all); b.setAttribute('aria-label', all ? 'Today: all set' : `Today: ${p.done} of ${p.all} logged`); });
-    qa('[data-today-n]').forEach(e => { e.textContent = all ? 'All set' : `${p.done}/${p.all}`; });
+    qa('[data-today-n]').forEach(e => { e.textContent = all ? '' : `${p.done}/${p.all}`; e.hidden = all; });
     const ic = q('.view-path [data-open]'); if (ic) ic.classList.toggle('td-dot', on.today && !!t && !all);
   }
   scr.__todayPaint = paint;

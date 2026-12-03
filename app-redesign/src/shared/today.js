@@ -47,7 +47,7 @@
   function paint() {
     const t = today(), p = t ? progress(t) : { done: 0, all: 1 }, all = !!t && p.done === p.all;
     qa('[data-today]').forEach(b => { b.hidden = !on.today; b.classList.toggle('all', all); b.setAttribute('aria-label', all ? 'Today: all set' : `Today: ${p.done} of ${p.all} logged`); });
-    qa('[data-today-n]').forEach(e => { e.textContent = all ? 'All set' : `${p.done}/${p.all}`; });
+    qa('[data-today-n]').forEach(e => { e.textContent = all ? '' : `${p.done}/${p.all}`; e.hidden = all; });
     const ic = q('.view-path [data-open]'); if (ic) ic.classList.toggle('td-dot', on.today && !!t && !all);
   }
   scr.__todayPaint = paint;
