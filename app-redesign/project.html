@@ -868,6 +868,41 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .trail.ignited .seg.todo.later,.trail.igniting .seg.todo.later{opacity:.38}
 @keyframes neonIn{0%{stroke-dashoffset:100;stroke-width:8}70%{stroke-width:7}100%{stroke-dashoffset:0;stroke-width:5.5}}
 @keyframes neonBreath{50%{opacity:.62}}
+
+/* ---------- Your plant, small and turning, between the goal and its ring ---------- */
+.pp-hero{position:relative;flex:1;align-self:stretch;min-width:64px;height:88px;margin:-18px -6px -8px;cursor:pointer}
+.pp-hero .gl{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- The land around the road ---------- */
+.pp-map{background:
+  radial-gradient(60% 40% at 18% 12%,rgba(95,215,246,.10),transparent 70%),
+  radial-gradient(55% 45% at 86% 38%,rgba(76,134,247,.16),transparent 70%),
+  radial-gradient(80% 50% at 50% 100%,rgba(47,111,237,.22),transparent 70%)}
+.pp-map::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(1.2px 1.2px at 12% 18%,#DCE8FF,transparent),radial-gradient(1px 1px at 33% 62%,#DCE8FF,transparent),radial-gradient(1.4px 1.4px at 71% 14%,#fff,transparent),radial-gradient(1px 1px at 88% 71%,#DCE8FF,transparent),radial-gradient(1.2px 1.2px at 52% 36%,#BFD5FF,transparent),radial-gradient(1px 1px at 7% 84%,#BFD5FF,transparent),radial-gradient(1.3px 1.3px at 94% 33%,#fff,transparent),radial-gradient(1px 1px at 24% 41%,#DCE8FF,transparent);
+  animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.3}}
+/* a faint survey grid on the ground the road runs across */
+.pp-plane .pgrid{position:absolute;inset:-40px -30%;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(141,184,255,.28) 1.2px,transparent 1.6px);background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+/* a little plant by every day: it blooms green when you show up, wilts red when you don't */
+.pdeco{position:absolute;transform:translate(-50%,-92%);pointer-events:none;transform-origin:50% 100%}
+.v3-plane .pdeco{rotate:x calc(var(--px,22deg) * -1);translate:0 0 8px}
+.pdeco svg{display:block;overflow:visible;transform-origin:50% 100%;transition:transform .7s var(--spring),filter .6s}
+.pdeco .st{stroke:#4F6FB0;stroke-width:2.4;stroke-linecap:round;fill:none;transition:stroke .6s}
+.pdeco .lf{fill:#30508F;transition:fill .6s}
+.pdeco .lf2{fill:#3D62AA;transition:fill .6s}
+.pdeco .rk{fill:#1C2C55}
+.pdeco .bud{fill:#fff;opacity:0;transition:opacity .6s .3s}
+.pdeco svg{transform:scale(.72)}
+.pdeco.yes svg{transform:scale(1.08);filter:drop-shadow(0 0 7px rgba(61,212,122,.6));animation:sprout .9s var(--spring)}
+.pdeco.yes .st{stroke:#5BCB6E}.pdeco.yes .lf{fill:#2FAE52}.pdeco.yes .lf2{fill:#6EE08A}.pdeco.yes .bud{opacity:1}
+.pdeco.no svg{transform:scale(.8) rotate(-14deg);filter:drop-shadow(0 0 6px rgba(242,92,92,.45))}
+.pdeco.no .st{stroke:#9E4B5A}.pdeco.no .lf{fill:#8C3A4A}.pdeco.no .lf2{fill:#B5505F}
+.pdeco.later{opacity:.45}
+@keyframes sprout{0%{transform:scale(.4)}60%{transform:scale(1.2)}100%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.pp-map::before,.pdeco.yes svg{animation:none}}
 </style>
 </head>
 <body>
@@ -1717,14 +1752,17 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         soilTex.encoding = T3.sRGBEncoding;
         const fade = tex((g, n) => { const gr = g.createRadialGradient(n / 2, n / 2, n * .06, n / 2, n / 2, n / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(.45, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, n, n); }, 256);
         soilMat.map = soilTex; soilMat.alphaMap = fade; soilMat.transparent = true;
-        root.add(new T3.Mesh(G, soilMat));
+        const field = new T3.Group(); root.add(field); field.add(new T3.Mesh(G, soilMat));
+        // a small mound for when the plant is shown on its own (the header of the road), spinning slowly
+        const mound = new T3.Mesh(new T3.SphereGeometry(.62, 40, 12, 0, PI * 2, 0, PI / 2), soilMat); mound.scale.y = .32; mound.position.y = .27; mound.visible = false; root.add(mound);
+        host._mini = on => { field.visible = !on; mound.visible = on; };
         const pebbleMat = mat(0x2a3a66, { roughness: .8, envMapIntensity: .35, flatShading: true });
         for (let i = 0; i < 70; i++) {                                    // crumbs near the plant, stones further out
           const near = i < 34, a2 = i * 2.39996 + Math.random() * .4, rr = near ? .16 + Math.random() * 1.1 : 1.3 + Math.random() * 5.2;
           const x = Math.cos(a2) * rr, z = Math.sin(a2) * rr, sz = near ? .018 + Math.random() * .03 : .03 + Math.random() * .07;
           if (!near && z > .6 && Math.abs(x) < 3) continue;           // nothing big right in front of the lens
           const m = new T3.Mesh(new T3.IcosahedronGeometry(sz, 0), near ? crumbMatP() : pebbleMat);
-          m.position.set(x, groundY(x, z) + sz * .3, z); m.rotation.set(i, i * .7, i * 1.3); m.scale.y = .7; root.add(m);
+          m.position.set(x, groundY(x, z) + sz * .3, z); m.rotation.set(i, i * .7, i * 1.3); m.scale.y = .7; field.add(m);
         }
         function crumbMatP() { return crumbMatP.m || (crumbMatP.m = mat(0x0d1937, { roughness: .9, envMapIntensity: .25, flatShading: true })); }
         // tufts of young grass across the field
@@ -1737,7 +1775,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
           const h = z > .8 && Math.abs(x) < 2.5 ? 0 : .6 + Math.random() * .9; S3.set(h ? 1 : 0, h, h ? 1 : 0); V.set(x, groundY(x, z) - .01, z);
           M4.compose(V, Q, S3); grass.setMatrixAt(i, M4);
         }
-        root.add(grass);
+        field.add(grass);
       } else {
         const soil = new T3.Mesh(new T3.SphereGeometry(1, 64, 24, 0, PI * 2, 0, PI / 2), soilMat);
         soil.scale.set(.9, .42, .9); root.add(soil);
@@ -1920,6 +1958,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
           root.scale.setScalar(.8);
           plant.scale.setScalar(Math.max(.01, back) * (1 + jump * .06)); plant.position.y = .3 + jump * .1;
           plant.rotation.z = Math.sin(s2 * .9) * .025 * Math.min(1, stage); plant.rotation.x = Math.sin(s2 * .7 + 1) * .015 * Math.min(1, stage);
+          const mini = host.dataset.mini === '1'; if (host._mini && host._mini.on !== mini) { host._mini.on = mini; host._mini(mini); }
+          plant.rotation.y = mini ? plant.rotation.y + (dt || .016) * .9 : plant.rotation.y * .9;
           spin *= .97;                                                  // a drag swings the camera, then it settles back
           gloss.intensity = 0;
           const gp2 = (s2 % 7) / 1.4;                                    // every few seconds a sheen glides across the plant
@@ -1937,7 +1977,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         zoom += ((+host.dataset.zoom || 1) - zoom) * .06;                 // the page can frame it closer (eased, so moves stay smooth)
         const vis = Math.max(2.3 + kz, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1) * (zoom + (1 - zoom) * Math.min(1, Math.max(0, stage - 1.5) / 2)), look = Math.max(.4 + .22 * kz, topY * .8 * .47);
         if (pano) {
-          const sway = Math.sin(s2 * .23) * .34 + Math.max(-.7, Math.min(.7, spin)) + cxp * .25;
+          const sway = host.dataset.mini === '1' ? 0 : Math.sin(s2 * .23) * .34 + Math.max(-.7, Math.min(.7, spin)) + cxp * .25;
           camera.position.set(Math.sin(sway) * d, look + .34, Math.cos(sway) * d); camera.lookAt(0, look, 0);
         } else { camera.position.set(0, look + .28, d); camera.lookAt(0, look, 0); }
         coins.forEach(kk => {
@@ -2046,7 +2086,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   const firstOpenDay = () => STOPS.findIndex(s => s.k === 'day' && s.r === 0 && !ans[s.d]);
 
   function build() {
-    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag').forEach(n => n.remove());
+    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pdeco, .pp-plane > .pgrid').forEach(n => n.remove());
     plane.style.height = H + 'px';
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the day it leads to: green done, red missed, a neon line still to come
@@ -2062,7 +2102,15 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
     }).join('');
-    plane.insertAdjacentHTML('beforeend', svg + nodes + '<span class="ptag" data-ptag aria-hidden="true"></span>');
+    // the land beside the road: a sapling next to every day (on the open side of the bend), stones between
+    const PLANT = `<svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><ellipse class="rk" cx="17" cy="38" rx="11" ry="2.6"/><path class="st" d="M17 38 C17 30 16 24 17 16"/><path class="lf" d="M17 24 C10 24 5 19 4 13 C11 13 16 17 17 24Z"/><path class="lf2" d="M17 19 C18 11 24 6 31 6 C30 13 25 18 17 19Z"/><circle class="bud" cx="17" cy="14" r="2.4"/></svg>`;
+    const deco = STOPS.map((s, i) => {
+      if (s.k !== 'day') return '';
+      const x = pos[i].x, side = x < 50 ? 1 : -1, dx = x + side * (24 + (i * 37 % 9));
+      return `<span class="pdeco" data-deco="${i}" style="left:${dx.toFixed(1)}%;top:${pos[i].y + 14}px">${PLANT}</span>`;
+    }).join('');
+    plane.insertAdjacentHTML('afterbegin', '<span class="pgrid" aria-hidden="true"></span>');
+    plane.insertAdjacentHTML('beforeend', svg + deco + nodes + '<span class="ptag" data-ptag aria-hidden="true"></span>');
     // sparks along the whole road, kept flat so they never slice through the stops
     const sp = q('.pp-plane .v3-sparks');
     if (sp) sp.innerHTML = Array.from({ length: Math.round(H / 55) }, () =>
@@ -2171,6 +2219,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       else if ((S.k === 'week' || S.k === 'deadline') && resolved(i)) k = yesIn(S.pi) >= target() ? 'yes' : 'no';
       else if (S.k === 'day' && S.r) k = 'todo later';
       if (p.dataset.k !== k) { p.dataset.k = k; p.setAttribute('class', 'seg ' + k); }
+      const dc = q(`[data-deco="${i}"]`); if (dc && dc.dataset.k !== k) { dc.dataset.k = k; dc.setAttribute('class', 'pdeco ' + k); }
     });
     qa('[data-seg-pulse]').forEach(p => p.classList.toggle('on', +p.dataset.segPulse === lit));
     // the counter adapts to the goal: this week / this month for the period you're looking at, the whole year for a yearly goal

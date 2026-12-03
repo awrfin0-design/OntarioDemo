@@ -71,7 +71,7 @@
   const firstOpenDay = () => STOPS.findIndex(s => s.k === 'day' && s.r === 0 && !ans[s.d]);
 
   function build() {
-    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag').forEach(n => n.remove());
+    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pdeco, .pp-plane > .pgrid').forEach(n => n.remove());
     plane.style.height = H + 'px';
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the day it leads to: green done, red missed, a neon line still to come
@@ -87,7 +87,15 @@
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
     }).join('');
-    plane.insertAdjacentHTML('beforeend', svg + nodes + '<span class="ptag" data-ptag aria-hidden="true"></span>');
+    // the land beside the road: a sapling next to every day (on the open side of the bend), stones between
+    const PLANT = `<svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><ellipse class="rk" cx="17" cy="38" rx="11" ry="2.6"/><path class="st" d="M17 38 C17 30 16 24 17 16"/><path class="lf" d="M17 24 C10 24 5 19 4 13 C11 13 16 17 17 24Z"/><path class="lf2" d="M17 19 C18 11 24 6 31 6 C30 13 25 18 17 19Z"/><circle class="bud" cx="17" cy="14" r="2.4"/></svg>`;
+    const deco = STOPS.map((s, i) => {
+      if (s.k !== 'day') return '';
+      const x = pos[i].x, side = x < 50 ? 1 : -1, dx = x + side * (24 + (i * 37 % 9));
+      return `<span class="pdeco" data-deco="${i}" style="left:${dx.toFixed(1)}%;top:${pos[i].y + 14}px">${PLANT}</span>`;
+    }).join('');
+    plane.insertAdjacentHTML('afterbegin', '<span class="pgrid" aria-hidden="true"></span>');
+    plane.insertAdjacentHTML('beforeend', svg + deco + nodes + '<span class="ptag" data-ptag aria-hidden="true"></span>');
     // sparks along the whole road, kept flat so they never slice through the stops
     const sp = q('.pp-plane .v3-sparks');
     if (sp) sp.innerHTML = Array.from({ length: Math.round(H / 55) }, () =>
@@ -196,6 +204,7 @@
       else if ((S.k === 'week' || S.k === 'deadline') && resolved(i)) k = yesIn(S.pi) >= target() ? 'yes' : 'no';
       else if (S.k === 'day' && S.r) k = 'todo later';
       if (p.dataset.k !== k) { p.dataset.k = k; p.setAttribute('class', 'seg ' + k); }
+      const dc = q(`[data-deco="${i}"]`); if (dc && dc.dataset.k !== k) { dc.dataset.k = k; dc.setAttribute('class', 'pdeco ' + k); }
     });
     qa('[data-seg-pulse]').forEach(p => p.classList.toggle('on', +p.dataset.segPulse === lit));
     // the counter adapts to the goal: this week / this month for the period you're looking at, the whole year for a yearly goal

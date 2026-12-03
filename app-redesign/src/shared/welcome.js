@@ -150,7 +150,7 @@
     q('[data-lu-mod]').textContent = modText(lv);
     q('[data-lu-note]').textContent = `${need(lv)} XP to level ${lv + 1}`;
     lvl.hidden = false; lvl.classList.remove('on', 'out', 'grown'); void lvl.offsetWidth; lvl.classList.add('on');
-    const gl = sproutGl(), home = q('[data-hero-slot]');
+    const gl = sproutGl(), home = gl ? gl.parentNode : q('[data-hero-slot]');
     await wait(1050);                                                       // the screen has filled
     if (gl) { luStage.appendChild(gl); gl.classList.remove('lu-in'); void gl.offsetWidth; gl.classList.add('lu-in'); }
     await wait(900);
@@ -405,12 +405,14 @@
   function openPath() {
     scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
     pathView.scrollTop = 0;
+    const gl = sproutGl(); if (gl && !gl.closest('[data-lu-stage]')) { q('[data-pp-hero]').appendChild(gl); gl.dataset.zoom = '.55'; gl.dataset.mini = '1'; }   // your plant comes along, at the top of the road
     if (scr.__pathRender) scr.__pathRender();
     setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 350);
     setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
   }
   function closePath() {
     scr.classList.remove('on-path'); pathView.setAttribute('aria-hidden', 'true'); homeView.setAttribute('aria-hidden', 'false');
+    const gl = sproutGl(); if (gl && gl.closest('[data-pp-hero]')) { q('[data-hero-slot]').appendChild(gl); gl.dataset.zoom = '.74'; gl.dataset.mini = ''; }
   }
 
   /* ---------- Clicks ---------- */
@@ -425,6 +427,7 @@
     if (t.closest('[data-reward]')) { if (!t.closest('.rw-card')) closeReward(false); return; }
     if ((el = t.closest('[data-notif]'))) { el.classList.remove('on'); return; }
     if ((el = t.closest('[data-path-close]'))) { closePath(); return; }
+    if ((el = t.closest('[data-pp-hero]'))) { const gl = sproutGl(); gl && gl._poke && gl._poke(false); UI.burst && UI.burst(el, 12, 5); return; }
     if (scr.classList.contains('on-path')) { if (t.closest('.tabbar .tab:first-child')) closePath(); return; }
     if ((el = t.closest('[data-sprout]'))) {
       if (state.phase === 'seed') { water(); return; }

@@ -700,14 +700,17 @@
         soilTex.encoding = T3.sRGBEncoding;
         const fade = tex((g, n) => { const gr = g.createRadialGradient(n / 2, n / 2, n * .06, n / 2, n / 2, n / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(.45, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, n, n); }, 256);
         soilMat.map = soilTex; soilMat.alphaMap = fade; soilMat.transparent = true;
-        root.add(new T3.Mesh(G, soilMat));
+        const field = new T3.Group(); root.add(field); field.add(new T3.Mesh(G, soilMat));
+        // a small mound for when the plant is shown on its own (the header of the road), spinning slowly
+        const mound = new T3.Mesh(new T3.SphereGeometry(.62, 40, 12, 0, PI * 2, 0, PI / 2), soilMat); mound.scale.y = .32; mound.position.y = .27; mound.visible = false; root.add(mound);
+        host._mini = on => { field.visible = !on; mound.visible = on; };
         const pebbleMat = mat(0x2a3a66, { roughness: .8, envMapIntensity: .35, flatShading: true });
         for (let i = 0; i < 70; i++) {                                    // crumbs near the plant, stones further out
           const near = i < 34, a2 = i * 2.39996 + Math.random() * .4, rr = near ? .16 + Math.random() * 1.1 : 1.3 + Math.random() * 5.2;
           const x = Math.cos(a2) * rr, z = Math.sin(a2) * rr, sz = near ? .018 + Math.random() * .03 : .03 + Math.random() * .07;
           if (!near && z > .6 && Math.abs(x) < 3) continue;           // nothing big right in front of the lens
           const m = new T3.Mesh(new T3.IcosahedronGeometry(sz, 0), near ? crumbMatP() : pebbleMat);
-          m.position.set(x, groundY(x, z) + sz * .3, z); m.rotation.set(i, i * .7, i * 1.3); m.scale.y = .7; root.add(m);
+          m.position.set(x, groundY(x, z) + sz * .3, z); m.rotation.set(i, i * .7, i * 1.3); m.scale.y = .7; field.add(m);
         }
         function crumbMatP() { return crumbMatP.m || (crumbMatP.m = mat(0x0d1937, { roughness: .9, envMapIntensity: .25, flatShading: true })); }
         // tufts of young grass across the field
@@ -720,7 +723,7 @@
           const h = z > .8 && Math.abs(x) < 2.5 ? 0 : .6 + Math.random() * .9; S3.set(h ? 1 : 0, h, h ? 1 : 0); V.set(x, groundY(x, z) - .01, z);
           M4.compose(V, Q, S3); grass.setMatrixAt(i, M4);
         }
-        root.add(grass);
+        field.add(grass);
       } else {
         const soil = new T3.Mesh(new T3.SphereGeometry(1, 64, 24, 0, PI * 2, 0, PI / 2), soilMat);
         soil.scale.set(.9, .42, .9); root.add(soil);
@@ -903,6 +906,8 @@
           root.scale.setScalar(.8);
           plant.scale.setScalar(Math.max(.01, back) * (1 + jump * .06)); plant.position.y = .3 + jump * .1;
           plant.rotation.z = Math.sin(s2 * .9) * .025 * Math.min(1, stage); plant.rotation.x = Math.sin(s2 * .7 + 1) * .015 * Math.min(1, stage);
+          const mini = host.dataset.mini === '1'; if (host._mini && host._mini.on !== mini) { host._mini.on = mini; host._mini(mini); }
+          plant.rotation.y = mini ? plant.rotation.y + (dt || .016) * .9 : plant.rotation.y * .9;
           spin *= .97;                                                  // a drag swings the camera, then it settles back
           gloss.intensity = 0;
           const gp2 = (s2 % 7) / 1.4;                                    // every few seconds a sheen glides across the plant
@@ -920,7 +925,7 @@
         zoom += ((+host.dataset.zoom || 1) - zoom) * .06;                 // the page can frame it closer (eased, so moves stay smooth)
         const vis = Math.max(2.3 + kz, topY * .8 * 1.32), d = vis / 2 / tanF * (small ? .87 : 1) * (zoom + (1 - zoom) * Math.min(1, Math.max(0, stage - 1.5) / 2)), look = Math.max(.4 + .22 * kz, topY * .8 * .47);
         if (pano) {
-          const sway = Math.sin(s2 * .23) * .34 + Math.max(-.7, Math.min(.7, spin)) + cxp * .25;
+          const sway = host.dataset.mini === '1' ? 0 : Math.sin(s2 * .23) * .34 + Math.max(-.7, Math.min(.7, spin)) + cxp * .25;
           camera.position.set(Math.sin(sway) * d, look + .34, Math.cos(sway) * d); camera.lookAt(0, look, 0);
         } else { camera.position.set(0, look + .28, d); camera.lookAt(0, look, 0); }
         coins.forEach(kk => {

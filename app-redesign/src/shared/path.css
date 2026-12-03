@@ -141,3 +141,38 @@
 .trail.ignited .seg.todo.later,.trail.igniting .seg.todo.later{opacity:.38}
 @keyframes neonIn{0%{stroke-dashoffset:100;stroke-width:8}70%{stroke-width:7}100%{stroke-dashoffset:0;stroke-width:5.5}}
 @keyframes neonBreath{50%{opacity:.62}}
+
+/* ---------- Your plant, small and turning, between the goal and its ring ---------- */
+.pp-hero{position:relative;flex:1;align-self:stretch;min-width:64px;height:88px;margin:-18px -6px -8px;cursor:pointer}
+.pp-hero .gl{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- The land around the road ---------- */
+.pp-map{background:
+  radial-gradient(60% 40% at 18% 12%,rgba(95,215,246,.10),transparent 70%),
+  radial-gradient(55% 45% at 86% 38%,rgba(76,134,247,.16),transparent 70%),
+  radial-gradient(80% 50% at 50% 100%,rgba(47,111,237,.22),transparent 70%)}
+.pp-map::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.7;
+  background-image:radial-gradient(1.2px 1.2px at 12% 18%,#DCE8FF,transparent),radial-gradient(1px 1px at 33% 62%,#DCE8FF,transparent),radial-gradient(1.4px 1.4px at 71% 14%,#fff,transparent),radial-gradient(1px 1px at 88% 71%,#DCE8FF,transparent),radial-gradient(1.2px 1.2px at 52% 36%,#BFD5FF,transparent),radial-gradient(1px 1px at 7% 84%,#BFD5FF,transparent),radial-gradient(1.3px 1.3px at 94% 33%,#fff,transparent),radial-gradient(1px 1px at 24% 41%,#DCE8FF,transparent);
+  animation:twinkle 5s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.3}}
+/* a faint survey grid on the ground the road runs across */
+.pp-plane .pgrid{position:absolute;inset:-40px -30%;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(141,184,255,.28) 1.2px,transparent 1.6px);background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+/* a little plant by every day: it blooms green when you show up, wilts red when you don't */
+.pdeco{position:absolute;transform:translate(-50%,-92%);pointer-events:none;transform-origin:50% 100%}
+.v3-plane .pdeco{rotate:x calc(var(--px,22deg) * -1);translate:0 0 8px}
+.pdeco svg{display:block;overflow:visible;transform-origin:50% 100%;transition:transform .7s var(--spring),filter .6s}
+.pdeco .st{stroke:#4F6FB0;stroke-width:2.4;stroke-linecap:round;fill:none;transition:stroke .6s}
+.pdeco .lf{fill:#30508F;transition:fill .6s}
+.pdeco .lf2{fill:#3D62AA;transition:fill .6s}
+.pdeco .rk{fill:#1C2C55}
+.pdeco .bud{fill:#fff;opacity:0;transition:opacity .6s .3s}
+.pdeco svg{transform:scale(.72)}
+.pdeco.yes svg{transform:scale(1.08);filter:drop-shadow(0 0 7px rgba(61,212,122,.6));animation:sprout .9s var(--spring)}
+.pdeco.yes .st{stroke:#5BCB6E}.pdeco.yes .lf{fill:#2FAE52}.pdeco.yes .lf2{fill:#6EE08A}.pdeco.yes .bud{opacity:1}
+.pdeco.no svg{transform:scale(.8) rotate(-14deg);filter:drop-shadow(0 0 6px rgba(242,92,92,.45))}
+.pdeco.no .st{stroke:#9E4B5A}.pdeco.no .lf{fill:#8C3A4A}.pdeco.no .lf2{fill:#B5505F}
+.pdeco.later{opacity:.45}
+@keyframes sprout{0%{transform:scale(.4)}60%{transform:scale(1.2)}100%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.pp-map::before,.pdeco.yes svg{animation:none}}
