@@ -470,3 +470,18 @@
 .eod-toast.out{opacity:0;transform:translateY(-10px);transition:opacity .35s,transform .35s}
 @keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes manSwing{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+
+/* the little runner: smaller, cooler (cap, shades, trainers); he stands beside today's stop */
+.pp-man{width:30px;height:43px;transform:translate(-50%,-84%);translate:0 0 34px;margin-left:0;transition:margin-left .5s var(--ease);filter:drop-shadow(0 0 7px rgba(130,175,255,.85))}
+.pp-man svg{width:30px;height:43px}
+.pp-man .m-leg{transform-origin:16px 29px}
+.pp-man .m-arm.a{transform-origin:5.5px 18px}.pp-man .m-arm.b{transform-origin:26.5px 18px}
+.pp-man.idle{margin-left:34px}
+.pp-man.idle svg{animation:manIdle 2.6s ease-in-out infinite}
+.pp-man.cheer .m-arm.a{transform:rotate(155deg)}.pp-man.cheer .m-arm.b{transform:rotate(-155deg)}
+@keyframes manIdle{50%{transform:translateY(-2.5px)}}
+@keyframes manDrop{from{translate:0 -420px 34px;opacity:0}12%{opacity:1}to{translate:0 0 34px;opacity:1}}
+/* the guide: light, small, never heavy */
+.coach{max-width:240px;padding:8px 14px;border-radius:14px;font-size:13.5px;font-weight:700;background:rgba(36,72,170,.96);box-shadow:0 8px 20px -8px rgba(10,30,120,.7),inset 0 0 0 1px rgba(160,195,255,.45)}
+.coach::after{background:rgba(36,72,170,.96)!important;box-shadow:none}
+.coach.above::after{bottom:-5px}.coach.below::after{top:-5px}

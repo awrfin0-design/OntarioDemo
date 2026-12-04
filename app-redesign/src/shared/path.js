@@ -440,6 +440,7 @@
     const nx = q('[data-sel="1"]'); nx.disabled = sel >= mx;
     nx.setAttribute('aria-label', sel >= mx && sel < LAST ? 'Next stop (not open yet)' : 'Next stop');
     tick();
+    syncMan(false);
     if (moved) reveal();
     // the board pivots around the selected stop and glides so that stop sits in the map's sweet spot
     if (VERT) { const mh = map.clientHeight || 316, py = pos[sel].y; plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * .6 - py).toFixed(1) + 'px'); }
@@ -599,11 +600,35 @@
   }
   const pop = (el, cls, ms) => { if (!el || UI.reduce) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
   // the first visit: you already committed, so Start ticks itself off and the road fills green out to Day 1
-  const MAN = `<svg viewBox="0 0 40 70" width="44" height="77" aria-hidden="true" fill="#fff">
-      <rect class="m-arm b" x="31" y="17" width="6.5" height="25" rx="3.25"/><rect class="m-arm a" x="2.5" y="17" width="6.5" height="25" rx="3.25"/>
-      <rect class="m-leg b" x="20.8" y="38" width="8.4" height="30" rx="4.2"/><rect class="m-leg a" x="10.8" y="38" width="8.4" height="30" rx="4.2"/>
-      <rect x="10.5" y="16" width="19" height="26" rx="6"/><circle cx="20" cy="7" r="6.2"/></svg>`;
+  const MAN = `<svg viewBox="0 0 32 46" width="30" height="43" aria-hidden="true">
+      <ellipse cx="16" cy="44" rx="9" ry="2" fill="rgba(0,0,0,.4)"/>
+      <rect class="m-arm b" x="24.5" y="17" width="4" height="11" rx="2" fill="#DCE8FF"/><rect class="m-arm a" x="3.5" y="17" width="4" height="11" rx="2" fill="#DCE8FF"/>
+      <g class="m-leg b"><rect x="17.2" y="29" width="4.2" height="11" rx="2.1" fill="#DCE8FF"/><rect x="16.4" y="37" width="7" height="5" rx="2.5" fill="#fff"/></g>
+      <g class="m-leg a"><rect x="10.6" y="29" width="4.2" height="11" rx="2.1" fill="#DCE8FF"/><rect x="8.6" y="37" width="7" height="5" rx="2.5" fill="#fff"/></g>
+      <rect x="8" y="16" width="16" height="15" rx="6" fill="#3B7BFF"/><rect x="8" y="22.5" width="16" height="2.6" fill="#fff" opacity=".9"/>
+      <circle cx="16" cy="9" r="8" fill="#fff"/><path d="M8 8.2a8 8 0 0 1 16 0z" fill="#1D4ED8"/><path d="M19 8.2h10" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/>
+      <rect x="9.5" y="8.6" width="13" height="4.4" rx="2.2" fill="#0A1330"/><path d="M12 10l2.2-.1" stroke="#8DB8FF" stroke-width="1.2" stroke-linecap="round"/></svg>`;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // the little runner lives on the road: he stands at today's stop and walks on to the next one each day
+  let man = null, manAt = -1, introActive = false, manBusy = false;
+  const manPlace = (x, y) => { man.style.left = VERT ? (x / W * 100).toFixed(2) + '%' : x + 'px'; man.style.top = y + 'px'; };
+  const manAtStop = i => { if (pos[i]) { man.style.left = VERT ? pos[i].x.toFixed(2) + '%' : pos[i].x + 'px'; man.style.top = pos[i].y + 'px'; } };
+  async function manWalk(from, to) {
+    manBusy = true; man.classList.remove('idle'); man.classList.add('walking');
+    for (let i = from + 1; i <= to; i++) {
+      const seg = q(`[data-seg="${i}"]`); if (!seg) { manAtStop(i); continue; }
+      const L = seg.getTotalLength(), D = Math.min(1100, 2800 / (to - from));
+      await new Promise(res => { const t0 = performance.now(), step = now => { const k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, p = seg.getPointAtLength(L * e); manPlace(p.x, p.y); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+    }
+    man.classList.remove('walking'); man.classList.add('idle'); manBusy = false;
+  }
+  function syncMan(move) {
+    if (introActive || manBusy || !STOPS || !B(active).started) return;
+    const target = homeSel();
+    if (!man || !man.isConnected) { man = document.createElement('div'); man.className = 'pp-man idle'; man.innerHTML = MAN; plane.appendChild(man); if (manAt < 0) manAt = target; manAtStop(manAt); }
+    if (move && target !== manAt) { const f = manAt; manAt = target; if (target > f && !UI.reduce) manWalk(f, target); else manAtStop(target); }
+  }
+  scr.addEventListener('path:day', () => setTimeout(() => syncMan(true), 500));
   // the road is met one step at a time: just the map; then (tap a stop) the card; then (first answer) the rest of the page
   const gateView = () => map.closest('.content');
   const land = () => {
@@ -615,21 +640,31 @@
   // a quiet guide: one short line at a time, pointing at what to look at
   let coachEl = null, coachT = [];
   const coachOff = () => { coachT.forEach(clearTimeout); coachT = []; if (coachEl) { const e = coachEl; coachEl = null; e.classList.add('out'); setTimeout(() => e.remove(), 350); } };
+  let coachSpec = null;
+  function placeCoach() {
+    const b = coachEl; if (!b || !coachSpec) return;
+    const { el, place, dx } = coachSpec, o = scr.getBoundingClientRect(), k = o.width / scr.offsetWidth || 1, r = el.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight, Wd = scr.offsetWidth;
+    const cx = (r.left + r.width / 2 - o.left) / k, left = Math.max(12, Math.min(Wd - bw - 12, cx - bw / 2 + dx));
+    b.style.left = left + 'px'; b.style.top = (place === 'above' ? (r.top - o.top) / k - bh - 12 : (r.bottom - o.top) / k + 12) + 'px';
+    b.style.setProperty('--ax', Math.max(18, Math.min(bw - 18, cx - left)) + 'px');
+  }
   function coach(text, el, place = 'above', dx = 0) {
     if (!el) return;
     if (coachEl) { coachEl.remove(); coachEl = null; }
-    const b = document.createElement('div'); b.className = 'coach ' + place; b.setAttribute('role', 'status'); b.innerHTML = `<span>${text}</span>`; scr.appendChild(b); coachEl = b;
-    const o = scr.getBoundingClientRect(), k = o.width / scr.offsetWidth || 1, r = el.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight, W = scr.offsetWidth;
-    const cx = (r.left + r.width / 2 - o.left) / k, left = Math.max(12, Math.min(W - bw - 12, cx - bw / 2 + dx));
-    b.style.left = left + 'px'; b.style.top = (place === 'above' ? (r.top - o.top) / k - bh - 14 : (r.bottom - o.top) / k + 14) + 'px';
-    b.style.setProperty('--ax', Math.max(18, Math.min(bw - 18, cx - left)) + 'px');
+    const b = document.createElement('div'); b.className = 'coach ' + place; b.setAttribute('role', 'status'); b.innerHTML = `<span>${text}</span>`; scr.appendChild(b); coachEl = b; coachSpec = { el, place, dx };
+    placeCoach();
+    const t0 = performance.now(), tick = () => { if (coachEl !== b) return; placeCoach(); if (performance.now() - t0 < 1400) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);                       // settles with the card's own animation
   }
+  window.addEventListener('resize', placeCoach);
+  setTimeout(() => { const v = gateView(); v && v.addEventListener('scroll', placeCoach, { passive: true }); }, 0);
   const later = (ms, f) => coachT.push(setTimeout(f, ms));
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
     if (s === 'card' && v.dataset.gate === 'map') {
       v.dataset.gate = 'card'; qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff();
-      later(1100, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
+      setTimeout(() => reveal(0), 350); setTimeout(() => reveal(0), 900);
+      later(1300, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
       return true;
     }
     if (s === 'full' && v.dataset.gate === 'card') {
@@ -654,7 +689,7 @@
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
     if (!seg || !st) { B(j).started = true; render(false); land(); return; }
-    const fig = document.createElement('div'); fig.className = 'pp-man drop'; fig.innerHTML = MAN; plane.appendChild(fig);
+    introActive = true; const fig = document.createElement('div'); fig.className = 'pp-man drop'; fig.innerHTML = MAN; plane.appendChild(fig); man = fig;
     const at = (x, y) => { fig.style.left = VERT ? (x / W * 100).toFixed(2) + '%' : x + 'px'; fig.style.top = y + 'px'; };
     const L = seg.getTotalLength(); let p = seg.getPointAtLength(0); at(p.x, p.y);
     (async () => {
@@ -680,7 +715,7 @@
       fig.classList.replace('walking', 'cheer');
       await sleep(850);
       sel = homeSel(); render(false);
-      fig.classList.add('out'); setTimeout(() => fig.remove(), 600);
+      fig.classList.remove('cheer'); fig.classList.add('idle'); manAt = 1; introActive = false;
       land();
     })();
   }
@@ -799,7 +834,7 @@
     unfocus(); built = ''; ensure();
     const view = map.closest('.content'), intro = view.classList.contains('pp-intro') && !B(active).started;
     if (!intro) view.classList.remove('pp-intro');
-    sel = intro ? 0 : homeSel(); render(false); if (!intro) reveal(650);
+    sel = intro ? 0 : homeSel(); render(false); if (!intro) { reveal(650); setTimeout(() => syncMan(true), 800); }
     if (!B(active).started) kickoff();
   };
   // the Today list logs through here, so the road, the rings and the XP all stay in step
