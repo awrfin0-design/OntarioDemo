@@ -630,7 +630,7 @@
     if (!W || !H) return;
     host.dataset.mounted = '1';
     const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(W, H);
+    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.setSize(W, H);          // 1.5 is plenty for a plant, and half the pixels of 2x
     renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping;
     const col = h => new T3.Color(h).convertSRGBToLinear();
     const scene = new T3.Scene(); scene.environment = studio(T3, renderer);
@@ -953,13 +953,16 @@
       const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
       renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
     }).observe(host);
-    let visible = true, t0 = 0, last = 0;
+    let visible = true, t0 = 0, last = 0, lastR = 0;
     new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(host);
     const frame = t => {
       if (!host.isConnected) { renderer.dispose(); return; }
-      if (!t0) { t0 = t; last = t; }
-      if (host._day) host._day(!!host.closest('.light'));
-      if (visible && !host.closest('[data-phase="onb"]')) { update((t - t0) / 1000, (t - last) / 1000); renderer.render(scene, camera); }   // resting under onboarding
+      if (!t0) { t0 = t; last = t; lastR = t; }
+      // the plant draws at about 30 frames a second, and not at all while it can't be seen: the buttons always get the rest of the time
+      if (visible && !document.hidden && t - lastR >= 30 && !host.closest('[data-phase="onb"]')) {
+        if (host._day) host._day(!!host.closest('.light'));
+        update((t - t0) / 1000, (t - lastR) / 1000); renderer.render(scene, camera); lastR = t;
+      }
       last = t; requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);

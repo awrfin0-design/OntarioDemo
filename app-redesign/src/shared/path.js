@@ -593,7 +593,7 @@
   }
   // after a day is in: the earliest open day still waiting for an answer, or stay put
   const nextOpen = from => { const i = STOPS.findIndex(s => s.k === 'day' && s.d <= TODAY && !ans[s.d]); return i >= 0 ? i : from; };
-  function move(dir) { unfocus(); const n = Math.max(0, sel + dir); if (dir > 0 && n > maxSel()) return; if (n !== sel) { sel = n; render(true); } }
+  function move(dir) { if (gateOn) return; unfocus(); const n = Math.max(0, sel + dir); if (dir > 0 && n > maxSel()) return; if (n !== sel) { sel = n; render(true); } }
   // the countdown on a stop that isn't open yet ticks every second (in the panel) and every minute (on the tag)
   function tick() {
     const el = q('[data-pp-timer]'); if (el) el.textContent = left(msTo(+el.dataset.ppTimer), true);
@@ -701,25 +701,22 @@
   const later = (ms, f) => coachT.push(setTimeout(f, ms));
   const busyUi = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
   const whenIdle = f => { const go = n => { if (busyUi() && n < 80) setTimeout(() => go(n + 1), 500); else setTimeout(f, 500); }; go(0); };
-  // a tap barrier over the whole screen while the road is being introduced: only the thing being taught can be tapped
-  let bar = null;
-  scr.__gateBar = on => gateBar(on);
-  function gateBar(on) {
-    scr.classList.toggle('gate-lock', !!on);                              // no scrolling while the road is being taught
-    if (!on) { if (bar) bar.remove(); bar = null; return; }
-    if (bar) return;
-    bar = document.createElement('div'); bar.className = 'gate-bar'; scr.appendChild(bar);
-    bar.addEventListener('click', e => {
-      const v = gateView(), g = v.dataset.gate;
-      bar.style.pointerEvents = 'none'; const el = document.elementFromPoint(e.clientX, e.clientY); bar.style.pointerEvents = '';
-      if (!el) return;
-      let ok = null;
-      if (v.classList.contains('pp-intro')) { if (!introActive) ok = el.closest('[data-stop="0"]'); }
-      else if (g === 'map') ok = el.closest(`[data-stop="${sel}"]`);
-      else if (g === 'card') ok = el.closest('.pp-panel');
-      if (ok) el.click();
-    });
-  }
+  // while the road is being taught, taps on anything but the thing being taught are ignored. Scrolling and everything else stays free.
+  let gateOn = false;
+  scr.__gateBar = on => { gateOn = !!on; };
+  const gateBar = on => { gateOn = !!on; };
+  document.addEventListener('click', e => {
+    if (!gateOn) return;
+    const v = gateView();
+    if (!v || !scr.contains(v) || !(v.classList.contains('pp-intro') || v.classList.contains('pp-gate'))) { gateOn = false; return; }
+    const t = e.target; if (!t.closest || !scr.contains(t)) return;
+    if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys')) return;
+    const g = v.dataset.gate; let ok = null;
+    if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
+    else if (g === 'map') ok = t.closest(`[data-stop="${sel}"]`);
+    else if (g === 'card') ok = t.closest('.pp-panel');
+    if (!ok) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
     if (s === 'card' && v.dataset.gate === 'map') {                      // 2nd: the question, right under the map
@@ -733,7 +730,8 @@
   }
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
     coachOff();
-    if (gateView().dataset.gate === 'card') whenIdle(() => gateTo('full'));
+    const gv = gateView();                                                // any answer ends the tutorial, whichever way it was given
+    if (gv && (gv.classList.contains('pp-gate') || gv.classList.contains('pp-intro')) && !introActive) whenIdle(() => { gv.classList.remove('pp-gate', 'pp-intro'); gv.classList.add('pp-set'); gv.dataset.gate = 'full'; coachOff(); gateBar(false); });
   }));
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
