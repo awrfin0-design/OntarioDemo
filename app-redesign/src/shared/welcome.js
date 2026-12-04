@@ -724,6 +724,7 @@
     UI.burst && setTimeout(() => UI.burst(q('.rl-ico'), 40, 9), reduce ? 0 : 350);
     setTimeout(() => { relMode('ok'); q('[data-rl-ok]').focus({ preventScroll: true }); }, reduce ? 0 : 700);
     award(15, q('.rl-card'), 'Kept your word');
+    document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind: 'paid', amount: amt, from: q('.rl-card') } }));
     buildMapCard();
   }
   function relLater() {

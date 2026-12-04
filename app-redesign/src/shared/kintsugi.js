@@ -34,8 +34,9 @@
     }
     sky.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
     env.add(new T.Mesh(sky, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
-    [[0, 10, 3, 9, 3, 6], [-9, 4, 1, 2, 9, 5], [9, 3, 2, 2, 7, 4], [2, 1, -10, 10, 1.2, 4], [-3, -6, 6, 6, 1, 1.5]].forEach(([x, y, z, w, h, k]) => {
-      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k * 1.06), side: T.DoubleSide }));
+    // mostly white softboxes, with a cool cyan and a soft violet one, so the silver picks up some colour
+    [[0, 10, 3, 9, 3, 6, 1, 1, 1.06], [-9, 4, 1, 2, 9, 5, .75, .95, 1.2], [9, 3, 2, 2, 7, 4, 1.05, .9, 1.2], [2, 1, -10, 10, 1.2, 4, 1, 1, 1.06], [-3, -6, 6, 6, 1, 1.5, .8, .9, 1.2], [5, 6, 7, 5, .6, 7, 1, 1, 1], [-6, 7, 6, .6, 5, 6, 1, 1, 1]].forEach(([x, y, z, w, h, k, cr, cg, cb]) => {
+      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k * cr, k * cg, k * cb), side: T.DoubleSide }));
       m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
     });
     scene.environment = pmrem.fromScene(env, .02).texture;
@@ -149,10 +150,12 @@
     const turn = big[first].a - Math.PI / 2 - .45;                     // the first piece faces you, a little to the side
 
     /* ---- the pieces: deep-blue glaze outside, white glaze inside, raw clay where it broke ---- */
-    const mGlaze = new T.MeshPhysicalMaterial({ color: '#1A3A8F', roughness: .3, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1 });
+    const mGlaze = new T.MeshPhysicalMaterial({ color: '#ffffff', vertexColors: true, roughness: .25, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1 });
     const mInner = new T.MeshPhysicalMaterial({ color: '#E3EAF7', roughness: .35, clearcoat: .7, clearcoatRoughness: .15, envMapIntensity: .8 });
     const mClay = new T.MeshStandardMaterial({ color: '#A79F92', roughness: .95, envMapIntensity: .4 });
-    const mSilver = new T.MeshStandardMaterial({ color: '#D9E0EA', metalness: 1, roughness: .2, envMapIntensity: 1.8, emissive: new T.Color('#8DB8FF'), emissiveIntensity: 0 });
+    const mSilver = new T.MeshPhysicalMaterial({ color: '#EEF3FF', metalness: 1, roughness: .12, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 2.6, emissive: new T.Color('#9CC2FF'), emissiveIntensity: .06 });
+    // a light that sweeps across the bowl, so the silver catches it and shines
+    const sweep = new T.PointLight('#ffffff', 9, 6, 2); scene.add(sweep); let shine = .6;
     const bowl = new T.Group(); scene.add(bowl);
     const shards = [];
     for (let k = 0; k < K; k++) {
@@ -176,6 +179,11 @@
       [[o, mGlaze], [inn, mInner], [cl, mClay]].forEach(([B, m]) => {
         const geo = new T.BufferGeometry();
         geo.setAttribute('position', new T.Float32BufferAttribute(B.p, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(B.n, 3));
+        if (m === mGlaze) {   // deep navy at the foot to bright cobalt at the rim
+          const lo = new T.Color('#0A1F5C'), hi = new T.Color('#2F6FED'), c = new T.Color(), cs = [];
+          for (let n = 1; n < B.p.length; n += 3) { c.copy(lo).lerp(hi, Math.pow(Math.min(1, Math.max(0, B.p[n] / 1.07)), .8)).convertSRGBToLinear(); cs.push(c.r, c.g, c.b); }
+          geo.setAttribute('color', new T.Float32BufferAttribute(cs, 3));
+        }
         g.add(new T.Mesh(geo, m));
       });
       g.userData = { home: cen.multiplyScalar(1 / Math.max(1, cnt)), k };
@@ -231,6 +239,7 @@
     })();
 
     /* ---- one level, start to finish ---- */
+    let aimLocal = new T.Vector3(0, .28, 0), aimMix = 1;
     let level = 1, spin = opts.spin || 0, target = new T.Vector3(0, .45, 0), dist0 = 1;
     function setLevel(lv) {
       level = Math.max(1, Math.min(99, Math.round(lv)));
@@ -250,8 +259,8 @@
       const st = level <= WHOLE ? 0 : (level - WHOLE) / (99 - WHOLE);          // strength after whole: 0 -> 1
       seamMeshes.forEach(g => { g.visible = g.userData.when < placed; });
       thicken(Math.round(st * 5) / 5);
-      mSilver.emissiveIntensity = Math.max(0, st - .45) * .5;
-      mSilver.roughness = .2 - st * .1;
+      mSilver.emissiveIntensity = .06 + Math.max(0, st - .45) * .5;
+      mSilver.roughness = .12 - st * .06;
       const vf = Math.max(0, (level - 58) / 41);
       veinMeshes.forEach(m => { m.visible = m.userData.t < vf; });
       lip.visible = level >= 50; foot.visible = level >= 70;
@@ -259,7 +268,7 @@
       glints.children.forEach(s => { s.visible = level >= 90 && s.userData.f < (level - 89) / 10; });
       // with only a few pieces, the camera comes in on them
       const f = Math.min(1, (placed - 1) / 10);
-      target = cen.multiplyScalar(1 / Math.max(1, n)).applyAxisAngle(new T.Vector3(0, 1, 0), -turn).lerp(new T.Vector3(0, .28, 0), f * f);
+      aimLocal = cen.multiplyScalar(1 / Math.max(1, n)); aimMix = f * f;
       dist0 = .88 + f * .12;
       render();
       return { level, name: nameFor(level), pieces: Math.min(K, placed), of: K };
@@ -276,6 +285,8 @@
     }
     function render() {
       bowl.rotation.y = -turn + spin;
+      target = aimLocal.clone().applyAxisAngle(new T.Vector3(0, 1, 0), bowl.rotation.y).lerp(new T.Vector3(0, .28, 0), aimMix);
+      sweep.position.set(Math.cos(shine) * 2.4, 1.9, 1.6 + Math.sin(shine) * 1.2).add(target);
       const fit = Math.max(1, .95 / camera.aspect);
       camera.position.set(target.x, target.y + 2.65 * dist0 * fit, target.z + 4.8 * dist0 * fit); camera.lookAt(target);
       halo.position.copy(target).add(new T.Vector3(0, -.15, -4));
@@ -283,7 +294,7 @@
       renderer.render(scene, camera);
     }
     let raf = 0;
-    if (opts.animate) { const loop = t => { spin = t / 9000; glints.children.forEach((s, n) => { s.material.opacity = .45 + .55 * Math.sin(t / 300 + n * 1.7); }); render(); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); }
+    if (opts.animate) { const loop = t => { spin = Math.sin(t / 7000) * .5; shine = .6 + Math.sin(t / 2200) * 1.4; glints.children.forEach((s, n) => { s.material.opacity = .45 + .55 * Math.sin(t / 300 + n * 1.7); }); render(); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); }
     setLevel(opts.level || 1);
     return { setLevel, render, name: nameFor, dispose() { cancelAnimationFrame(raf); renderer.dispose(); renderer.domElement.remove(); } };
   }

@@ -409,6 +409,7 @@
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
     tg.className = 'tag ' + tagCls(sel, st); tg.textContent = tagWord(sel, st);
+    tg.hidden = st === 'yes' || st === 'no';   // the answer button below already says it
     q('[data-sel-title]').textContent = title(sel);
     const sb = sub(sel, st), se = q('[data-sel-sub]'); se.textContent = sb; se.hidden = !sb;
     q('[data-sel-actions]').innerHTML = actions(sel, st);
@@ -523,7 +524,7 @@
     const was = streak();
     bk.ans[key] = a; told(d, j, a, was);
     if (a === 'yes' && UI.burst && btn) UI.burst(btn, 14, 6);
-    if (!bk.paid.has(key)) { bk.paid.add(key); xpOut(a === 'yes' ? 25 : 10, btn || map, a === 'yes' ? commits()[j].goal : 'Honest check-in'); document.dispatchEvent(new CustomEvent('leverage:honest')); }
+    if (!bk.paid.has(key)) { bk.paid.add(key); xpOut(a === 'yes' ? 25 : 10, btn || map, a === 'yes' ? commits()[j].goal : 'Honest check-in'); document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind: a, from: btn || map } })); }
     if (a === 'no') honest(btn);
     settle(j, d);
     return true;
@@ -626,7 +627,7 @@
     }
     const t = target(S.pi), before = yesIn(S.pi), was = streak(), at = sel, stopsNow = STOPS;
     ans[S.d] = kind;
-    if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : 10, btn, kind === 'yes' ? 'Day logged' : 'Honest check-in'); document.dispatchEvent(new CustomEvent('leverage:honest')); }
+    if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : 10, btn, kind === 'yes' ? 'Day logged' : 'Honest check-in'); document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind, from: btn } })); }
     // the coin turns right away, then the light runs out of it to the next stop; after that, on to the next open day
     // (unless other commitments still wait on this one)
     const list = others(S.d), waiting = list.length && !list.every(o => B(o.j).ans[S.d]);
