@@ -1274,6 +1274,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .act.x.ny:not(.r) .face{color:#FBBF24;box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.7)}
 .act.x.rd:not(.r) .face{color:#F87171;box-shadow:inset 0 0 0 1.5px rgba(248,113,113,.7)}
 .eod-ico.ny{color:#5B3500;background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06)}
+
+.pp-panel.q .pp-actions:has(.ny) .act{width:48px;height:48px}
+.pp-panel.q .pp-actions:has(.ny) .act .face{width:44px;height:44px}
+.pp-panel.q .pp-actions:has(.ny){gap:10px}
+.pp-panel.q .pp-actions .act.x.ny.on .face{background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06);color:#5B3500}
 </style>
 </head>
 <body>
@@ -2449,7 +2454,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
      The same days carry a yes or a no, the same miss is charged the moment it's certain. */
   const KIND = c => (c && c.kind) || 'times';
   // is a day one this commitment counts? (a negative "by" - "no candy until Dec 31" - is every day up to that date)
-  const isOn = (c, d) => { const k = KIND(c); return k === 'every' ? (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(dateOf(d).getDay()) && (c.until == null || d <= c.until) : k === 'on' ? (c.on || []).includes(d) : k === 'by' ? d === c.by : true; };
+  const isOn = (c, d) => { const k = KIND(c); return k === 'every' ? (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(dateOf(d).getDay()) && (c.until == null || d <= c.until) : k === 'on' ? (c.on || []).includes(d) : k === 'by' ? d === c.by : (c.until == null || d <= c.until); };
   const PKC = c => { const k = KIND(c); return k === 'on' || k === 'by' ? k : k === 'every' ? 'week' : (PERIODS[c.per] ? c.per : 'week'); };
   const nameOf = (c, d) => (c.names && c.names[d]) || '';
   const legacy = () => { try { return JSON.parse(map.dataset.others || '[]'); } catch (e) { return []; } };
@@ -2469,20 +2474,25 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   /* Weeks are calendar weeks, Monday to Sunday, for everyone. Start mid-week and the first one is a short week:
      from your start to that Sunday, with its own number (you pick it when you sign up). */
   const MONSUN = per => per === 'week' || per === 'day';
+  const fnEnd = s0 => { const a0 = absOf(new Date(2025, 11, 29)); return a0 + 14 * (Math.floor((s0 - a0) / 14) + 1) - 1; };   // the Sunday that ends the fixed two-week period holding s0
   const sun0 = s0 => s0 + (7 - dateOf(s0).getDay()) % 7;           // the Sunday that ends your first week
   function span(per, s0, pi, c) {
     if (KIND(c) === 'on') { const ds = c.on || [s0], d = ds[Math.min(pi, ds.length - 1)]; return [d, d]; }
     if (KIND(c) === 'by') return [s0, Math.max(s0, c.by)];
     if (MONSUN(per)) { const e = sun0(s0), r = pi ? [e + 1 + (pi - 1) * 7, e + pi * 7] : [s0, e]; if (c && c.until != null) r[1] = Math.max(r[0], Math.min(r[1], c.until)); return r; }
-    if (per !== 'month') { const L = PL(per).len, a = s0 + pi * L; return [a, a + L - 1]; }
-    const d0 = dateOf(s0), y = d0.getFullYear(), m = d0.getMonth() + pi;
-    return [pi ? absOf(new Date(y, m, 1)) : s0, absOf(new Date(y, m + 1, 0))];
+    let r;
+    if (per === 'fortnight') { const e = fnEnd(s0); r = pi ? [e + 1 + (pi - 1) * 14, e + pi * 14] : [s0, e]; }      // two-week periods run from one fixed Monday, so everyone shares them
+    else if (per !== 'month') { const L = PL(per).len, a = s0 + pi * L; r = [a, a + L - 1]; }
+    else { const d0 = dateOf(s0), y = d0.getFullYear(), m = d0.getMonth() + pi; r = [pi ? absOf(new Date(y, m, 1)) : s0, absOf(new Date(y, m + 1, 0))]; }
+    if (c && c.until != null) r[1] = Math.max(r[0], Math.min(r[1], c.until));
+    return r;
   }
   const piOf = (per, s0, d, c) => {
     if (KIND(c) === 'on') { const ds = c.on || [], i = ds.findIndex(x => x >= d); return i < 0 ? Math.max(0, ds.length - 1) : i; }
     if (KIND(c) === 'by') return 0;
     if (d <= s0) return 0;
     if (MONSUN(per)) { const e = sun0(s0); return d <= e ? 0 : 1 + Math.floor((d - e - 1) / 7); }
+    if (per === 'fortnight') { const e = fnEnd(s0); return d <= e ? 0 : 1 + Math.floor((d - e - 1) / 14); }
     if (per !== 'month') return Math.floor((d - s0) / PL(per).len);
     const a = dateOf(s0), b = dateOf(d); return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
   };
@@ -2492,6 +2502,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if (KIND(c) === 'every') { let n = 0; for (let x = Math.max(a, s0); x <= b; x++) if (isOn(c, x)) n++; return n; }   // every scheduled day counts
     if (per === 'day') return len;                                     // every day counts
     if (per === 'week') return Math.max(1, Math.min(len, pi === 0 && len < 7 && sh > 0 ? sh : t));
+    if (per === 'fortnight') return Math.max(1, Math.min(len, pi === 0 && len < 14 && sh > 0 ? sh : PL(per).target(t)));
+    if (per === 'month' && pi === 0 && sh > 0) return Math.max(1, Math.min(len, sh));
     if (per !== 'month') return PL(per).target(t);
     return Math.max(1, Math.min(len, Math.ceil(Math.min(30, t) * len / MLEN(dateOf(b)))));
   }
@@ -2735,10 +2747,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         ${L.length ? '<button class="undo pp-slot-undo" type="button" data-pp="slot-undo">Undo last</button>' : ''}`;
     }
     const opt = optDay(active, S.d);
-    if (round(S, st)) return (opt ? `<button class="act x r ny" type="button" data-pp="no" aria-label="Not yet, not on ${day}"><span class="face">${RING(26)}</span><em class="cap">Not yet</em></button>`
-        : `<button class="act x r rd" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(22)}</span><em class="cap">No</em></button>`) +
+    const nyd = paid.has('ny:' + TODAY);
+    if (round(S, st)) return (opt ? `<button class="act x r ny${nyd ? ' on' : ''}" type="button" data-pp="notyet" aria-label="Not yet, check in"><span class="face">${nyd ? CHK(24) : RING(26)}</span><em class="cap">${nyd ? 'Checked in' : 'Not yet'}</em></button>` : '') +
+      `<button class="act x r rd" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(22)}</span><em class="cap">No</em></button>` +
       `<button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span><em class="cap">Yes</em></button>`;
-    const yn = `<button class="act x ${opt ? 'ny' : 'rd'}" type="button" data-pp="no" aria-label="${opt ? 'Not yet' : 'No'}, not on ${day}"><span class="face">${opt ? RING(16) + ' Not yet' : XX(16) + ' No'}</span></button>
+    const yn = (opt ? `<button class="act x ny" type="button" data-pp="notyet" aria-label="Not yet, check in"><span class="face">${RING(16)} Not yet</span></button>` : '') + `<button class="act x rd" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
     return lostN ? `${lostN}<div class="pp-row">${yn}</div>` : yn;
   }
@@ -2976,8 +2989,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if (a === 'undo') { delete bk.cnt[key]; delete bk.sl[key]; }
     if (a === 'undo') { delete bk.ans[key]; told(d, j, a, streak()); return true; }
     const was = streak();
-    const optNo = a === 'no' && optDay(j, d);
-    if (optNo) bk.paid.add('nn:' + d);
+    const optNo = false;
     bk.ans[key] = a; told(d, j, a, was);
     if (a === 'yes' && UI.burst && btn) UI.burst(btn, 14, 6);
     if (!bk.paid.has(key)) { bk.paid.add(key); xpOut(a === 'yes' ? 25 : optNo ? 1 : 10, btn || map, a === 'yes' ? commits()[j].goal : optNo ? 'Checked in' : 'Honest check-in'); if (!optNo) document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind: a, from: btn || map } })); }
@@ -3217,8 +3229,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       kind = 'yes';                                                      // the last one fills the day
     }
     const t = target(S.pi), before = yesIn(S.pi), was = streak(), at = sel, stopsNow = STOPS;
-    const optNo = kind === 'no' && optDay(active, S.d);
-    if (optNo) paid.add('nn:' + S.d);
+    const optNo = false;
     ans[S.d] = kind;
     if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : optNo ? 1 : 10, btn, kind === 'yes' ? 'Day logged' : optNo ? 'Checked in' : 'Honest check-in'); if (!optNo) document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind, from: btn } })); }
     if (optNo) nyTip();

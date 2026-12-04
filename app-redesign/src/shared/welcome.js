@@ -82,7 +82,7 @@
     return { kind: 'times', goal, type, per, start: start || 0, folder: '', quick: !!o.quick, due: [], dose: per === 'day' ? Math.max(1, Math.min(12, t || 1)) : 1,
       times: per === 'day' ? 7 : t || (per === 'week' ? type.times : per === 'fortnight' ? type.times * 2 : per === 'month' ? 12 : 100),
       why: o.why ? (/^(to|so)\b/i.test(o.why) ? o.why : 'to ' + o.why) : /^hit the gym$/i.test(goal) ? 'to feel good' : 'Just started',
-      pledge: o.pledge != null && o.pledge !== '' ? Math.max(0, o.pledge | 0) : 5, grace: o.grace || 7, short: per === 'week' && o.short > 0 ? o.short | 0 : 0 };
+      pledge: o.pledge != null && o.pledge !== '' ? Math.max(0, o.pledge | 0) : 5, grace: o.grace || 7, short: /^(week|fortnight|month)$/.test(per) && o.short > 0 ? o.short | 0 : 0, until: o.until != null ? o.until | 0 : null };
   }
   // the daily question asks about exactly what you committed to: "Sleep by 10pm" -> "Did you sleep by 10pm"
   function askFor(c) {
@@ -114,7 +114,7 @@
   }
   // the goal comes from onboarding (or the link: ?goal=Quit%20smoking&per=day|week|month|year&times=N&also=A,B)
   function setGoal(o) {
-    const keep = commits[0], c = mk(Object.assign({ pledge: keep ? keep.pledge : 5 }, o), 0);
+    const keep = commits[0], c = mk(Object.assign({ pledge: keep ? keep.pledge : 5 }, o), 0);   // the first goal always starts today
     commits[0] = c;
     Object.assign(state, { goal: c.goal, type: c.type, per: c.per, times: c.times, why: c.why, pledge: c.pledge, grace: c.grace });
     q('[data-intro-goal]').textContent = state.goal;
@@ -587,7 +587,7 @@
     const lv4 = true, loose = commits.map((c, j) => [c, j]).filter(([c]) => !c.folder || !folders.includes(c.folder));
     let k = 0;
     if (drop.closest('[data-map-slot]')) pathView.appendChild(drop);      // the map steps out while the list is redrawn
-    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Commitments</h3><span data-active>${commits.length}</span>${ORG_BTN}${TODAY_BTN}</div>
+    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Commitments</h3><span data-active>${commits.length}</span>${ORG_BTN}</div>
       <div class="commit-stack">
       ${loose.map(([c, j]) => card(c, j, k++)).join('')}
       ${lv4 ? folders.map(f => {
@@ -605,7 +605,7 @@
   const FOLDER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   // a new commitment from the + flow
   scr.__addCommitment = async o => {
-    const today = scr.__pathDay ? scr.__pathDay() : 0, c = mk(o, today);
+    const today = scr.__pathDay ? scr.__pathDay() : 0, c = mk(o, o.start != null ? Math.max(today, o.start) : today);
     c.fresh = true; commits.push(c);
     closePath();
     const el = buildMapCard(), mine = q(`[data-open-path="${commits.length - 1}"]`) || el;
@@ -868,7 +868,7 @@
     if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
     if ((el = t.closest('[data-ack]'))) { ack(el); return; }
     if ((el = t.closest('[data-org]'))) { el.classList.remove('new'); paintOrg(); showSheet(orgSheet); return; }
-    if ((el = t.closest('[data-cal]'))) { calOpen(el); return; }
+    if ((el = t.closest('[data-cal][data-cal-j]'))) { calOpen(el); return; }
     if ((el = t.closest('[data-fold]'))) { const f = el.dataset.fold; if (open.has(f)) open.delete(f); else open.add(f); const box = el.closest('.fold'); box.classList.toggle('open', open.has(f)); el.setAttribute('aria-expanded', open.has(f)); return; }
     if ((el = t.closest('[data-edit-pledge]'))) { openStake(+el.dataset.editPledge); return; }
     if ((el = t.closest('[data-release-open]'))) { const j = +el.dataset.releaseOpen, c = commits[j]; if (c.due.length) relShow(Object.assign({}, c.due[0], { fromDue: true, src: c.due[0] })); return; }

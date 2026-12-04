@@ -38,7 +38,7 @@
     return scr.__commits().map((c, j) => ({ j, name: c.goal, kind: c.dose > 1 ? { k: 'count', goal: c.dose, step: 1, dose: true } : c.quick ? kindOf(c.goal) : { k: 'check' }, main: j === 0 }))
       .filter(it => !t || (t.live[it.j] && (!t.on || t.on[it.j])));
   }
-  const stateOf = (t, it) => t.ans[it.j] || (t.nyet && t.nyet[it.j] ? 'ny' : '');
+  const stateOf = (t, it) => t.ans[it.j];
   const RING = ico('<circle cx="12" cy="12" r="7.5"/>', 3.4, 14);
   function progress(t) { const its = items(t); return { done: its.filter(it => stateOf(t, it)).length, all: its.length }; }
   // today is today: the road's own calendar (it moves on with the demo's "+1 day")
@@ -86,8 +86,8 @@
       ctl = `<span class="td-ctr"><button type="button" data-td-step="${it.j}" data-n="-1" aria-label="Less">${MINUS}</button><b>${c}</b><button type="button" data-td-step="${it.j}" data-n="1" aria-label="More">${PLUS}</button></span>
         <button class="td-b ok" type="button" data-td-log="${it.j}" data-a="${over ? 'no' : 'yes'}" aria-label="${esc(it.name)}: log it">${over ? XX : CHK}</button>`;
     } else {
-      const opt = t.opt && t.opt[it.j], byK = it.kind.k === 'check' && t.due && t.due[it.j] != null;
-      ctl = `<button class="td-b x ${opt ? 'ny' : 'req'}" type="button" data-td-log="${it.j}" data-a="${opt && byK ? 'notyet' : 'no'}" aria-label="${esc(it.name)}: ${opt ? 'not yet' : 'no'}">${opt ? RING : XX}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
+      const opt = t.opt && t.opt[it.j] && it.kind.k === 'check', nyd = opt && t.nyet && t.nyet[it.j];
+      ctl = (opt ? `<button class="td-b x ny${nyd ? ' on' : ''}" type="button" data-td-log="${it.j}" data-a="notyet" aria-label="${esc(it.name)}: not yet">${nyd ? CHK : RING}</button>` : '') + `<button class="td-b x req" type="button" data-td-log="${it.j}" data-a="no" aria-label="${esc(it.name)}: no">${XX}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
     }
     const pct = K.k === 'count' && !st ? Math.min(100, c / K.goal * 100) : 0;
     return `<li class="td-row ${st || ''} k-${K.k}" data-td-row="${it.j}" style="--p:${pct}%"><span class="td-ico">${esc(letter(it.name))}</span>

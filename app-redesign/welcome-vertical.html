@@ -1274,6 +1274,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .act.x.ny:not(.r) .face{color:#FBBF24;box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.7)}
 .act.x.rd:not(.r) .face{color:#F87171;box-shadow:inset 0 0 0 1.5px rgba(248,113,113,.7)}
 .eod-ico.ny{color:#5B3500;background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06)}
+
+.pp-panel.q .pp-actions:has(.ny) .act{width:48px;height:48px}
+.pp-panel.q .pp-actions:has(.ny) .act .face{width:44px;height:44px}
+.pp-panel.q .pp-actions:has(.ny){gap:10px}
+.pp-panel.q .pp-actions .act.x.ny.on .face{background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06);color:#5B3500}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -1634,7 +1639,7 @@ button.card3d:active{translate:0 4px}
 
 
 /* ===================== Unlocked at level 3: streaks ===================== */
-.head-chips{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.head-chips{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;flex-shrink:1;min-width:0}
 .streak-chip{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px 0 8px;border-radius:99px;font-size:13px;font-weight:900;color:#FFE2B8;
   background:rgba(255,122,40,.16);box-shadow:inset 0 0 0 1px rgba(255,160,80,.42),0 0 14px -4px rgba(255,122,40,.6)}
 .streak-chip[hidden]{display:none}
@@ -1978,6 +1983,20 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .td-b.x.ny{color:#FBBF24;box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.7)}
 .td-b.x.req{color:#F87171;box-shadow:inset 0 0 0 1.5px rgba(248,113,113,.7)}
 .td-state.ny{color:#FBBF24}
+
+/* the Today / Upcoming square, top right of home */
+.today-sq{position:relative;flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#DCE8FF;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.today-sq[hidden]{display:none}
+.today-sq:active{transform:scale(.94)}
+.today-sq .sq-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;background:#2F6FED;box-shadow:0 0 0 2px #0B1636;font-variant-numeric:tabular-nums}
+.today-sq .sq-n[hidden]{display:none}
+.today-sq.all{color:#fff;background:linear-gradient(160deg,#5E94FA,#2F6FED)}
+.today-sq.new{animation:tdNew 1.2s var(--spring),tdGlow 2.4s ease-in-out 1.2s 3}
+.scr.light .today-sq{color:#1D3A80;background:rgba(47,111,237,.1);box-shadow:inset 0 0 0 1px rgba(47,111,237,.25)}
+.scr.light .today-sq .sq-n{box-shadow:0 0 0 2px #fff}
+.scr.light .today-sq.all{color:#fff}
+.td-b.x.ny.on{color:#5B3500;background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 55%,#D98A06);box-shadow:none}
+.td-row .td-b{width:44px;height:44px}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -2421,6 +2440,23 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .car-slide[data-slide="2"] .ob-lines{margin:0}
 .car-slide[data-slide="2"] .ob-art{margin:0}
 .car-slide[data-slide="2"] .s2-free{margin:0 0 6px}
+
+/* ---- the plan screen: Starting / Until / this first period ---- */
+.ob-scr[data-ob="short"] .ob-echo{margin-top:62px}
+.pl{display:flex;flex-direction:column;gap:16px;margin-top:14px}
+.pl-sec b{display:block;margin:0 2px 8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ob-muted,#B8C7EA)}
+.pl-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pl-b{min-height:56px;padding:10px 12px;border-radius:18px;font-size:17px;font-weight:800;color:#fff;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);transition:background .2s,box-shadow .2s,transform .12s}
+.pl-b:active{transform:scale(.97)}
+.pl-b.on{background:linear-gradient(160deg,#5E94FA,#2F6FED);box-shadow:0 5px 0 #1B43A8}
+.pl-cal{margin-top:0}
+.pl-info{padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.pl-info p{margin:0 0 6px;font-size:15.5px;line-height:1.4;color:#DCE8FF}.pl-info p:last-child{margin:0}
+.pl-info b{color:#fff;font-weight:900}.pl-info i{font-size:13px;opacity:.75}
+.pl-q[hidden]{display:none}
+.pl-qt{margin:0 0 10px;font-size:19px;font-weight:800;line-height:1.3;color:#fff}
+.scr.light .pl-b{color:#0B1A45;background:rgba(47,111,237,.08);box-shadow:inset 0 0 0 1.5px rgba(47,111,237,.25)}
+.scr.light .pl-b.on{color:#fff}.scr.light .pl-info p,.scr.light .pl-qt{color:#0B1A45}
 </style>
 <style>
 /* ===================== Light and dark =====================
@@ -2848,15 +2884,20 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="times"><span class="face">Continue</span></button></div>
       </div>
 
-      <!-- a short first week: weeks run Monday to Sunday, so a mid-week start gets its own number -->
-      <div class="ob-scr" data-ob="short">
+      <!-- when it runs: Starting, Until, and how many times in the first (maybe short) week / two weeks / month -->
+      <div class="ob-scr scroll" data-ob="short">
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <p class="ob-echo">Weeks run Monday to Sunday</p>
-        <h1 class="ob-h" data-tw>This is a special short week</h1>
-        <p class="ob-p left" data-tw-html>From today until Sunday: how many times for this period?</p>
-        <div class="ob-late">
-          <div class="ob-times"><span class="ob-num"><button type="button" class="nb" data-sn="-1" aria-label="Fewer">&minus;</button><input type="text" inputmode="numeric" data-ob-short value="3" maxlength="1" aria-label="How many times this short week"><button type="button" class="nb" data-sn="1" aria-label="More">+</button></span><span class="ob-short-of" data-short-of>of 5 days</span></div>
-          <p class="ob-hint" data-short-hint>After that, 3 days every week.</p>
+        <p class="ob-echo">I will <button type="button" class="ob-link" data-ob-go="will" data-echo-full>hit the gym 3 times per week</button>...</p>
+        <div class="ob-late pl">
+          <div class="pl-sec" data-pl-start><b>Starting</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="start" data-v="now">Now</button><button type="button" class="pl-b" data-pl="start" data-v="date"><span data-pl-sd>On date</span></button></div></div>
+          <div class="pl-sec"><b>Until</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="until" data-v="end">I end it</button><button type="button" class="pl-b" data-pl="until" data-v="date"><span data-pl-ud>Date</span></button></div></div>
+          <div class="ob-cal pl-cal" data-cal="plan" hidden></div>
+          <div class="card3d pl-info" data-pl-info></div>
+          <div class="pl-q" data-pl-q>
+            <p class="pl-qt" data-pl-qt>How many times will you hit the gym this week?</p>
+            <div class="ob-times"><span class="ob-num"><button type="button" class="nb" data-sn="-1" aria-label="Fewer">&minus;</button><input type="text" inputmode="numeric" data-ob-short value="3" maxlength="2" aria-label="How many times in this first period"><button type="button" class="nb" data-sn="1" aria-label="More">+</button></span><span class="ob-short-of" data-short-of>0&ndash;3</span></div>
+            <p class="ob-hint" data-short-hint></p>
+          </div>
         </div>
         <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="short"><span class="face">Continue</span></button></div>
       </div>
@@ -2985,7 +3026,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     <div class="content rookie bare" data-view="home">
       <div class="v1-head home-head">
         <div><span class="hello" data-hello>Welcome</span><h1 class="h-xl">Today</h1><div class="h-date">Wednesday, Dec 2</div></div>
-        <div class="head-chips"><button class="kin-chip" type="button" data-kin aria-label="Your honesty bowl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18a9 9 0 0 1-18 0z"/><path d="M9 10l2 4-1 4M15 10l-2 3 2 3"/></svg><b data-kin-n>1</b></button><button class="streak-chip" type="button" data-streak hidden aria-label="Your streak"><span class="mf" aria-hidden="true"></span><b data-streak-n>0</b></button><button class="lvl-chip" type="button" data-lvl-chip data-levels aria-label="See all levels">Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></button></div>
+        <div class="head-chips"><button class="kin-chip" type="button" data-kin aria-label="Your honesty bowl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18a9 9 0 0 1-18 0z"/><path d="M9 10l2 4-1 4M15 10l-2 3 2 3"/></svg><b data-kin-n>1</b></button><button class="streak-chip" type="button" data-streak hidden aria-label="Your streak"><span class="mf" aria-hidden="true"></span><b data-streak-n>0</b></button><button class="lvl-chip" type="button" data-lvl-chip data-levels aria-label="See all levels">Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></button><button class="today-sq" type="button" data-today hidden aria-label="Today and upcoming"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><b class="sq-n" data-today-n>0/1</b></button></div>
       </div>
       <div class="xp-row">
         <div class="xp-bar" data-levels role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div>
@@ -4261,7 +4302,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
      The same days carry a yes or a no, the same miss is charged the moment it's certain. */
   const KIND = c => (c && c.kind) || 'times';
   // is a day one this commitment counts? (a negative "by" - "no candy until Dec 31" - is every day up to that date)
-  const isOn = (c, d) => { const k = KIND(c); return k === 'every' ? (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(dateOf(d).getDay()) && (c.until == null || d <= c.until) : k === 'on' ? (c.on || []).includes(d) : k === 'by' ? d === c.by : true; };
+  const isOn = (c, d) => { const k = KIND(c); return k === 'every' ? (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(dateOf(d).getDay()) && (c.until == null || d <= c.until) : k === 'on' ? (c.on || []).includes(d) : k === 'by' ? d === c.by : (c.until == null || d <= c.until); };
   const PKC = c => { const k = KIND(c); return k === 'on' || k === 'by' ? k : k === 'every' ? 'week' : (PERIODS[c.per] ? c.per : 'week'); };
   const nameOf = (c, d) => (c.names && c.names[d]) || '';
   const legacy = () => { try { return JSON.parse(map.dataset.others || '[]'); } catch (e) { return []; } };
@@ -4281,20 +4322,25 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   /* Weeks are calendar weeks, Monday to Sunday, for everyone. Start mid-week and the first one is a short week:
      from your start to that Sunday, with its own number (you pick it when you sign up). */
   const MONSUN = per => per === 'week' || per === 'day';
+  const fnEnd = s0 => { const a0 = absOf(new Date(2025, 11, 29)); return a0 + 14 * (Math.floor((s0 - a0) / 14) + 1) - 1; };   // the Sunday that ends the fixed two-week period holding s0
   const sun0 = s0 => s0 + (7 - dateOf(s0).getDay()) % 7;           // the Sunday that ends your first week
   function span(per, s0, pi, c) {
     if (KIND(c) === 'on') { const ds = c.on || [s0], d = ds[Math.min(pi, ds.length - 1)]; return [d, d]; }
     if (KIND(c) === 'by') return [s0, Math.max(s0, c.by)];
     if (MONSUN(per)) { const e = sun0(s0), r = pi ? [e + 1 + (pi - 1) * 7, e + pi * 7] : [s0, e]; if (c && c.until != null) r[1] = Math.max(r[0], Math.min(r[1], c.until)); return r; }
-    if (per !== 'month') { const L = PL(per).len, a = s0 + pi * L; return [a, a + L - 1]; }
-    const d0 = dateOf(s0), y = d0.getFullYear(), m = d0.getMonth() + pi;
-    return [pi ? absOf(new Date(y, m, 1)) : s0, absOf(new Date(y, m + 1, 0))];
+    let r;
+    if (per === 'fortnight') { const e = fnEnd(s0); r = pi ? [e + 1 + (pi - 1) * 14, e + pi * 14] : [s0, e]; }      // two-week periods run from one fixed Monday, so everyone shares them
+    else if (per !== 'month') { const L = PL(per).len, a = s0 + pi * L; r = [a, a + L - 1]; }
+    else { const d0 = dateOf(s0), y = d0.getFullYear(), m = d0.getMonth() + pi; r = [pi ? absOf(new Date(y, m, 1)) : s0, absOf(new Date(y, m + 1, 0))]; }
+    if (c && c.until != null) r[1] = Math.max(r[0], Math.min(r[1], c.until));
+    return r;
   }
   const piOf = (per, s0, d, c) => {
     if (KIND(c) === 'on') { const ds = c.on || [], i = ds.findIndex(x => x >= d); return i < 0 ? Math.max(0, ds.length - 1) : i; }
     if (KIND(c) === 'by') return 0;
     if (d <= s0) return 0;
     if (MONSUN(per)) { const e = sun0(s0); return d <= e ? 0 : 1 + Math.floor((d - e - 1) / 7); }
+    if (per === 'fortnight') { const e = fnEnd(s0); return d <= e ? 0 : 1 + Math.floor((d - e - 1) / 14); }
     if (per !== 'month') return Math.floor((d - s0) / PL(per).len);
     const a = dateOf(s0), b = dateOf(d); return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
   };
@@ -4304,6 +4350,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (KIND(c) === 'every') { let n = 0; for (let x = Math.max(a, s0); x <= b; x++) if (isOn(c, x)) n++; return n; }   // every scheduled day counts
     if (per === 'day') return len;                                     // every day counts
     if (per === 'week') return Math.max(1, Math.min(len, pi === 0 && len < 7 && sh > 0 ? sh : t));
+    if (per === 'fortnight') return Math.max(1, Math.min(len, pi === 0 && len < 14 && sh > 0 ? sh : PL(per).target(t)));
+    if (per === 'month' && pi === 0 && sh > 0) return Math.max(1, Math.min(len, sh));
     if (per !== 'month') return PL(per).target(t);
     return Math.max(1, Math.min(len, Math.ceil(Math.min(30, t) * len / MLEN(dateOf(b)))));
   }
@@ -4547,10 +4595,11 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         ${L.length ? '<button class="undo pp-slot-undo" type="button" data-pp="slot-undo">Undo last</button>' : ''}`;
     }
     const opt = optDay(active, S.d);
-    if (round(S, st)) return (opt ? `<button class="act x r ny" type="button" data-pp="no" aria-label="Not yet, not on ${day}"><span class="face">${RING(26)}</span><em class="cap">Not yet</em></button>`
-        : `<button class="act x r rd" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(22)}</span><em class="cap">No</em></button>`) +
+    const nyd = paid.has('ny:' + TODAY);
+    if (round(S, st)) return (opt ? `<button class="act x r ny${nyd ? ' on' : ''}" type="button" data-pp="notyet" aria-label="Not yet, check in"><span class="face">${nyd ? CHK(24) : RING(26)}</span><em class="cap">${nyd ? 'Checked in' : 'Not yet'}</em></button>` : '') +
+      `<button class="act x r rd" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(22)}</span><em class="cap">No</em></button>` +
       `<button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span><em class="cap">Yes</em></button>`;
-    const yn = `<button class="act x ${opt ? 'ny' : 'rd'}" type="button" data-pp="no" aria-label="${opt ? 'Not yet' : 'No'}, not on ${day}"><span class="face">${opt ? RING(16) + ' Not yet' : XX(16) + ' No'}</span></button>
+    const yn = (opt ? `<button class="act x ny" type="button" data-pp="notyet" aria-label="Not yet, check in"><span class="face">${RING(16)} Not yet</span></button>` : '') + `<button class="act x rd" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
     return lostN ? `${lostN}<div class="pp-row">${yn}</div>` : yn;
   }
@@ -4788,8 +4837,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (a === 'undo') { delete bk.cnt[key]; delete bk.sl[key]; }
     if (a === 'undo') { delete bk.ans[key]; told(d, j, a, streak()); return true; }
     const was = streak();
-    const optNo = a === 'no' && optDay(j, d);
-    if (optNo) bk.paid.add('nn:' + d);
+    const optNo = false;
     bk.ans[key] = a; told(d, j, a, was);
     if (a === 'yes' && UI.burst && btn) UI.burst(btn, 14, 6);
     if (!bk.paid.has(key)) { bk.paid.add(key); xpOut(a === 'yes' ? 25 : optNo ? 1 : 10, btn || map, a === 'yes' ? commits()[j].goal : optNo ? 'Checked in' : 'Honest check-in'); if (!optNo) document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind: a, from: btn || map } })); }
@@ -5029,8 +5077,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       kind = 'yes';                                                      // the last one fills the day
     }
     const t = target(S.pi), before = yesIn(S.pi), was = streak(), at = sel, stopsNow = STOPS;
-    const optNo = kind === 'no' && optDay(active, S.d);
-    if (optNo) paid.add('nn:' + S.d);
+    const optNo = false;
     ans[S.d] = kind;
     if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : optNo ? 1 : 10, btn, kind === 'yes' ? 'Day logged' : optNo ? 'Checked in' : 'Honest check-in'); if (!optNo) document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind, from: btn } })); }
     if (optNo) nyTip();
@@ -5264,7 +5311,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     return { kind: 'times', goal, type, per, start: start || 0, folder: '', quick: !!o.quick, due: [], dose: per === 'day' ? Math.max(1, Math.min(12, t || 1)) : 1,
       times: per === 'day' ? 7 : t || (per === 'week' ? type.times : per === 'fortnight' ? type.times * 2 : per === 'month' ? 12 : 100),
       why: o.why ? (/^(to|so)\b/i.test(o.why) ? o.why : 'to ' + o.why) : /^hit the gym$/i.test(goal) ? 'to feel good' : 'Just started',
-      pledge: o.pledge != null && o.pledge !== '' ? Math.max(0, o.pledge | 0) : 5, grace: o.grace || 7, short: per === 'week' && o.short > 0 ? o.short | 0 : 0 };
+      pledge: o.pledge != null && o.pledge !== '' ? Math.max(0, o.pledge | 0) : 5, grace: o.grace || 7, short: /^(week|fortnight|month)$/.test(per) && o.short > 0 ? o.short | 0 : 0, until: o.until != null ? o.until | 0 : null };
   }
   // the daily question asks about exactly what you committed to: "Sleep by 10pm" -> "Did you sleep by 10pm"
   function askFor(c) {
@@ -5296,7 +5343,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   // the goal comes from onboarding (or the link: ?goal=Quit%20smoking&per=day|week|month|year&times=N&also=A,B)
   function setGoal(o) {
-    const keep = commits[0], c = mk(Object.assign({ pledge: keep ? keep.pledge : 5 }, o), 0);
+    const keep = commits[0], c = mk(Object.assign({ pledge: keep ? keep.pledge : 5 }, o), 0);   // the first goal always starts today
     commits[0] = c;
     Object.assign(state, { goal: c.goal, type: c.type, per: c.per, times: c.times, why: c.why, pledge: c.pledge, grace: c.grace });
     q('[data-intro-goal]').textContent = state.goal;
@@ -5769,7 +5816,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const lv4 = true, loose = commits.map((c, j) => [c, j]).filter(([c]) => !c.folder || !folders.includes(c.folder));
     let k = 0;
     if (drop.closest('[data-map-slot]')) pathView.appendChild(drop);      // the map steps out while the list is redrawn
-    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Commitments</h3><span data-active>${commits.length}</span>${ORG_BTN}${TODAY_BTN}</div>
+    q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Commitments</h3><span data-active>${commits.length}</span>${ORG_BTN}</div>
       <div class="commit-stack">
       ${loose.map(([c, j]) => card(c, j, k++)).join('')}
       ${lv4 ? folders.map(f => {
@@ -5787,7 +5834,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const FOLDER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   // a new commitment from the + flow
   scr.__addCommitment = async o => {
-    const today = scr.__pathDay ? scr.__pathDay() : 0, c = mk(o, today);
+    const today = scr.__pathDay ? scr.__pathDay() : 0, c = mk(o, o.start != null ? Math.max(today, o.start) : today);
     c.fresh = true; commits.push(c);
     closePath();
     const el = buildMapCard(), mine = q(`[data-open-path="${commits.length - 1}"]`) || el;
@@ -6050,7 +6097,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
     if ((el = t.closest('[data-ack]'))) { ack(el); return; }
     if ((el = t.closest('[data-org]'))) { el.classList.remove('new'); paintOrg(); showSheet(orgSheet); return; }
-    if ((el = t.closest('[data-cal]'))) { calOpen(el); return; }
+    if ((el = t.closest('[data-cal][data-cal-j]'))) { calOpen(el); return; }
     if ((el = t.closest('[data-fold]'))) { const f = el.dataset.fold; if (open.has(f)) open.delete(f); else open.add(f); const box = el.closest('.fold'); box.classList.toggle('open', open.has(f)); el.setAttribute('aria-expanded', open.has(f)); return; }
     if ((el = t.closest('[data-edit-pledge]'))) { openStake(+el.dataset.editPledge); return; }
     if ((el = t.closest('[data-release-open]'))) { const j = +el.dataset.releaseOpen, c = commits[j]; if (c.due.length) relShow(Object.assign({}, c.due[0], { fromDue: true, src: c.due[0] })); return; }
@@ -6121,7 +6168,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     return scr.__commits().map((c, j) => ({ j, name: c.goal, kind: c.dose > 1 ? { k: 'count', goal: c.dose, step: 1, dose: true } : c.quick ? kindOf(c.goal) : { k: 'check' }, main: j === 0 }))
       .filter(it => !t || (t.live[it.j] && (!t.on || t.on[it.j])));
   }
-  const stateOf = (t, it) => t.ans[it.j] || (t.nyet && t.nyet[it.j] ? 'ny' : '');
+  const stateOf = (t, it) => t.ans[it.j];
   const RING = ico('<circle cx="12" cy="12" r="7.5"/>', 3.4, 14);
   function progress(t) { const its = items(t); return { done: its.filter(it => stateOf(t, it)).length, all: its.length }; }
   // today is today: the road's own calendar (it moves on with the demo's "+1 day")
@@ -6169,8 +6216,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       ctl = `<span class="td-ctr"><button type="button" data-td-step="${it.j}" data-n="-1" aria-label="Less">${MINUS}</button><b>${c}</b><button type="button" data-td-step="${it.j}" data-n="1" aria-label="More">${PLUS}</button></span>
         <button class="td-b ok" type="button" data-td-log="${it.j}" data-a="${over ? 'no' : 'yes'}" aria-label="${esc(it.name)}: log it">${over ? XX : CHK}</button>`;
     } else {
-      const opt = t.opt && t.opt[it.j], byK = it.kind.k === 'check' && t.due && t.due[it.j] != null;
-      ctl = `<button class="td-b x ${opt ? 'ny' : 'req'}" type="button" data-td-log="${it.j}" data-a="${opt && byK ? 'notyet' : 'no'}" aria-label="${esc(it.name)}: ${opt ? 'not yet' : 'no'}">${opt ? RING : XX}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
+      const opt = t.opt && t.opt[it.j] && it.kind.k === 'check', nyd = opt && t.nyet && t.nyet[it.j];
+      ctl = (opt ? `<button class="td-b x ny${nyd ? ' on' : ''}" type="button" data-td-log="${it.j}" data-a="notyet" aria-label="${esc(it.name)}: not yet">${nyd ? CHK : RING}</button>` : '') + `<button class="td-b x req" type="button" data-td-log="${it.j}" data-a="no" aria-label="${esc(it.name)}: no">${XX}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
     }
     const pct = K.k === 'count' && !st ? Math.min(100, c / K.goal * 100) : 0;
     return `<li class="td-row ${st || ''} k-${K.k}" data-td-row="${it.j}" style="--p:${pct}%"><span class="td-ico">${esc(letter(it.name))}</span>
@@ -6543,7 +6590,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   });
 
   /* ================= Screens ================= */
-  const ob = { goal: '', base: '', neg: false, kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0, tracking: false, reminders: false, share: false };
+  const ob = { start: null, until: null, goal: '', base: '', neg: false, kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0, tracking: false, reminders: false, share: false };
   const screens = {}; qa('[data-ob]').forEach(s => { screens[s.dataset.ob] = s; });
   let cur = 'car', mode = 'intro';
   const hist = [];
@@ -6647,19 +6694,54 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   timesIn.addEventListener('blur', () => setTimes(+timesIn.value));
   screens.times.__onTyped = () => setTimes(ob.times);
 
-  /* ---------- A short first week: every week runs Monday to Sunday, so starting mid-week asks for this one's number ---------- */
+  /* ---------- When it runs: Starting, Until, and how many times in the first (maybe short) week, two weeks or month ---------- */
   const shortIn = q('[data-ob-short]');
-  const daysToSun = () => { const d = scr.__pathDate ? scr.__pathDate() : new Date(2026, 11, 2); return (7 - d.getDay()) % 7 + 1; };   // today included
-  const needShort = () => ob.per === 'week' && daysToSun() < 7;
-  function setShort(n) { ob.short = Math.max(1, Math.min(daysToSun(), n | 0 || 1)); shortIn.value = ob.short; }
-  screens.short.__enter = () => {
-    const L = daysToSun();
-    q('[data-short-of]', screens.short).textContent = `of ${L} day${L === 1 ? '' : 's'}`;
-    q('[data-short-hint]', screens.short).textContent = `After that, ${ob.times} ${ob.times === 1 ? 'day' : 'days'} every week.`;
-    setShort(ob.short && hist.includes('short') ? ob.short : Math.min(ob.times, L));
-  };
-  shortIn.addEventListener('input', () => { shortIn.value = shortIn.value.replace(/\D/g, ''); if (shortIn.value) setShort(+shortIn.value); });
-  shortIn.addEventListener('blur', () => setShort(+shortIn.value));
+  const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], PW = { week: 'week', fortnight: 'two-week period', month: 'month' };
+  const PLN = { pick: null, touched: false, max: 1 };
+  const needShort = () => ob.kind === 'times' && /^(week|fortnight|month)$/.test(ob.per);
+  const startDay = () => (ob.start == null ? now() : Math.max(now(), ob.start));
+  // the period that holds a day: weeks run Mon-Sun; two-week periods count from one fixed Monday so everyone shares them; months are calendar months
+  function perSpan(per, s) {
+    if (per === 'week') { const e = s + (7 - dOf(s).getDay()) % 7; return [e - 6, e]; }
+    if (per === 'fortnight') { const a0 = absOf(new Date(2025, 11, 29)), e = a0 + 14 * (Math.floor((s - a0) / 14) + 1) - 1; return [e - 13, e]; }
+    const d = dOf(s), y = d.getFullYear(), m = d.getMonth(); return [absOf(new Date(y, m, 1)), absOf(new Date(y, m + 1, 0))];
+  }
+  function setShort(n, touch) {
+    if (touch) PLN.touched = true;
+    ob.short = Math.max(0, Math.min(PLN.max, isNaN(n) ? 0 : n | 0)); shortIn.value = ob.short; paintPlan();
+  }
+  const calPlan = makeCal(q('[data-cal="plan"]'), {
+    min: () => (PLN.pick === 'start' ? now() + 1 : startDay() + 1),
+    isSel: n => (PLN.pick === 'start' ? n === ob.start : n === ob.until),
+    pick: n => { if (PLN.pick === 'start') { ob.start = n; if (ob.until != null && ob.until <= n) ob.until = null; } else ob.until = n; PLN.pick = null; PLN.touched = false; paintPlan(); } });
+  function paintPlan() {
+    const per = ob.per, s = startDay(), [a, b] = perSpan(per, s), left = b - s + 1, len = b - a + 1, w = PW[per], full = s <= a, now0 = ob.start == null, g = lower(ob.goal || 'do it');
+    PLN.max = Math.max(1, Math.min(ob.times, left));
+    if (!PLN.touched) ob.short = per === 'week' ? Math.min(ob.times, left) : Math.max(1, Math.min(PLN.max, Math.round(ob.times * left / len)));
+    ob.short = Math.max(0, Math.min(PLN.max, ob.short)); shortIn.value = ob.short;
+    qa('[data-pl]', screens.short).forEach(btn => { const on = btn.dataset.pl === 'start' ? (btn.dataset.v === 'now') === (ob.start == null) : (btn.dataset.v === 'end') === (ob.until == null); btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); });
+    q('[data-pl-sd]').textContent = ob.start == null ? 'On date' : `${WD[dOf(ob.start).getDay()]}, ${md(ob.start)}`;
+    q('[data-pl-ud]').textContent = ob.until == null ? 'Date' : `${WD[dOf(ob.until).getDay()]}, ${md(ob.until)}`;
+    const cal = q('[data-cal="plan"]'); cal.hidden = !PLN.pick; if (PLN.pick) calPlan.render();
+    const L = [per === 'week' ? 'The week is Mon–Sun.' : per === 'fortnight' ? `The two-week period is ${WD[dOf(a).getDay()]} ${md(a)} – ${WD[dOf(b).getDay()]} ${md(b)}.` : `The month is ${md(a)} – ${md(b)}.`,
+      now0 ? `Today is ${WDL[dOf(s).getDay()]}.` : `You start ${WDL[dOf(s).getDay()]}, ${md(s)}.`];
+    if (!full) L.push(now0 ? `There are <b>${left}</b> more day${left === 1 ? '' : 's'} this ${w}.` : `From your start date, ${md(s)}: there are <b>${left}</b> more day${left === 1 ? '' : 's'} in the ${w} (${md(s)} – ${md(b)}).`);
+    if (per === 'fortnight') L.push('<i>Everyone’s two-week periods start on the same Monday.</i>');
+    q('[data-pl-info]').innerHTML = L.map(x => `<p>${x}</p>`).join('');
+    const qq = q('[data-pl-q]'); qq.hidden = full;
+    q('[data-pl-qt]').textContent = `How many times will you ${g} ${now0 ? 'this' : 'this first'} ${w}?`;
+    q('[data-short-of]').textContent = `0–${PLN.max}`;
+    q('[data-short-hint]').textContent = ob.short === 0 ? `You’ll start ${WDL[dOf(b + 1).getDay()]}, ${md(b + 1)}, with the next ${w}.` : `After that, ${ob.times} ${ob.times === 1 ? 'time' : 'times'} ${per === 'fortnight' ? 'every two weeks' : per === 'month' ? 'a month' : 'a week'}.`;
+  }
+  screens.short.__enter = () => { PLN.pick = null; PLN.touched = false; q('[data-pl-start]').hidden = mode !== 'add'; if (mode !== 'add') ob.start = null; paintPlan(); };
+  function planPick(el) {
+    const w = el.dataset.pl, v = el.dataset.v;
+    if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; } else { PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); } }
+    else if (v === 'end') { ob.until = null; PLN.pick = null; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
+    paintPlan();
+  }
+  shortIn.addEventListener('input', () => { shortIn.value = shortIn.value.replace(/\D/g, ''); if (shortIn.value) setShort(+shortIn.value, true); });
+  shortIn.addEventListener('blur', () => setShort(+shortIn.value, true));
 
   /* ---------- Every...: day, weekdays, weekends, or any days you pick ---------- */
   function setDays(ds) {
@@ -6676,7 +6758,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     qa('[data-ev]', screens.every).forEach(b => b.classList.toggle('on', b === el));
     if (v === 'fortnight' || v === 'month') { ob.kind = 'times'; setPer(v); ob.per = v; setTimes(1); }
     else { ob.kind = 'every'; setDays(v === 'day' ? [0, 1, 2, 3, 4, 5, 6] : [+v]); }
-    setTimeout(() => { if (cur === 'every') go('why'); }, 320);
+    setTimeout(() => { if (cur === 'every') go(needShort() ? 'short' : 'why'); }, 320);
   }
 
   /* ---------- By...: one result by a date. "I won't ... by Dec 31" means every day until then. ---------- */
@@ -6853,7 +6935,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 
   /* ---------- done: into the seed ---------- */
   const pack = () => ({ goal: ob.goal, kind: ob.kind, days: ob.days.slice(), by: ob.by, on: ob.on.slice(), names: Object.assign({}, ob.names),
-    times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: ob.kind === 'times' && needShort() ? ob.short : 0 });
+    times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: needShort() ? ob.short : 0, start: needShort() ? ob.start : null, until: ob.kind === 'times' ? ob.until : null });
   function finish() {
     run++;
     scr.__startSeed && scr.__startSeed(pack());
@@ -6876,7 +6958,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if ((el = t.closest('[data-why]'))) { whyIn.value = el.dataset.why; syncWhy(); return; }
     if ((el = t.closest('[data-per]'))) { setPer(el.dataset.per); return; }
     if ((el = t.closest('[data-n]'))) { setTimes(ob.times + +el.dataset.n); return; }
-    if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn); return; }
+    if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn, true); return; }
+    if ((el = t.closest('[data-pl]'))) { planPick(el); return; }
     if ((el = t.closest('[data-g]'))) { setGrace(ob.grace + +el.dataset.g); return; }
     if ((el = t.closest('[data-coin]'))) {
       if (el.dataset.coin === 'other') { setPledge(+amtIn.value || 0, 'other'); amtIn.focus(); amtIn.select(); }
@@ -6900,7 +6983,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         goalIn.blur(); go(KSCR[ob.kind]); break;
       }
       case 'times': setTimes(+timesIn.value); go(needShort() ? 'short' : 'why'); break;
-      case 'short': setShort(+shortIn.value); go('why'); break;
+      case 'short': { const s = startDay(), [, pe] = perSpan(ob.per, s), full = s <= perSpan(ob.per, s)[0]; if (full) ob.short = 0; else if (ob.short === 0) ob.start = pe + 1; go('why'); break; }
       case 'every': if (!ob.days.length) return; go('why'); break;
       case 'by': if (byIn.value) setBy(fromIso(byIn.value)); go('why'); break;
       case 'on': if (!ob.on.length) { app && app.toast('Pick at least one date.'); return; } go('why'); break;
@@ -6934,7 +7017,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   scr.__obAdd = () => {
     if (mode === 'add') return;
     mode = 'add'; run++; typing = null; vplay++;
-    Object.assign(ob, { goal: '', kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0 });
+    Object.assign(ob, { goal: '', kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0, start: null, until: null });
     goalIn.value = ''; ob.neg = false; syncGoal(); whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
     hist.length = 0;
     ADD.forEach(id => {

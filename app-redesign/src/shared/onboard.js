@@ -96,7 +96,7 @@
   });
 
   /* ================= Screens ================= */
-  const ob = { goal: '', base: '', neg: false, kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0, tracking: false, reminders: false, share: false };
+  const ob = { start: null, until: null, goal: '', base: '', neg: false, kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0, tracking: false, reminders: false, share: false };
   const screens = {}; qa('[data-ob]').forEach(s => { screens[s.dataset.ob] = s; });
   let cur = 'car', mode = 'intro';
   const hist = [];
@@ -200,19 +200,54 @@
   timesIn.addEventListener('blur', () => setTimes(+timesIn.value));
   screens.times.__onTyped = () => setTimes(ob.times);
 
-  /* ---------- A short first week: every week runs Monday to Sunday, so starting mid-week asks for this one's number ---------- */
+  /* ---------- When it runs: Starting, Until, and how many times in the first (maybe short) week, two weeks or month ---------- */
   const shortIn = q('[data-ob-short]');
-  const daysToSun = () => { const d = scr.__pathDate ? scr.__pathDate() : new Date(2026, 11, 2); return (7 - d.getDay()) % 7 + 1; };   // today included
-  const needShort = () => ob.per === 'week' && daysToSun() < 7;
-  function setShort(n) { ob.short = Math.max(1, Math.min(daysToSun(), n | 0 || 1)); shortIn.value = ob.short; }
-  screens.short.__enter = () => {
-    const L = daysToSun();
-    q('[data-short-of]', screens.short).textContent = `of ${L} day${L === 1 ? '' : 's'}`;
-    q('[data-short-hint]', screens.short).textContent = `After that, ${ob.times} ${ob.times === 1 ? 'day' : 'days'} every week.`;
-    setShort(ob.short && hist.includes('short') ? ob.short : Math.min(ob.times, L));
-  };
-  shortIn.addEventListener('input', () => { shortIn.value = shortIn.value.replace(/\D/g, ''); if (shortIn.value) setShort(+shortIn.value); });
-  shortIn.addEventListener('blur', () => setShort(+shortIn.value));
+  const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], PW = { week: 'week', fortnight: 'two-week period', month: 'month' };
+  const PLN = { pick: null, touched: false, max: 1 };
+  const needShort = () => ob.kind === 'times' && /^(week|fortnight|month)$/.test(ob.per);
+  const startDay = () => (ob.start == null ? now() : Math.max(now(), ob.start));
+  // the period that holds a day: weeks run Mon-Sun; two-week periods count from one fixed Monday so everyone shares them; months are calendar months
+  function perSpan(per, s) {
+    if (per === 'week') { const e = s + (7 - dOf(s).getDay()) % 7; return [e - 6, e]; }
+    if (per === 'fortnight') { const a0 = absOf(new Date(2025, 11, 29)), e = a0 + 14 * (Math.floor((s - a0) / 14) + 1) - 1; return [e - 13, e]; }
+    const d = dOf(s), y = d.getFullYear(), m = d.getMonth(); return [absOf(new Date(y, m, 1)), absOf(new Date(y, m + 1, 0))];
+  }
+  function setShort(n, touch) {
+    if (touch) PLN.touched = true;
+    ob.short = Math.max(0, Math.min(PLN.max, isNaN(n) ? 0 : n | 0)); shortIn.value = ob.short; paintPlan();
+  }
+  const calPlan = makeCal(q('[data-cal="plan"]'), {
+    min: () => (PLN.pick === 'start' ? now() + 1 : startDay() + 1),
+    isSel: n => (PLN.pick === 'start' ? n === ob.start : n === ob.until),
+    pick: n => { if (PLN.pick === 'start') { ob.start = n; if (ob.until != null && ob.until <= n) ob.until = null; } else ob.until = n; PLN.pick = null; PLN.touched = false; paintPlan(); } });
+  function paintPlan() {
+    const per = ob.per, s = startDay(), [a, b] = perSpan(per, s), left = b - s + 1, len = b - a + 1, w = PW[per], full = s <= a, now0 = ob.start == null, g = lower(ob.goal || 'do it');
+    PLN.max = Math.max(1, Math.min(ob.times, left));
+    if (!PLN.touched) ob.short = per === 'week' ? Math.min(ob.times, left) : Math.max(1, Math.min(PLN.max, Math.round(ob.times * left / len)));
+    ob.short = Math.max(0, Math.min(PLN.max, ob.short)); shortIn.value = ob.short;
+    qa('[data-pl]', screens.short).forEach(btn => { const on = btn.dataset.pl === 'start' ? (btn.dataset.v === 'now') === (ob.start == null) : (btn.dataset.v === 'end') === (ob.until == null); btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on); });
+    q('[data-pl-sd]').textContent = ob.start == null ? 'On date' : `${WD[dOf(ob.start).getDay()]}, ${md(ob.start)}`;
+    q('[data-pl-ud]').textContent = ob.until == null ? 'Date' : `${WD[dOf(ob.until).getDay()]}, ${md(ob.until)}`;
+    const cal = q('[data-cal="plan"]'); cal.hidden = !PLN.pick; if (PLN.pick) calPlan.render();
+    const L = [per === 'week' ? 'The week is Mon–Sun.' : per === 'fortnight' ? `The two-week period is ${WD[dOf(a).getDay()]} ${md(a)} – ${WD[dOf(b).getDay()]} ${md(b)}.` : `The month is ${md(a)} – ${md(b)}.`,
+      now0 ? `Today is ${WDL[dOf(s).getDay()]}.` : `You start ${WDL[dOf(s).getDay()]}, ${md(s)}.`];
+    if (!full) L.push(now0 ? `There are <b>${left}</b> more day${left === 1 ? '' : 's'} this ${w}.` : `From your start date, ${md(s)}: there are <b>${left}</b> more day${left === 1 ? '' : 's'} in the ${w} (${md(s)} – ${md(b)}).`);
+    if (per === 'fortnight') L.push('<i>Everyone’s two-week periods start on the same Monday.</i>');
+    q('[data-pl-info]').innerHTML = L.map(x => `<p>${x}</p>`).join('');
+    const qq = q('[data-pl-q]'); qq.hidden = full;
+    q('[data-pl-qt]').textContent = `How many times will you ${g} ${now0 ? 'this' : 'this first'} ${w}?`;
+    q('[data-short-of]').textContent = `0–${PLN.max}`;
+    q('[data-short-hint]').textContent = ob.short === 0 ? `You’ll start ${WDL[dOf(b + 1).getDay()]}, ${md(b + 1)}, with the next ${w}.` : `After that, ${ob.times} ${ob.times === 1 ? 'time' : 'times'} ${per === 'fortnight' ? 'every two weeks' : per === 'month' ? 'a month' : 'a week'}.`;
+  }
+  screens.short.__enter = () => { PLN.pick = null; PLN.touched = false; q('[data-pl-start]').hidden = mode !== 'add'; if (mode !== 'add') ob.start = null; paintPlan(); };
+  function planPick(el) {
+    const w = el.dataset.pl, v = el.dataset.v;
+    if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; } else { PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); } }
+    else if (v === 'end') { ob.until = null; PLN.pick = null; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
+    paintPlan();
+  }
+  shortIn.addEventListener('input', () => { shortIn.value = shortIn.value.replace(/\D/g, ''); if (shortIn.value) setShort(+shortIn.value, true); });
+  shortIn.addEventListener('blur', () => setShort(+shortIn.value, true));
 
   /* ---------- Every...: day, weekdays, weekends, or any days you pick ---------- */
   function setDays(ds) {
@@ -229,7 +264,7 @@
     qa('[data-ev]', screens.every).forEach(b => b.classList.toggle('on', b === el));
     if (v === 'fortnight' || v === 'month') { ob.kind = 'times'; setPer(v); ob.per = v; setTimes(1); }
     else { ob.kind = 'every'; setDays(v === 'day' ? [0, 1, 2, 3, 4, 5, 6] : [+v]); }
-    setTimeout(() => { if (cur === 'every') go('why'); }, 320);
+    setTimeout(() => { if (cur === 'every') go(needShort() ? 'short' : 'why'); }, 320);
   }
 
   /* ---------- By...: one result by a date. "I won't ... by Dec 31" means every day until then. ---------- */
@@ -406,7 +441,7 @@
 
   /* ---------- done: into the seed ---------- */
   const pack = () => ({ goal: ob.goal, kind: ob.kind, days: ob.days.slice(), by: ob.by, on: ob.on.slice(), names: Object.assign({}, ob.names),
-    times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: ob.kind === 'times' && needShort() ? ob.short : 0 });
+    times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: needShort() ? ob.short : 0, start: needShort() ? ob.start : null, until: ob.kind === 'times' ? ob.until : null });
   function finish() {
     run++;
     scr.__startSeed && scr.__startSeed(pack());
@@ -429,7 +464,8 @@
     if ((el = t.closest('[data-why]'))) { whyIn.value = el.dataset.why; syncWhy(); return; }
     if ((el = t.closest('[data-per]'))) { setPer(el.dataset.per); return; }
     if ((el = t.closest('[data-n]'))) { setTimes(ob.times + +el.dataset.n); return; }
-    if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn); return; }
+    if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn, true); return; }
+    if ((el = t.closest('[data-pl]'))) { planPick(el); return; }
     if ((el = t.closest('[data-g]'))) { setGrace(ob.grace + +el.dataset.g); return; }
     if ((el = t.closest('[data-coin]'))) {
       if (el.dataset.coin === 'other') { setPledge(+amtIn.value || 0, 'other'); amtIn.focus(); amtIn.select(); }
@@ -453,7 +489,7 @@
         goalIn.blur(); go(KSCR[ob.kind]); break;
       }
       case 'times': setTimes(+timesIn.value); go(needShort() ? 'short' : 'why'); break;
-      case 'short': setShort(+shortIn.value); go('why'); break;
+      case 'short': { const s = startDay(), [, pe] = perSpan(ob.per, s), full = s <= perSpan(ob.per, s)[0]; if (full) ob.short = 0; else if (ob.short === 0) ob.start = pe + 1; go('why'); break; }
       case 'every': if (!ob.days.length) return; go('why'); break;
       case 'by': if (byIn.value) setBy(fromIso(byIn.value)); go('why'); break;
       case 'on': if (!ob.on.length) { app && app.toast('Pick at least one date.'); return; } go('why'); break;
@@ -487,7 +523,7 @@
   scr.__obAdd = () => {
     if (mode === 'add') return;
     mode = 'add'; run++; typing = null; vplay++;
-    Object.assign(ob, { goal: '', kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0 });
+    Object.assign(ob, { goal: '', kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0, start: null, until: null });
     goalIn.value = ''; ob.neg = false; syncGoal(); whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
     hist.length = 0;
     ADD.forEach(id => {

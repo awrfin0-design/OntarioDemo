@@ -547,3 +547,8 @@
 .act.x.ny:not(.r) .face{color:#FBBF24;box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.7)}
 .act.x.rd:not(.r) .face{color:#F87171;box-shadow:inset 0 0 0 1.5px rgba(248,113,113,.7)}
 .eod-ico.ny{color:#5B3500;background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06)}
+
+.pp-panel.q .pp-actions:has(.ny) .act{width:48px;height:48px}
+.pp-panel.q .pp-actions:has(.ny) .act .face{width:44px;height:44px}
+.pp-panel.q .pp-actions:has(.ny){gap:10px}
+.pp-panel.q .pp-actions .act.x.ny.on .face{background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06);color:#5B3500}

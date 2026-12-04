@@ -153,15 +153,20 @@
         <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="times"><span class="face">Continue</span></button></div>
       </div>
 
-      <!-- a short first week: weeks run Monday to Sunday, so a mid-week start gets its own number -->
-      <div class="ob-scr" data-ob="short">
+      <!-- when it runs: Starting, Until, and how many times in the first (maybe short) week / two weeks / month -->
+      <div class="ob-scr scroll" data-ob="short">
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <p class="ob-echo">Weeks run Monday to Sunday</p>
-        <h1 class="ob-h" data-tw>This is a special short week</h1>
-        <p class="ob-p left" data-tw-html>From today until Sunday: how many times for this period?</p>
-        <div class="ob-late">
-          <div class="ob-times"><span class="ob-num"><button type="button" class="nb" data-sn="-1" aria-label="Fewer">&minus;</button><input type="text" inputmode="numeric" data-ob-short value="3" maxlength="1" aria-label="How many times this short week"><button type="button" class="nb" data-sn="1" aria-label="More">+</button></span><span class="ob-short-of" data-short-of>of 5 days</span></div>
-          <p class="ob-hint" data-short-hint>After that, 3 days every week.</p>
+        <p class="ob-echo">I will <button type="button" class="ob-link" data-ob-go="will" data-echo-full>hit the gym 3 times per week</button>...</p>
+        <div class="ob-late pl">
+          <div class="pl-sec" data-pl-start><b>Starting</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="start" data-v="now">Now</button><button type="button" class="pl-b" data-pl="start" data-v="date"><span data-pl-sd>On date</span></button></div></div>
+          <div class="pl-sec"><b>Until</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="until" data-v="end">I end it</button><button type="button" class="pl-b" data-pl="until" data-v="date"><span data-pl-ud>Date</span></button></div></div>
+          <div class="ob-cal pl-cal" data-cal="plan" hidden></div>
+          <div class="card3d pl-info" data-pl-info></div>
+          <div class="pl-q" data-pl-q>
+            <p class="pl-qt" data-pl-qt>How many times will you hit the gym this week?</p>
+            <div class="ob-times"><span class="ob-num"><button type="button" class="nb" data-sn="-1" aria-label="Fewer">&minus;</button><input type="text" inputmode="numeric" data-ob-short value="3" maxlength="2" aria-label="How many times in this first period"><button type="button" class="nb" data-sn="1" aria-label="More">+</button></span><span class="ob-short-of" data-short-of>0&ndash;3</span></div>
+            <p class="ob-hint" data-short-hint></p>
+          </div>
         </div>
         <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="short"><span class="face">Continue</span></button></div>
       </div>
@@ -290,7 +295,7 @@
     <div class="content rookie bare" data-view="home">
       <div class="v1-head home-head">
         <div><span class="hello" data-hello>Welcome</span><h1 class="h-xl">Today</h1><div class="h-date">Wednesday, Dec 2</div></div>
-        <div class="head-chips"><button class="kin-chip" type="button" data-kin aria-label="Your honesty bowl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18a9 9 0 0 1-18 0z"/><path d="M9 10l2 4-1 4M15 10l-2 3 2 3"/></svg><b data-kin-n>1</b></button><button class="streak-chip" type="button" data-streak hidden aria-label="Your streak"><span class="mf" aria-hidden="true"></span><b data-streak-n>0</b></button><button class="lvl-chip" type="button" data-lvl-chip data-levels aria-label="See all levels">Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></button></div>
+        <div class="head-chips"><button class="kin-chip" type="button" data-kin aria-label="Your honesty bowl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18a9 9 0 0 1-18 0z"/><path d="M9 10l2 4-1 4M15 10l-2 3 2 3"/></svg><b data-kin-n>1</b></button><button class="streak-chip" type="button" data-streak hidden aria-label="Your streak"><span class="mf" aria-hidden="true"></span><b data-streak-n>0</b></button><button class="lvl-chip" type="button" data-lvl-chip data-levels aria-label="See all levels">Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></button><button class="today-sq" type="button" data-today hidden aria-label="Today and upcoming"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><b class="sq-n" data-today-n>0/1</b></button></div>
       </div>
       <div class="xp-row">
         <div class="xp-bar" data-levels role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div>
