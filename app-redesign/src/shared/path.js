@@ -648,7 +648,7 @@
   const gateView = () => map.closest('.content');
   const land = () => {
     const v = gateView(); v.classList.remove('pp-intro', 'pp-reveal', 'pp-set'); v.classList.add('pp-gate'); v.dataset.gate = 'map';
-    const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge');
+    const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge'); gateBar(true);
     later(1000, () => coach('This is your road. Tap today.', q(`[data-stop="${sel}"] .coin3d`), 'above', -70));
     scr.dispatchEvent(new CustomEvent('path:landed'));
   };
@@ -676,23 +676,45 @@
   const later = (ms, f) => coachT.push(setTimeout(f, ms));
   const busyUi = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
   const whenIdle = f => { const go = n => { if (busyUi() && n < 80) setTimeout(() => go(n + 1), 500); else setTimeout(f, 500); }; go(0); };
+  // a tap barrier over the whole screen while the road is being introduced: only the thing being taught can be tapped
+  let bar = null, barLock = 0, topSub = 0;
+  const TOP = [['Every answer earns XP.', '.view-path .xp-row', 'below', 0], ['Your plant grows with you.', '.view-path .pp-hero', 'below', 0], ['All your check-ins live here.', '.view-path .pp-icon', 'below', -30]];
+  function topStep() {
+    const v = gateView(); if (topSub >= TOP.length) { gateTo('card'); return; }
+    const [t, sl, pl, dx] = TOP[topSub]; topSub++;
+    coachOff(); v.classList.add('g' + topSub);
+    later(topSub === 1 ? 500 : 650, () => coach(t + '<small>Tap to continue</small>', q(sl), pl, dx));
+  }
+  function gateBar(on) {
+    if (!on) { if (bar) bar.remove(); bar = null; return; }
+    if (bar) return;
+    bar = document.createElement('div'); bar.className = 'gate-bar'; scr.appendChild(bar);
+    bar.addEventListener('click', e => {
+      const v = gateView(), g = v.dataset.gate;
+      if (g === 'top') { if (Date.now() < barLock) return; barLock = Date.now() + 1000; topStep(); return; }
+      bar.style.pointerEvents = 'none'; const el = document.elementFromPoint(e.clientX, e.clientY); bar.style.pointerEvents = '';
+      if (!el) return;
+      let ok = null;
+      if (v.classList.contains('pp-intro')) { if (!introActive) ok = el.closest('[data-stop="0"]'); }
+      else if (g === 'map') ok = el.closest(`[data-stop="${sel}"]`);
+      else if (g === 'card') ok = el.closest('.pp-panel');
+      if (ok) el.click();
+    });
+  }
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
-    if (s === 'top' && v.dataset.gate === 'map') {                       // 2nd: the top of the page, piece by piece
+    if (s === 'top' && v.dataset.gate === 'map') {                       // 2nd: the top of the page, one tap per piece
       v.dataset.gate = 'top'; qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff();
-      later(700, () => coach('Every answer earns XP.', q('.view-path .xp-row'), 'below'));
-      later(2600, () => coach('Your plant grows with you.', q('.view-path .pp-hero'), 'below'));
-      later(4500, () => coach('All your check-ins live here.', q('.view-path .pp-icon'), 'below', -30));
-      later(6600, () => gateTo('card'));
+      topSub = 0; barLock = Date.now() + 900; topStep();
       return true;
     }
     if (s === 'card' && v.dataset.gate === 'top') {                      // 3rd: the card, and the question
-      v.dataset.gate = 'card'; coachOff();
+      v.dataset.gate = 'card'; coachOff(); v.classList.remove('g1', 'g2', 'g3');
       setTimeout(() => reveal(0), 350); setTimeout(() => reveal(0), 900);
       later(1300, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
       return true;
     }
-    if (s === 'full' && v.dataset.gate === 'card') { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); }
+    if (s === 'full' && v.dataset.gate === 'card') { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); gateBar(false); }
     return false;
   }
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
@@ -734,7 +756,7 @@
   }
   function kickoff() {
     const j = active, view = map.closest('.content'), intro = view.classList.contains('pp-intro');
-    if (intro && !UI.reduce) { const n = q('[data-stop="0"]'); n && n.classList.add('nudge'); later(900, () => coach('Tap to get started.', q('[data-stop="0"] .pstart'), 'above')); return; }
+    if (intro && !UI.reduce) { gateBar(true); const n = q('[data-stop="0"]'); n && n.classList.add('nudge'); later(900, () => coach('Tap to get started.', q('[data-stop="0"] .pstart'), 'above')); return; }
     setTimeout(() => {
       if (j !== active || B(j).started) return;
       B(j).started = true;

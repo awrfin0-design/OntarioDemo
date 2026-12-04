@@ -1225,9 +1225,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pnode.start.nudge .pstart{animation:nudgeS 1.5s ease-out infinite}
 @keyframes nudgeS{0%{box-shadow:0 0 0 0 rgba(160,200,255,.9)}100%{box-shadow:0 0 0 20px rgba(160,200,255,0)}}
 .pp-gate[data-gate="top"] .pp-top,.pp-gate[data-gate="card"] .pp-top,.pp-gate[data-gate="top"] .xp-row,.pp-gate[data-gate="card"] .xp-row,.pp-gate[data-gate="top"] .pp-head,.pp-gate[data-gate="card"] .pp-head{opacity:1;pointer-events:auto;transform:none}
-.pp-gate[data-gate="top"] .xp-row{animation:ppIn .7s var(--spring) both .15s!important}
-.pp-gate[data-gate="top"] .pp-head{animation:ppIn .8s var(--spring) both 1.9s!important}
-.pp-gate[data-gate="top"] .pp-top{animation:ppIn .7s var(--spring) both 3.8s!important}
+.pp-gate[data-gate="top"] .xp-row,.pp-gate[data-gate="top"] .pp-head,.pp-gate[data-gate="top"] .pp-top{opacity:0;animation:none!important}
+.pp-gate[data-gate="top"].g1 .xp-row,.pp-gate[data-gate="top"].g2 .pp-head,.pp-gate[data-gate="top"].g3 .pp-top{opacity:1;animation:ppIn .7s var(--spring) both!important}
+.gate-bar{display:none;position:absolute;inset:0;z-index:56;background:transparent}
+.on-path .gate-bar{display:block}
+.coach small{display:block;margin-top:2px;font-size:11px;font-weight:600;opacity:.75}
 .pp-gate[data-gate="card"] .pp-top,.pp-gate[data-gate="card"] .xp-row,.pp-gate[data-gate="card"] .pp-head{animation:none!important}
 .pp-gate[data-gate="top"] .pp-panel{opacity:0;pointer-events:none;transform:translateY(26px) scale(.94)}
 .pp-panel.q [data-sel-sub]{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--muted)}
@@ -2352,11 +2354,15 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .ob-scr[data-ob="every"] .ob-h,.ob-scr[data-ob="by"] .ob-h,.ob-scr[data-ob="on"] .ob-h{margin-top:62px}
 
 /* the star (Mario Galaxy-ish): glossy gold, eyes, twinkles */
-.art-star{display:block;width:170px;height:170px;animation:float 3.2s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(255,205,70,.55)) drop-shadow(0 14px 18px rgba(0,0,40,.5))}
-.art-star svg{display:block;overflow:visible}
-.art-star .st-spin{transform-origin:70px 68px;animation:stRock 3.4s ease-in-out infinite}
+.art-star{position:relative;display:block;width:170px;height:170px;animation:float 3.2s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(255,205,70,.5)) drop-shadow(0 16px 16px rgba(0,0,40,.5))}
+.art-star .s3d{position:absolute;left:25px;top:25px;width:120px;height:120px;transform-style:preserve-3d;transform:perspective(520px) rotateX(-10deg) rotateY(-32deg);animation:star3d 4.2s ease-in-out infinite}
+.art-star .sl{position:absolute;inset:0;display:block;clip-path:polygon(50% 5%,62% 36%,95% 38%,70% 59%,78% 92%,50% 74%,22% 92%,30% 59%,5% 38%,38% 36%);transform:translateZ(var(--z,0));background:#F0A010;filter:brightness(var(--b,1))}
+.art-star .sl.front{transform:translateZ(3px);background:radial-gradient(circle at 40% 30%,#FFFBD0 0,#FFE066 38%,#FFC21F 75%,#F5A60C 100%);filter:none}
+.art-star .sl.front svg{display:block;width:100%;height:100%}
+.art-star .st-tw{position:absolute;inset:0;pointer-events:none}
 .art-star .st-tw path{transform-box:fill-box;transform-origin:center;animation:stTw 1.8s ease-in-out infinite}
 .art-star .st-tw .t2{animation-delay:.6s}.art-star .st-tw .t3{animation-delay:1.2s}
+@keyframes star3d{0%,100%{transform:perspective(520px) rotateX(-10deg) rotateY(-34deg)}50%{transform:perspective(520px) rotateX(-4deg) rotateY(34deg)}}
 @keyframes stRock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 @keyframes stTw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
 /* the celebrating person */
@@ -2693,13 +2699,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <div class="ob-scr ob-car on" data-ob="car">
         <div class="car-track" data-car-track>
           <div class="car-slide" data-slide="0">
-            <div class="ob-art"><span class="art-star" aria-hidden="true"><svg viewBox="0 0 140 140" width="170" height="170">
-              <defs><radialGradient id="stg" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFBD0"/><stop offset=".42" stop-color="#FFD84A"/><stop offset="1" stop-color="#F29A0B"/></radialGradient></defs>
-              <g class="st-spin" transform="translate(10 4)"><polygon points="60.0,12.0 74.7,43.8 109.5,47.9 83.8,71.7 90.6,106.1 60.0,89.0 29.4,106.1 36.2,71.7 10.5,47.9 45.3,43.8" fill="url(#stg)" stroke="#FFC933" stroke-width="12" stroke-linejoin="round"/>
-              <polygon points="60.0,12.0 74.7,43.8 109.5,47.9 83.8,71.7 90.6,106.1 60.0,89.0 29.4,106.1 36.2,71.7 10.5,47.9 45.3,43.8" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linejoin="round" transform="translate(-3 -3) scale(.9)" transform-origin="60 64"/>
-              <ellipse cx="48" cy="66" rx="4.2" ry="6.2" fill="#2B1A05"/><ellipse cx="72" cy="66" rx="4.2" ry="6.2" fill="#2B1A05"/><circle cx="49.4" cy="63.6" r="1.7" fill="#fff"/><circle cx="73.4" cy="63.6" r="1.7" fill="#fff"/>
-              <path d="M54 78q6 6 12 0" fill="none" stroke="#2B1A05" stroke-width="2.6" stroke-linecap="round"/><circle cx="40" cy="76" r="4" fill="#FF8A5B" opacity=".55"/><circle cx="80" cy="76" r="4" fill="#FF8A5B" opacity=".55"/></g>
-              <g class="st-tw" fill="#fff"><path class="t1" d="M18 30l2.6 6.4L27 39l-6.4 2.6L18 48l-2.6-6.4L9 39l6.4-2.6z"/><path class="t2" d="M126 22l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z"/><path class="t3" d="M120 100l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z"/></g></svg></span></div>
+            <div class="ob-art"><span class="art-star" aria-hidden="true"><span class="s3d"><i class="sl" style="--z:-18px;--b:0.19"></i><i class="sl" style="--z:-16px;--b:0.28"></i><i class="sl" style="--z:-14px;--b:0.37"></i><i class="sl" style="--z:-12px;--b:0.46"></i><i class="sl" style="--z:-10px;--b:0.55"></i><i class="sl" style="--z:-8px;--b:0.64"></i><i class="sl" style="--z:-6px;--b:0.73"></i><i class="sl" style="--z:-4px;--b:0.82"></i><i class="sl" style="--z:-2px;--b:0.91"></i><i class="sl front"><svg viewBox="0 0 120 120" width="120" height="120"><ellipse cx="48" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><ellipse cx="72" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><circle cx="49.5" cy="61.4" r="1.8" fill="#fff"/><circle cx="73.5" cy="61.4" r="1.8" fill="#fff"/><path d="M54 76q6 6 12 0" fill="none" stroke="#2B1A05" stroke-width="2.6" stroke-linecap="round"/><circle cx="39" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/><circle cx="81" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/></svg></i></span><svg class="st-tw" viewBox="0 0 170 170" width="170" height="170" fill="#fff"><path class="t1" d="M22 34l2.6 6.4L31 43l-6.4 2.6L22 52l-2.6-6.4L13 43l6.4-2.6z"/><path class="t2" d="M148 24l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z"/><path class="t3" d="M146 126l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z"/></svg></span></div>
             <h1 class="ob-h big"><span data-tw>What will you <em>achieve...</em></span></h1>
             <p class="ob-p" data-tw>When you do those things you wish you were doing, but have been avoiding?</p>
           </div>
@@ -4813,7 +4813,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const gateView = () => map.closest('.content');
   const land = () => {
     const v = gateView(); v.classList.remove('pp-intro', 'pp-reveal', 'pp-set'); v.classList.add('pp-gate'); v.dataset.gate = 'map';
-    const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge');
+    const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge'); gateBar(true);
     later(1000, () => coach('This is your road. Tap today.', q(`[data-stop="${sel}"] .coin3d`), 'above', -70));
     scr.dispatchEvent(new CustomEvent('path:landed'));
   };
@@ -4841,23 +4841,45 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const later = (ms, f) => coachT.push(setTimeout(f, ms));
   const busyUi = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
   const whenIdle = f => { const go = n => { if (busyUi() && n < 80) setTimeout(() => go(n + 1), 500); else setTimeout(f, 500); }; go(0); };
+  // a tap barrier over the whole screen while the road is being introduced: only the thing being taught can be tapped
+  let bar = null, barLock = 0, topSub = 0;
+  const TOP = [['Every answer earns XP.', '.view-path .xp-row', 'below', 0], ['Your plant grows with you.', '.view-path .pp-hero', 'below', 0], ['All your check-ins live here.', '.view-path .pp-icon', 'below', -30]];
+  function topStep() {
+    const v = gateView(); if (topSub >= TOP.length) { gateTo('card'); return; }
+    const [t, sl, pl, dx] = TOP[topSub]; topSub++;
+    coachOff(); v.classList.add('g' + topSub);
+    later(topSub === 1 ? 500 : 650, () => coach(t + '<small>Tap to continue</small>', q(sl), pl, dx));
+  }
+  function gateBar(on) {
+    if (!on) { if (bar) bar.remove(); bar = null; return; }
+    if (bar) return;
+    bar = document.createElement('div'); bar.className = 'gate-bar'; scr.appendChild(bar);
+    bar.addEventListener('click', e => {
+      const v = gateView(), g = v.dataset.gate;
+      if (g === 'top') { if (Date.now() < barLock) return; barLock = Date.now() + 1000; topStep(); return; }
+      bar.style.pointerEvents = 'none'; const el = document.elementFromPoint(e.clientX, e.clientY); bar.style.pointerEvents = '';
+      if (!el) return;
+      let ok = null;
+      if (v.classList.contains('pp-intro')) { if (!introActive) ok = el.closest('[data-stop="0"]'); }
+      else if (g === 'map') ok = el.closest(`[data-stop="${sel}"]`);
+      else if (g === 'card') ok = el.closest('.pp-panel');
+      if (ok) el.click();
+    });
+  }
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
-    if (s === 'top' && v.dataset.gate === 'map') {                       // 2nd: the top of the page, piece by piece
+    if (s === 'top' && v.dataset.gate === 'map') {                       // 2nd: the top of the page, one tap per piece
       v.dataset.gate = 'top'; qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff();
-      later(700, () => coach('Every answer earns XP.', q('.view-path .xp-row'), 'below'));
-      later(2600, () => coach('Your plant grows with you.', q('.view-path .pp-hero'), 'below'));
-      later(4500, () => coach('All your check-ins live here.', q('.view-path .pp-icon'), 'below', -30));
-      later(6600, () => gateTo('card'));
+      topSub = 0; barLock = Date.now() + 900; topStep();
       return true;
     }
     if (s === 'card' && v.dataset.gate === 'top') {                      // 3rd: the card, and the question
-      v.dataset.gate = 'card'; coachOff();
+      v.dataset.gate = 'card'; coachOff(); v.classList.remove('g1', 'g2', 'g3');
       setTimeout(() => reveal(0), 350); setTimeout(() => reveal(0), 900);
       later(1300, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
       return true;
     }
-    if (s === 'full' && v.dataset.gate === 'card') { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); }
+    if (s === 'full' && v.dataset.gate === 'card') { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); gateBar(false); }
     return false;
   }
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
@@ -4899,7 +4921,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   function kickoff() {
     const j = active, view = map.closest('.content'), intro = view.classList.contains('pp-intro');
-    if (intro && !UI.reduce) { const n = q('[data-stop="0"]'); n && n.classList.add('nudge'); later(900, () => coach('Tap to get started.', q('[data-stop="0"] .pstart'), 'above')); return; }
+    if (intro && !UI.reduce) { gateBar(true); const n = q('[data-stop="0"]'); n && n.classList.add('nudge'); later(900, () => coach('Tap to get started.', q('[data-stop="0"] .pstart'), 'above')); return; }
     setTimeout(() => {
       if (j !== active || B(j).started) return;
       B(j).started = true;

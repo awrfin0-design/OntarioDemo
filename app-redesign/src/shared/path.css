@@ -498,9 +498,11 @@
 .pnode.start.nudge .pstart{animation:nudgeS 1.5s ease-out infinite}
 @keyframes nudgeS{0%{box-shadow:0 0 0 0 rgba(160,200,255,.9)}100%{box-shadow:0 0 0 20px rgba(160,200,255,0)}}
 .pp-gate[data-gate="top"] .pp-top,.pp-gate[data-gate="card"] .pp-top,.pp-gate[data-gate="top"] .xp-row,.pp-gate[data-gate="card"] .xp-row,.pp-gate[data-gate="top"] .pp-head,.pp-gate[data-gate="card"] .pp-head{opacity:1;pointer-events:auto;transform:none}
-.pp-gate[data-gate="top"] .xp-row{animation:ppIn .7s var(--spring) both .15s!important}
-.pp-gate[data-gate="top"] .pp-head{animation:ppIn .8s var(--spring) both 1.9s!important}
-.pp-gate[data-gate="top"] .pp-top{animation:ppIn .7s var(--spring) both 3.8s!important}
+.pp-gate[data-gate="top"] .xp-row,.pp-gate[data-gate="top"] .pp-head,.pp-gate[data-gate="top"] .pp-top{opacity:0;animation:none!important}
+.pp-gate[data-gate="top"].g1 .xp-row,.pp-gate[data-gate="top"].g2 .pp-head,.pp-gate[data-gate="top"].g3 .pp-top{opacity:1;animation:ppIn .7s var(--spring) both!important}
+.gate-bar{display:none;position:absolute;inset:0;z-index:56;background:transparent}
+.on-path .gate-bar{display:block}
+.coach small{display:block;margin-top:2px;font-size:11px;font-weight:600;opacity:.75}
 .pp-gate[data-gate="card"] .pp-top,.pp-gate[data-gate="card"] .xp-row,.pp-gate[data-gate="card"] .pp-head{animation:none!important}
 .pp-gate[data-gate="top"] .pp-panel{opacity:0;pointer-events:none;transform:translateY(26px) scale(.94)}
 .pp-panel.q [data-sel-sub]{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--muted)}
