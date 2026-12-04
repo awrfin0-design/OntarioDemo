@@ -2,7 +2,7 @@
    Level 2: the Today list. Every commitment for the day you're on, one tap each, "All done" for the lot.
             Counted goals get a counter, limits count down, sleep and steps fill in from Health.
             Once everything for the day is in: all set, see you tomorrow.
-   Level 3: streaks. A 3D fire that catches with every day you show up; an honest "no" puts it out with a bucket of water. */
+   Level 2 too: streaks. A 3D fire that catches with every day you show up; an honest "no" puts it out with a bucket of water. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr || !scr.__pathToday) return;
   const app = scr.__app || {}, UI = window.LeverageUI || {};
@@ -315,7 +315,7 @@
 
   /* ---------- Wiring ---------- */
   scr.addEventListener('path:day', () => { if (!sheet.hidden) { cur = scr.__pathDay(); render(); } paint(); });
-  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 2) unlockToday(); if (e.detail.lv >= 3) unlockStreak(); });
+  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 2) { unlockToday(); unlockStreak(); } });
   scr.addEventListener('path:log', e => {
     const { j, a, streak, was } = e.detail;
     if (on.streak && j === 0) {

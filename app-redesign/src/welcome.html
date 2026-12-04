@@ -33,13 +33,24 @@
 
     <!-- ===== 0. Onboarding: who you'll be, your commitment, your pledge. Text types itself in to lead the way. ===== -->
     <section class="onb" data-onb aria-label="Get started">
+      <!-- the very first thing: the name and what it promises -->
+      <div class="splash" data-splash role="img" aria-label="Leverage. Build habits faster.">
+        <span class="sp-mark" aria-hidden="true"><svg viewBox="0 0 200 200" width="170" height="170" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+          <path class="d" pathLength="1" d="M72 190h62a6 6 0 0 0 6-6v-4a6 6 0 0 0-6-6h-9v-22a14 14 0 0 0-28 0v22h-9a6 6 0 0 0-6 6v4a6 6 0 0 0 6 6z"/>
+          <circle class="d" pathLength="1" cx="103" cy="131" r="3" stroke-width="5"/>
+          <g class="sp-lever"><rect class="d" pathLength="1" x="-92" y="-8" width="184" height="16" rx="8" transform="translate(100 120) rotate(-20)"/>
+          <circle class="d" pathLength="1" cx="46" cy="100" r="28"/><path class="d" pathLength="1" d="M52 90c-2-4-12-4-12 2s12 4 12 10-10 6-12 2M46 84v-4M46 108v-4" stroke-width="5"/></g>
+          <path class="d" pathLength="1" d="M134 62V14a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v48M134 62l-8 14v8a14 14 0 0 0 14 14h26a14 14 0 0 0 14-14v-8l-8-14M144 78v14M153 78v16M162 78v14"/>
+        </svg></span>
+        <h1 class="sp-name">Leverage</h1>
+        <p class="sp-sub">Build habits faster</p>
+      </div>
       <!-- the intro carousel -->
       <div class="ob-scr ob-car on" data-ob="car">
         <div class="car-track" data-car-track>
           <div class="car-slide" data-slide="0">
             <div class="ob-art"><span class="art-fly" aria-hidden="true"><i class="w l"></i><i class="w r"></i><i class="bd"></i></span></div>
             <h1 class="ob-h big"><span data-tw>Who will you <em>be...</em></span><br><span data-tw>What will you <em>achieve...</em></span></h1>
-            <p class="ob-p" data-tw>When you do those things you wish you were doing, but have been avoiding?</p>
           </div>
           <div class="car-slide" data-slide="1">
             <div class="ob-art"><span class="art-saw" aria-hidden="true"><i class="plank"><b class="ball a"></b><b class="ball b"></b></i><i class="pivot"></i></span></div>
@@ -59,7 +70,7 @@
         </div>
         <div class="ob-foot">
           <span class="car-dots" data-car-dots aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>
-          <button class="btn ob-cta fill" type="button" data-car-next><span class="face"><i class="ob-fill" data-fill></i><span data-car-lbl>Skip</span></span></button>
+          <button class="btn ob-cta fill hold" type="button" data-car-next><span class="face"><i class="ob-fill" data-fill></i><span data-car-lbl>Skip</span></span></button>
         </div>
       </div>
 
@@ -68,7 +79,6 @@
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h1 class="ob-h" data-tw data-will-h>I will...</h1>
         <div class="ob-late">
-          <div class="ob-pol" role="radiogroup" aria-label="Do it or keep away from it"><button type="button" class="on" data-pol="0" role="radio" aria-checked="true">I will</button><button type="button" data-pol="1" role="radio" aria-checked="false">I won’t</button></div>
           <label class="ob-field"><input type="text" data-ob-goal placeholder="Sleep by 10pm" maxlength="40" autocomplete="off" enterkeyhint="next" aria-label="I will"></label>
           <p class="ob-hint">(Don't worry, you can change it later)</p>
           <div class="card3d ob-sugg" data-tilt3d>
@@ -77,11 +87,11 @@
           </div>
         </div>
         <!-- how it's kept: four kinds of commitment -->
-        <div class="ob-foot ob-late ob-kinds" role="group" aria-label="How often">
-          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="times"><span class="face"># times per…</span></button>
-          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="every"><span class="face">Every…</span></button>
-          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="by"><span class="face" data-by-lbl>By…</span></button>
-          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="on"><span class="face">On…</span></button>
+        <div class="ob-foot ob-late ob-kinds" role="group" aria-label="How often" data-kinds>
+          <button class="btn ob-cta ob-kind" type="button" data-ob-next="will" data-ob-kind="times"><span class="face"># times per…</span></button>
+          <button class="btn ob-cta ob-kind" type="button" data-ob-next="will" data-ob-kind="every"><span class="face">Every…</span></button>
+          <button class="btn ob-cta ob-kind" type="button" data-ob-next="will" data-ob-kind="by"><span class="face" data-by-lbl>By…</span></button>
+          <button class="btn ob-cta ob-kind" type="button" data-ob-next="will" data-ob-kind="on"><span class="face">On…</span></button>
         </div>
       </div>
 
@@ -270,7 +280,7 @@
     </section>
 
     <!-- ===== 2. Home: the sprout, then what's next, then your map ===== -->
-    <div class="content rookie" data-view="home">
+    <div class="content rookie bare" data-view="home">
       <div class="v1-head home-head">
         <div><span class="hello" data-hello>Welcome</span><h1 class="h-xl">Today</h1><div class="h-date">Wednesday, Dec 2</div></div>
         <div class="head-chips"><button class="kin-chip" type="button" data-kin aria-label="Your honesty bowl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18a9 9 0 0 1-18 0z"/><path d="M9 10l2 4-1 4M15 10l-2 3 2 3"/></svg><b data-kin-n>1</b></button><button class="streak-chip" type="button" data-streak hidden aria-label="Your streak"><span class="mf" aria-hidden="true"></span><b data-streak-n>0</b></button><button class="lvl-chip" type="button" data-lvl-chip data-levels aria-label="See all levels">Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></button></div>
@@ -292,7 +302,6 @@
       <section class="card3d steps-card" data-steps-card data-tilt3d aria-label="Your next steps" hidden>
         <span class="steps-lbl">Your next steps</span>
         <ol class="steps" data-steps></ol>
-        <button class="btn ack" type="button" data-ack><span class="face">Let’s do it</span></button>
       </section>
       <div data-map-slot></div>
     </div>
@@ -337,7 +346,7 @@
         <h3>Commitment hub</h3>
         <p data-reward-body>Your whole path, one day at a time.</p>
         <span class="rw-xp">+30 XP</span>
-        <button class="btn" type="button" data-reward-go><span class="face">Got it</span></button>
+        <button class="btn" type="button" data-reward-go><span class="face">Let’s go</span></button>
       </div>
     </div>
     <div class="lvlup" data-lvlup aria-live="assertive" hidden>

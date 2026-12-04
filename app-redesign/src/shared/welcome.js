@@ -160,6 +160,7 @@
   const xp = { lv: 1, cur: 0, celebrated: new Set([1]) };
   function paintXP(animate) {
     const pct = Math.min(100, xp.cur / need(xp.lv) * 100);
+    const mo = q('[data-motto]'); if (mo) { const show = xp.lv >= 4; if (mo.hidden && show && animate) { mo.hidden = false; mo.classList.remove('pop'); void mo.offsetWidth; mo.classList.add('pop'); } else mo.hidden = !show; }
     qa('[data-lv]').forEach(e => { e.textContent = xp.lv; });
     qa('[data-lv-name]').forEach(e => { e.textContent = nameOf(xp.lv); });
     qa('[data-xp-need]').forEach(e => { e.textContent = need(xp.lv); });
@@ -389,7 +390,7 @@
   /* ---------- Your name ---------- */
   const nameIn = q('[data-name]');
   const cleanName = v => v.trim().replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
-  const syncName = () => q('[data-name-next]').classList.toggle('dim', !cleanName(nameIn.value));
+  const syncName = () => { const b = q('[data-name-next]'), has = !!cleanName(nameIn.value), was = !b.hidden; b.hidden = !has; if (has && !was) { b.classList.remove('rise'); void b.offsetWidth; b.classList.add('rise'); nameIn.closest('.name-card').scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); } };
   const fitName = () => { nameIn.style.width = Math.max(3, nameIn.value.length + 1) + 'ch'; };
   nameIn.addEventListener('input', () => { syncName(); fitName(); });
   nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitName(); } });
@@ -405,7 +406,7 @@
     await wait(700);
     showSteps();
   }
-  fitName();
+  fitName(); syncName();
   /* ---------- Next steps: during the welcome, today and tomorrow. Once your hub is yours, the card stays as a quiet
      "Up next": today, tomorrow, then your next check-in. There is always a next thing to do, and every date is tappable. ---------- */
   let stepsMode = 'intro', stepsSig = '', loggedOnce = false;
@@ -435,10 +436,11 @@
     card.classList.toggle('settled', stepsMode === 'live');
     card.querySelector('.steps-lbl').textContent = stepsMode === 'live' ? 'Up next' : 'Your next steps';
     q('[data-steps]').innerHTML = rows.map((o, i) => {
-      const dt = dayDate(o.d), wd = WD3[dt.getDay()];
-      return `<li class="step3 ${o.cls}" style="--k:${i}">
-        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><i aria-hidden="true">Step</i><b>${i + 1}</b></button>
-        <b class="s-t">${esc(o.text)}</b><span class="s-xp">${o.done ? TICK : o.xp}</span></li>`;
+      // while the hub is still to unlock, step 2 carries the button
+      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face">Let’s do it</span></button>' : '';
+      return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
+        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
+        <div class="s-body"><b class="s-t">${esc(o.text)}</b>${go}</div><span class="s-xp">${o.done ? TICK : o.xp}</span></li>`;
     }).join('');
   }
   function showSteps() {
@@ -482,10 +484,10 @@
     hubNew = true;
     const card = buildMapCard(), home = q('[data-view="home"]');
     stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
-    home.scrollTo({ top: home.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
-    await wait(700);
-    await award(30, card, 'Commitment hub');
-    if (!scr.classList.contains('on-path')) spotlight(q('[data-open-path="0"]'));
+    home.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
+    pathView.classList.add('pp-intro');                                     // the road opens on just the map
+    if (!scr.classList.contains('on-path')) openPath(0);
+    scr.addEventListener('path:landed', () => award(30, q('[data-pp-map]'), 'Commitment hub'), { once: true });
   }
   /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
   let spot = null;
@@ -760,7 +762,7 @@
       : dead || w.failed ? `<p class="rp-s bad">${esc(w.label)} can’t reach ${w.target} · ${w.yes} of ${w.target}</p>`
       : `<p class="rp-s"><b>${w.target - w.yes} more</b> to hit ${w.target} · ${w.left} day${w.left === 1 ? '' : 's'} left</p>`;
     const cost = hit || !w.pledge ? '' : `<p class="rp-c"><span class="rp-w" aria-hidden="true">!</span><span><b>$${w.pledge}</b> for each one short of ${w.target}, charged as soon as it can’t be made up.</span></p>`;
-    return head + days + status + cost;
+    return head + days;
   }
   function popShow(el) {
     const card = el.closest('[data-open-path]'), j = card ? +card.dataset.openPath : +(map.dataset.active || 0);
@@ -789,6 +791,7 @@
   function openPath(i = 0) {
     const c = commits[i]; if (!c) return;
     unspot();
+    if (!pathView.classList.contains('pp-intro')) pathView.classList.remove('pp-set');
     if (c.fresh || (i === 0 && hubNew)) { c.fresh = false; if (i === 0) hubNew = false; buildMapCard(); }
     showHeader(i);
     scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
@@ -874,4 +877,16 @@
     else if (!orgSheet.hidden) hideSheet(orgSheet);
     else if (!sheet.hidden) closeLevels(); else if (!reward.hidden) claimReward(); else if (scr.classList.contains('on-path')) closePath();
   });
+
+  /* ---------- The phone's keyboard: the layout keeps its size, and the field you are typing in stays on screen ---------- */
+  const vv = window.visualViewport;
+  if (vv) {
+    const keys = () => {
+      const h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      scr.style.setProperty('--kb', h + 'px'); scr.classList.toggle('kb', h > 80);
+      const f = document.activeElement;
+      if (h > 80 && f && f.matches && f.matches('input,textarea')) setTimeout(() => f.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }), 80);
+    };
+    vv.addEventListener('resize', keys); vv.addEventListener('scroll', keys);
+  }
 })();

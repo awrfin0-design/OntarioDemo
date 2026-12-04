@@ -124,19 +124,19 @@
     slides.forEach((s, k) => s.classList.toggle('on', k === si));
     dots.forEach((d, k) => d.classList.toggle('on', k === si));
     const s = slides[si];
-    lbl.textContent = 'Skip'; progress(0);
-    s.__onTyped = () => { lbl.textContent = 'Continue'; progress(0); };
+    cta.classList.add('hold'); lbl.textContent = 'Continue'; progress(0);
+    s.__onTyped = () => { cta.classList.remove('hold'); progress(0); };
     if (s.__typed) reveal(s); else type(s, progress);
   }
   cta.addEventListener('click', () => {
-    if (lbl.textContent === 'Skip') { run++; typing = null; go('will'); return; }
+    if (cta.classList.contains('hold')) return;
     if (si < slides.length - 1) slide(si + 1); else go('will');
   });
   let sx = null;
   track.addEventListener('pointerdown', e => { sx = e.clientX; });
   track.addEventListener('pointerup', e => {
     if (sx === null) return; const dx = e.clientX - sx; sx = null;
-    if (Math.abs(dx) > 40) { run++; typing = null; slide(si + (dx < 0 ? 1 : -1)); }
+    if (Math.abs(dx) > 40 && !cta.classList.contains('hold')) { run++; typing = null; slide(si + (dx < 0 ? 1 : -1)); }
   });
 
   /* ---------- I will... ---------- */
@@ -150,14 +150,7 @@
   let ci = 0;
   const goalIn = q('[data-ob-goal]'), kindBtns = qa('[data-ob-kind]');
   /* I will / I won't: "I won't eat candy" is kept as "Not eat candy". Type or pick "not ..." and it flips on its own. */
-  function setPol(n) {
-    ob.neg = !!n;
-    qa('[data-pol]').forEach(b => { const on = +b.dataset.pol === +ob.neg; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-    const h = q('[data-will-h]'), want = ob.neg ? 'I won’t...' : 'I will...';
-    if (screens.will.__typed && h.textContent !== want) { h.textContent = want; h.__tw = null; }
-    goalIn.placeholder = ob.neg ? 'Eat candy' : 'Sleep by 10pm';
-  }
-  const unNot = () => { const m = goalIn.value.match(/^\s*not\s+(.*)$/i); if (m) { goalIn.value = m[1]; setPol(1); } };
+  const unNot = () => {};
   const clean = v => v.trim().replace(/\s+/g, ' ');
   function paintCat() {
     q('[data-cat-name]').textContent = CATS[ci][0];
@@ -166,8 +159,9 @@
   }
   function syncGoal() {
     const v = clean(goalIn.value).toLowerCase();
-    qa('[data-sg]', screens.will).forEach(b => b.classList.toggle('on', b.dataset.sg.toLowerCase().replace(/^not\s+/, '') === v && /^not\s/i.test(b.dataset.sg) === ob.neg));
-    kindBtns.forEach(b => b.classList.toggle('dim', !v));
+    qa('[data-sg]', screens.will).forEach(b => b.classList.toggle('on', b.dataset.sg.toLowerCase() === v));
+    // how often only appears once there is a goal to put it to
+    screens.will.querySelector('[data-kinds]').classList.toggle('has', !!v);
   }
   goalIn.addEventListener('input', () => { unNot(); syncGoal(); });
   goalIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goalIn.blur(); } });
@@ -389,8 +383,7 @@
     if (t.closest('[data-ob-back]')) { backOne(); return; }
     if (t.closest('[data-ob-close]')) { closeAdd(); return; }
     if ((el = t.closest('[data-cat]'))) { ci = (ci + +el.dataset.cat + CATS.length) % CATS.length; paintCat(); return; }
-    if ((el = t.closest('[data-pol]'))) { setPol(+el.dataset.pol); syncGoal(); return; }
-    if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; if (!/^not\s/i.test(el.dataset.sg) && ob.neg) setPol(0); unNot(); syncGoal(); return; }
+    if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; syncGoal(); return; }
     if ((el = t.closest('[data-dset]'))) { setDays(el.dataset.dset.split('').map(Number)); return; }
     if ((el = t.closest('[data-wd]'))) { const d = +el.dataset.wd; setDays(ob.days.includes(d) ? ob.days.filter(x => x !== d) : ob.days.concat(d)); return; }
     if ((el = t.closest('[data-byq]'))) { setBy(+el.dataset.byq); return; }
@@ -415,7 +408,8 @@
       case 'will': {
         const v = clean(goalIn.value);
         if (!v) { goalIn.classList.remove('bad'); void goalIn.offsetWidth; goalIn.classList.add('bad'); goalIn.focus(); return; }
-        const full = (ob.neg ? 'Not ' + lower(v) : v).replace(/^./, c => c.toUpperCase()), changed = full !== ob.goal;
+        ob.neg = /^(not|no|never|don'?t|won'?t|quit|stop|avoid|cut)\b/i.test(v);
+        const full = v.replace(/^./, c => c.toUpperCase()), changed = full !== ob.goal;
         ob.goal = full; ob.kind = el.dataset.obKind || 'times';
         if (changed) { if (daily(v) || ob.neg) { ob.per = 'day'; ob.times = 1; } else { ob.per = 'week'; ob.times = 3; } setPer(ob.per); setTimes(ob.times); ob.days = daily(v) || ob.neg ? [0, 1, 2, 3, 4, 5, 6] : [1, 3, 5]; }
         qa('[data-echo-goal]').forEach(e => { e.textContent = lower(ob.goal); });
@@ -457,7 +451,7 @@
     if (mode === 'add') return;
     mode = 'add'; run++; typing = null; vplay++;
     Object.assign(ob, { goal: '', kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0 });
-    goalIn.value = ''; setPol(0); whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
+    goalIn.value = ''; ob.neg = false; syncGoal(); whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
     hist.length = 0;
     ADD.forEach(id => {
       const sc = screens[id]; sc.__typed = false; sc.classList.remove('typed');
@@ -499,5 +493,11 @@
     onb.hidden = true;
   };
   // start: the first slide writes itself
-  if (!skip) slide(0);
+  const splash = q('[data-splash]');
+  if (!skip) {
+    cta.classList.add('hold'); screens.car.classList.add('wait');
+    const sp = wait(2900);
+    sp.then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
+    splash.addEventListener('pointerdown', () => { /* tapping does not skip it: it is short enough */ });
+  } else splash.hidden = true;
 })();

@@ -180,7 +180,7 @@
   // a weekly goal that starts mid-week gets a short first week; if its number wasn't picked at sign-up, the road asks first
   let shortPick = 0;
   const shortSpan = () => span(per, S0, 0, C());
-  const askShort = S => { if (per !== 'week' || KIND(C()) !== 'times' || C().short > 0 || B(active).short > 0 || !S || S.k !== 'day' || S.pi !== 0 || ans[S.d]) return false; const [a, b] = shortSpan(); return b - a + 1 < 7 && TODAY <= b; };
+  const askShort = S => { if (true) return false; if (per !== 'week' || KIND(C()) !== 'times' || C().short > 0 || B(active).short > 0 || !S || S.k !== 'day' || S.pi !== 0 || ans[S.d]) return false; const [a, b] = shortSpan(); return b - a + 1 < 7 && TODAY <= b; };
   const dn = d => d - S0 + 1;                           // the day's number on this road: Day 1, Day 2, ...
   // what a day stop is called: Day 3 on a "# times" road, the date (or holiday) on the others
   const dayName = S => { const K = KIND(C()); return S.due ? 'Due date' : K === 'on' ? (nameOf(C(), S.d) || md(dateOf(S.d))) : K === 'every' ? `${LONG[dateOf(S.d).getDay()]}` : `Day ${dn(S.d)}`; };
@@ -278,6 +278,8 @@
     if (askShort(S)) return '';
     return ask(dateOf(S.d), S.d);
   }
+  const round = (S, st) => S.k === 'day' && (st === 'today' || st === 'late') && doseOf(active) <= 1 && !(per === 'week' && KIND(C()) === 'times' && lostIn(S.pi));
+  const qtext = S => { const t = ask(dateOf(S.d), S.d); return KIND(C()) !== 'on' && S.d === TODAY ? t.replace(/ on [^ ?]+\?$/, ' today?') : t; };
   function actions(s, st) {
     const S = STOPS[s];
     if (!reach(s)) return `<span class="pp-lock">${LOCK(14)} Opens in <b data-pp-timer="${opensDay(s)}">${left(msTo(opensDay(s)), true)}</b></span><button class="act wide ghost" type="button" data-pp="today"><span class="face">Back to today</span></button>`;
@@ -312,6 +314,8 @@
         <button class="act" type="button" data-pp="slot-yes" aria-label="${w}: done"><span class="face">${CHK(18)} ${w} done</span></button></div>
         ${L.length ? '<button class="undo pp-slot-undo" type="button" data-pp="slot-undo">Undo last</button>' : ''}`;
     }
+    if (round(S, st)) return `<button class="act x r" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(26)}</span></button>
+      <button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span></button>`;
     const yn = `<button class="act x" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
     return lostN ? `${lostN}<div class="pp-row">${yn}</div>` : yn;
@@ -418,7 +422,8 @@
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
     tg.className = 'tag ' + tagCls(sel, st); tg.textContent = tagWord(sel, st);
     tg.hidden = st === 'yes' || st === 'no';   // the answer button below already says it
-    q('[data-sel-title]').textContent = title(sel);
+    const rq = round(STOPS[sel], st); q('.pp-panel').classList.toggle('q', rq);
+    q('[data-sel-title]').textContent = rq ? qtext(STOPS[sel]) : title(sel);
     const sb = sub(sel, st), se = q('[data-sel-sub]'); se.textContent = sb; se.hidden = !sb;
     q('[data-sel-actions]').innerHTML = actions(sel, st);
     q('[data-sel-actions]').classList.toggle('col', st === 'start' || st === 'early' || !reach(sel) || ((st === 'today' || st === 'late') && (doseOf(active) > 1 || lostSel || askShort(STOPS[sel]))));
@@ -588,8 +593,52 @@
   }
   const pop = (el, cls, ms) => { if (!el || UI.reduce) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
   // the first visit: you already committed, so Start ticks itself off and the road fills green out to Day 1
+  const MAN = `<svg viewBox="0 0 40 64" width="34" height="54" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#fff" stroke-width="5">
+      <g class="m-leg b"><path d="M20 38v20"/></g><g class="m-arm b"><path d="M20 22v14"/></g>
+      <path d="M20 18v21"/>
+      <g class="m-leg a"><path d="M20 38v20"/></g><g class="m-arm a"><path d="M20 22v14"/></g></g>
+      <circle cx="20" cy="10" r="7.5" fill="#fff"/><path d="M12.5 9a7.5 7.5 0 0 1 15 0z" fill="#2F6FED"/><path d="M25 9h8" stroke="#2F6FED" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const land = () => { const v = map.closest('.content'); v.classList.remove('pp-intro', 'pp-reveal'); v.classList.add('pp-set'); scr.dispatchEvent(new CustomEvent('path:landed')); };
+  // the first visit: a stickman drops in like Mario into a new world, then walks the road from "Commitment set" to Day 1
+  function introRun(j) {
+    const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
+    if (!seg || !st) { B(j).started = true; render(false); land(); return; }
+    const fig = document.createElement('div'); fig.className = 'pp-man drop'; fig.innerHTML = MAN; plane.appendChild(fig);
+    const at = (x, y) => { fig.style.left = VERT ? (x / W * 100).toFixed(2) + '%' : x + 'px'; fig.style.top = y + 'px'; };
+    const L = seg.getTotalLength(); let p = seg.getPointAtLength(0); at(p.x, p.y);
+    (async () => {
+      await sleep(1150);                                                   // he lands on the start
+      fig.classList.replace('drop', 'stand');
+      map.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(7px)' }, { transform: 'translateY(-3px)' }, { transform: 'none' }], { duration: 420 });
+      B(j).started = true; render(false); pop(st, 'landed', 1300);
+      if (UI.burst) UI.burst(st, 26, 8);
+      xpOut(10, st, 'Committed');
+      scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
+      await sleep(1100);
+      sel = 1; render(false);                                              // the camera follows him up the road
+      fig.classList.replace('stand', 'walking'); flow(1, 'yes');
+      const t0 = performance.now();
+      await new Promise(res => {
+        const step = now => {
+          const k = Math.min(1, Math.max(0, (now - t0 - 150) / FILL)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          p = seg.getPointAtLength(L * e); at(p.x, p.y);
+          k < 1 ? requestAnimationFrame(step) : res();
+        };
+        requestAnimationFrame(step);
+      });
+      fig.classList.replace('walking', 'cheer');
+      await sleep(850);
+      sel = homeSel(); render(false);
+      fig.classList.add('out'); setTimeout(() => fig.remove(), 600);
+      view.classList.remove('pp-intro'); view.classList.add('pp-reveal');   // the day, the plant, the XP: one by one
+      await sleep(2300);
+      land();
+    })();
+  }
   function kickoff() {
-    const j = active;
+    const j = active, view = map.closest('.content'), intro = view.classList.contains('pp-intro');
+    if (intro && !UI.reduce) { introRun(j); return; }
     setTimeout(() => {
       if (j !== active || B(j).started) return;
       B(j).started = true;
@@ -599,6 +648,7 @@
       xpOut(10, st || map, 'Committed');
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       flow(1, 'yes');
+      if (intro) land();
     }, UI.reduce ? 0 : 700);
   }
   // the streak follows your first commitment, day by day up to today
@@ -697,7 +747,13 @@
   /* ---------- For the rest of the page ---------- */
   scr.__pathRender = () => render(false);
   // open a commitment's road on today
-  scr.__pathOpen = () => { unfocus(); built = ''; ensure(); sel = homeSel(); render(false); reveal(650); if (!B(active).started) kickoff(); };
+  scr.__pathOpen = () => {
+    unfocus(); built = ''; ensure();
+    const view = map.closest('.content'), intro = view.classList.contains('pp-intro') && !B(active).started;
+    if (!intro) view.classList.remove('pp-intro');
+    sel = intro ? 0 : homeSel(); render(false); if (!intro) reveal(650);
+    if (!B(active).started) kickoff();
+  };
   // the Today list logs through here, so the road, the rings and the XP all stay in step
   scr.__pathToday = (want = TODAY) => {
     ensure();

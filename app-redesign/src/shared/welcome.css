@@ -640,3 +640,34 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .cal b{margin:auto 0;font-size:26px}
 .steps-card.settled .cal b{margin:auto 0;font-size:20px}
 .cal i{font-size:8px;letter-spacing:.12em}
+
+/* ---- just the plant: until the commitment hub is yours, home is only the XP bar, the plant and what is asked of you ---- */
+.content[data-view="home"].bare .home-head,.content[data-view="home"].bare .motto{display:none}
+.content[data-view="home"].bare .xp-row:not(.mini){margin-top:34px}
+.content[data-view="home"]:not(.bare) .home-head{animation:riseIn .9s var(--ease) both .2s}
+.motto[hidden]{display:none}
+.motto.pop{animation:riseIn .8s var(--ease) both}
+/* the name: Continue only appears once there is a name */
+.wf-cta[hidden]{display:none}
+.wf-cta.rise{animation:riseIn .5s var(--spring) both}
+/* ---- the next steps: a plain number, nothing behind it ---- */
+.steps-card .cal{width:30px;height:auto;padding:0;border-radius:0;background:none;box-shadow:none;transform:none;overflow:visible;color:#8DB8FF;align-self:flex-start;margin-top:1px}
+.steps-card .cal i,.steps-card .cal em{display:none}
+.steps-card .cal b{margin:0;font-size:26px;font-weight:900;line-height:1;color:#BFD5FF;text-align:center;width:100%}
+.steps-card .step3.done .cal b{color:#5E7BB8}
+.steps-card .step3.later .cal,.steps-card .step3.later .cal b{background:none}
+.steps-card.settled .cal{width:26px}.steps-card.settled .cal b{font-size:21px}
+.steps-card .step3{align-items:flex-start;gap:12px}
+.steps-card .step3 + .step3::before{left:15px;top:-9px;height:10px}
+.steps-card .s-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.steps-card .s-t{white-space:normal;overflow:visible;text-overflow:clip;padding-top:2px}
+.steps-card .s-xp{margin-top:0}
+.steps-card .step3.has-go .s-xp{display:none}
+.steps-card .step3 .ack{width:100%}
+.steps-card.acked .step3 .ack{display:none}
+.scr.light .steps-card .cal b{color:#1D4ED8}
+.scr.light .steps-card .step3.done .cal b{color:#8AA0CC}
+/* ---- the phone's keyboard pushes the layout up: it keeps its size, and what you type stays reachable ---- */
+.scr.kb .content{padding-bottom:calc(var(--kb,0px) + 24px);scroll-padding-bottom:calc(var(--kb,0px) + 24px)}
+.scr.kb .ob-scr.on{overflow-y:auto;padding-bottom:calc(var(--kb,0px) + 24px);scrollbar-width:none}
+.scr.kb .ob-scr.on::-webkit-scrollbar{display:none}

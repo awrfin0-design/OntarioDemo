@@ -1109,6 +1109,58 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 
 /* the vertical prototype: a tall board that glides up and down */
 :root[data-road="v"] .pp-plane{right:0;top:0;width:auto;height:392px;transform-origin:50% var(--oy,0px);transform:translateY(var(--cam,0px)) scale(1.1) rotateX(var(--px,22deg)) rotateY(var(--py,0deg))}
+
+/* ---------- the road: a big map, a small card ---------- */
+:root[data-road="v"] .pp-map{height:410px}
+:root[data-road="v"] .pp-chips{display:none}
+:root[data-road="v"] .pp-top{margin-top:-12px}
+.pp-panel.q{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:12px 14px}
+.pp-panel.q .pp-sel{display:block;min-width:0}
+.pp-panel.q .pp-arrow,.pp-panel.q .tag,.pp-panel.q [data-sel-sub]{display:none}
+.pp-panel.q .pp-info{align-items:flex-start;text-align:left}
+.pp-panel.q .pp-info b{font-size:19px;line-height:1.22}
+.pp-panel.q .pp-actions{min-height:0;gap:14px;justify-content:flex-end}
+.pp-panel.q .pp-actions .act{flex:none;width:60px;height:60px;padding:0;border-radius:50%}
+.pp-panel.q .pp-actions .act .face{width:56px;height:56px;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:radial-gradient(circle at 34% 24%,#B6F8CC,#34D26B 48%,#14873F);box-shadow:inset 0 2px 3px rgba(255,255,255,.65),inset 0 -5px 8px rgba(0,60,20,.28)}
+.pp-panel.q .pp-actions .act.x .face{color:#fff;background:radial-gradient(circle at 34% 24%,#F1F4FA,#A7B2C9 48%,#69758F);box-shadow:inset 0 2px 3px rgba(255,255,255,.7),inset 0 -5px 8px rgba(20,30,60,.28)}
+.pp-panel.q .pp-actions [data-pp="yes"]::after{border-radius:50%;inset:-4px}
+.scr.light .pp-panel.q .pp-actions .act .face{color:#fff}
+/* ---------- the first visit: just the map, then the world arrives ---------- */
+.pp-intro .enter{animation:none!important}
+.pp-intro .pp-top,.pp-intro .xp-row,.pp-intro .pp-head,.pp-intro .pp-chips,.pp-intro .pp-panel,.pp-intro .ptag{opacity:0;pointer-events:none;transform:translateY(18px)}
+.pp-reveal .enter,.pp-set .enter{animation:none!important}
+.pp-reveal .pp-top{animation:ppIn .7s var(--spring) both .05s!important}
+.pp-reveal .xp-row{animation:ppIn .7s var(--spring) both .35s!important}
+.pp-reveal .pp-head{animation:ppIn .8s var(--spring) both .7s!important}
+.pp-reveal .pp-chips{animation:ppIn .7s var(--spring) both 1.1s!important}
+.pp-reveal .pp-panel{animation:ppIn .8s var(--spring) both 1.4s!important}
+@keyframes ppIn{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}
+/* the stickman: lands from above like Mario into a new world, walks, cheers */
+.pp-man{position:absolute;width:34px;height:54px;z-index:6;pointer-events:none;transform:translate(-50%,-88%);translate:0 0 44px;rotate:x calc(var(--px,22deg) * -1);filter:drop-shadow(0 0 8px rgba(120,170,255,.9))}
+.pp-man svg{display:block;overflow:visible;transform-origin:50% 100%}
+.pp-man.drop{animation:manDrop 1.1s cubic-bezier(.55,0,.9,.6) both}
+.pp-man.drop svg{animation:manSpin 1.1s linear both}
+.pp-man.stand svg{animation:manLand .5s var(--spring) both}
+.pp-man.cheer svg{animation:manHop .42s ease-out 2}
+.pp-man.out{opacity:0;transition:opacity .5s}
+.pp-man .m-leg,.pp-man .m-arm{transform-origin:20px 38px}
+.pp-man .m-arm{transform-origin:20px 22px}
+.pp-man.walking .m-leg.a,.pp-man.walking .m-arm.b{animation:manSwing .42s ease-in-out infinite alternate}
+.pp-man.walking .m-leg.b,.pp-man.walking .m-arm.a{animation:manSwing .42s ease-in-out infinite alternate-reverse}
+.pp-man.walking svg{animation:manBob .42s ease-in-out infinite}
+.pp-man.cheer .m-arm.a{transform:rotate(160deg)}.pp-man.cheer .m-arm.b{transform:rotate(-160deg)}
+@keyframes manDrop{from{translate:0 -420px 44px;opacity:0}12%{opacity:1}to{translate:0 0 44px;opacity:1}}
+@keyframes manSpin{from{transform:rotate(-540deg) scale(.9,1.15)}to{transform:none}}
+@keyframes manLand{0%{transform:scale(1.35,.6)}55%{transform:scale(.88,1.14)}100%{transform:none}}
+@keyframes manHop{50%{transform:translateY(-14px)}}
+@keyframes manSwing{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+@keyframes manBob{50%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.pp-man{display:none}}
+.pp-reveal .enter:not(.pp-map),.pp-set .enter:not(.pp-map){opacity:1}
+.pp-set .enter:not(.pp-map){transform:none}
+.pp-reveal .pp-map.enter,.pp-set .pp-map.enter{opacity:1}
+.pp-man{width:44px;height:70px}.pp-man svg{width:44px;height:70px}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -1753,6 +1805,37 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .cal b{margin:auto 0;font-size:26px}
 .steps-card.settled .cal b{margin:auto 0;font-size:20px}
 .cal i{font-size:8px;letter-spacing:.12em}
+
+/* ---- just the plant: until the commitment hub is yours, home is only the XP bar, the plant and what is asked of you ---- */
+.content[data-view="home"].bare .home-head,.content[data-view="home"].bare .motto{display:none}
+.content[data-view="home"].bare .xp-row:not(.mini){margin-top:34px}
+.content[data-view="home"]:not(.bare) .home-head{animation:riseIn .9s var(--ease) both .2s}
+.motto[hidden]{display:none}
+.motto.pop{animation:riseIn .8s var(--ease) both}
+/* the name: Continue only appears once there is a name */
+.wf-cta[hidden]{display:none}
+.wf-cta.rise{animation:riseIn .5s var(--spring) both}
+/* ---- the next steps: a plain number, nothing behind it ---- */
+.steps-card .cal{width:30px;height:auto;padding:0;border-radius:0;background:none;box-shadow:none;transform:none;overflow:visible;color:#8DB8FF;align-self:flex-start;margin-top:1px}
+.steps-card .cal i,.steps-card .cal em{display:none}
+.steps-card .cal b{margin:0;font-size:26px;font-weight:900;line-height:1;color:#BFD5FF;text-align:center;width:100%}
+.steps-card .step3.done .cal b{color:#5E7BB8}
+.steps-card .step3.later .cal,.steps-card .step3.later .cal b{background:none}
+.steps-card.settled .cal{width:26px}.steps-card.settled .cal b{font-size:21px}
+.steps-card .step3{align-items:flex-start;gap:12px}
+.steps-card .step3 + .step3::before{left:15px;top:-9px;height:10px}
+.steps-card .s-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.steps-card .s-t{white-space:normal;overflow:visible;text-overflow:clip;padding-top:2px}
+.steps-card .s-xp{margin-top:0}
+.steps-card .step3.has-go .s-xp{display:none}
+.steps-card .step3 .ack{width:100%}
+.steps-card.acked .step3 .ack{display:none}
+.scr.light .steps-card .cal b{color:#1D4ED8}
+.scr.light .steps-card .step3.done .cal b{color:#8AA0CC}
+/* ---- the phone's keyboard pushes the layout up: it keeps its size, and what you type stays reachable ---- */
+.scr.kb .content{padding-bottom:calc(var(--kb,0px) + 24px);scroll-padding-bottom:calc(var(--kb,0px) + 24px)}
+.scr.kb .ob-scr.on{overflow-y:auto;padding-bottom:calc(var(--kb,0px) + 24px);scrollbar-width:none}
+.scr.kb .ob-scr.on::-webkit-scrollbar{display:none}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -2105,6 +2188,38 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .ob-on-n{font-size:12.5px;font-weight:800;color:var(--ob-acc)}
 .sg i{font-style:normal;font-weight:700;opacity:.65;margin-left:6px;font-size:13px}
 .sg.on i{opacity:.85}
+
+/* the splash: the name, and what it promises */
+.splash{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:var(--ob-bg);transition:opacity .55s,transform .55s var(--ease)}
+.splash[hidden]{display:none}
+.splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.sp-mark{display:block;margin-bottom:18px;animation:spIn .9s var(--spring) both}
+.sp-name{margin:0;font-size:46px;font-weight:900;letter-spacing:-.03em;color:#fff;animation:spIn .9s var(--ease) both .35s;text-shadow:0 0 30px rgba(94,148,250,.55)}
+.sp-sub{margin:0;font-size:17px;font-weight:600;color:var(--ob-sub);letter-spacing:.01em;animation:spIn .9s var(--ease) both .75s}
+.sp-mark .art-saw .plank{animation:spSaw 2.2s ease-in-out .3s both}
+@keyframes spIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes spSaw{0%{transform:rotate(0)}30%{transform:rotate(-9deg)}60%{transform:rotate(7deg)}100%{transform:rotate(-4deg)}}
+.scr.light .sp-name{color:#0B1A45;text-shadow:none}
+@media (prefers-reduced-motion:reduce){.sp-mark,.sp-name,.sp-sub,.sp-mark .art-saw .plank{animation:none}}
+/* the carousel button waits for the words */
+.ob-car .ob-cta.hold{opacity:0;pointer-events:none;transform:translateY(10px)}
+.ob-car .ob-cta{transition:opacity .45s,transform .5s var(--ease)}
+.ob-car.wait .car-slide{visibility:hidden}
+/* how often: nothing until a goal is written, then it rises in */
+.ob-kinds{transition:opacity .4s,transform .5s var(--ease)}
+.ob-scr.typed .ob-kinds:not(.has){opacity:0;transform:translateY(14px);pointer-events:none}
+.ob-scr.typed .ob-kinds.has{opacity:1;transform:none;pointer-events:auto}
+.sp-mark{position:relative;display:block;width:210px;height:120px}
+.sp-mark .art-saw{position:absolute;left:0;top:0;display:block}
+
+.sp-mark svg{display:block;color:#DCE8FF;filter:drop-shadow(0 0 14px rgba(94,148,250,.6))}
+.sp-mark .d{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw 1.3s ease forwards .15s}
+.sp-mark .sp-lever{transform-origin:103px 128px;animation:spTilt 2.2s ease-in-out .9s both}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spTilt{0%{transform:rotate(0)}40%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.scr.light .sp-mark svg{color:#1D4ED8;filter:none}
+@media (prefers-reduced-motion:reduce){.sp-mark .d{animation:none;stroke-dashoffset:0}.sp-mark .sp-lever{animation:none}}
+.sp-mark{width:auto;height:auto;margin-bottom:22px}.sp-mark svg{width:160px;height:160px}
 </style>
 <style>
 /* ===================== Light and dark =====================
@@ -2412,13 +2527,24 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 
     <!-- ===== 0. Onboarding: who you'll be, your commitment, your pledge. Text types itself in to lead the way. ===== -->
     <section class="onb" data-onb aria-label="Get started">
+      <!-- the very first thing: the name and what it promises -->
+      <div class="splash" data-splash role="img" aria-label="Leverage. Build habits faster.">
+        <span class="sp-mark" aria-hidden="true"><svg viewBox="0 0 200 200" width="170" height="170" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+          <path class="d" pathLength="1" d="M72 190h62a6 6 0 0 0 6-6v-4a6 6 0 0 0-6-6h-9v-22a14 14 0 0 0-28 0v22h-9a6 6 0 0 0-6 6v4a6 6 0 0 0 6 6z"/>
+          <circle class="d" pathLength="1" cx="103" cy="131" r="3" stroke-width="5"/>
+          <g class="sp-lever"><rect class="d" pathLength="1" x="-92" y="-8" width="184" height="16" rx="8" transform="translate(100 120) rotate(-20)"/>
+          <circle class="d" pathLength="1" cx="46" cy="100" r="28"/><path class="d" pathLength="1" d="M52 90c-2-4-12-4-12 2s12 4 12 10-10 6-12 2M46 84v-4M46 108v-4" stroke-width="5"/></g>
+          <path class="d" pathLength="1" d="M134 62V14a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v48M134 62l-8 14v8a14 14 0 0 0 14 14h26a14 14 0 0 0 14-14v-8l-8-14M144 78v14M153 78v16M162 78v14"/>
+        </svg></span>
+        <h1 class="sp-name">Leverage</h1>
+        <p class="sp-sub">Build habits faster</p>
+      </div>
       <!-- the intro carousel -->
       <div class="ob-scr ob-car on" data-ob="car">
         <div class="car-track" data-car-track>
           <div class="car-slide" data-slide="0">
             <div class="ob-art"><span class="art-fly" aria-hidden="true"><i class="w l"></i><i class="w r"></i><i class="bd"></i></span></div>
             <h1 class="ob-h big"><span data-tw>Who will you <em>be...</em></span><br><span data-tw>What will you <em>achieve...</em></span></h1>
-            <p class="ob-p" data-tw>When you do those things you wish you were doing, but have been avoiding?</p>
           </div>
           <div class="car-slide" data-slide="1">
             <div class="ob-art"><span class="art-saw" aria-hidden="true"><i class="plank"><b class="ball a"></b><b class="ball b"></b></i><i class="pivot"></i></span></div>
@@ -2438,7 +2564,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         </div>
         <div class="ob-foot">
           <span class="car-dots" data-car-dots aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>
-          <button class="btn ob-cta fill" type="button" data-car-next><span class="face"><i class="ob-fill" data-fill></i><span data-car-lbl>Skip</span></span></button>
+          <button class="btn ob-cta fill hold" type="button" data-car-next><span class="face"><i class="ob-fill" data-fill></i><span data-car-lbl>Skip</span></span></button>
         </div>
       </div>
 
@@ -2447,7 +2573,6 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h1 class="ob-h" data-tw data-will-h>I will...</h1>
         <div class="ob-late">
-          <div class="ob-pol" role="radiogroup" aria-label="Do it or keep away from it"><button type="button" class="on" data-pol="0" role="radio" aria-checked="true">I will</button><button type="button" data-pol="1" role="radio" aria-checked="false">I won’t</button></div>
           <label class="ob-field"><input type="text" data-ob-goal placeholder="Sleep by 10pm" maxlength="40" autocomplete="off" enterkeyhint="next" aria-label="I will"></label>
           <p class="ob-hint">(Don't worry, you can change it later)</p>
           <div class="card3d ob-sugg" data-tilt3d>
@@ -2456,11 +2581,11 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
           </div>
         </div>
         <!-- how it's kept: four kinds of commitment -->
-        <div class="ob-foot ob-late ob-kinds" role="group" aria-label="How often">
-          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="times"><span class="face"># times per…</span></button>
-          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="every"><span class="face">Every…</span></button>
-          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="by"><span class="face" data-by-lbl>By…</span></button>
-          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="on"><span class="face">On…</span></button>
+        <div class="ob-foot ob-late ob-kinds" role="group" aria-label="How often" data-kinds>
+          <button class="btn ob-cta ob-kind" type="button" data-ob-next="will" data-ob-kind="times"><span class="face"># times per…</span></button>
+          <button class="btn ob-cta ob-kind" type="button" data-ob-next="will" data-ob-kind="every"><span class="face">Every…</span></button>
+          <button class="btn ob-cta ob-kind" type="button" data-ob-next="will" data-ob-kind="by"><span class="face" data-by-lbl>By…</span></button>
+          <button class="btn ob-cta ob-kind" type="button" data-ob-next="will" data-ob-kind="on"><span class="face">On…</span></button>
         </div>
       </div>
 
@@ -2649,7 +2774,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     </section>
 
     <!-- ===== 2. Home: the sprout, then what's next, then your map ===== -->
-    <div class="content rookie" data-view="home">
+    <div class="content rookie bare" data-view="home">
       <div class="v1-head home-head">
         <div><span class="hello" data-hello>Welcome</span><h1 class="h-xl">Today</h1><div class="h-date">Wednesday, Dec 2</div></div>
         <div class="head-chips"><button class="kin-chip" type="button" data-kin aria-label="Your honesty bowl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18a9 9 0 0 1-18 0z"/><path d="M9 10l2 4-1 4M15 10l-2 3 2 3"/></svg><b data-kin-n>1</b></button><button class="streak-chip" type="button" data-streak hidden aria-label="Your streak"><span class="mf" aria-hidden="true"></span><b data-streak-n>0</b></button><button class="lvl-chip" type="button" data-lvl-chip data-levels aria-label="See all levels">Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></button></div>
@@ -2671,7 +2796,6 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <section class="card3d steps-card" data-steps-card data-tilt3d aria-label="Your next steps" hidden>
         <span class="steps-lbl">Your next steps</span>
         <ol class="steps" data-steps></ol>
-        <button class="btn ack" type="button" data-ack><span class="face">Let’s do it</span></button>
       </section>
       <div data-map-slot></div>
     </div>
@@ -2716,7 +2840,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <h3>Commitment hub</h3>
         <p data-reward-body>Your whole path, one day at a time.</p>
         <span class="rw-xp">+30 XP</span>
-        <button class="btn" type="button" data-reward-go><span class="face">Got it</span></button>
+        <button class="btn" type="button" data-reward-go><span class="face">Let’s go</span></button>
       </div>
     </div>
     <div class="lvlup" data-lvlup aria-live="assertive" hidden>
@@ -4056,7 +4180,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // a weekly goal that starts mid-week gets a short first week; if its number wasn't picked at sign-up, the road asks first
   let shortPick = 0;
   const shortSpan = () => span(per, S0, 0, C());
-  const askShort = S => { if (per !== 'week' || KIND(C()) !== 'times' || C().short > 0 || B(active).short > 0 || !S || S.k !== 'day' || S.pi !== 0 || ans[S.d]) return false; const [a, b] = shortSpan(); return b - a + 1 < 7 && TODAY <= b; };
+  const askShort = S => { if (true) return false; if (per !== 'week' || KIND(C()) !== 'times' || C().short > 0 || B(active).short > 0 || !S || S.k !== 'day' || S.pi !== 0 || ans[S.d]) return false; const [a, b] = shortSpan(); return b - a + 1 < 7 && TODAY <= b; };
   const dn = d => d - S0 + 1;                           // the day's number on this road: Day 1, Day 2, ...
   // what a day stop is called: Day 3 on a "# times" road, the date (or holiday) on the others
   const dayName = S => { const K = KIND(C()); return S.due ? 'Due date' : K === 'on' ? (nameOf(C(), S.d) || md(dateOf(S.d))) : K === 'every' ? `${LONG[dateOf(S.d).getDay()]}` : `Day ${dn(S.d)}`; };
@@ -4154,6 +4278,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (askShort(S)) return '';
     return ask(dateOf(S.d), S.d);
   }
+  const round = (S, st) => S.k === 'day' && (st === 'today' || st === 'late') && doseOf(active) <= 1 && !(per === 'week' && KIND(C()) === 'times' && lostIn(S.pi));
+  const qtext = S => { const t = ask(dateOf(S.d), S.d); return KIND(C()) !== 'on' && S.d === TODAY ? t.replace(/ on [^ ?]+\?$/, ' today?') : t; };
   function actions(s, st) {
     const S = STOPS[s];
     if (!reach(s)) return `<span class="pp-lock">${LOCK(14)} Opens in <b data-pp-timer="${opensDay(s)}">${left(msTo(opensDay(s)), true)}</b></span><button class="act wide ghost" type="button" data-pp="today"><span class="face">Back to today</span></button>`;
@@ -4188,6 +4314,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <button class="act" type="button" data-pp="slot-yes" aria-label="${w}: done"><span class="face">${CHK(18)} ${w} done</span></button></div>
         ${L.length ? '<button class="undo pp-slot-undo" type="button" data-pp="slot-undo">Undo last</button>' : ''}`;
     }
+    if (round(S, st)) return `<button class="act x r" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(26)}</span></button>
+      <button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span></button>`;
     const yn = `<button class="act x" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
     return lostN ? `${lostN}<div class="pp-row">${yn}</div>` : yn;
@@ -4294,7 +4422,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
     tg.className = 'tag ' + tagCls(sel, st); tg.textContent = tagWord(sel, st);
     tg.hidden = st === 'yes' || st === 'no';   // the answer button below already says it
-    q('[data-sel-title]').textContent = title(sel);
+    const rq = round(STOPS[sel], st); q('.pp-panel').classList.toggle('q', rq);
+    q('[data-sel-title]').textContent = rq ? qtext(STOPS[sel]) : title(sel);
     const sb = sub(sel, st), se = q('[data-sel-sub]'); se.textContent = sb; se.hidden = !sb;
     q('[data-sel-actions]').innerHTML = actions(sel, st);
     q('[data-sel-actions]').classList.toggle('col', st === 'start' || st === 'early' || !reach(sel) || ((st === 'today' || st === 'late') && (doseOf(active) > 1 || lostSel || askShort(STOPS[sel]))));
@@ -4464,8 +4593,52 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   const pop = (el, cls, ms) => { if (!el || UI.reduce) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
   // the first visit: you already committed, so Start ticks itself off and the road fills green out to Day 1
+  const MAN = `<svg viewBox="0 0 40 64" width="34" height="54" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#fff" stroke-width="5">
+      <g class="m-leg b"><path d="M20 38v20"/></g><g class="m-arm b"><path d="M20 22v14"/></g>
+      <path d="M20 18v21"/>
+      <g class="m-leg a"><path d="M20 38v20"/></g><g class="m-arm a"><path d="M20 22v14"/></g></g>
+      <circle cx="20" cy="10" r="7.5" fill="#fff"/><path d="M12.5 9a7.5 7.5 0 0 1 15 0z" fill="#2F6FED"/><path d="M25 9h8" stroke="#2F6FED" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const land = () => { const v = map.closest('.content'); v.classList.remove('pp-intro', 'pp-reveal'); v.classList.add('pp-set'); scr.dispatchEvent(new CustomEvent('path:landed')); };
+  // the first visit: a stickman drops in like Mario into a new world, then walks the road from "Commitment set" to Day 1
+  function introRun(j) {
+    const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
+    if (!seg || !st) { B(j).started = true; render(false); land(); return; }
+    const fig = document.createElement('div'); fig.className = 'pp-man drop'; fig.innerHTML = MAN; plane.appendChild(fig);
+    const at = (x, y) => { fig.style.left = VERT ? (x / W * 100).toFixed(2) + '%' : x + 'px'; fig.style.top = y + 'px'; };
+    const L = seg.getTotalLength(); let p = seg.getPointAtLength(0); at(p.x, p.y);
+    (async () => {
+      await sleep(1150);                                                   // he lands on the start
+      fig.classList.replace('drop', 'stand');
+      map.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(7px)' }, { transform: 'translateY(-3px)' }, { transform: 'none' }], { duration: 420 });
+      B(j).started = true; render(false); pop(st, 'landed', 1300);
+      if (UI.burst) UI.burst(st, 26, 8);
+      xpOut(10, st, 'Committed');
+      scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
+      await sleep(1100);
+      sel = 1; render(false);                                              // the camera follows him up the road
+      fig.classList.replace('stand', 'walking'); flow(1, 'yes');
+      const t0 = performance.now();
+      await new Promise(res => {
+        const step = now => {
+          const k = Math.min(1, Math.max(0, (now - t0 - 150) / FILL)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          p = seg.getPointAtLength(L * e); at(p.x, p.y);
+          k < 1 ? requestAnimationFrame(step) : res();
+        };
+        requestAnimationFrame(step);
+      });
+      fig.classList.replace('walking', 'cheer');
+      await sleep(850);
+      sel = homeSel(); render(false);
+      fig.classList.add('out'); setTimeout(() => fig.remove(), 600);
+      view.classList.remove('pp-intro'); view.classList.add('pp-reveal');   // the day, the plant, the XP: one by one
+      await sleep(2300);
+      land();
+    })();
+  }
   function kickoff() {
-    const j = active;
+    const j = active, view = map.closest('.content'), intro = view.classList.contains('pp-intro');
+    if (intro && !UI.reduce) { introRun(j); return; }
     setTimeout(() => {
       if (j !== active || B(j).started) return;
       B(j).started = true;
@@ -4475,6 +4648,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       xpOut(10, st || map, 'Committed');
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       flow(1, 'yes');
+      if (intro) land();
     }, UI.reduce ? 0 : 700);
   }
   // the streak follows your first commitment, day by day up to today
@@ -4573,7 +4747,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   /* ---------- For the rest of the page ---------- */
   scr.__pathRender = () => render(false);
   // open a commitment's road on today
-  scr.__pathOpen = () => { unfocus(); built = ''; ensure(); sel = homeSel(); render(false); reveal(650); if (!B(active).started) kickoff(); };
+  scr.__pathOpen = () => {
+    unfocus(); built = ''; ensure();
+    const view = map.closest('.content'), intro = view.classList.contains('pp-intro') && !B(active).started;
+    if (!intro) view.classList.remove('pp-intro');
+    sel = intro ? 0 : homeSel(); render(false); if (!intro) reveal(650);
+    if (!B(active).started) kickoff();
+  };
   // the Today list logs through here, so the road, the rings and the XP all stay in step
   scr.__pathToday = (want = TODAY) => {
     ensure();
@@ -4800,6 +4980,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const xp = { lv: 1, cur: 0, celebrated: new Set([1]) };
   function paintXP(animate) {
     const pct = Math.min(100, xp.cur / need(xp.lv) * 100);
+    const mo = q('[data-motto]'); if (mo) { const show = xp.lv >= 4; if (mo.hidden && show && animate) { mo.hidden = false; mo.classList.remove('pop'); void mo.offsetWidth; mo.classList.add('pop'); } else mo.hidden = !show; }
     qa('[data-lv]').forEach(e => { e.textContent = xp.lv; });
     qa('[data-lv-name]').forEach(e => { e.textContent = nameOf(xp.lv); });
     qa('[data-xp-need]').forEach(e => { e.textContent = need(xp.lv); });
@@ -5029,7 +5210,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   /* ---------- Your name ---------- */
   const nameIn = q('[data-name]');
   const cleanName = v => v.trim().replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
-  const syncName = () => q('[data-name-next]').classList.toggle('dim', !cleanName(nameIn.value));
+  const syncName = () => { const b = q('[data-name-next]'), has = !!cleanName(nameIn.value), was = !b.hidden; b.hidden = !has; if (has && !was) { b.classList.remove('rise'); void b.offsetWidth; b.classList.add('rise'); nameIn.closest('.name-card').scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); } };
   const fitName = () => { nameIn.style.width = Math.max(3, nameIn.value.length + 1) + 'ch'; };
   nameIn.addEventListener('input', () => { syncName(); fitName(); });
   nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitName(); } });
@@ -5045,7 +5226,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     await wait(700);
     showSteps();
   }
-  fitName();
+  fitName(); syncName();
   /* ---------- Next steps: during the welcome, today and tomorrow. Once your hub is yours, the card stays as a quiet
      "Up next": today, tomorrow, then your next check-in. There is always a next thing to do, and every date is tappable. ---------- */
   let stepsMode = 'intro', stepsSig = '', loggedOnce = false;
@@ -5075,10 +5256,11 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     card.classList.toggle('settled', stepsMode === 'live');
     card.querySelector('.steps-lbl').textContent = stepsMode === 'live' ? 'Up next' : 'Your next steps';
     q('[data-steps]').innerHTML = rows.map((o, i) => {
-      const dt = dayDate(o.d), wd = WD3[dt.getDay()];
-      return `<li class="step3 ${o.cls}" style="--k:${i}">
-        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><i aria-hidden="true">Step</i><b>${i + 1}</b></button>
-        <b class="s-t">${esc(o.text)}</b><span class="s-xp">${o.done ? TICK : o.xp}</span></li>`;
+      // while the hub is still to unlock, step 2 carries the button
+      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face">Let’s do it</span></button>' : '';
+      return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
+        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
+        <div class="s-body"><b class="s-t">${esc(o.text)}</b>${go}</div><span class="s-xp">${o.done ? TICK : o.xp}</span></li>`;
     }).join('');
   }
   function showSteps() {
@@ -5122,10 +5304,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     hubNew = true;
     const card = buildMapCard(), home = q('[data-view="home"]');
     stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
-    home.scrollTo({ top: home.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
-    await wait(700);
-    await award(30, card, 'Commitment hub');
-    if (!scr.classList.contains('on-path')) spotlight(q('[data-open-path="0"]'));
+    home.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
+    pathView.classList.add('pp-intro');                                     // the road opens on just the map
+    if (!scr.classList.contains('on-path')) openPath(0);
+    scr.addEventListener('path:landed', () => award(30, q('[data-pp-map]'), 'Commitment hub'), { once: true });
   }
   /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
   let spot = null;
@@ -5400,7 +5582,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       : dead || w.failed ? `<p class="rp-s bad">${esc(w.label)} can’t reach ${w.target} · ${w.yes} of ${w.target}</p>`
       : `<p class="rp-s"><b>${w.target - w.yes} more</b> to hit ${w.target} · ${w.left} day${w.left === 1 ? '' : 's'} left</p>`;
     const cost = hit || !w.pledge ? '' : `<p class="rp-c"><span class="rp-w" aria-hidden="true">!</span><span><b>$${w.pledge}</b> for each one short of ${w.target}, charged as soon as it can’t be made up.</span></p>`;
-    return head + days + status + cost;
+    return head + days;
   }
   function popShow(el) {
     const card = el.closest('[data-open-path]'), j = card ? +card.dataset.openPath : +(map.dataset.active || 0);
@@ -5429,6 +5611,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function openPath(i = 0) {
     const c = commits[i]; if (!c) return;
     unspot();
+    if (!pathView.classList.contains('pp-intro')) pathView.classList.remove('pp-set');
     if (c.fresh || (i === 0 && hubNew)) { c.fresh = false; if (i === 0) hubNew = false; buildMapCard(); }
     showHeader(i);
     scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
@@ -5514,6 +5697,18 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     else if (!orgSheet.hidden) hideSheet(orgSheet);
     else if (!sheet.hidden) closeLevels(); else if (!reward.hidden) claimReward(); else if (scr.classList.contains('on-path')) closePath();
   });
+
+  /* ---------- The phone's keyboard: the layout keeps its size, and the field you are typing in stays on screen ---------- */
+  const vv = window.visualViewport;
+  if (vv) {
+    const keys = () => {
+      const h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      scr.style.setProperty('--kb', h + 'px'); scr.classList.toggle('kb', h > 80);
+      const f = document.activeElement;
+      if (h > 80 && f && f.matches && f.matches('input,textarea')) setTimeout(() => f.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }), 80);
+    };
+    vv.addEventListener('resize', keys); vv.addEventListener('scroll', keys);
+  }
 })();
 </script>
 <script>
@@ -5521,7 +5716,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
    Level 2: the Today list. Every commitment for the day you're on, one tap each, "All done" for the lot.
             Counted goals get a counter, limits count down, sleep and steps fill in from Health.
             Once everything for the day is in: all set, see you tomorrow.
-   Level 3: streaks. A 3D fire that catches with every day you show up; an honest "no" puts it out with a bucket of water. */
+   Level 2 too: streaks. A 3D fire that catches with every day you show up; an honest "no" puts it out with a bucket of water. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr || !scr.__pathToday) return;
   const app = scr.__app || {}, UI = window.LeverageUI || {};
@@ -5834,7 +6029,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 
   /* ---------- Wiring ---------- */
   scr.addEventListener('path:day', () => { if (!sheet.hidden) { cur = scr.__pathDay(); render(); } paint(); });
-  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 2) unlockToday(); if (e.detail.lv >= 3) unlockStreak(); });
+  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 2) { unlockToday(); unlockStreak(); } });
   scr.addEventListener('path:log', e => {
     const { j, a, streak, was } = e.detail;
     if (on.streak && j === 0) {
@@ -5998,19 +6193,19 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     slides.forEach((s, k) => s.classList.toggle('on', k === si));
     dots.forEach((d, k) => d.classList.toggle('on', k === si));
     const s = slides[si];
-    lbl.textContent = 'Skip'; progress(0);
-    s.__onTyped = () => { lbl.textContent = 'Continue'; progress(0); };
+    cta.classList.add('hold'); lbl.textContent = 'Continue'; progress(0);
+    s.__onTyped = () => { cta.classList.remove('hold'); progress(0); };
     if (s.__typed) reveal(s); else type(s, progress);
   }
   cta.addEventListener('click', () => {
-    if (lbl.textContent === 'Skip') { run++; typing = null; go('will'); return; }
+    if (cta.classList.contains('hold')) return;
     if (si < slides.length - 1) slide(si + 1); else go('will');
   });
   let sx = null;
   track.addEventListener('pointerdown', e => { sx = e.clientX; });
   track.addEventListener('pointerup', e => {
     if (sx === null) return; const dx = e.clientX - sx; sx = null;
-    if (Math.abs(dx) > 40) { run++; typing = null; slide(si + (dx < 0 ? 1 : -1)); }
+    if (Math.abs(dx) > 40 && !cta.classList.contains('hold')) { run++; typing = null; slide(si + (dx < 0 ? 1 : -1)); }
   });
 
   /* ---------- I will... ---------- */
@@ -6024,14 +6219,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   let ci = 0;
   const goalIn = q('[data-ob-goal]'), kindBtns = qa('[data-ob-kind]');
   /* I will / I won't: "I won't eat candy" is kept as "Not eat candy". Type or pick "not ..." and it flips on its own. */
-  function setPol(n) {
-    ob.neg = !!n;
-    qa('[data-pol]').forEach(b => { const on = +b.dataset.pol === +ob.neg; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
-    const h = q('[data-will-h]'), want = ob.neg ? 'I won’t...' : 'I will...';
-    if (screens.will.__typed && h.textContent !== want) { h.textContent = want; h.__tw = null; }
-    goalIn.placeholder = ob.neg ? 'Eat candy' : 'Sleep by 10pm';
-  }
-  const unNot = () => { const m = goalIn.value.match(/^\s*not\s+(.*)$/i); if (m) { goalIn.value = m[1]; setPol(1); } };
+  const unNot = () => {};
   const clean = v => v.trim().replace(/\s+/g, ' ');
   function paintCat() {
     q('[data-cat-name]').textContent = CATS[ci][0];
@@ -6040,8 +6228,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   function syncGoal() {
     const v = clean(goalIn.value).toLowerCase();
-    qa('[data-sg]', screens.will).forEach(b => b.classList.toggle('on', b.dataset.sg.toLowerCase().replace(/^not\s+/, '') === v && /^not\s/i.test(b.dataset.sg) === ob.neg));
-    kindBtns.forEach(b => b.classList.toggle('dim', !v));
+    qa('[data-sg]', screens.will).forEach(b => b.classList.toggle('on', b.dataset.sg.toLowerCase() === v));
+    // how often only appears once there is a goal to put it to
+    screens.will.querySelector('[data-kinds]').classList.toggle('has', !!v);
   }
   goalIn.addEventListener('input', () => { unNot(); syncGoal(); });
   goalIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goalIn.blur(); } });
@@ -6263,8 +6452,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (t.closest('[data-ob-back]')) { backOne(); return; }
     if (t.closest('[data-ob-close]')) { closeAdd(); return; }
     if ((el = t.closest('[data-cat]'))) { ci = (ci + +el.dataset.cat + CATS.length) % CATS.length; paintCat(); return; }
-    if ((el = t.closest('[data-pol]'))) { setPol(+el.dataset.pol); syncGoal(); return; }
-    if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; if (!/^not\s/i.test(el.dataset.sg) && ob.neg) setPol(0); unNot(); syncGoal(); return; }
+    if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; syncGoal(); return; }
     if ((el = t.closest('[data-dset]'))) { setDays(el.dataset.dset.split('').map(Number)); return; }
     if ((el = t.closest('[data-wd]'))) { const d = +el.dataset.wd; setDays(ob.days.includes(d) ? ob.days.filter(x => x !== d) : ob.days.concat(d)); return; }
     if ((el = t.closest('[data-byq]'))) { setBy(+el.dataset.byq); return; }
@@ -6289,7 +6477,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       case 'will': {
         const v = clean(goalIn.value);
         if (!v) { goalIn.classList.remove('bad'); void goalIn.offsetWidth; goalIn.classList.add('bad'); goalIn.focus(); return; }
-        const full = (ob.neg ? 'Not ' + lower(v) : v).replace(/^./, c => c.toUpperCase()), changed = full !== ob.goal;
+        ob.neg = /^(not|no|never|don'?t|won'?t|quit|stop|avoid|cut)\b/i.test(v);
+        const full = v.replace(/^./, c => c.toUpperCase()), changed = full !== ob.goal;
         ob.goal = full; ob.kind = el.dataset.obKind || 'times';
         if (changed) { if (daily(v) || ob.neg) { ob.per = 'day'; ob.times = 1; } else { ob.per = 'week'; ob.times = 3; } setPer(ob.per); setTimes(ob.times); ob.days = daily(v) || ob.neg ? [0, 1, 2, 3, 4, 5, 6] : [1, 3, 5]; }
         qa('[data-echo-goal]').forEach(e => { e.textContent = lower(ob.goal); });
@@ -6331,7 +6520,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (mode === 'add') return;
     mode = 'add'; run++; typing = null; vplay++;
     Object.assign(ob, { goal: '', kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0 });
-    goalIn.value = ''; setPol(0); whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
+    goalIn.value = ''; ob.neg = false; syncGoal(); whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
     hist.length = 0;
     ADD.forEach(id => {
       const sc = screens[id]; sc.__typed = false; sc.classList.remove('typed');
@@ -6373,7 +6562,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     onb.hidden = true;
   };
   // start: the first slide writes itself
-  if (!skip) slide(0);
+  const splash = q('[data-splash]');
+  if (!skip) {
+    cta.classList.add('hold'); screens.car.classList.add('wait');
+    const sp = wait(2900);
+    sp.then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
+    splash.addEventListener('pointerdown', () => { /* tapping does not skip it: it is short enough */ });
+  } else splash.hidden = true;
 })();
 </script>
 <script>
@@ -6694,7 +6889,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const need = lv => 10 + Math.floor(lv / 5) * 2;          // much quicker than the plant: 10 XP at first, 48 at the top
   const hx = { lv: 1, cur: 0 };
-  let sheet = null, view = null, three = null, chain = Promise.resolve();
+  let sheet = null, view = null, three = null, chain = Promise.resolve(), shown = false;
   const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
   const css = document.createElement('style');
   css.textContent = `
@@ -6724,7 +6919,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const COPY = { Shard: 'One honest answer is where it starts.', Fragments: 'Every time you own up, a piece comes back.', Mending: 'Silver fills every crack you own up to.', Whole: 'Whole again, and stronger where it broke.', 'Silver-veined': 'The mended places are now the strongest part.', Unbreakable: 'Honesty this steady does not break.' };
   const load = () => window.THREE ? Promise.resolve() : three || (three = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }));
   function paint() {
+    const seen = hx.lv > 1 || hx.cur > 0 || shown;
     chips.forEach(c => {
+      c.hidden = !seen;
       c.querySelector('[data-kin-n]').textContent = hx.lv;
       c.style.setProperty('--p', Math.min(100, hx.cur / need(hx.lv) * 100) + '%');
       c.setAttribute('aria-label', `Honesty level ${hx.lv}, ${hx.cur} of ${need(hx.lv)} honesty XP`);
@@ -6788,6 +6985,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (sheet === me) { me.classList.remove('up'); scr.removeEventListener('pointerdown', skip); if (mine) close(); }
   }
   async function grant(n, from, label) {
+    shown = true; paint();                                    // the first time you own up, the bowl appears
     await fly(n, from, label);
     let left = n, up = false; const from0 = hx.lv;
     while (left > 0) {

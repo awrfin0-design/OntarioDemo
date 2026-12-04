@@ -348,3 +348,35 @@
 .ob-on-n{font-size:12.5px;font-weight:800;color:var(--ob-acc)}
 .sg i{font-style:normal;font-weight:700;opacity:.65;margin-left:6px;font-size:13px}
 .sg.on i{opacity:.85}
+
+/* the splash: the name, and what it promises */
+.splash{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:var(--ob-bg);transition:opacity .55s,transform .55s var(--ease)}
+.splash[hidden]{display:none}
+.splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.sp-mark{display:block;margin-bottom:18px;animation:spIn .9s var(--spring) both}
+.sp-name{margin:0;font-size:46px;font-weight:900;letter-spacing:-.03em;color:#fff;animation:spIn .9s var(--ease) both .35s;text-shadow:0 0 30px rgba(94,148,250,.55)}
+.sp-sub{margin:0;font-size:17px;font-weight:600;color:var(--ob-sub);letter-spacing:.01em;animation:spIn .9s var(--ease) both .75s}
+.sp-mark .art-saw .plank{animation:spSaw 2.2s ease-in-out .3s both}
+@keyframes spIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes spSaw{0%{transform:rotate(0)}30%{transform:rotate(-9deg)}60%{transform:rotate(7deg)}100%{transform:rotate(-4deg)}}
+.scr.light .sp-name{color:#0B1A45;text-shadow:none}
+@media (prefers-reduced-motion:reduce){.sp-mark,.sp-name,.sp-sub,.sp-mark .art-saw .plank{animation:none}}
+/* the carousel button waits for the words */
+.ob-car .ob-cta.hold{opacity:0;pointer-events:none;transform:translateY(10px)}
+.ob-car .ob-cta{transition:opacity .45s,transform .5s var(--ease)}
+.ob-car.wait .car-slide{visibility:hidden}
+/* how often: nothing until a goal is written, then it rises in */
+.ob-kinds{transition:opacity .4s,transform .5s var(--ease)}
+.ob-scr.typed .ob-kinds:not(.has){opacity:0;transform:translateY(14px);pointer-events:none}
+.ob-scr.typed .ob-kinds.has{opacity:1;transform:none;pointer-events:auto}
+.sp-mark{position:relative;display:block;width:210px;height:120px}
+.sp-mark .art-saw{position:absolute;left:0;top:0;display:block}
+
+.sp-mark svg{display:block;color:#DCE8FF;filter:drop-shadow(0 0 14px rgba(94,148,250,.6))}
+.sp-mark .d{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw 1.3s ease forwards .15s}
+.sp-mark .sp-lever{transform-origin:103px 128px;animation:spTilt 2.2s ease-in-out .9s both}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spTilt{0%{transform:rotate(0)}40%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.scr.light .sp-mark svg{color:#1D4ED8;filter:none}
+@media (prefers-reduced-motion:reduce){.sp-mark .d{animation:none;stroke-dashoffset:0}.sp-mark .sp-lever{animation:none}}
+.sp-mark{width:auto;height:auto;margin-bottom:22px}.sp-mark svg{width:160px;height:160px}
