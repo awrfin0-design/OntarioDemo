@@ -630,3 +630,25 @@
 .ptag.ask,.ptag.ask.l,.ptag.ask.r{translate:none;rotate:x calc(var(--px,22deg) * -1)}
 .pnode.day .coin3d b{color:inherit}
 .pnode.day.future .coin3d{opacity:.72}
+
+/* the question: a small pill beside the day, on the open side of the road. It never sits on the path. */
+.ptag.ask,.ptag.ask.l,.ptag.ask.r{width:auto;max-width:232px;padding:6px 8px 6px 12px;border-radius:16px;flex-direction:row;align-items:center;gap:8px;text-align:left;
+  transform:translate(var(--g,34px),-50%);rotate:x calc(var(--px,22deg) * -1);translate:none}
+.ptag.ask.l{transform:translate(calc(-100% - var(--g,34px)),-50%)}
+.ptag.ask::after{left:-6px;right:auto;top:50%;bottom:auto;margin:-6px 0 0;box-shadow:inset 1px -1px 0 rgba(141,184,255,.45)}
+.ptag.ask.l::after{left:auto;right:-6px;box-shadow:inset -1px 1px 0 rgba(141,184,255,.45)}
+.ptag .pt-q{font-size:13px;font-weight:800;line-height:1.2;max-width:112px;text-align:left}
+.ptag .pt-b{gap:8px}
+.ptag .pt-b .act{width:36px;height:36px}
+.ptag .pt-b .act .face{width:34px;height:34px}
+.ptag .pt-b .act .face svg{width:18px;height:18px}
+.ptag .pt-b .pp-done{gap:6px}
+.ptag .pt-b .pp-done .pill{font-size:12px;padding:0 9px;min-height:30px}
+.ptag .pt-b .pp-done .undo{min-height:32px;padding:0 8px;font-size:12.5px}
+.steps-card,.map-card{-webkit-user-select:none;user-select:none}
+
+.ptag .pt-q{max-width:150px}
+.ptag .pt-b .pp-done{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;white-space:nowrap}
+.ptag .pt-b .pp-done .undo{background:none;box-shadow:none;color:#8DB8FF;min-height:30px;padding:0 6px;text-decoration:underline}
+.ptag.ask,.ptag.ask.l,.ptag.ask.r{width:max-content}
+.ptag .pt-q{max-width:none;width:94px;font-size:12.5px}

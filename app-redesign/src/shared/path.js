@@ -407,13 +407,6 @@
       qa(`[data-c-ring="${j}"]`).forEach(e => e.setAttribute('stroke-dasharray', `${Math.min(1, i.yes / Math.max(1, i.target)) * 100} 100`));
     });
   }
-  // the question sits on a floating pointer right over the day, with its answer buttons; clamped inside the road
-  function placeAsk(node) {
-    const pw = plane.offsetWidth || 360, w = Math.min(pw, map.clientWidth - 8 || pw), x = VERT ? pos[sel].x / 100 * pw : pos[sel].x, bw = Math.min(206, w - 40);
-    tag.style.width = bw + 'px';
-    const left = Math.max(bw / 2 + 22, Math.min(w - bw / 2 - 26, x));
-    tag.style.left = left + 'px'; tag.style.setProperty('--ax', (x - left) + 'px');
-  }
   function render(moved) {
     ensure();
     const mx = maxSel();
@@ -482,10 +475,10 @@
     const rq = round(STOPS[sel], st), dn = STOPS[sel].k === 'day' && (st === 'yes' || st === 'no') && doseOf(active) <= 1 && per !== 'year' || false;
     tag.classList.toggle('ask', rq || dn);
     if (rq || dn) {
-      const nm = rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d).replace(/ on [^ ?]+\?$/, '?');
+      const nm = (rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d)).replace(/ (on [^ ?]+|today)\?$/, '?');
       const k2 = tag.dataset.k2 = [sel, st, nm].join('|');
-      if (tag.dataset.k3 !== k2) { tag.dataset.k3 = k2; tag.innerHTML = `<span class="pt-q">${nm}</span><span class="pt-b">${actions(sel, st)}</span>`; }
-      tag.removeAttribute('aria-hidden'); placeAsk(node);
+      if (tag.dataset.k3 !== k2) { tag.dataset.k3 = k2; tag.innerHTML = `${dn ? '' : `<span class="pt-q">${nm}</span>`}<span class="pt-b">${actions(sel, st)}</span>`; }
+      tag.removeAttribute('aria-hidden'); tag.style.removeProperty('width');
     } else { tag.dataset.k3 = ''; tag.setAttribute('aria-hidden', 'true'); tag.style.removeProperty('--ax'); tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);

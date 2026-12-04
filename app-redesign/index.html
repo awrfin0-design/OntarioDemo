@@ -1357,6 +1357,28 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .ptag.ask,.ptag.ask.l,.ptag.ask.r{translate:none;rotate:x calc(var(--px,22deg) * -1)}
 .pnode.day .coin3d b{color:inherit}
 .pnode.day.future .coin3d{opacity:.72}
+
+/* the question: a small pill beside the day, on the open side of the road. It never sits on the path. */
+.ptag.ask,.ptag.ask.l,.ptag.ask.r{width:auto;max-width:232px;padding:6px 8px 6px 12px;border-radius:16px;flex-direction:row;align-items:center;gap:8px;text-align:left;
+  transform:translate(var(--g,34px),-50%);rotate:x calc(var(--px,22deg) * -1);translate:none}
+.ptag.ask.l{transform:translate(calc(-100% - var(--g,34px)),-50%)}
+.ptag.ask::after{left:-6px;right:auto;top:50%;bottom:auto;margin:-6px 0 0;box-shadow:inset 1px -1px 0 rgba(141,184,255,.45)}
+.ptag.ask.l::after{left:auto;right:-6px;box-shadow:inset -1px 1px 0 rgba(141,184,255,.45)}
+.ptag .pt-q{font-size:13px;font-weight:800;line-height:1.2;max-width:112px;text-align:left}
+.ptag .pt-b{gap:8px}
+.ptag .pt-b .act{width:36px;height:36px}
+.ptag .pt-b .act .face{width:34px;height:34px}
+.ptag .pt-b .act .face svg{width:18px;height:18px}
+.ptag .pt-b .pp-done{gap:6px}
+.ptag .pt-b .pp-done .pill{font-size:12px;padding:0 9px;min-height:30px}
+.ptag .pt-b .pp-done .undo{min-height:32px;padding:0 8px;font-size:12.5px}
+.steps-card,.map-card{-webkit-user-select:none;user-select:none}
+
+.ptag .pt-q{max-width:150px}
+.ptag .pt-b .pp-done{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;white-space:nowrap}
+.ptag .pt-b .pp-done .undo{background:none;box-shadow:none;color:#8DB8FF;min-height:30px;padding:0 6px;text-decoration:underline}
+.ptag.ask,.ptag.ask.l,.ptag.ask.r{width:max-content}
+.ptag .pt-q{max-width:none;width:94px;font-size:12.5px}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -3138,6 +3160,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue</span></button>
       </section>
       <section class="card3d steps-card" data-steps-card data-tilt3d aria-label="Your next steps" hidden>
+        <span class="steps-lbl" data-steps-lbl hidden>Next steps</span>
         <ol class="steps" data-steps></ol>
       </section>
       <div data-map-slot></div>
@@ -4757,13 +4780,6 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       qa(`[data-c-ring="${j}"]`).forEach(e => e.setAttribute('stroke-dasharray', `${Math.min(1, i.yes / Math.max(1, i.target)) * 100} 100`));
     });
   }
-  // the question sits on a floating pointer right over the day, with its answer buttons; clamped inside the road
-  function placeAsk(node) {
-    const pw = plane.offsetWidth || 360, w = Math.min(pw, map.clientWidth - 8 || pw), x = VERT ? pos[sel].x / 100 * pw : pos[sel].x, bw = Math.min(206, w - 40);
-    tag.style.width = bw + 'px';
-    const left = Math.max(bw / 2 + 22, Math.min(w - bw / 2 - 26, x));
-    tag.style.left = left + 'px'; tag.style.setProperty('--ax', (x - left) + 'px');
-  }
   function render(moved) {
     ensure();
     const mx = maxSel();
@@ -4832,10 +4848,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const rq = round(STOPS[sel], st), dn = STOPS[sel].k === 'day' && (st === 'yes' || st === 'no') && doseOf(active) <= 1 && per !== 'year' || false;
     tag.classList.toggle('ask', rq || dn);
     if (rq || dn) {
-      const nm = rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d).replace(/ on [^ ?]+\?$/, '?');
+      const nm = (rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d)).replace(/ (on [^ ?]+|today)\?$/, '?');
       const k2 = tag.dataset.k2 = [sel, st, nm].join('|');
-      if (tag.dataset.k3 !== k2) { tag.dataset.k3 = k2; tag.innerHTML = `<span class="pt-q">${nm}</span><span class="pt-b">${actions(sel, st)}</span>`; }
-      tag.removeAttribute('aria-hidden'); placeAsk(node);
+      if (tag.dataset.k3 !== k2) { tag.dataset.k3 = k2; tag.innerHTML = `${dn ? '' : `<span class="pt-q">${nm}</span>`}<span class="pt-b">${actions(sel, st)}</span>`; }
+      tag.removeAttribute('aria-hidden'); tag.style.removeProperty('width');
     } else { tag.dataset.k3 = ''; tag.setAttribute('aria-hidden', 'true'); tag.style.removeProperty('--ax'); tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
@@ -5793,6 +5809,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const rows = stepsData(), sig = stepsMode + JSON.stringify(rows);
     if (sig === stepsSig) return; stepsSig = sig;
     card.classList.toggle('settled', stepsMode === 'live');
+    const lb = card.querySelector('[data-steps-lbl]'); if (lb) lb.hidden = stepsMode !== 'live';      // the label comes once the welcome is over
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       // while the hub is still to unlock, step 2 carries the button
       const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><b class="ack-n">2</b><span>Take me to the project folder</span></span></button>' : '';

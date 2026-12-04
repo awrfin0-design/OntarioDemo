@@ -437,6 +437,7 @@
     const rows = stepsData(), sig = stepsMode + JSON.stringify(rows);
     if (sig === stepsSig) return; stepsSig = sig;
     card.classList.toggle('settled', stepsMode === 'live');
+    const lb = card.querySelector('[data-steps-lbl]'); if (lb) lb.hidden = stepsMode !== 'live';      // the label comes once the welcome is over
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       // while the hub is still to unlock, step 2 carries the button
       const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><b class="ack-n">2</b><span>Take me to the project folder</span></span></button>' : '';
