@@ -298,10 +298,12 @@
     if (nyTold) return; nyTold = true;
     whenIdle(() => {
       const m = document.createElement('div');
-      m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Yellow is optional');
-      m.innerHTML = `<div class="eod-card"><span class="eod-ico ny" aria-hidden="true">${RING(30)}</span><h3>Yellow is optional</h3><p>Tapping yellow O’s is optional but encouraged. You still have time to complete your commitment. This just keeps it top of mind for you every day to help you succeed.</p><button class="btn" type="button" data-ny-ok><span class="face">Got it</span></button></div>`;
+      m.className = 'ny-tip'; m.setAttribute('role', 'status');
+      m.innerHTML = `<span class="eod-ico ny" aria-hidden="true">${RING(22)}</span><div><b>Yellow is optional</b><p>Tapping yellow O’s is optional but encouraged. You still have time to complete your commitment. This just keeps it top of mind for you every day to help you succeed.</p></div><button type="button" data-ny-ok aria-label="Got it">Got it</button>`;
       scr.appendChild(m);
-      m.querySelector('[data-ny-ok]').addEventListener('click', () => { m.classList.add('out'); setTimeout(() => m.remove(), 350); });
+      const close = () => { clearTimeout(tt); m.classList.add('out'); setTimeout(() => m.remove(), 350); };
+      const tt = setTimeout(close, 14000);
+      m.querySelector('[data-ny-ok]').addEventListener('click', close);
     });
   }
   const round = (S, st) => S.k === 'day' && (st === 'today' || st === 'late') && doseOf(active) <= 1 && !(per === 'week' && KIND(C()) === 'times' && lostIn(S.pi));
@@ -691,6 +693,7 @@
   function placeCoach() {
     const b = coachEl; if (!b || !coachSpec) return;
     const { el, place, dx } = coachSpec, o = scr.getBoundingClientRect(), k = o.width / scr.offsetWidth || 1, r = el.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight, Wd = scr.offsetWidth;
+    b.style.visibility = el.isConnected && r.width > 0 && r.bottom > o.top + 60 && r.top < o.bottom - 100 ? '' : 'hidden';   // only while what it points at is on screen
     const cx = (r.left + r.width / 2 - o.left) / k, left = Math.max(12, Math.min(Wd - bw - 12, cx - bw / 2 + dx));
     b.style.left = left + 'px'; b.style.top = (place === 'above' ? (r.top - o.top) / k - bh - 12 : (r.bottom - o.top) / k + 12) + 'px';
     b.style.setProperty('--ax', Math.max(18, Math.min(bw - 18, cx - left)) + 'px');
@@ -704,7 +707,10 @@
     requestAnimationFrame(tick);                       // settles with the card's own animation
   }
   window.addEventListener('resize', placeCoach);
-  setTimeout(() => { const v = map.closest('.content'); v && v.addEventListener('scroll', placeCoach, { passive: true }); }, 0);
+  // scrolling stays free: the tip fades while you move and settles back beside what it points at, it never slides along
+  let scT = 0;
+  setTimeout(() => { qa('.content').forEach(v => v.addEventListener('scroll', () => { if (!coachEl) return; coachEl.classList.add('moving'); clearTimeout(scT); scT = setTimeout(() => { placeCoach(); coachEl && coachEl.classList.remove('moving'); }, 170); }, { passive: true })); }, 0);
+  scr.__coachOff = () => coachOff();
   const later = (ms, f) => coachT.push(setTimeout(f, ms));
   const busyUi = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
   const whenIdle = f => { const go = n => { if (busyUi() && n < 80) setTimeout(() => go(n + 1), 500); else setTimeout(f, 500); }; go(0); };
@@ -808,7 +814,12 @@
     B(active).started = true;
     if (kind === 'undo') { delete ans[S.d]; delete B(active).cnt[S.d]; delete B(active).sl[S.d]; render(true); told(S.d, active, 'undo', streak()); return; }
     // "Not yet" before a due date: nothing is logged, checking in is worth a point
-    if (kind === 'notyet') { const key = 'ny:' + TODAY; if (!paid.has(key)) { paid.add(key); xpOut(1, btn || map, 'Checked in'); UI.burst && btn && UI.burst(btn, 10, 5); } nyTip(); return; }
+    if (kind === 'notyet') {
+      const key = 'ny:' + TODAY, first = !paid.has(key);
+      if (first) { paid.add(key); xpOut(1, btn || map, 'Checked in'); UI.burst && btn && UI.burst(btn, 10, 5); nyTip(); render(false); }
+      const b2 = q('[data-pp="notyet"]'); if (b2) { b2.classList.remove('bump'); void b2.offsetWidth; b2.classList.add('bump'); }   // every tap answers, the point is counted once a day
+      return;
+    }
     // a time slot: done moves on to the next one; a miss decides the day
     if (kind === 'slot-yes') kind = 'one';
     if (kind === 'slot-undo') kind = 'less';

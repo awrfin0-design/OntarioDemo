@@ -552,3 +552,19 @@
 .pp-panel.q .pp-actions:has(.ny) .act .face{width:44px;height:44px}
 .pp-panel.q .pp-actions:has(.ny){gap:10px}
 .pp-panel.q .pp-actions .act.x.ny.on .face{background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06);color:#5B3500}
+
+/* the Today / Upcoming square sits in the top right of every map */
+.hm-drop .today-sq.in-map{position:absolute;top:10px;right:10px;z-index:6;background:rgba(10,28,84,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hm-drop.pp-intro .today-sq.in-map,.hm-drop.pp-gate .today-sq.in-map{display:none}
+
+.coach.moving{opacity:0;transition:opacity .12s}
+.act.bump{animation:nyBump .32s var(--spring)}
+@keyframes nyBump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+
+/* the "yellow is optional" tip: a card at the top, it never blocks a tap */
+.ny-tip{position:absolute;left:14px;right:14px;top:92px;z-index:63;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px;border-radius:20px;color:#fff;background:linear-gradient(180deg,#1A3070,#0E1F4F);box-shadow:0 18px 40px -16px rgba(0,0,0,.7),inset 0 0 0 1px rgba(160,195,255,.25);animation:ppIn .5s var(--spring) both;transition:opacity .3s,transform .3s}
+.ny-tip.out{opacity:0;transform:translateY(-10px)}
+.ny-tip .eod-ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;margin:0}
+.ny-tip b{display:block;font-size:16px;font-weight:900;margin-bottom:3px}
+.ny-tip p{margin:0;font-size:13.5px;line-height:1.4;color:#C6D6F5}
+.ny-tip button{align-self:center;min-height:44px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:800;color:#fff;background:#2F6FED}

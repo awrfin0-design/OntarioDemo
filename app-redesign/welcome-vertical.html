@@ -1279,6 +1279,22 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-panel.q .pp-actions:has(.ny) .act .face{width:44px;height:44px}
 .pp-panel.q .pp-actions:has(.ny){gap:10px}
 .pp-panel.q .pp-actions .act.x.ny.on .face{background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06);color:#5B3500}
+
+/* the Today / Upcoming square sits in the top right of every map */
+.hm-drop .today-sq.in-map{position:absolute;top:10px;right:10px;z-index:6;background:rgba(10,28,84,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hm-drop.pp-intro .today-sq.in-map,.hm-drop.pp-gate .today-sq.in-map{display:none}
+
+.coach.moving{opacity:0;transition:opacity .12s}
+.act.bump{animation:nyBump .32s var(--spring)}
+@keyframes nyBump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+
+/* the "yellow is optional" tip: a card at the top, it never blocks a tap */
+.ny-tip{position:absolute;left:14px;right:14px;top:92px;z-index:63;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px;border-radius:20px;color:#fff;background:linear-gradient(180deg,#1A3070,#0E1F4F);box-shadow:0 18px 40px -16px rgba(0,0,0,.7),inset 0 0 0 1px rgba(160,195,255,.25);animation:ppIn .5s var(--spring) both;transition:opacity .3s,transform .3s}
+.ny-tip.out{opacity:0;transform:translateY(-10px)}
+.ny-tip .eod-ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;margin:0}
+.ny-tip b{display:block;font-size:16px;font-weight:900;margin-bottom:3px}
+.ny-tip p{margin:0;font-size:13.5px;line-height:1.4;color:#C6D6F5}
+.ny-tip button{align-self:center;min-height:44px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:800;color:#fff;background:#2F6FED}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -3064,6 +3080,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       </div>
       <div class="pp-chips enter" style="--i:2"><button class="chip gold" type="button" data-info="deadline"><span class="coin">$</span><span data-stake>$5 per miss</span></button><span class="chip" data-pp-times>3 days a week</span></div>
       <div class="hm-drop" data-hm-drop>
+      <button class="today-sq in-map" type="button" data-today-map aria-label="Today and upcoming, all your commitments"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><b class="sq-n" data-today-mn>0/1</b></button>
       <div class="v3-map pp-map" data-pp-map data-times="3" data-commit="You committed to 3 sessions a week" tabindex="0" aria-label="Your path, one stop per day. Swipe or use the arrow keys to move between days.">
         <div class="v3-plane pp-plane">
         <div class="v3-sparks" aria-hidden="true"></div>
@@ -4553,10 +4570,12 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (nyTold) return; nyTold = true;
     whenIdle(() => {
       const m = document.createElement('div');
-      m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Yellow is optional');
-      m.innerHTML = `<div class="eod-card"><span class="eod-ico ny" aria-hidden="true">${RING(30)}</span><h3>Yellow is optional</h3><p>Tapping yellow O’s is optional but encouraged. You still have time to complete your commitment. This just keeps it top of mind for you every day to help you succeed.</p><button class="btn" type="button" data-ny-ok><span class="face">Got it</span></button></div>`;
+      m.className = 'ny-tip'; m.setAttribute('role', 'status');
+      m.innerHTML = `<span class="eod-ico ny" aria-hidden="true">${RING(22)}</span><div><b>Yellow is optional</b><p>Tapping yellow O’s is optional but encouraged. You still have time to complete your commitment. This just keeps it top of mind for you every day to help you succeed.</p></div><button type="button" data-ny-ok aria-label="Got it">Got it</button>`;
       scr.appendChild(m);
-      m.querySelector('[data-ny-ok]').addEventListener('click', () => { m.classList.add('out'); setTimeout(() => m.remove(), 350); });
+      const close = () => { clearTimeout(tt); m.classList.add('out'); setTimeout(() => m.remove(), 350); };
+      const tt = setTimeout(close, 14000);
+      m.querySelector('[data-ny-ok]').addEventListener('click', close);
     });
   }
   const round = (S, st) => S.k === 'day' && (st === 'today' || st === 'late') && doseOf(active) <= 1 && !(per === 'week' && KIND(C()) === 'times' && lostIn(S.pi));
@@ -4946,6 +4965,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function placeCoach() {
     const b = coachEl; if (!b || !coachSpec) return;
     const { el, place, dx } = coachSpec, o = scr.getBoundingClientRect(), k = o.width / scr.offsetWidth || 1, r = el.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight, Wd = scr.offsetWidth;
+    b.style.visibility = el.isConnected && r.width > 0 && r.bottom > o.top + 60 && r.top < o.bottom - 100 ? '' : 'hidden';   // only while what it points at is on screen
     const cx = (r.left + r.width / 2 - o.left) / k, left = Math.max(12, Math.min(Wd - bw - 12, cx - bw / 2 + dx));
     b.style.left = left + 'px'; b.style.top = (place === 'above' ? (r.top - o.top) / k - bh - 12 : (r.bottom - o.top) / k + 12) + 'px';
     b.style.setProperty('--ax', Math.max(18, Math.min(bw - 18, cx - left)) + 'px');
@@ -4959,7 +4979,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     requestAnimationFrame(tick);                       // settles with the card's own animation
   }
   window.addEventListener('resize', placeCoach);
-  setTimeout(() => { const v = map.closest('.content'); v && v.addEventListener('scroll', placeCoach, { passive: true }); }, 0);
+  // scrolling stays free: the tip fades while you move and settles back beside what it points at, it never slides along
+  let scT = 0;
+  setTimeout(() => { qa('.content').forEach(v => v.addEventListener('scroll', () => { if (!coachEl) return; coachEl.classList.add('moving'); clearTimeout(scT); scT = setTimeout(() => { placeCoach(); coachEl && coachEl.classList.remove('moving'); }, 170); }, { passive: true })); }, 0);
+  scr.__coachOff = () => coachOff();
   const later = (ms, f) => coachT.push(setTimeout(f, ms));
   const busyUi = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
   const whenIdle = f => { const go = n => { if (busyUi() && n < 80) setTimeout(() => go(n + 1), 500); else setTimeout(f, 500); }; go(0); };
@@ -5063,7 +5086,12 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     B(active).started = true;
     if (kind === 'undo') { delete ans[S.d]; delete B(active).cnt[S.d]; delete B(active).sl[S.d]; render(true); told(S.d, active, 'undo', streak()); return; }
     // "Not yet" before a due date: nothing is logged, checking in is worth a point
-    if (kind === 'notyet') { const key = 'ny:' + TODAY; if (!paid.has(key)) { paid.add(key); xpOut(1, btn || map, 'Checked in'); UI.burst && btn && UI.burst(btn, 10, 5); } nyTip(); return; }
+    if (kind === 'notyet') {
+      const key = 'ny:' + TODAY, first = !paid.has(key);
+      if (first) { paid.add(key); xpOut(1, btn || map, 'Checked in'); UI.burst && btn && UI.burst(btn, 10, 5); nyTip(); render(false); }
+      const b2 = q('[data-pp="notyet"]'); if (b2) { b2.classList.remove('bump'); void b2.offsetWidth; b2.classList.add('bump'); }   // every tap answers, the point is counted once a day
+      return;
+    }
     // a time slot: done moves on to the next one; a miss decides the day
     if (kind === 'slot-yes') kind = 'one';
     if (kind === 'slot-undo') kind = 'less';
@@ -6037,6 +6065,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 650);
   }
   function closePath() {
+    scr.__coachOff && scr.__coachOff();
     popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
     if (openJ < 0) return;
     const w = q(`[data-wrap="${openJ}"]`); if (w) { w.classList.remove('open'); const mc = w.querySelector('.map-card'); mc && mc.setAttribute('aria-expanded', 'false'); }
@@ -6179,6 +6208,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const t = today(), p = t ? progress(t) : { done: 0, all: 1 }, all = !!t && p.done === p.all;
     qa('[data-today]').forEach(b => { b.hidden = !on.today; b.classList.toggle('all', all); b.setAttribute('aria-label', all ? 'Today: all set' : `Today: ${p.done} of ${p.all} logged`); });
     qa('[data-today-n]').forEach(e => { e.textContent = all ? '' : `${p.done}/${p.all}`; e.hidden = all; });
+    qa('[data-today-mn]').forEach(e => { e.textContent = all ? '✓' : `${p.done}/${p.all}`; });
+    qa('[data-today-map]').forEach(b => b.classList.toggle('all', all));
     const ic = q('.view-path [data-open]'); if (ic) ic.classList.toggle('td-dot', on.today && !!t && !all);
   }
   scr.__todayPaint = paint;
@@ -6248,8 +6279,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       setTimeout(() => { if (cur !== d || sheet.hidden) return; const r = q(`[data-td-row="${it.j}"]`); const now = scr.__pathToday(d); if (now && !stateOf(now, it)) scr.__pathLog(d, it.j, 'yes', r || sheet); }, reduce ? 0 : 1100);
     });
   }
-  function open() {
-    if (!on.today) return;
+  function open(force) {
+    if (!on.today && !force) return;
     const t = today(); if (!t) return;
     cur = t.d; render(); paint();
     sheet.hidden = false; sheet.classList.remove('on'); void sheet.offsetWidth; sheet.classList.add('on');
@@ -6468,6 +6499,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const t = e.target; let el;
     if (on.today && t.closest('.view-path [data-open]')) { e.stopPropagation(); e.preventDefault(); open(); return; }
     if ((el = t.closest('[data-streak]'))) { e.stopPropagation(); app.toast && app.toast(streakN ? `${streakN}-day streak. Miss a day and it goes out.` : 'No streak right now. Log a yes to light it.'); return; }
+    if (t.closest('[data-today-map]')) { e.stopPropagation(); open(true); return; }
     if (t.closest('[data-today]')) { e.stopPropagation(); open(); return; }
     if (!t.closest('[data-today-sheet]')) return;
     e.stopPropagation();

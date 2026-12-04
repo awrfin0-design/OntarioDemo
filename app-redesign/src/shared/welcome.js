@@ -808,6 +808,7 @@
     setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 650);
   }
   function closePath() {
+    scr.__coachOff && scr.__coachOff();
     popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
     if (openJ < 0) return;
     const w = q(`[data-wrap="${openJ}"]`); if (w) { w.classList.remove('open'); const mc = w.querySelector('.map-card'); mc && mc.setAttribute('aria-expanded', 'false'); }

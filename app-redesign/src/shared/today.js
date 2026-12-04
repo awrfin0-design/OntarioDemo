@@ -49,6 +49,8 @@
     const t = today(), p = t ? progress(t) : { done: 0, all: 1 }, all = !!t && p.done === p.all;
     qa('[data-today]').forEach(b => { b.hidden = !on.today; b.classList.toggle('all', all); b.setAttribute('aria-label', all ? 'Today: all set' : `Today: ${p.done} of ${p.all} logged`); });
     qa('[data-today-n]').forEach(e => { e.textContent = all ? '' : `${p.done}/${p.all}`; e.hidden = all; });
+    qa('[data-today-mn]').forEach(e => { e.textContent = all ? '✓' : `${p.done}/${p.all}`; });
+    qa('[data-today-map]').forEach(b => b.classList.toggle('all', all));
     const ic = q('.view-path [data-open]'); if (ic) ic.classList.toggle('td-dot', on.today && !!t && !all);
   }
   scr.__todayPaint = paint;
@@ -118,8 +120,8 @@
       setTimeout(() => { if (cur !== d || sheet.hidden) return; const r = q(`[data-td-row="${it.j}"]`); const now = scr.__pathToday(d); if (now && !stateOf(now, it)) scr.__pathLog(d, it.j, 'yes', r || sheet); }, reduce ? 0 : 1100);
     });
   }
-  function open() {
-    if (!on.today) return;
+  function open(force) {
+    if (!on.today && !force) return;
     const t = today(); if (!t) return;
     cur = t.d; render(); paint();
     sheet.hidden = false; sheet.classList.remove('on'); void sheet.offsetWidth; sheet.classList.add('on');
@@ -338,6 +340,7 @@
     const t = e.target; let el;
     if (on.today && t.closest('.view-path [data-open]')) { e.stopPropagation(); e.preventDefault(); open(); return; }
     if ((el = t.closest('[data-streak]'))) { e.stopPropagation(); app.toast && app.toast(streakN ? `${streakN}-day streak. Miss a day and it goes out.` : 'No streak right now. Log a yes to light it.'); return; }
+    if (t.closest('[data-today-map]')) { e.stopPropagation(); open(true); return; }
     if (t.closest('[data-today]')) { e.stopPropagation(); open(); return; }
     if (!t.closest('[data-today-sheet]')) return;
     e.stopPropagation();
