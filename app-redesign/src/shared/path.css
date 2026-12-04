@@ -281,14 +281,6 @@
 .pp-actions:empty,.pp-info > span[hidden]{display:none}
 .pnode.start .pstart{letter-spacing:.04em;white-space:nowrap}
 
-/* ---------- An honest no while the week can still be won: yellow, still in play (red only once it's lost) ---------- */
-.pnode.no:not(.lost) .coin3d{color:#5A3E00;background:radial-gradient(circle at 35% 28%,#FFF3C4,#F6C343 45%,#C9961A);box-shadow:0 5px 0 #8F6A10,0 0 14px rgba(246,195,67,.4)}
-.pnode.no:not(.lost).landed::after{border-color:#FDE68A;box-shadow:0 0 16px rgba(246,195,67,.85),inset 0 0 10px rgba(246,195,67,.4)}
-.pnode.no:not(.lost) .dose circle:not(.on){stroke:rgba(246,195,67,.45)}
-.trail .seg.skip{stroke:#F6C343;stroke-width:7;filter:drop-shadow(0 0 7px rgba(246,195,67,.7))}
-.trail .fill-glow.skip{stroke:#FDE68A;opacity:1}
-.trail .comet-head.bead.skip{stroke:#FFFBEB;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #F6C343)}
-.pill.skip{color:#FDE68A;background:rgba(246,195,67,.2)}
 /* a new week opens: a clean, bright run into Monday */
 .trail .fill-glow.fresh{stroke:#BFF3FF}
 .trail .comet-head.bead.fresh{stroke:#fff;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #5FD7F6)}
@@ -301,3 +293,53 @@
 .pp-sn:disabled{opacity:.35}
 .pp-sh-n{min-width:34px;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
 .pp-sh-h{margin:0;font-size:12px;font-weight:600;color:var(--faint)}
+
+/* ===== The past is calm: dark blue, a green check for every yes, a quiet ring for an honest no ===== */
+.pnode.yes .coin3d{color:#3DD47A;background:radial-gradient(circle at 35% 28%,#3D5A9E,#22387A 50%,#16265A);box-shadow:0 5px 0 #0A1330,0 0 0 1.5px rgba(61,212,122,.55),0 10px 14px -8px rgba(0,0,0,.6)}
+.pnode.no .coin3d,.pnode.no.lost .coin3d{color:#8FA3CC;background:radial-gradient(circle at 35% 28%,#2E4170,#1D2B55 50%,#142046);box-shadow:0 5px 0 #0A1330,0 0 0 1px rgba(141,184,255,.18),0 10px 14px -8px rgba(0,0,0,.6)}
+.pnode.no.landed::after,.pnode.no.lost.landed::after{border-color:rgba(191,213,255,.8);box-shadow:0 0 14px rgba(141,184,255,.5)}
+.pnode.no .dose circle:not(.on),.pnode.no.lost .dose circle:not(.on){stroke:rgba(141,184,255,.3)}
+.trail .seg.done{stroke:#2D4A94;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 4px rgba(45,74,148,.6));animation:segOn 1.6s cubic-bezier(.45,0,.2,1)}
+.trail .fill-glow.skip{stroke:#BFD5FF;opacity:.5}
+.trail .comet-head.bead.skip{stroke:#fff;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #8DB8FF)}
+.pill.skip{color:#BFD5FF;background:rgba(141,184,255,.16)}
+.pnode.start.done .pstart{background:linear-gradient(180deg,#2E4585,#1B2B5E);box-shadow:0 5px 0 #0A1330,0 12px 16px -8px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(61,212,122,.45)}
+.pnode.start.done .ps-i{color:#3DD47A}
+.pnode.start.landed::after{border-color:#BBF7D0}
+.pnode.week.hit .wk{background:linear-gradient(180deg,#2E4585,#1B2B5E);box-shadow:0 5px 0 #0A1330,0 12px 16px -8px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(61,212,122,.55)}
+.pnode.week.hit .wk b{color:#3DD47A}
+
+/* today calls you: a soft pulse until it's in */
+.pnode.day.today::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(141,184,255,.7);pointer-events:none;animation:startPulse 1.8s ease-out infinite}
+.pnode.day.today .coin3d{animation:todayBeat 1.8s ease-in-out infinite}
+@keyframes todayBeat{0%,100%{transform:scale(1)}45%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.pnode.day.today::before,.pnode.day.today .coin3d{animation:none}}
+
+/* tap today: the screen dims around the card, so Yes or No is the one thing to do */
+.pp-focus{position:absolute;inset:0;z-index:58;background:rgba(3,8,24,.74);animation:ppfIn .4s ease both}
+.pp-focus-ring{position:absolute;z-index:58;border-radius:26px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 28px rgba(141,184,255,.55);animation:ppfIn .4s ease both,ppfRing 1.8s ease-in-out .4s infinite}
+.pp-focus.out,.pp-focus-ring.out{animation:ppfOut .25s ease forwards}
+@keyframes ppfIn{from{opacity:0}}
+@keyframes ppfOut{to{opacity:0}}
+@keyframes ppfRing{50%{box-shadow:0 0 0 3px #fff,0 0 36px rgba(141,184,255,.85)}}
+@media (prefers-reduced-motion:reduce){.pp-focus-ring{animation:none}}
+.pnode.day.today.landed .coin3d{animation:landPop .9s var(--spring)}
+.pnode.day.today.linked .coin3d{animation:linkPop .7s var(--spring)}
+/* time slots: a miss is a quiet ring; after a miss the rest of the day's slots fall away */
+.pd.miss b{color:#8FA3CC;background:rgba(141,184,255,.1);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.3);animation:coinIn .6s var(--spring)}
+.pd.moot b{opacity:.35}
+.pd.moot i{opacity:.5}
+.pd.on b{color:#3DD47A;background:linear-gradient(180deg,#2E4585,#1B2B5E);box-shadow:0 3px 0 #0A1330,inset 0 0 0 1.5px rgba(61,212,122,.55)}
+.pd-l.on{background:#2D4A94}
+.dose circle.miss{stroke:rgba(141,184,255,.28)}
+.pp-actions.done .pp-dose{margin-bottom:4px}
+.pp-actions .pp-slot-undo{align-self:center;margin:-2px auto 0}
+.pnode .dose circle.on{stroke:#3DD47A;filter:drop-shadow(0 0 4px rgba(61,212,122,.8))}
+.pnode .dose circle.miss{stroke:rgba(141,184,255,.14);filter:none}
+/* the hub's title: three lines at most, long words wrap, a long name steps down a size */
+.pp-title{flex:0 1 auto;min-width:0}
+.pp-title .h-xl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;line-height:1.12}
+.pp-title .h-xl.long{font-size:23px}
+.pp-title .sub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.pp-head .pp-ring{flex-shrink:0}
+.pp-info b,.pp-info > span{overflow-wrap:anywhere}

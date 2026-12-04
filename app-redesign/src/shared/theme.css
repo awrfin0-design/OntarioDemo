@@ -259,11 +259,23 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 .scr.light .tier.cur{color:#fff;background:linear-gradient(120deg,#22346A,#14224A);box-shadow:0 10px 22px -10px rgba(15,23,42,.5)}
 .scr.light .earn b{color:#0B1A45}
 .scr.light .td-n{color:#64748B}
-/* inconclusive no: yellow in the light theme too */
-.scr.light .pnode.no:not(.lost) .coin3d{color:#5A3E00;background:radial-gradient(circle at 35% 28%,#FFF3C4,#F6C343 45%,#C9961A);box-shadow:0 5px 0 #A67C14}
-.scr.light .trail .seg.skip{stroke:#E8B021}
-.scr.light .pill.skip{color:#7A5A00;background:#FEF3C7}
-.scr .rp-d.no.inplay b,.scr.light .rp-d.no.inplay b{color:#5A3E00;background:#F6C343;box-shadow:none}
 .scr.light .pp-sh-t{color:#475569}
 .scr.light .pp-sh-t b,.scr.light .pp-sh-n{color:#0B1A45}
 .scr.light .pp-sn{color:#fff;background:#2F6FED;box-shadow:none}
+/* the calm past, light theme: navy coins with green checks, soft rings for an honest no */
+.scr.light .pnode.yes .coin3d{color:#4ADE80;background:radial-gradient(circle at 35% 28%,#3D5A9E,#1D3A80 50%,#132A63);box-shadow:0 5px 0 #0B1A45,0 0 0 1.5px rgba(34,197,94,.5)}
+.scr.light .pnode.no .coin3d,.scr.light .pnode.no.lost .coin3d,.scr.light .pnode.missed .coin3d{color:#64748B;background:radial-gradient(circle at 35% 28%,#F1F5F9,#D5DEEA 55%,#B8C5D8);box-shadow:0 5px 0 #94A3B8}
+.scr.light .trail .seg.done{stroke:#1D3A80;filter:none}
+.scr.light .pill.skip{color:#475569;background:#E2E8F0}
+.scr.light .pnode.start.done .pstart{color:#fff;background:linear-gradient(180deg,#2E4585,#1D3A80);box-shadow:0 5px 0 #0B1A45,inset 0 0 0 1.5px rgba(34,197,94,.5)}
+.scr.light .pnode.start.done .ps-i{color:#4ADE80}
+.scr.light .pnode.week.hit .wk{color:#fff;background:linear-gradient(180deg,#2E4585,#1D3A80);box-shadow:0 5px 0 #0B1A45,inset 0 0 0 1.5px rgba(34,197,94,.5)}
+.scr.light .pnode.week.hit .wk b{color:#4ADE80}
+.scr.light .pnode.day.today::before{border-color:rgba(47,111,237,.6)}
+/* the week popover: same language */
+.scr .rp-d.yes b,.scr.light .rp-d.yes b{color:#3DD47A;background:#1D3A80;box-shadow:inset 0 0 0 1.5px rgba(61,212,122,.55)}
+.scr .rp-d.no b{color:#8FA3CC;background:rgba(141,184,255,.1);box-shadow:inset 0 0 0 1px rgba(141,184,255,.25)}
+.scr.light .rp-d.no b{color:#64748B;background:#E2E8F0;box-shadow:none}
+.scr.light .pd.on b{color:#4ADE80;background:#1D3A80;box-shadow:none}
+.scr.light .pd.miss b{color:#64748B;background:#E2E8F0;box-shadow:none}
+.scr.light .pd-l.on{background:#1D3A80}

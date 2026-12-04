@@ -1,7 +1,7 @@
 /* Welcome, as one journey:
    1. Full screen: a seed. Tap it 3 times, the can sprays it each time, and it germinates into a sprout.
    2. The screen settles into the home: the sprout stands on its own above the cards, then "Congratulations, you have a sprout! My name is ..."
-   3. The next steps appear. "Got it" opens a gift: the Project hub,
+   3. The next steps appear. "Let's do it" opens a gift: the Commitment hub,
       which unlocks the whole project path (one stop per day).
    Every action earns XP that flies into the bar; a full bar is a new level (1 to 99), celebrated once, wherever you are. */
 (() => {
@@ -73,6 +73,7 @@
   function showHeader(i) {
     const c = commits[i] || commits[0];
     q('[data-pp-name]').textContent = c.goal;
+    q('[data-pp-name]').classList.toggle('long', c.goal.length > 20);          // a long name steps down a size, so it fits in three lines
     q('[data-pp-sub]').textContent = c.why;
     q('[data-pp-times]').textContent = often(c);
     qa('[data-stake]').forEach(e => { e.textContent = c.pledge ? `${money(c)} per miss` : 'No money on the line'; });
@@ -383,8 +384,9 @@
     const T = scr.__pathDay ? scr.__pathDay() : 0;
     if (stepsMode === 'intro') {
       const unit = state.per === 'day' ? 'day' : noun(1);
-      return [{ d: T, top: 'Today', text: `Log your first ${unit}`, cls: 'next', xp: '+25 XP', j: 0 },
-        { d: T + 1, top: 'Tomorrow', text: 'Check in again tomorrow', cls: 'later', xp: '+25 XP', j: 0 }];
+      // the first one is already behind you: you just made your commitment
+      return [{ d: T, top: 'Today', text: 'Create your first commitment', cls: 'done', done: true, j: 0 },
+        { d: T, top: 'Today', text: 'Discover the commitment hub', cls: 'next', xp: '+30 XP', j: 0 }];
     }
     const t = scr.__pathToday && scr.__pathToday(), cs = scr.__commits(); if (!t || !cs.length) return [];
     // today: head over and check in (done once everything is in), then tomorrow's check-in. Always two, always something next.
@@ -414,7 +416,7 @@
   ['path:log', 'path:start', 'path:day', 'lv:up'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintSteps, 30)));
   // a date on the card opens that day on your road (tomorrow shows its countdown)
   function calOpen(el) {
-    if (!ready()) { app && app.toast(stepsMode === 'intro' ? 'Tap “Got it” to unlock your path first.' : 'Claim your project hub first.'); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); return; }
+    if (!ready()) { app && app.toast(stepsMode === 'intro' ? 'Tap “Let’s do it” to unlock your commitment hub.' : 'Tap “Got it” to unlock your commitment hub.'); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); return; }
     const j = +el.dataset.calJ || 0;
     openPath(j);
     setTimeout(() => scr.__pathGo && scr.__pathGo(+el.dataset.cal, el.dataset.calK), reduce ? 0 : 80);
@@ -422,14 +424,14 @@
   async function ack(btn) {
     if (btn.disabled) return;
     btn.disabled = true; btn.classList.add('ok');
-    btn.querySelector('.face').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Got it';
+    btn.querySelector('.face').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Let’s do it';
     await award(20, btn, 'Next steps');
     q('[data-steps-card]').classList.add('acked');
     await wait(500);
     openReward();
   }
 
-  /* ================= 3. Reward unlocked: your project hub ================= */
+  /* ================= 3. Reward unlocked: your commitment hub ================= */
   // nothing opens on its own: claim it, the reward drops into your home, the page runs down to it and it shines until you tap it
   const reward = q('[data-reward]');
   let hubNew = false;
@@ -449,10 +451,10 @@
     stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
     home.scrollTo({ top: home.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
     await wait(700);
-    await award(30, card, 'Project hub');
+    await award(30, card, 'Commitment hub');
     if (!scr.classList.contains('on-path')) spotlight(q('[data-open-path="0"]'));
   }
-  /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go here" ---------- */
+  /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
   let spot = null;
   const DOWN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>';
   function spotlight(card) {
@@ -460,14 +462,19 @@
     const mk2 = cls => { const e = document.createElement('div'); e.className = cls; scr.appendChild(e); return e; };
     spot = { card, dim: mk2('spot'), ring: mk2('spot-ring'), tip: mk2('spot-tip') };
     spot.dim.setAttribute('aria-hidden', 'true'); spot.ring.setAttribute('aria-hidden', 'true');
-    spot.tip.innerHTML = `<span>Go here</span>${DOWN}`;
+    spot.tip.innerHTML = `<span>Go to hub</span>${DOWN}`;
     placeSpot();
     homeView.addEventListener('scroll', placeSpot, { passive: true });
     window.addEventListener('resize', placeSpot);
-    // a tap on the dark part just points again
-    spot.dim.addEventListener('click', () => { if (!spot) return; spot.tip.classList.remove('nudge'); void spot.tip.offsetWidth; spot.tip.classList.add('nudge'); });
+    // while it's dark there is one way through: any tap, anywhere on the screen, opens the commitment hub
+    // (nothing underneath, like the $5 chip, can open on top of it)
     setTimeout(() => card.focus({ preventScroll: true }), reduce ? 0 : 300);
   }
+  scr.addEventListener('click', e => {
+    if (!spot) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    openPath(+spot.card.dataset.openPath || 0);
+  }, true);
   function placeSpot() {
     if (!spot) return;
     const r = local(spot.card), W = scr.offsetWidth, H = scr.offsetHeight, x = r.x - 6, y = r.y - 6, w = r.w + 12, h = r.h + 12, R = 24;
@@ -646,7 +653,10 @@
     q('[data-rl-kick]').textContent = `${it.label} · ${c.goal}`;
     if (amt > 0) {
       q('[data-rl-h]').textContent = `Release $${amt}`;
-      q('[data-rl-p]').innerHTML = (c.per === 'day' ? `You pledged to ${g} every day this week and did it ${it.yes} of ${it.target} days.` : `You pledged to ${g} ${it.target}x this ${it.unit} and ${did(it.yes)}.`)
+      // charged the moment a miss is certain: say what made it certain
+      const lft = it.ended ? 0 : it.left, dys = n => `${n} day${n === 1 ? '' : 's'}`;
+      q('[data-rl-p]').innerHTML = (c.per === 'day' ? `You pledged to ${g} every day${it.missed === 1 && !it.ended ? ` and missed ${esc(it.date)}` : ` and missed ${dys(it.missed)}`}.`
+        : lft ? `You pledged to ${g} ${it.target}x this ${it.unit}. ${did(it.yes).replace(/^./, x => x.toUpperCase())}, with only ${dys(lft)} left.` : `You pledged to ${g} ${it.target}x this ${it.unit} and ${did(it.yes)}.`)
         + `<span class="rl-math">${it.missed} missed × $${it.pledge} = <b>$${amt}</b></span>`;
       q('[data-rl-later]').textContent = `Not now · you have ${c.grace} day${c.grace === 1 ? '' : 's'}`;
       rlSlide.classList.remove('ok', 'snap'); rlSlide.querySelector('.sl-lbl').textContent = `Slide to release $${amt}`; relMode('due');
@@ -701,15 +711,15 @@
   const pop = document.createElement('div'); pop.className = 'ring-pop'; pop.hidden = true; pop.setAttribute('role', 'tooltip'); pop.id = 'ringPop'; scr.appendChild(pop);
   let popFor = null, popT = 0;
   const PCK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const PXX = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const PXX = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg>';   // an honest no: a quiet ring
   function popHTML(w) {
     const hit = w.yes >= w.target, dead = !hit && w.yes + w.left < w.target, daily = w.per === 'day';
     const head = `<div class="rp-h"><span>${esc(w.label)} <i>${esc(w.range)}</i></span><b>${w.yes}/${w.target}</b></div>`;
-    const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.a === 'no' && !w.failed ? 'no inplay' : x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="Day ${x.n} · ${x.wd} ${x.date}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.n}</b></span>`).join('')}</div>`;
+    const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="Day ${x.n} · ${x.wd} ${x.date}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.n}</b></span>`).join('')}</div>`;
     const status = hit ? `<p class="rp-s ok">${daily ? 'Perfect week' : esc(w.label) + ' hit'}. Your $${w.pledge} stays yours.</p>`
       : dead || w.failed ? `<p class="rp-s bad">${esc(w.label)} can’t reach ${w.target} · ${w.yes} of ${w.target}</p>`
       : `<p class="rp-s"><b>${w.target - w.yes} more</b> to hit ${w.target} · ${w.left} day${w.left === 1 ? '' : 's'} left</p>`;
-    const cost = hit || !w.pledge ? '' : `<p class="rp-c"><span class="rp-w" aria-hidden="true">!</span><span><b>$${w.pledge}</b> for each one short of ${w.target}, settled when the ${daily ? 'week' : esc(w.unit)} ends.</span></p>`;
+    const cost = hit || !w.pledge ? '' : `<p class="rp-c"><span class="rp-w" aria-hidden="true">!</span><span><b>$${w.pledge}</b> for each one short of ${w.target}, charged as soon as it can’t be made up.</span></p>`;
     return head + days + status + cost;
   }
   function popShow(el) {
@@ -749,7 +759,7 @@
     setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
   }
   function closePath() {
-    popHide(true);
+    popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
     scr.classList.remove('on-path'); pathView.setAttribute('aria-hidden', 'true'); homeView.setAttribute('aria-hidden', 'false');
     const gl = sproutGl(); if (gl && gl.closest('[data-pp-hero]')) { q('[data-hero-slot]').appendChild(gl); gl.dataset.zoom = '.74'; gl.dataset.mini = ''; }
   }
@@ -762,7 +772,7 @@
     if ((el = t.closest('.fab'))) {
       e.stopPropagation(); e.preventDefault();
       el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn'); setTimeout(() => el.classList.remove('turn'), 600);
-      if (!ready()) { app && app.toast('Unlock your project hub first. It’s right after your next steps.'); return; }
+      if (!ready()) { app && app.toast('Unlock your commitment hub first. It’s right after your next steps.'); return; }
       scr.__obAdd && scr.__obAdd();
       return;
     }

@@ -1008,14 +1008,6 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-actions:empty,.pp-info > span[hidden]{display:none}
 .pnode.start .pstart{letter-spacing:.04em;white-space:nowrap}
 
-/* ---------- An honest no while the week can still be won: yellow, still in play (red only once it's lost) ---------- */
-.pnode.no:not(.lost) .coin3d{color:#5A3E00;background:radial-gradient(circle at 35% 28%,#FFF3C4,#F6C343 45%,#C9961A);box-shadow:0 5px 0 #8F6A10,0 0 14px rgba(246,195,67,.4)}
-.pnode.no:not(.lost).landed::after{border-color:#FDE68A;box-shadow:0 0 16px rgba(246,195,67,.85),inset 0 0 10px rgba(246,195,67,.4)}
-.pnode.no:not(.lost) .dose circle:not(.on){stroke:rgba(246,195,67,.45)}
-.trail .seg.skip{stroke:#F6C343;stroke-width:7;filter:drop-shadow(0 0 7px rgba(246,195,67,.7))}
-.trail .fill-glow.skip{stroke:#FDE68A;opacity:1}
-.trail .comet-head.bead.skip{stroke:#FFFBEB;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #F6C343)}
-.pill.skip{color:#FDE68A;background:rgba(246,195,67,.2)}
 /* a new week opens: a clean, bright run into Monday */
 .trail .fill-glow.fresh{stroke:#BFF3FF}
 .trail .comet-head.bead.fresh{stroke:#fff;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #5FD7F6)}
@@ -1028,6 +1020,56 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-sn:disabled{opacity:.35}
 .pp-sh-n{min-width:34px;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
 .pp-sh-h{margin:0;font-size:12px;font-weight:600;color:var(--faint)}
+
+/* ===== The past is calm: dark blue, a green check for every yes, a quiet ring for an honest no ===== */
+.pnode.yes .coin3d{color:#3DD47A;background:radial-gradient(circle at 35% 28%,#3D5A9E,#22387A 50%,#16265A);box-shadow:0 5px 0 #0A1330,0 0 0 1.5px rgba(61,212,122,.55),0 10px 14px -8px rgba(0,0,0,.6)}
+.pnode.no .coin3d,.pnode.no.lost .coin3d{color:#8FA3CC;background:radial-gradient(circle at 35% 28%,#2E4170,#1D2B55 50%,#142046);box-shadow:0 5px 0 #0A1330,0 0 0 1px rgba(141,184,255,.18),0 10px 14px -8px rgba(0,0,0,.6)}
+.pnode.no.landed::after,.pnode.no.lost.landed::after{border-color:rgba(191,213,255,.8);box-shadow:0 0 14px rgba(141,184,255,.5)}
+.pnode.no .dose circle:not(.on),.pnode.no.lost .dose circle:not(.on){stroke:rgba(141,184,255,.3)}
+.trail .seg.done{stroke:#2D4A94;stroke-dashoffset:0;stroke-width:7;filter:drop-shadow(0 0 4px rgba(45,74,148,.6));animation:segOn 1.6s cubic-bezier(.45,0,.2,1)}
+.trail .fill-glow.skip{stroke:#BFD5FF;opacity:.5}
+.trail .comet-head.bead.skip{stroke:#fff;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 14px #8DB8FF)}
+.pill.skip{color:#BFD5FF;background:rgba(141,184,255,.16)}
+.pnode.start.done .pstart{background:linear-gradient(180deg,#2E4585,#1B2B5E);box-shadow:0 5px 0 #0A1330,0 12px 16px -8px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(61,212,122,.45)}
+.pnode.start.done .ps-i{color:#3DD47A}
+.pnode.start.landed::after{border-color:#BBF7D0}
+.pnode.week.hit .wk{background:linear-gradient(180deg,#2E4585,#1B2B5E);box-shadow:0 5px 0 #0A1330,0 12px 16px -8px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(61,212,122,.55)}
+.pnode.week.hit .wk b{color:#3DD47A}
+
+/* today calls you: a soft pulse until it's in */
+.pnode.day.today::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(141,184,255,.7);pointer-events:none;animation:startPulse 1.8s ease-out infinite}
+.pnode.day.today .coin3d{animation:todayBeat 1.8s ease-in-out infinite}
+@keyframes todayBeat{0%,100%{transform:scale(1)}45%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.pnode.day.today::before,.pnode.day.today .coin3d{animation:none}}
+
+/* tap today: the screen dims around the card, so Yes or No is the one thing to do */
+.pp-focus{position:absolute;inset:0;z-index:58;background:rgba(3,8,24,.74);animation:ppfIn .4s ease both}
+.pp-focus-ring{position:absolute;z-index:58;border-radius:26px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 28px rgba(141,184,255,.55);animation:ppfIn .4s ease both,ppfRing 1.8s ease-in-out .4s infinite}
+.pp-focus.out,.pp-focus-ring.out{animation:ppfOut .25s ease forwards}
+@keyframes ppfIn{from{opacity:0}}
+@keyframes ppfOut{to{opacity:0}}
+@keyframes ppfRing{50%{box-shadow:0 0 0 3px #fff,0 0 36px rgba(141,184,255,.85)}}
+@media (prefers-reduced-motion:reduce){.pp-focus-ring{animation:none}}
+.pnode.day.today.landed .coin3d{animation:landPop .9s var(--spring)}
+.pnode.day.today.linked .coin3d{animation:linkPop .7s var(--spring)}
+/* time slots: a miss is a quiet ring; after a miss the rest of the day's slots fall away */
+.pd.miss b{color:#8FA3CC;background:rgba(141,184,255,.1);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.3);animation:coinIn .6s var(--spring)}
+.pd.moot b{opacity:.35}
+.pd.moot i{opacity:.5}
+.pd.on b{color:#3DD47A;background:linear-gradient(180deg,#2E4585,#1B2B5E);box-shadow:0 3px 0 #0A1330,inset 0 0 0 1.5px rgba(61,212,122,.55)}
+.pd-l.on{background:#2D4A94}
+.dose circle.miss{stroke:rgba(141,184,255,.28)}
+.pp-actions.done .pp-dose{margin-bottom:4px}
+.pp-actions .pp-slot-undo{align-self:center;margin:-2px auto 0}
+.pnode .dose circle.on{stroke:#3DD47A;filter:drop-shadow(0 0 4px rgba(61,212,122,.8))}
+.pnode .dose circle.miss{stroke:rgba(141,184,255,.14);filter:none}
+/* the hub's title: three lines at most, long words wrap, a long name steps down a size */
+.pp-title{flex:0 1 auto;min-width:0}
+.pp-title .h-xl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;line-height:1.12}
+.pp-title .h-xl.long{font-size:23px}
+.pp-title .sub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.pp-head .pp-ring{flex-shrink:0}
+.pp-info b,.pp-info > span{overflow-wrap:anywhere}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -1652,6 +1694,14 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 
 /* the calendar icons: just the coloured binding strip, no Today/Tomorrow words */
 .cal i{height:9px;padding:0;font-size:0}
+
+/* ---------- Long names never break a card: three lines at most, then an ellipsis; long words wrap ---------- */
+.map-card .t{flex:1 1 0;min-width:0}
+.map-card .t > b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.map-card .ring,.map-card .r{flex-shrink:0}
+.rl-kick{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
+[data-rl-p],[data-reward-body],.s-t,.td-t span{overflow-wrap:anywhere}
+.td-t b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -2240,14 +2290,26 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 .scr.light .tier.cur{color:#fff;background:linear-gradient(120deg,#22346A,#14224A);box-shadow:0 10px 22px -10px rgba(15,23,42,.5)}
 .scr.light .earn b{color:#0B1A45}
 .scr.light .td-n{color:#64748B}
-/* inconclusive no: yellow in the light theme too */
-.scr.light .pnode.no:not(.lost) .coin3d{color:#5A3E00;background:radial-gradient(circle at 35% 28%,#FFF3C4,#F6C343 45%,#C9961A);box-shadow:0 5px 0 #A67C14}
-.scr.light .trail .seg.skip{stroke:#E8B021}
-.scr.light .pill.skip{color:#7A5A00;background:#FEF3C7}
-.scr .rp-d.no.inplay b,.scr.light .rp-d.no.inplay b{color:#5A3E00;background:#F6C343;box-shadow:none}
 .scr.light .pp-sh-t{color:#475569}
 .scr.light .pp-sh-t b,.scr.light .pp-sh-n{color:#0B1A45}
 .scr.light .pp-sn{color:#fff;background:#2F6FED;box-shadow:none}
+/* the calm past, light theme: navy coins with green checks, soft rings for an honest no */
+.scr.light .pnode.yes .coin3d{color:#4ADE80;background:radial-gradient(circle at 35% 28%,#3D5A9E,#1D3A80 50%,#132A63);box-shadow:0 5px 0 #0B1A45,0 0 0 1.5px rgba(34,197,94,.5)}
+.scr.light .pnode.no .coin3d,.scr.light .pnode.no.lost .coin3d,.scr.light .pnode.missed .coin3d{color:#64748B;background:radial-gradient(circle at 35% 28%,#F1F5F9,#D5DEEA 55%,#B8C5D8);box-shadow:0 5px 0 #94A3B8}
+.scr.light .trail .seg.done{stroke:#1D3A80;filter:none}
+.scr.light .pill.skip{color:#475569;background:#E2E8F0}
+.scr.light .pnode.start.done .pstart{color:#fff;background:linear-gradient(180deg,#2E4585,#1D3A80);box-shadow:0 5px 0 #0B1A45,inset 0 0 0 1.5px rgba(34,197,94,.5)}
+.scr.light .pnode.start.done .ps-i{color:#4ADE80}
+.scr.light .pnode.week.hit .wk{color:#fff;background:linear-gradient(180deg,#2E4585,#1D3A80);box-shadow:0 5px 0 #0B1A45,inset 0 0 0 1.5px rgba(34,197,94,.5)}
+.scr.light .pnode.week.hit .wk b{color:#4ADE80}
+.scr.light .pnode.day.today::before{border-color:rgba(47,111,237,.6)}
+/* the week popover: same language */
+.scr .rp-d.yes b,.scr.light .rp-d.yes b{color:#3DD47A;background:#1D3A80;box-shadow:inset 0 0 0 1.5px rgba(61,212,122,.55)}
+.scr .rp-d.no b{color:#8FA3CC;background:rgba(141,184,255,.1);box-shadow:inset 0 0 0 1px rgba(141,184,255,.25)}
+.scr.light .rp-d.no b{color:#64748B;background:#E2E8F0;box-shadow:none}
+.scr.light .pd.on b{color:#4ADE80;background:#1D3A80;box-shadow:none}
+.scr.light .pd.miss b{color:#64748B;background:#E2E8F0;box-shadow:none}
+.scr.light .pd-l.on{background:#1D3A80}
 </style>
 </head>
 <body>
@@ -2481,7 +2543,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <section class="card3d steps-card" data-steps-card data-tilt3d aria-label="Your next steps" hidden>
         <span class="steps-lbl">Your next steps</span>
         <ol class="steps" data-steps></ol>
-        <button class="btn ack" type="button" data-ack><span class="face">Got it</span></button>
+        <button class="btn ack" type="button" data-ack><span class="face">Let’s do it</span></button>
       </section>
       <div data-map-slot></div>
     </div>
@@ -2515,7 +2577,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       </section>
     </div>
     <!-- the reward moment and the level-up pour -->
-    <div class="reward" data-reward role="dialog" aria-modal="true" aria-label="Project hub unlocked" hidden>
+    <div class="reward" data-reward role="dialog" aria-modal="true" aria-label="Commitment hub unlocked" hidden>
       <span class="rw-rays" aria-hidden="true"></span>
       <div class="rw-card">
         <span class="rw-kicker">Unlocked</span>
@@ -2523,10 +2585,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
           <span class="rw-hub"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></span>
           <span class="gift big"><span class="cube"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></span>
         </div>
-        <h3>Project hub</h3>
+        <h3>Commitment hub</h3>
         <p data-reward-body>Your whole path, one day at a time.</p>
         <span class="rw-xp">+30 XP</span>
-        <button class="btn" type="button" data-reward-go><span class="face">Claim it</span></button>
+        <button class="btn" type="button" data-reward-go><span class="face">Got it</span></button>
       </div>
     </div>
     <div class="lvlup" data-lvlup aria-live="assertive" hidden>
@@ -3699,6 +3761,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const map = q('[data-pp-map]'), plane = q('.pp-plane');
   const blue = !!map.closest('.wtheme');
   const CHK = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  // an honest no leaves a quiet ring, not a cross
+  const RING = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg>`;
   const XX = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
   const STAR = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></svg>`;
   const FLAG = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>`;
@@ -3728,7 +3792,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       .concat(legacy().map(g => ({ goal: g, per: 'day', times: 7, start: 0 })));
   const book = [];                       // per commitment: its answers (absolute day -> 'yes' | 'no') and the days that already paid XP
   // started: the road has played its opening (Start ticks itself off). settled: periods already squared up.
-  const B = j => book[j] || (book[j] = { ans: {}, paid: new Set(), started: false, settled: new Set(), cnt: {} });
+  const B = j => book[j] || (book[j] = { ans: {}, paid: new Set(), started: false, settled: new Set(), cnt: {}, sl: {} });
   const PL = per => PERIODS[per] || PERIODS.week;
   const PK = per => (PERIODS[per] ? per : 'week');
   /* How long a period really is. Weeks and 2-week stretches are fixed. Months follow the calendar, so they're 28 to 31 days,
@@ -3761,6 +3825,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // several times a day: the day only counts once every one is in
   const doseOf = j => Math.max(1, +((commits()[j] || {}).dose) || 1);
   const cntOf = (j, d) => (B(j).ans[d] === 'yes' ? doseOf(j) : B(j).cnt[d] || 0);
+  // several times a day: each time slot is its own yes or miss, logged in order. One miss and the day is a miss.
+  const slOf = (j, d) => (B(j).sl[d] || (B(j).sl[d] = []));
+  const slotsOf = (j, d) => (B(j).ans[d] === 'yes' && !(B(j).sl[d] || []).length ? Array(doseOf(j)).fill('yes') : B(j).sl[d] || []);
   const SLOTS = { 2: ['Morning', 'Evening'], 3: ['Morning', 'Midday', 'Evening'], 4: ['Morning', 'Midday', 'Afternoon', 'Evening'], 5: ['Early', 'Morning', 'Midday', 'Afternoon', 'Evening'] };
   const slots = n => SLOTS[n] || Array.from({ length: n }, (_, i) => `${i + 1}${['st', 'nd', 'rd'][i] || 'th'}`);
   // how a commitment's current period stands on a given day
@@ -3768,7 +3835,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const c = commits()[j]; if (!c) return null;
     const pk = PK(c.per), P2 = PL(pk), s0 = c.start || 0, pi = piOf(pk, s0, d), [a, b] = span(pk, s0, pi), A = B(j).ans;
     let yes = 0, no = 0; for (let x = a; x <= b; x++) { if (A[x] === 'yes') yes++; else if (A[x] === 'no') no++; }
-    const target = tgt(pk, c.times || 1, s0, pi, c.short), left = b - a + 1 - yes - no;
+    const target = tgt(pk, c.times || 1, s0, pi, c.short || B(j).short), left = b - a + 1 - yes - no;
     // lost: the number can't be reached anymore (or the period ended short). Only then does it turn red.
     return { j, pi, from: a, to: b, yes, no, left, target, lost: yes < target && (yes + left < target || b < TODAY), per: c.per, unit: P2.unit || P2.label.toLowerCase(), label: `${P2.label} ${pi + 1}` };
   }
@@ -3788,7 +3855,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     STOPS = [{ k: 'start' }]; PCOUNT = ROUNDS * P.perRound;
     for (let pi = 0; pi < PCOUNT; pi++) {
       const r = Math.floor(pi / P.perRound), [a, b] = span(per, S0, pi);
-      // each new period opens with its own marker (the first one opens at Goal initiated): Monday is a clean slate
+      // each new period opens with its own marker (the first one opens at Commitment set): Monday is a clean slate
       if (pi) STOPS.push({ k: 'week', pi, r, a, from: dateOf(a), to: dateOf(b), end: b });
       for (let n = a; n <= b; n++) {
         STOPS.push({ k: 'day', d: n, pi, r });
@@ -3804,7 +3871,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   const px = p => (p.x / 100 * W).toFixed(1);
   const seg = (a, b) => `M ${px(a)} ${a.y} C ${px(a)} ${a.y - GAP * .55}, ${px(b)} ${b.y + GAP * .55}, ${px(b)} ${b.y}`;
-  const target = pi => tgt(per, times(), S0, pi == null ? periodOf(sel) : pi, C().short);
+  const target = pi => tgt(per, times(), S0, pi == null ? periodOf(sel) : pi, C().short || B(active).short);
   const pName = pi => `${P.label} ${pi + 1}`;
   const unit = () => P.unit || P.label.toLowerCase();
   const daysIn = pi => STOPS.filter(s => s.k === 'day' && s.pi === pi).map(s => s.d);
@@ -3819,7 +3886,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // a weekly goal that starts mid-week gets a short first week; if its number wasn't picked at sign-up, the road asks first
   let shortPick = 0;
   const shortSpan = () => span(per, S0, 0);
-  const askShort = S => { if (per !== 'week' || C().short > 0 || !S || S.k !== 'day' || S.pi !== 0 || ans[S.d]) return false; const [a, b] = shortSpan(); return b - a + 1 < 7 && TODAY <= b; };
+  const askShort = S => { if (per !== 'week' || C().short > 0 || B(active).short > 0 || !S || S.k !== 'day' || S.pi !== 0 || ans[S.d]) return false; const [a, b] = shortSpan(); return b - a + 1 < 7 && TODAY <= b; };
   const dn = d => d - S0 + 1;                           // the day's number on this road: Day 1, Day 2, ...
   const periodOf = s => { const S = STOPS[s]; return S.pi != null ? S.pi : s === LAST ? PCOUNT - 1 : 0; };
   // a stop is open once its day has come: today and before. Checkpoints open when their last day has come.
@@ -3849,7 +3916,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       ${segs.map((d, i) => `<path class="seg todo" data-seg="${i + 1}" pathLength="100" d="${d}"/>`).join('')}</svg>`;
     const nodes = STOPS.map((s, i) => {
       const st = `left:${pos[i].x.toFixed(1)}%;top:${pos[i].y}px`;
-      if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Goal initiated, ${fmt(dateOf(S0))}"><span class="pstart"><i class="ps-i">${FLAG(15)}</i>Goal initiated</span></button>`;
+      if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}"><span class="pstart"><i class="ps-i">${FLAG(15)}</i>Commitment set</span></button>`;
       if (s.k === 'day') return `<button class="pnode day" type="button" data-stop="${i}" style="${st}" aria-label="Day ${dn(s.d)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]}</i></button>`;
       if (s.k === 'pace') return `<button class="pnode week pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="wk"><b data-pace-n></b><i>Pace</i></span></button>`;
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} starts, ${fmt(s.from)}"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
@@ -3885,10 +3952,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     today: ['Today', ''], late: ['Not logged', 'soft'], future: ['Coming up', 'soft'], yes: ['Yes', 'green-tag'], no: ['No', 'soft'] };
   const wkState = pi => (yesIn(pi) >= target(pi) ? 'hit' : lostIn(pi) ? 'lost' : '');
   const tagWord = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'Hit', lost: 'Missed' }[wkState(STOPS[s].pi)] || (st === 'week' ? `New ${unit()}` : TAG[st][0])) : STOPS[s].k === 'day' && st === 'future' ? `Day ${dn(STOPS[s].d)}` : TAG[st][0]);
-  const tagCls = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'green-tag', lost: 'red-tag' }[wkState(STOPS[s].pi)] || TAG[st][1]) : TAG[st][1]);
+  const tagCls = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'green-tag', lost: 'soft' }[wkState(STOPS[s].pi)] || TAG[st][1]) : TAG[st][1]);
   function title(s) {
     const S = STOPS[s];
-    if (S.k === 'start') return 'Goal initiated';
+    if (S.k === 'start') return 'Commitment set';
     if (S.k === 'day') return `Day ${dn(S.d)} · ${fmt(dateOf(S.d))}`;
     if (S.k === 'week') return pName(S.pi);
     if (S.k === 'pace') return 'Pace check';
@@ -3918,7 +3985,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <button class="act wide" type="button" data-pp="ready"><span class="face">${CHK(18)} I'm ready</span></button>`;
     if (st === 'yes' || st === 'no') {
       const lost = st === 'no' && lostIn(S.pi);
-      return `<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : lost ? 'missed' : 'skip'}">${st === 'yes' ? CHK(12) + ' Yes' : XX(11) + ' No'}</span><button class="undo" type="button" data-pp="undo">Change</button></div>
+      return `${doseOf(active) > 1 ? doseStrip(active, S.d) : ''}<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : 'skip'}">${st === 'yes' ? CHK(12) + ' Yes' : RING(11) + ' No'}</span><button class="undo" type="button" data-pp="undo">Change</button></div>
         ${S.d === TODAY && allIn(TODAY) ? EOD : ''}`;
     }
     if (askShort(S)) {
@@ -3932,14 +3999,23 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     // a period that can't make its number anymore says so, and what each day still logged is worth
     const lostN = per !== 'year' && lostIn(S.pi) ? `<p class="pp-note pp-lostn">Out of reach this ${unit()}. Each one still saves ${money()}.</p>` : '';
     if (doseOf(active) > 1) {
-      const D = doseOf(active), n = cntOf(active, S.d), nm = slots(D);
-      return `${lostN}<div class="pp-dose" role="list" aria-label="${n} of ${D} logged">${nm.map((w, i) => `${i ? '<span class="pd-l' + (i <= n ? ' on' : '') + '" aria-hidden="true"></span>' : ''}<span class="pd${i < n ? ' on' : ''}${i === n ? ' next' : ''}" role="listitem"><b>${i < n ? CHK(13) : i + 1}</b><i>${w}</i></span>`).join('')}</div>
-        <div class="pp-row"><button class="act x" type="button" data-pp="${n ? 'less' : 'no'}" aria-label="${n ? 'Take one back' : 'No, not on ' + day}"><span class="face">${n ? '−1' : XX(16) + ' No'}</span></button>
-        <button class="act" type="button" data-pp="one" aria-label="Log one"><span class="face">${PLUS(18)} ${n + 1 >= D ? 'Log the last one' : 'Log one'}</span></button></div>`;
+      const L = slotsOf(active, S.d), w = slots(doseOf(active))[L.length];
+      return `${lostN}${doseStrip(active, S.d)}
+        <div class="pp-row"><button class="act x" type="button" data-pp="slot-no" aria-label="${w}: missed it"><span class="face">${XX(16)} Missed</span></button>
+        <button class="act" type="button" data-pp="slot-yes" aria-label="${w}: done"><span class="face">${CHK(18)} ${w} done</span></button></div>
+        ${L.length ? '<button class="undo pp-slot-undo" type="button" data-pp="slot-undo">Undo last</button>' : ''}`;
     }
     const yn = `<button class="act x" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
     return lostN ? `${lostN}<div class="pp-row">${yn}</div>` : yn;
+  }
+  // the day's time slots in a row: done, missed, the one that's next, and (after a miss) the ones that no longer matter
+  function doseStrip(j, d) {
+    const D = doseOf(j), L = slotsOf(j, d), nm = slots(D), over = !!B(j).ans[d], nx = over ? -1 : L.length;
+    return `<div class="pp-dose" role="list" aria-label="${L.filter(x => x === 'yes').length} of ${D} done">${nm.map((w, i) => {
+      const k = L[i] === 'yes' ? ' on' : L[i] === 'no' ? ' miss' : over ? ' moot' : i === nx ? ' next' : '';
+      return `${i ? `<span class="pd-l${L[i - 1] === 'yes' && L[i] === 'yes' ? ' on' : ''}" aria-hidden="true"></span>` : ''}<span class="pd${k}" role="listitem" aria-label="${w}: ${L[i] === 'yes' ? 'done' : L[i] === 'no' ? 'missed' : 'open'}"><b>${L[i] === 'yes' ? CHK(13) : L[i] === 'no' ? RING(12) : over ? '–' : i + 1}</b><i>${w}</i></span>`;
+    }).join('')}</div>`;
   }
   const EOD = `<div class="pp-eod" role="status"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span><b>That’s all for today.</b> Come back tomorrow for your daily check-in. Thanks for your hard work.</span></div>`;
   const PLUS = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
@@ -3976,7 +4052,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         const face = b.querySelector('.coin3d'), want = st === 'yes' || st === 'no' ? st : 'date';
         if (face.dataset.face !== want) {
           face.dataset.face = want;
-          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? XX(14) : `<b>${dn(S.d)}</b>`;
+          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? RING(15) : `<b>${dn(S.d)}</b>`;
         }
       } else b.classList.toggle('future', !open);
       if (S.k === 'start') {
@@ -3990,7 +4066,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       if (S.k === 'week' || S.k === 'deadline') b.classList.toggle('hit', yesIn(S.pi) >= target(S.pi));
       if (S.k === 'pace') { const pc = paceOf(S); b.classList.toggle('hit', pc.y >= pc.exp); const n = b.querySelector('[data-pace-n]'); if (n) n.textContent = `${pc.y}/${pc.exp}`; }
       if (S.k === 'day' && doseOf(active) > 1) {
-        const n = cntOf(active, S.d); b.querySelectorAll('.dose circle').forEach((c, i) => c.classList.toggle('on', i < n));
+        const L = slotsOf(active, S.d), n = L.filter(x => x === 'yes').length;
+        b.querySelectorAll('.dose circle').forEach((c, i) => { c.classList.toggle('on', L[i] === 'yes'); c.classList.toggle('miss', L[i] === 'no'); });
         b.classList.toggle('part', n > 0 && !ans[S.d]);
       }
       b.classList.toggle('sel', s === sel);
@@ -3999,14 +4076,15 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     qa('[data-wk-n]').forEach(e => { e.textContent = `${yesIn(+e.dataset.wkN)}/${target(+e.dataset.wkN)}`; });
     // each stretch of road takes the colour of the stop it leaves: green once that stop is done, grey after an honest no,
     // red only once the whole period is lost, neon for what's still ahead
+    // the road you've travelled turns a calm dark blue (green checks and quiet rings sit on it); what's ahead stays neon.
+    // A new week's stretch starts fresh until its first day is in.
     qa('[data-seg]').forEach(p => {
-      const i = +p.dataset.seg, F = STOPS[i - 1];
+      const i = +p.dataset.seg, F = STOPS[i - 1], T = STOPS[i];
       let k = 'todo';
-      if (F.k === 'start') { if (B(active).started) k = 'yes'; }
-      else if (F.k === 'day' && ans[F.d]) k = ans[F.d] === 'yes' ? 'yes' : lostIn(F.pi) ? 'no' : 'skip';
-      else if (F.k === 'week') k = 'todo';                            // every week starts clean: no carry-over from the last one
-      else if (F.k === 'deadline' && reach(i - 1) && (yesIn(F.pi) >= target(F.pi) || resolved(i - 1))) k = yesIn(F.pi) >= target(F.pi) ? 'yes' : 'no';
-      else if (F.k === 'pace' && resolved(i - 1)) { const pc = paceOf(F); k = pc.y >= pc.exp ? 'yes' : 'skip'; }
+      if (F.k === 'start') { if (B(active).started) k = 'done'; }
+      else if (F.k === 'day') { if (ans[F.d]) k = 'done'; }
+      else if (F.k === 'week') { if (T && T.k === 'day' && ans[T.d]) k = 'done'; }
+      else if (F.k === 'deadline' || F.k === 'pace') { if (reach(i - 1) && resolved(i - 1)) k = 'done'; }
       if (k === 'todo' && !reach(i)) k = 'todo later';
       if (p.dataset.k !== k) { p.dataset.k = k; p.setAttribute('class', 'seg ' + k); }
     });
@@ -4024,13 +4102,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     tag.textContent = tagWord(sel, st) + ' · ' + short(sel);
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
-    tg.className = 'tag ' + (st === 'no' && lostSel ? 'red-tag' : tagCls(sel, st)); tg.textContent = tagWord(sel, st);
+    tg.className = 'tag ' + tagCls(sel, st); tg.textContent = tagWord(sel, st);
     q('[data-sel-title]').textContent = title(sel);
     const sb = sub(sel, st), se = q('[data-sel-sub]'); se.textContent = sb; se.hidden = !sb;
     q('[data-sel-actions]').innerHTML = actions(sel, st);
     q('[data-sel-actions]').classList.toggle('col', st === 'start' || !reach(sel) || ((st === 'today' || st === 'late') && (doseOf(active) > 1 || lostSel || askShort(STOPS[sel]))));
     q('[data-sel-actions]').classList.toggle('done', st === 'yes' || st === 'no');
     renderAlso(st);
+    if (foc) requestAnimationFrame(placeFocus);
     q('[data-sel="-1"]').disabled = sel <= 0;
     const nx = q('[data-sel="1"]'); nx.disabled = sel >= mx;
     nx.setAttribute('aria-label', sel >= mx && sel < LAST ? 'Next stop (not open yet)' : 'Next stop');
@@ -4050,6 +4129,34 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       if (over > 4) view.scrollBy({ top: over / k, behavior: UI.reduce ? 'auto' : 'smooth' });
     }, UI.reduce ? 0 : later || 60);
   }
+  /* Tap today and the screen dims around the card below: Yes or No is the one thing left to do. A tap on the dark lets go. */
+  let foc = null;
+  function placeFocus() {
+    if (!foc) return;
+    const o = scr.getBoundingClientRect(), k = o.width / scr.offsetWidth || 1, r = foc.panel.getBoundingClientRect(), W = scr.offsetWidth, H = scr.offsetHeight;
+    const x = (r.left - o.left) / k - 6, y = (r.top - o.top) / k - 6, w = r.width / k + 12, h = r.height / k + 12, R = 26;
+    const hole = `M${x + R} ${y}H${x + w - R}A${R} ${R} 0 0 1 ${x + w} ${y + R}V${y + h - R}A${R} ${R} 0 0 1 ${x + w - R} ${y + h}H${x + R}A${R} ${R} 0 0 1 ${x} ${y + h - R}V${y + R}A${R} ${R} 0 0 1 ${x + R} ${y}Z`;
+    foc.dim.style.clipPath = `path(evenodd, "M0 0H${W}V${H}H0Z${hole}")`;
+    Object.assign(foc.ring.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  }
+  function focusPanel() {
+    const panel = q('.pp-panel'), view = map.closest('.content'); if (!panel) return;
+    if (!foc) {
+      const mk = c => { const e = document.createElement('div'); e.className = c; e.setAttribute('aria-hidden', 'true'); scr.appendChild(e); return e; };
+      foc = { dim: mk('pp-focus'), ring: mk('pp-focus-ring'), panel, view };
+      foc.dim.addEventListener('click', e => { e.stopPropagation(); unfocus(); });
+      view && view.addEventListener('scroll', placeFocus, { passive: true }); window.addEventListener('resize', placeFocus);
+    }
+    placeFocus();
+    const y = q('[data-pp="yes"]') || q('[data-pp="one"]') || q('[data-pp="slot-yes"]'); y && y.focus({ preventScroll: true });
+  }
+  function unfocus() {
+    if (!foc) return;
+    const f = foc; foc = null;
+    f.view && f.view.removeEventListener('scroll', placeFocus); window.removeEventListener('resize', placeFocus);
+    [f.dim, f.ring].forEach(e => { e.classList.add('out'); setTimeout(() => e.remove(), UI.reduce ? 0 : 260); });
+  }
+  scr.__pathUnfocus = unfocus;
   const others = d => commits().map((c, j) => ({ c, j })).filter(o => o.j !== active && (o.c.start || 0) <= d);
   const initial = g => (g.replace(/^(under|over|max|no)\s+/i, '').replace(/^[\d,]+\s*/, '').trim() || g).slice(0, 1).toUpperCase();
   function renderAlso(st) {
@@ -4063,21 +4170,24 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const d = dateOf(S.d), done = list.filter(o => B(o.j).ans[S.d]).length;
     box.innerHTML = `<div class="pa-h"><span>Also on ${DAYS[d.getDay()]}, ${md(d)}</span><b>${done}/${list.length}</b></div>` + list.map(({ c, j }) => {
       const a = B(j).ans[S.d], g = esc(c.goal), D = doseOf(j);
-      const right = !a && D > 1 ? `<span class="pa-c">${cntOf(j, S.d)}/${D}</span><button class="pa-b x" type="button" data-also="${j}" data-also-a="no" aria-label="${g}: no">${XX(13)}</button><button class="pa-b" type="button" data-also="${j}" data-also-a="one" aria-label="${g}: log one">${PLUS(15)}</button>` : a ? `<button class="pa-state ${a}" type="button" data-also-undo="${j}" aria-label="${g}: ${a === 'yes' ? 'done' : 'missed'}. Tap to change.">${a === 'yes' ? CHK(13) + ' Done' : XX(11) + ' Missed'}</button>`
+      const right = !a && D > 1 ? `<span class="pa-c">${cntOf(j, S.d)}/${D}</span><button class="pa-b x" type="button" data-also="${j}" data-also-a="no" aria-label="${g}: no">${XX(13)}</button><button class="pa-b" type="button" data-also="${j}" data-also-a="one" aria-label="${g}: log one">${PLUS(15)}</button>` : a ? `<button class="pa-state ${a}" type="button" data-also-undo="${j}" aria-label="${g}: ${a === 'yes' ? 'done' : 'missed'}. Tap to change.">${a === 'yes' ? CHK(13) + ' Done' : RING(11) + ' Missed'}</button>`
         : `<button class="pa-b x" type="button" data-also="${j}" data-also-a="no" aria-label="${g}: no">${XX(13)}</button><button class="pa-b" type="button" data-also="${j}" data-also-a="yes" aria-label="${g}: yes">${CHK(15)}</button>`;
       return `<div class="pa-row${a ? ' ' + a : ''}"><span class="pa-ico">${esc(initial(c.goal))}</span><span class="pa-n">${g}</span>${right}</div>`;
     }).join('');
   }
   /* A period settles once every one of its days is in, or once it has ended. Short of its number, the pledge is released
      once per miss: 3 a week, done once, is 2 misses. Nothing is due before then, and an honest no on its own costs nothing. */
+  // a miss is charged the moment it's certain: as soon as what's left of the period can't cover the number anymore
+  // (each no after that is one more), and whatever is still short when the period ends
   function settle(j, d) {
     const c = commits()[j], i = pinfo(j, d); if (!c || !i || (c.start || 0) > d) return;
-    // a period squares up once it has ended: Monday morning for a week, never mid-week
-    if (i.to >= TODAY || B(j).settled.has(i.pi)) return;
-    B(j).settled.add(i.pi);
-    if (i.yes >= i.target) return;
-    const pledge = c.pledge != null ? c.pledge : +scr.dataset.money || 5, missed = i.target - i.yes;
-    scr.dispatchEvent(new CustomEvent('path:miss', { detail: Object.assign({}, i, { d, goal: c.goal, pledge, missed, amount: pledge * missed, ended: i.to < TODAY, date: fmt(dateOf(d)) }) }));
+    const bk = B(j), ended = i.to < TODAY, certain = Math.max(0, i.target - i.yes - (ended ? 0 : i.left));
+    bk.chg = bk.chg || {}; const done = bk.chg[i.pi] || 0;
+    if (ended) bk.settled.add(i.pi);
+    if (certain <= done) return;
+    bk.chg[i.pi] = certain;
+    const pledge = c.pledge != null ? c.pledge : +scr.dataset.money || 5, missed = certain - done;
+    scr.dispatchEvent(new CustomEvent('path:miss', { detail: Object.assign({}, i, { d, goal: c.goal, pledge, missed, total: certain, amount: pledge * missed, ended, date: fmt(dateOf(d)) }) }));
   }
   /* Honesty has its own keepsake: a small glass crystal rises off an honest no (and shines big when you keep your word on a release) */
   const GEM = `<svg class="gem" viewBox="0 0 40 46" aria-hidden="true"><path d="M10 3h20l8 12-18 28L2 15z" fill="#E6EDF7"/><path d="M10 3h20l-4 12H14z" fill="#FFFFFF"/><path d="M2 15l8-12 4 12z" fill="#D3DDEC"/><path d="M38 15l-8-12-4 12z" fill="#BCCAE0"/><path d="M2 15h12l6 28z" fill="#DAE3F1"/><path d="M14 15h12l-6 28z" fill="#F5F8FC"/><path d="M26 15h12L20 43z" fill="#A9BAD6"/><path d="M10 3h20l8 12-18 28L2 15z" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
@@ -4092,16 +4202,17 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // log any commitment on any open day
   // one dose in (or back out). True once the day is full.
   function doseStep(j, d, dir, btn) {
-    const bk = B(j), D = doseOf(j), was = bk.cnt[d] || 0, n = Math.max(0, Math.min(D, was + dir));
-    bk.cnt[d] = n; bk.dp = bk.dp || new Set();
-    if (dir > 0 && n > was && n < D && !bk.dp.has(`${d}:${n}`)) { bk.dp.add(`${d}:${n}`); xpOut(5, btn || map, `${n} of ${D} today`); }
-    return n >= D;
+    const bk = B(j), D = doseOf(j), L = slOf(j, d);
+    if (dir > 0 && L.length < D) L.push('yes'); else if (dir < 0) L.pop();
+    const n = L.filter(x => x === 'yes').length; bk.cnt[d] = n; bk.dp = bk.dp || new Set();
+    if (dir > 0 && n < D && !bk.dp.has(`${d}:${n}`)) { bk.dp.add(`${d}:${n}`); xpOut(5, btn || map, `${slots(D)[L.length - 1]} done`); }
+    return L.length >= D && n >= D;
   }
   function logAny(d, j, a, btn) {
     if (d > TODAY) return false;
     const bk = B(j), key = d; bk.started = true;
     if (a === 'one' || a === 'less') { if (!doseStep(j, d, a === 'one' ? 1 : -1, btn)) { told(d, j, a, streak()); return true; } a = 'yes'; }
-    if (a === 'undo') delete bk.cnt[key];
+    if (a === 'undo') { delete bk.cnt[key]; delete bk.sl[key]; }
     if (a === 'undo') { delete bk.ans[key]; told(d, j, a, streak()); return true; }
     const was = streak();
     bk.ans[key] = a; told(d, j, a, was);
@@ -4120,7 +4231,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   // after a day is in: the earliest open day still waiting for an answer, or stay put
   const nextOpen = from => { const i = STOPS.findIndex(s => s.k === 'day' && s.d <= TODAY && !ans[s.d]); return i >= 0 ? i : from; };
-  function move(dir) { const n = Math.max(0, sel + dir); if (dir > 0 && n > maxSel()) return; if (n !== sel) { sel = n; render(true); } }
+  function move(dir) { unfocus(); const n = Math.max(0, sel + dir); if (dir > 0 && n > maxSel()) return; if (n !== sel) { sel = n; render(true); } }
   // the countdown on a stop that isn't open yet ticks every second (in the panel) and every minute (on the tag)
   function tick() {
     const el = q('[data-pp-timer]'); if (el) el.textContent = left(msTo(+el.dataset.ppTimer), true);
@@ -4186,13 +4297,19 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     }
     if (kind === 'today') { const i = homeSel(); if (i !== sel) { sel = i; render(true); } return; }
     if (kind === 'short') {
+      B(active).short = shortPick;                                      // remembered on the road too (pages without a commitments store)
       if (scr.__setShort) scr.__setShort(active, shortPick);
       render(true); const node = q(`[data-stop="${sel}"]`); pop(node, 'landed', 1300); return;
     }
+    unfocus();
     if (kind === 'pledge') { scr.dispatchEvent(new CustomEvent('path:pledge', { detail: { j: active } })); return; }
     const S = STOPS[sel]; if (S.k !== 'day' || S.d > TODAY) return;
     B(active).started = true;
-    if (kind === 'undo') { delete ans[S.d]; delete B(active).cnt[S.d]; render(true); told(S.d, active, 'undo', streak()); return; }
+    if (kind === 'undo') { delete ans[S.d]; delete B(active).cnt[S.d]; delete B(active).sl[S.d]; render(true); told(S.d, active, 'undo', streak()); return; }
+    // a time slot: done moves on to the next one; a miss decides the day
+    if (kind === 'slot-yes') kind = 'one';
+    if (kind === 'slot-undo') kind = 'less';
+    if (kind === 'slot-no') { slOf(active, S.d).push('no'); B(active).cnt[S.d] = slOf(active, S.d).filter(x => x === 'yes').length; kind = 'no'; }
     if (kind === 'one' || kind === 'less') {
       const node = q(`[data-stop="${sel}"]`), full = doseStep(active, S.d, kind === 'one' ? 1 : -1, btn);
       if (!full) {
@@ -4212,7 +4329,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     pop(node, 'landed', 1300);
     if (kind === 'yes' && UI.burst && node) UI.burst(node, 24, 8);
     if (kind === 'no') honest(node || btn);
-    flow(at + 1, kind === 'yes' ? 'yes' : lostIn(S.pi) ? 'no' : 'skip').then(() => {
+    flow(at + 1, kind === 'yes' ? 'yes' : 'skip').then(() => {
       if (waiting || sel !== at || STOPS !== stopsNow) return;
       const n = nextOpen(at); if (n !== sel) { sel = n; render(true); }
     });
@@ -4233,7 +4350,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if ((el = t.closest('[data-stop]'))) {
       const s = +el.dataset.stop;
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
-      if (s !== sel) { sel = s; render(true); } return;
+      if (s !== sel) { sel = s; render(true); }
+      const st = stateOf(s);
+      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late') && !askShort(STOPS[s])) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
+      return;
     }
     if ((el = t.closest('.pp-date'))) { const d = el.querySelector('input'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }
     if ((el = t.closest('[data-also]'))) { alsoAct(+el.dataset.also, el.dataset.alsoA, el); return; }
@@ -4263,7 +4383,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   /* ---------- For the rest of the page ---------- */
   scr.__pathRender = () => render(false);
   // open a commitment's road on today
-  scr.__pathOpen = () => { built = ''; ensure(); sel = homeSel(); render(false); reveal(650); if (!B(active).started) kickoff(); };
+  scr.__pathOpen = () => { unfocus(); built = ''; ensure(); sel = homeSel(); render(false); reveal(650); if (!B(active).started) kickoff(); };
   // the Today list logs through here, so the road, the rings and the XP all stay in step
   scr.__pathToday = (want = TODAY) => {
     ensure();
@@ -4330,7 +4450,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 /* Welcome, as one journey:
    1. Full screen: a seed. Tap it 3 times, the can sprays it each time, and it germinates into a sprout.
    2. The screen settles into the home: the sprout stands on its own above the cards, then "Congratulations, you have a sprout! My name is ..."
-   3. The next steps appear. "Got it" opens a gift: the Project hub,
+   3. The next steps appear. "Let's do it" opens a gift: the Commitment hub,
       which unlocks the whole project path (one stop per day).
    Every action earns XP that flies into the bar; a full bar is a new level (1 to 99), celebrated once, wherever you are. */
 (() => {
@@ -4402,6 +4522,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function showHeader(i) {
     const c = commits[i] || commits[0];
     q('[data-pp-name]').textContent = c.goal;
+    q('[data-pp-name]').classList.toggle('long', c.goal.length > 20);          // a long name steps down a size, so it fits in three lines
     q('[data-pp-sub]').textContent = c.why;
     q('[data-pp-times]').textContent = often(c);
     qa('[data-stake]').forEach(e => { e.textContent = c.pledge ? `${money(c)} per miss` : 'No money on the line'; });
@@ -4712,8 +4833,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const T = scr.__pathDay ? scr.__pathDay() : 0;
     if (stepsMode === 'intro') {
       const unit = state.per === 'day' ? 'day' : noun(1);
-      return [{ d: T, top: 'Today', text: `Log your first ${unit}`, cls: 'next', xp: '+25 XP', j: 0 },
-        { d: T + 1, top: 'Tomorrow', text: 'Check in again tomorrow', cls: 'later', xp: '+25 XP', j: 0 }];
+      // the first one is already behind you: you just made your commitment
+      return [{ d: T, top: 'Today', text: 'Create your first commitment', cls: 'done', done: true, j: 0 },
+        { d: T, top: 'Today', text: 'Discover the commitment hub', cls: 'next', xp: '+30 XP', j: 0 }];
     }
     const t = scr.__pathToday && scr.__pathToday(), cs = scr.__commits(); if (!t || !cs.length) return [];
     // today: head over and check in (done once everything is in), then tomorrow's check-in. Always two, always something next.
@@ -4743,7 +4865,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   ['path:log', 'path:start', 'path:day', 'lv:up'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintSteps, 30)));
   // a date on the card opens that day on your road (tomorrow shows its countdown)
   function calOpen(el) {
-    if (!ready()) { app && app.toast(stepsMode === 'intro' ? 'Tap “Got it” to unlock your path first.' : 'Claim your project hub first.'); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); return; }
+    if (!ready()) { app && app.toast(stepsMode === 'intro' ? 'Tap “Let’s do it” to unlock your commitment hub.' : 'Tap “Got it” to unlock your commitment hub.'); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); return; }
     const j = +el.dataset.calJ || 0;
     openPath(j);
     setTimeout(() => scr.__pathGo && scr.__pathGo(+el.dataset.cal, el.dataset.calK), reduce ? 0 : 80);
@@ -4751,14 +4873,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   async function ack(btn) {
     if (btn.disabled) return;
     btn.disabled = true; btn.classList.add('ok');
-    btn.querySelector('.face').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Got it';
+    btn.querySelector('.face').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Let’s do it';
     await award(20, btn, 'Next steps');
     q('[data-steps-card]').classList.add('acked');
     await wait(500);
     openReward();
   }
 
-  /* ================= 3. Reward unlocked: your project hub ================= */
+  /* ================= 3. Reward unlocked: your commitment hub ================= */
   // nothing opens on its own: claim it, the reward drops into your home, the page runs down to it and it shines until you tap it
   const reward = q('[data-reward]');
   let hubNew = false;
@@ -4778,10 +4900,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
     home.scrollTo({ top: home.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
     await wait(700);
-    await award(30, card, 'Project hub');
+    await award(30, card, 'Commitment hub');
     if (!scr.classList.contains('on-path')) spotlight(q('[data-open-path="0"]'));
   }
-  /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go here" ---------- */
+  /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
   let spot = null;
   const DOWN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>';
   function spotlight(card) {
@@ -4789,14 +4911,19 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const mk2 = cls => { const e = document.createElement('div'); e.className = cls; scr.appendChild(e); return e; };
     spot = { card, dim: mk2('spot'), ring: mk2('spot-ring'), tip: mk2('spot-tip') };
     spot.dim.setAttribute('aria-hidden', 'true'); spot.ring.setAttribute('aria-hidden', 'true');
-    spot.tip.innerHTML = `<span>Go here</span>${DOWN}`;
+    spot.tip.innerHTML = `<span>Go to hub</span>${DOWN}`;
     placeSpot();
     homeView.addEventListener('scroll', placeSpot, { passive: true });
     window.addEventListener('resize', placeSpot);
-    // a tap on the dark part just points again
-    spot.dim.addEventListener('click', () => { if (!spot) return; spot.tip.classList.remove('nudge'); void spot.tip.offsetWidth; spot.tip.classList.add('nudge'); });
+    // while it's dark there is one way through: any tap, anywhere on the screen, opens the commitment hub
+    // (nothing underneath, like the $5 chip, can open on top of it)
     setTimeout(() => card.focus({ preventScroll: true }), reduce ? 0 : 300);
   }
+  scr.addEventListener('click', e => {
+    if (!spot) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    openPath(+spot.card.dataset.openPath || 0);
+  }, true);
   function placeSpot() {
     if (!spot) return;
     const r = local(spot.card), W = scr.offsetWidth, H = scr.offsetHeight, x = r.x - 6, y = r.y - 6, w = r.w + 12, h = r.h + 12, R = 24;
@@ -4975,7 +5102,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     q('[data-rl-kick]').textContent = `${it.label} · ${c.goal}`;
     if (amt > 0) {
       q('[data-rl-h]').textContent = `Release $${amt}`;
-      q('[data-rl-p]').innerHTML = (c.per === 'day' ? `You pledged to ${g} every day this week and did it ${it.yes} of ${it.target} days.` : `You pledged to ${g} ${it.target}x this ${it.unit} and ${did(it.yes)}.`)
+      // charged the moment a miss is certain: say what made it certain
+      const lft = it.ended ? 0 : it.left, dys = n => `${n} day${n === 1 ? '' : 's'}`;
+      q('[data-rl-p]').innerHTML = (c.per === 'day' ? `You pledged to ${g} every day${it.missed === 1 && !it.ended ? ` and missed ${esc(it.date)}` : ` and missed ${dys(it.missed)}`}.`
+        : lft ? `You pledged to ${g} ${it.target}x this ${it.unit}. ${did(it.yes).replace(/^./, x => x.toUpperCase())}, with only ${dys(lft)} left.` : `You pledged to ${g} ${it.target}x this ${it.unit} and ${did(it.yes)}.`)
         + `<span class="rl-math">${it.missed} missed × $${it.pledge} = <b>$${amt}</b></span>`;
       q('[data-rl-later]').textContent = `Not now · you have ${c.grace} day${c.grace === 1 ? '' : 's'}`;
       rlSlide.classList.remove('ok', 'snap'); rlSlide.querySelector('.sl-lbl').textContent = `Slide to release $${amt}`; relMode('due');
@@ -5030,15 +5160,15 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const pop = document.createElement('div'); pop.className = 'ring-pop'; pop.hidden = true; pop.setAttribute('role', 'tooltip'); pop.id = 'ringPop'; scr.appendChild(pop);
   let popFor = null, popT = 0;
   const PCK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const PXX = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const PXX = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/></svg>';   // an honest no: a quiet ring
   function popHTML(w) {
     const hit = w.yes >= w.target, dead = !hit && w.yes + w.left < w.target, daily = w.per === 'day';
     const head = `<div class="rp-h"><span>${esc(w.label)} <i>${esc(w.range)}</i></span><b>${w.yes}/${w.target}</b></div>`;
-    const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.a === 'no' && !w.failed ? 'no inplay' : x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="Day ${x.n} · ${x.wd} ${x.date}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.n}</b></span>`).join('')}</div>`;
+    const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="Day ${x.n} · ${x.wd} ${x.date}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.n}</b></span>`).join('')}</div>`;
     const status = hit ? `<p class="rp-s ok">${daily ? 'Perfect week' : esc(w.label) + ' hit'}. Your $${w.pledge} stays yours.</p>`
       : dead || w.failed ? `<p class="rp-s bad">${esc(w.label)} can’t reach ${w.target} · ${w.yes} of ${w.target}</p>`
       : `<p class="rp-s"><b>${w.target - w.yes} more</b> to hit ${w.target} · ${w.left} day${w.left === 1 ? '' : 's'} left</p>`;
-    const cost = hit || !w.pledge ? '' : `<p class="rp-c"><span class="rp-w" aria-hidden="true">!</span><span><b>$${w.pledge}</b> for each one short of ${w.target}, settled when the ${daily ? 'week' : esc(w.unit)} ends.</span></p>`;
+    const cost = hit || !w.pledge ? '' : `<p class="rp-c"><span class="rp-w" aria-hidden="true">!</span><span><b>$${w.pledge}</b> for each one short of ${w.target}, charged as soon as it can’t be made up.</span></p>`;
     return head + days + status + cost;
   }
   function popShow(el) {
@@ -5078,7 +5208,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
   }
   function closePath() {
-    popHide(true);
+    popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
     scr.classList.remove('on-path'); pathView.setAttribute('aria-hidden', 'true'); homeView.setAttribute('aria-hidden', 'false');
     const gl = sproutGl(); if (gl && gl.closest('[data-pp-hero]')) { q('[data-hero-slot]').appendChild(gl); gl.dataset.zoom = '.74'; gl.dataset.mini = ''; }
   }
@@ -5091,7 +5221,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if ((el = t.closest('.fab'))) {
       e.stopPropagation(); e.preventDefault();
       el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn'); setTimeout(() => el.classList.remove('turn'), 600);
-      if (!ready()) { app && app.toast('Unlock your project hub first. It’s right after your next steps.'); return; }
+      if (!ready()) { app && app.toast('Unlock your commitment hub first. It’s right after your next steps.'); return; }
       scr.__obAdd && scr.__obAdd();
       return;
     }
