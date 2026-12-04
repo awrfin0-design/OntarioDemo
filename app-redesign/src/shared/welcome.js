@@ -136,7 +136,7 @@
   const local = el => { const r = el.getBoundingClientRect(), s = scr.getBoundingClientRect(), kk = k(); return { x: (r.left - s.left) / kk, y: (r.top - s.top) / kk, w: r.width / kk, h: r.height / kk }; };
 
   /* ================= XP and levels (1 to 99) ================= */
-  const need = lv => 100 + (lv - 1) * 25;
+  const need = lv => 100 + (lv - 1) * 35;
   const NAMES = [[1, 'Sprout'], [5, 'Seedling'], [15, 'Sapling'], [30, 'Young tree'], [60, 'Tree']];
   const stageOf = lv => NAMES.filter(n => lv >= n[0]).length;          // the plant grows a stage at 5, 15, 30 and 60
   const nameOf = lv => NAMES[stageOf(lv) - 1][1];
@@ -471,7 +471,7 @@
   const reward = q('[data-reward]');
   let hubNew = false;
   function openReward() {
-    q('[data-reward-body]').textContent = `Your whole path for ${state.goal}, one day at a time.`;
+    q('[data-reward-body]').textContent = `Your whole path for “${state.goal}”, one day at a time.`;
     reward.hidden = false; reward.classList.remove('on', 'out', 'pull'); void reward.offsetWidth; reward.classList.add('on');
     setTimeout(() => { UI.burst && UI.burst(q('.rw-box'), 70, 10); }, reduce ? 0 : 1000);
     setTimeout(() => q('[data-reward-go]').focus({ preventScroll: true }), reduce ? 0 : 600);

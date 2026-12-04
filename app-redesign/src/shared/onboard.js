@@ -496,7 +496,7 @@
   const splash = q('[data-splash]');
   if (!skip) {
     cta.classList.add('hold'); screens.car.classList.add('wait');
-    const sp = wait(2900);
+    const sp = wait(6600);
     sp.then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
     splash.addEventListener('pointerdown', () => { /* tapping does not skip it: it is short enough */ });
   } else splash.hidden = true;

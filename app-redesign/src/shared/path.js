@@ -599,7 +599,23 @@
       <g class="m-leg a"><path d="M20 38v20"/></g><g class="m-arm a"><path d="M20 22v14"/></g></g>
       <circle cx="20" cy="10" r="7.5" fill="#fff"/><path d="M12.5 9a7.5 7.5 0 0 1 15 0z" fill="#2F6FED"/><path d="M25 9h8" stroke="#2F6FED" stroke-width="3.2" stroke-linecap="round"/></svg>`;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const land = () => { const v = map.closest('.content'); v.classList.remove('pp-intro', 'pp-reveal'); v.classList.add('pp-set'); scr.dispatchEvent(new CustomEvent('path:landed')); };
+  // the road is met one step at a time: just the map; then (tap a stop) the card; then (first answer) the rest of the page
+  const gateView = () => map.closest('.content');
+  const land = () => {
+    const v = gateView(); v.classList.remove('pp-intro', 'pp-reveal', 'pp-set'); v.classList.add('pp-gate'); v.dataset.gate = 'map';
+    const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge');
+    scr.dispatchEvent(new CustomEvent('path:landed'));
+  };
+  function gateTo(s) {
+    const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
+    if (s === 'card' && v.dataset.gate === 'map') { v.dataset.gate = 'card'; qa('.nudge').forEach(n => n.classList.remove('nudge')); return true; }
+    if (s === 'full' && v.dataset.gate === 'card') {
+      v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-reveal');
+      setTimeout(() => { v.classList.remove('pp-reveal'); v.classList.add('pp-set'); }, 3000);
+    }
+    return false;
+  }
+  ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => { if (gateView().dataset.gate === 'card') setTimeout(() => gateTo('full'), 1500); }));
   // the first visit: a stickman drops in like Mario into a new world, then walks the road from "Commitment set" to Day 1
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
@@ -631,8 +647,6 @@
       await sleep(850);
       sel = homeSel(); render(false);
       fig.classList.add('out'); setTimeout(() => fig.remove(), 600);
-      view.classList.remove('pp-intro'); view.classList.add('pp-reveal');   // the day, the plant, the XP: one by one
-      await sleep(2300);
       land();
     })();
   }
@@ -712,11 +726,11 @@
     const t = e.target; let el;
     if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
     if ((el = t.closest('[data-stop]'))) {
-      const s = +el.dataset.stop;
+      const s = +el.dataset.stop, first = gateTo('card');
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
-      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s])) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
+      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s]) && !first) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
       return;
     }
     if ((el = t.closest('.pp-date'))) { const d = el.querySelector('input'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }

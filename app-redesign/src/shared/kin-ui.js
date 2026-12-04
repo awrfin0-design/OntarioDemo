@@ -11,7 +11,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const need = lv => 10 + Math.floor(lv / 5) * 2;          // much quicker than the plant: 10 XP at first, 48 at the top
   const hx = { lv: 1, cur: 0 };
-  let sheet = null, view = null, three = null, chain = Promise.resolve(), shown = false;
+  let sheet = null, view = null, three = null, chain = Promise.resolve(), unlocked = false;
   const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
   const css = document.createElement('style');
   css.textContent = `
@@ -41,7 +41,7 @@
   const COPY = { Shard: 'One honest answer is where it starts.', Fragments: 'Every time you own up, a piece comes back.', Mending: 'Silver fills every crack you own up to.', Whole: 'Whole again, and stronger where it broke.', 'Silver-veined': 'The mended places are now the strongest part.', Unbreakable: 'Honesty this steady does not break.' };
   const load = () => window.THREE ? Promise.resolve() : three || (three = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }));
   function paint() {
-    const seen = hx.lv > 1 || hx.cur > 0 || shown;
+    const seen = unlocked;
     chips.forEach(c => {
       c.hidden = !seen;
       c.querySelector('[data-kin-n]').textContent = hx.lv;
@@ -107,7 +107,7 @@
     if (sheet === me) { me.classList.remove('up'); scr.removeEventListener('pointerdown', skip); if (mine) close(); }
   }
   async function grant(n, from, label) {
-    shown = true; paint();                                    // the first time you own up, the bowl appears
+    if (!unlocked) { hx.cur += n; while (hx.cur >= need(hx.lv) && hx.lv < 99) { hx.cur -= need(hx.lv); hx.lv++; } paint(); return; }   // banked quietly until level 5
     await fly(n, from, label);
     let left = n, up = false; const from0 = hx.lv;
     while (left > 0) {
@@ -120,6 +120,7 @@
   }
   function gain(n, from, label) { chain = chain.then(() => grant(n, from, label)).catch(() => {}); return chain; }
   chips.forEach(c => c.addEventListener('click', () => { chip = c; open(); }));
+  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 5 && !unlocked) { unlocked = true; paint(); } });
   document.addEventListener('leverage:honest', e => {
     const d = e.detail || {};
     if (d.kind === 'no') gain(15, d.from, 'Honest no');

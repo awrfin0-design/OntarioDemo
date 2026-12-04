@@ -434,3 +434,16 @@
 .pp-set .enter:not(.pp-map){transform:none}
 .pp-reveal .pp-map.enter,.pp-set .pp-map.enter{opacity:1}
 .pp-man{width:44px;height:70px}.pp-man svg{width:44px;height:70px}
+
+/* ---------- met one step at a time ---------- */
+.pp-gate .enter{animation:none!important}
+.pp-gate .pp-map.enter{opacity:1}
+.pp-gate .pp-top,.pp-gate .xp-row,.pp-gate .pp-head,.pp-gate .pp-chips{opacity:0;pointer-events:none;transform:translateY(18px)}
+.pp-gate[data-gate="map"] .pp-panel{opacity:0;pointer-events:none;transform:translateY(26px) scale(.94)}
+.pp-gate[data-gate="card"] .pp-panel{animation:ppIn .8s var(--spring) both!important}
+.pp-reveal .xp-row{animation-delay:.15s!important}
+.pp-reveal .pp-head{animation-delay:.9s!important}
+.pp-reveal .pp-top{animation-delay:1.65s!important}
+.pp-reveal .pp-chips,.pp-reveal .pp-panel{animation:none!important;opacity:1;transform:none}
+.pnode.nudge .coin3d{animation:nudgeC 1.5s ease-out infinite!important}
+@keyframes nudgeC{0%{box-shadow:0 5px 0 #0A1330,0 0 0 0 rgba(160,200,255,.95)}100%{box-shadow:0 5px 0 #0A1330,0 0 0 26px rgba(160,200,255,0)}}

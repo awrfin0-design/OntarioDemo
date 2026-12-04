@@ -380,3 +380,14 @@
 .scr.light .sp-mark svg{color:#1D4ED8;filter:none}
 @media (prefers-reduced-motion:reduce){.sp-mark .d{animation:none;stroke-dashoffset:0}.sp-mark .sp-lever{animation:none}}
 .sp-mark{width:auto;height:auto;margin-bottom:22px}.sp-mark svg{width:160px;height:160px}
+
+/* the splash, final: a still neon-white mark drawn line by line on black, then the name, then the line */
+.splash{background:#000}
+.sp-mark{animation:none;margin-bottom:26px}
+.sp-mark svg{color:#fff;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px rgba(150,190,255,.85)) drop-shadow(0 0 26px rgba(70,130,255,.55))}
+.sp-mark .d{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw 1.7s cubic-bezier(.4,0,.2,1) forwards;animation-delay:calc(.4s + var(--i) * .5s)}
+.sp-mark .sp-lever{animation:none}
+.sp-name{opacity:0;animation:spIn 1.1s var(--ease) forwards 4.2s;text-align:center;width:100%}
+.sp-sub{opacity:0;animation:spIn 1.1s var(--ease) forwards 5.2s;text-align:center;width:100%}
+.scr.light .splash{background:#fff}.scr.light .sp-mark svg{color:#0B1A45;filter:none}
+@media (prefers-reduced-motion:reduce){.sp-name,.sp-sub{animation:none;opacity:1}}

@@ -1161,6 +1161,19 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-set .enter:not(.pp-map){transform:none}
 .pp-reveal .pp-map.enter,.pp-set .pp-map.enter{opacity:1}
 .pp-man{width:44px;height:70px}.pp-man svg{width:44px;height:70px}
+
+/* ---------- met one step at a time ---------- */
+.pp-gate .enter{animation:none!important}
+.pp-gate .pp-map.enter{opacity:1}
+.pp-gate .pp-top,.pp-gate .xp-row,.pp-gate .pp-head,.pp-gate .pp-chips{opacity:0;pointer-events:none;transform:translateY(18px)}
+.pp-gate[data-gate="map"] .pp-panel{opacity:0;pointer-events:none;transform:translateY(26px) scale(.94)}
+.pp-gate[data-gate="card"] .pp-panel{animation:ppIn .8s var(--spring) both!important}
+.pp-reveal .xp-row{animation-delay:.15s!important}
+.pp-reveal .pp-head{animation-delay:.9s!important}
+.pp-reveal .pp-top{animation-delay:1.65s!important}
+.pp-reveal .pp-chips,.pp-reveal .pp-panel{animation:none!important;opacity:1;transform:none}
+.pnode.nudge .coin3d{animation:nudgeC 1.5s ease-out infinite!important}
+@keyframes nudgeC{0%{box-shadow:0 5px 0 #0A1330,0 0 0 0 rgba(160,200,255,.95)}100%{box-shadow:0 5px 0 #0A1330,0 0 0 26px rgba(160,200,255,0)}}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2220,6 +2233,17 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .scr.light .sp-mark svg{color:#1D4ED8;filter:none}
 @media (prefers-reduced-motion:reduce){.sp-mark .d{animation:none;stroke-dashoffset:0}.sp-mark .sp-lever{animation:none}}
 .sp-mark{width:auto;height:auto;margin-bottom:22px}.sp-mark svg{width:160px;height:160px}
+
+/* the splash, final: a still neon-white mark drawn line by line on black, then the name, then the line */
+.splash{background:#000}
+.sp-mark{animation:none;margin-bottom:26px}
+.sp-mark svg{color:#fff;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px rgba(150,190,255,.85)) drop-shadow(0 0 26px rgba(70,130,255,.55))}
+.sp-mark .d{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw 1.7s cubic-bezier(.4,0,.2,1) forwards;animation-delay:calc(.4s + var(--i) * .5s)}
+.sp-mark .sp-lever{animation:none}
+.sp-name{opacity:0;animation:spIn 1.1s var(--ease) forwards 4.2s;text-align:center;width:100%}
+.sp-sub{opacity:0;animation:spIn 1.1s var(--ease) forwards 5.2s;text-align:center;width:100%}
+.scr.light .splash{background:#fff}.scr.light .sp-mark svg{color:#0B1A45;filter:none}
+@media (prefers-reduced-motion:reduce){.sp-name,.sp-sub{animation:none;opacity:1}}
 </style>
 <style>
 /* ===================== Light and dark =====================
@@ -2529,12 +2553,12 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     <section class="onb" data-onb aria-label="Get started">
       <!-- the very first thing: the name and what it promises -->
       <div class="splash" data-splash role="img" aria-label="Leverage. Build habits faster.">
-        <span class="sp-mark" aria-hidden="true"><svg viewBox="0 0 200 200" width="170" height="170" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-          <path class="d" pathLength="1" d="M72 190h62a6 6 0 0 0 6-6v-4a6 6 0 0 0-6-6h-9v-22a14 14 0 0 0-28 0v22h-9a6 6 0 0 0-6 6v4a6 6 0 0 0 6 6z"/>
-          <circle class="d" pathLength="1" cx="103" cy="131" r="3" stroke-width="5"/>
-          <g class="sp-lever"><rect class="d" pathLength="1" x="-92" y="-8" width="184" height="16" rx="8" transform="translate(100 120) rotate(-20)"/>
-          <circle class="d" pathLength="1" cx="46" cy="100" r="28"/><path class="d" pathLength="1" d="M52 90c-2-4-12-4-12 2s12 4 12 10-10 6-12 2M46 84v-4M46 108v-4" stroke-width="5"/></g>
-          <path class="d" pathLength="1" d="M134 62V14a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v48M134 62l-8 14v8a14 14 0 0 0 14 14h26a14 14 0 0 0 14-14v-8l-8-14M144 78v14M153 78v16M162 78v14"/>
+        <span class="sp-mark" aria-hidden="true"><svg viewBox="0 0 200 200" width="160" height="160" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+          <defs><mask id="spm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><rect x="-98" y="-16" width="196" height="32" rx="16" fill="#000" transform="translate(100 120) rotate(-20)"/></mask></defs>
+          <path class="d" style="--i:0" pathLength="1" mask="url(#spm)" d="M72 190h62a6 6 0 0 0 6-6v-4a6 6 0 0 0-6-6h-9v-22a14 14 0 0 0-28 0v22h-9a6 6 0 0 0-6 6v4a6 6 0 0 0 6 6z"/>
+          <rect class="d" style="--i:1" pathLength="1" x="-92" y="-8" width="184" height="16" rx="8" transform="translate(100 120) rotate(-20)"/>
+          <circle class="d" style="--i:2" pathLength="1" cx="46" cy="94" r="28"/><path class="d" style="--i:3" pathLength="1" d="M52 84c-2-4-12-4-12 2s12 4 12 10-10 6-12 2M46 78v-4M46 102v-4" stroke-width="5"/>
+          <path class="d" style="--i:4" pathLength="1" d="M134 44V10a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v34M134 44l-8 14v4a14 14 0 0 0 14 14h26a14 14 0 0 0 14-14v-4l-8-14M144 60v8M153 60v10M162 60v8"/>
         </svg></span>
         <h1 class="sp-name">Leverage</h1>
         <p class="sp-sub">Build habits faster</p>
@@ -2545,6 +2569,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
           <div class="car-slide" data-slide="0">
             <div class="ob-art"><span class="art-fly" aria-hidden="true"><i class="w l"></i><i class="w r"></i><i class="bd"></i></span></div>
             <h1 class="ob-h big"><span data-tw>Who will you <em>be...</em></span><br><span data-tw>What will you <em>achieve...</em></span></h1>
+            <p class="ob-p" data-tw>When you do those things you wish you were doing, but have been avoiding?</p>
           </div>
           <div class="car-slide" data-slide="1">
             <div class="ob-art"><span class="art-saw" aria-hidden="true"><i class="plank"><b class="ball a"></b><b class="ball b"></b></i><i class="pivot"></i></span></div>
@@ -4599,7 +4624,23 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <g class="m-leg a"><path d="M20 38v20"/></g><g class="m-arm a"><path d="M20 22v14"/></g></g>
       <circle cx="20" cy="10" r="7.5" fill="#fff"/><path d="M12.5 9a7.5 7.5 0 0 1 15 0z" fill="#2F6FED"/><path d="M25 9h8" stroke="#2F6FED" stroke-width="3.2" stroke-linecap="round"/></svg>`;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const land = () => { const v = map.closest('.content'); v.classList.remove('pp-intro', 'pp-reveal'); v.classList.add('pp-set'); scr.dispatchEvent(new CustomEvent('path:landed')); };
+  // the road is met one step at a time: just the map; then (tap a stop) the card; then (first answer) the rest of the page
+  const gateView = () => map.closest('.content');
+  const land = () => {
+    const v = gateView(); v.classList.remove('pp-intro', 'pp-reveal', 'pp-set'); v.classList.add('pp-gate'); v.dataset.gate = 'map';
+    const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge');
+    scr.dispatchEvent(new CustomEvent('path:landed'));
+  };
+  function gateTo(s) {
+    const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
+    if (s === 'card' && v.dataset.gate === 'map') { v.dataset.gate = 'card'; qa('.nudge').forEach(n => n.classList.remove('nudge')); return true; }
+    if (s === 'full' && v.dataset.gate === 'card') {
+      v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-reveal');
+      setTimeout(() => { v.classList.remove('pp-reveal'); v.classList.add('pp-set'); }, 3000);
+    }
+    return false;
+  }
+  ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => { if (gateView().dataset.gate === 'card') setTimeout(() => gateTo('full'), 1500); }));
   // the first visit: a stickman drops in like Mario into a new world, then walks the road from "Commitment set" to Day 1
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
@@ -4631,8 +4672,6 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       await sleep(850);
       sel = homeSel(); render(false);
       fig.classList.add('out'); setTimeout(() => fig.remove(), 600);
-      view.classList.remove('pp-intro'); view.classList.add('pp-reveal');   // the day, the plant, the XP: one by one
-      await sleep(2300);
       land();
     })();
   }
@@ -4712,11 +4751,11 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const t = e.target; let el;
     if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
     if ((el = t.closest('[data-stop]'))) {
-      const s = +el.dataset.stop;
+      const s = +el.dataset.stop, first = gateTo('card');
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
-      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s])) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
+      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s]) && !first) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
       return;
     }
     if ((el = t.closest('.pp-date'))) { const d = el.querySelector('input'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }
@@ -4956,7 +4995,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const local = el => { const r = el.getBoundingClientRect(), s = scr.getBoundingClientRect(), kk = k(); return { x: (r.left - s.left) / kk, y: (r.top - s.top) / kk, w: r.width / kk, h: r.height / kk }; };
 
   /* ================= XP and levels (1 to 99) ================= */
-  const need = lv => 100 + (lv - 1) * 25;
+  const need = lv => 100 + (lv - 1) * 35;
   const NAMES = [[1, 'Sprout'], [5, 'Seedling'], [15, 'Sapling'], [30, 'Young tree'], [60, 'Tree']];
   const stageOf = lv => NAMES.filter(n => lv >= n[0]).length;          // the plant grows a stage at 5, 15, 30 and 60
   const nameOf = lv => NAMES[stageOf(lv) - 1][1];
@@ -5291,7 +5330,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const reward = q('[data-reward]');
   let hubNew = false;
   function openReward() {
-    q('[data-reward-body]').textContent = `Your whole path for ${state.goal}, one day at a time.`;
+    q('[data-reward-body]').textContent = `Your whole path for “${state.goal}”, one day at a time.`;
     reward.hidden = false; reward.classList.remove('on', 'out', 'pull'); void reward.offsetWidth; reward.classList.add('on');
     setTimeout(() => { UI.burst && UI.burst(q('.rw-box'), 70, 10); }, reduce ? 0 : 1000);
     setTimeout(() => q('[data-reward-go]').focus({ preventScroll: true }), reduce ? 0 : 600);
@@ -6565,7 +6604,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const splash = q('[data-splash]');
   if (!skip) {
     cta.classList.add('hold'); screens.car.classList.add('wait');
-    const sp = wait(2900);
+    const sp = wait(6600);
     sp.then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
     splash.addEventListener('pointerdown', () => { /* tapping does not skip it: it is short enough */ });
   } else splash.hidden = true;
@@ -6889,7 +6928,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const need = lv => 10 + Math.floor(lv / 5) * 2;          // much quicker than the plant: 10 XP at first, 48 at the top
   const hx = { lv: 1, cur: 0 };
-  let sheet = null, view = null, three = null, chain = Promise.resolve(), shown = false;
+  let sheet = null, view = null, three = null, chain = Promise.resolve(), unlocked = false;
   const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
   const css = document.createElement('style');
   css.textContent = `
@@ -6919,7 +6958,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const COPY = { Shard: 'One honest answer is where it starts.', Fragments: 'Every time you own up, a piece comes back.', Mending: 'Silver fills every crack you own up to.', Whole: 'Whole again, and stronger where it broke.', 'Silver-veined': 'The mended places are now the strongest part.', Unbreakable: 'Honesty this steady does not break.' };
   const load = () => window.THREE ? Promise.resolve() : three || (three = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }));
   function paint() {
-    const seen = hx.lv > 1 || hx.cur > 0 || shown;
+    const seen = unlocked;
     chips.forEach(c => {
       c.hidden = !seen;
       c.querySelector('[data-kin-n]').textContent = hx.lv;
@@ -6985,7 +7024,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (sheet === me) { me.classList.remove('up'); scr.removeEventListener('pointerdown', skip); if (mine) close(); }
   }
   async function grant(n, from, label) {
-    shown = true; paint();                                    // the first time you own up, the bowl appears
+    if (!unlocked) { hx.cur += n; while (hx.cur >= need(hx.lv) && hx.lv < 99) { hx.cur -= need(hx.lv); hx.lv++; } paint(); return; }   // banked quietly until level 5
     await fly(n, from, label);
     let left = n, up = false; const from0 = hx.lv;
     while (left > 0) {
@@ -6998,6 +7037,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   function gain(n, from, label) { chain = chain.then(() => grant(n, from, label)).catch(() => {}); return chain; }
   chips.forEach(c => c.addEventListener('click', () => { chip = c; open(); }));
+  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 5 && !unlocked) { unlocked = true; paint(); } });
   document.addEventListener('leverage:honest', e => {
     const d = e.detail || {};
     if (d.kind === 'no') gain(15, d.from, 'Honest no');
