@@ -276,7 +276,8 @@
     }
     function render() {
       bowl.rotation.y = -turn + spin;
-      camera.position.set(target.x, target.y + 2.65 * dist0, target.z + 4.8 * dist0); camera.lookAt(target);
+      const fit = Math.max(1, .95 / camera.aspect);
+      camera.position.set(target.x, target.y + 2.65 * dist0 * fit, target.z + 4.8 * dist0 * fit); camera.lookAt(target);
       halo.position.copy(target).add(new T.Vector3(0, -.15, -4));
       glints.children.forEach(s => { const p = at(s.userData.fu * U * .5 + U * .1, s.userData.fv * V, 0, .05).applyAxisAngle(new T.Vector3(0, 1, 0), bowl.rotation.y); s.position.copy(p); s.scale.setScalar(.09 + (s.userData.f * 7 % 1) * .08); });
       renderer.render(scene, camera);
