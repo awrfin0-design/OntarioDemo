@@ -6,7 +6,7 @@
   const chip = document.querySelector('[data-kin]'); if (!chip) return;
   const scr = chip.closest('.scr') || document.body;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const need = lv => 30 + (lv - 1) * 5;                     // far less than the plant's 100 + 25 per level
+  const need = lv => 10 + Math.floor(lv / 5) * 2;          // much quicker than the plant: 10 XP at first, 48 at the top
   const hx = { lv: 1, cur: 0 };
   let sheet = null, view = null, three = null, chain = Promise.resolve();
   const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
@@ -43,6 +43,7 @@
     if (!sheet) return;
     const name = LeverageKintsugi.nameFor(hx.lv);
     sheet.querySelector('[data-kc-l]').textContent = 'Level ' + hx.lv;
+    sheet.querySelector('.kin-up').textContent = 'LEVEL UP';
     sheet.querySelector('[data-kc-n]').textContent = name;
     sheet.querySelector('[data-kc-p]').textContent = COPY[name];
     sheet.querySelector('.kin-bar i').style.width = Math.min(100, hx.cur / need(hx.lv) * 100) + '%';
@@ -85,25 +86,28 @@
       { duration: 1300, delay: 450, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' }).finished.then(() => el.remove(), () => el.remove());
   }
   const busy = () => ['[data-lvlup]', '[data-streakfx]', '.cel', '.rel'].some(s => { const e = document.querySelector(s); return e && !e.hidden && e.offsetParent; });
-  async function levelUp() {
+  async function levelUp(was) {
     while (busy()) await wait(300);                          // let the plant's level-up or a release finish first
-    await open();
+    const mine = !sheet;                                     // opened for the level-up: it closes itself after
+    await open(); if (!sheet) return;
+    const me = sheet; let skip = null; const tapped = new Promise(r => { skip = r; }); if (mine) me.addEventListener('click', skip);
     sheet.classList.add('up');
-    if (view) { view.setLevel(hx.lv - 1); await wait(500); view.setLevel(hx.lv); }
+    if (view) { view.setLevel(was); await wait(500); view.setLevel(hx.lv); }
     paint();
     window.LeverageUI && LeverageUI.burst && LeverageUI.burst(sheet.querySelector('.kin-cap b'), 40, 9);
-    await wait(2600);
-    if (sheet) sheet.classList.remove('up');
+    await Promise.race([wait(2600), tapped]);
+    if (sheet === me) { me.classList.remove('up'); me.removeEventListener('click', skip); if (mine) close(); }
   }
   async function grant(n, from, label) {
     await fly(n, from, label);
-    let left = n;
+    let left = n, up = false; const from0 = hx.lv;
     while (left > 0) {
       const add = Math.min(need(hx.lv) - hx.cur, left); hx.cur += add; left -= add;
       paint(); chip.classList.remove('pulse'); void chip.offsetWidth; chip.classList.add('pulse');
       await wait(700);
-      if (hx.cur >= need(hx.lv) && hx.lv < 99) { hx.lv++; hx.cur = 0; await levelUp(); }
+      if (hx.cur >= need(hx.lv) && hx.lv < 99) { hx.lv++; hx.cur = 0; up = true; }
     }
+    if (up) await levelUp(from0);
   }
   function gain(n, from, label) { chain = chain.then(() => grant(n, from, label)).catch(() => {}); return chain; }
   chip.addEventListener('click', open);
