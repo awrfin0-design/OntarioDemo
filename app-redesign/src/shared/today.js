@@ -76,9 +76,9 @@
     if (it.kind.k === 'check') sub = noteFor(t, it);
     if (st) {
       const soft = st === 'ny' || (st === 'no' && t.soft && t.soft[it.j]);
-      const label = st === 'yes' ? (K.k === 'auto' ? K.val : K.k === 'count' ? `${K.goal}/${K.goal}` : 'Done') : soft ? 'Not yet' : 'Missed';
+      const label = st === 'yes' ? (K.k === 'auto' ? K.val : K.k === 'count' ? `${K.goal}/${K.goal}` : 'Done') : 'No';
       ctl = st === 'ny' ? `<span class="td-state ny">${RING}<span>Not yet</span></span><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`
-        : `<button class="td-state ${soft ? 'ny' : st}" type="button" data-td-undo="${it.j}" aria-label="${esc(it.name)}: ${st === 'yes' ? 'done' : soft ? 'not yet' : 'missed'}. Tap to change.">${st === 'yes' ? CHK : soft ? RING : XX}<span>${label}</span></button>`;
+        : `<button class="td-state ${soft ? 'ny' : st}" type="button" data-td-undo="${it.j}" aria-label="${esc(it.name)}: ${st === 'yes' ? 'done' : 'no'}. Tap to change.">${st === 'yes' ? CHK : RING}<span>${label}</span></button>`;
       if (K.k === 'auto') sub = `${HEART} Synced from ${K.src}`;
     } else if (K.k === 'auto') {
       sub = `${HEART} Syncing from ${K.src}…`; ctl = '<span class="td-sync" aria-hidden="true"><i></i><i></i><i></i></span>';
@@ -86,10 +86,10 @@
       const over = K.k === 'limit' && c > K.max;
       sub = K.k === 'count' ? `${c} of ${K.goal}` : over ? `${c} today · over your ${K.max}` : `${c} today · ${K.max - c} left under ${K.max}`;
       ctl = `<span class="td-ctr"><button type="button" data-td-step="${it.j}" data-n="-1" aria-label="Less">${MINUS}</button><b>${c}</b><button type="button" data-td-step="${it.j}" data-n="1" aria-label="More">${PLUS}</button></span>
-        <button class="td-b ok" type="button" data-td-log="${it.j}" data-a="${over ? 'no' : 'yes'}" aria-label="${esc(it.name)}: log it">${over ? XX : CHK}</button>`;
+        <button class="td-b ok" type="button" data-td-log="${it.j}" data-a="${over ? 'no' : 'yes'}" aria-label="${esc(it.name)}: log it">${over ? RING : CHK}</button>`;
     } else {
       const opt = t.opt && t.opt[it.j] && it.kind.k === 'check', nyd = opt && t.nyet && t.nyet[it.j];
-      ctl = (opt ? `<button class="td-b x ny${nyd ? ' on' : ''}" type="button" data-td-log="${it.j}" data-a="notyet" aria-label="${esc(it.name)}: not yet">${nyd ? CHK : RING}</button>` : '') + `<button class="td-b x req" type="button" data-td-log="${it.j}" data-a="no" aria-label="${esc(it.name)}: no">${XX}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
+      ctl = `<button class="td-b x ${opt ? 'ny' : 'req'}" type="button" data-td-log="${it.j}" data-a="no" aria-label="${esc(it.name)}: no">${RING}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
     }
     const pct = K.k === 'count' && !st ? Math.min(100, c / K.goal * 100) : 0;
     return `<li class="td-row ${st || ''} k-${K.k}" data-td-row="${it.j}" style="--p:${pct}%"><span class="td-ico">${esc(letter(it.name))}</span>

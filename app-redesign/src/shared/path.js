@@ -212,7 +212,7 @@
   // the coin's ring, cut into one arc per time of day
   const doseRing = D => `<svg class="dose" viewBox="0 0 60 60" aria-hidden="true">${Array.from({ length: D }, (_, i) => `<circle cx="30" cy="30" r="27" pathLength="100" stroke-dasharray="${(100 / D - 4).toFixed(2)} ${(100 - 100 / D + 4).toFixed(2)}" stroke-dashoffset="${(-i * 100 / D - 2).toFixed(2)}"/>`).join('')}</svg>`;
   function build() {
-    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pgrid').forEach(n => n.remove());
+    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pgrid, .pp-plane > .pband').forEach(n => n.remove());
     if (VERT) plane.style.height = H + 'px'; else { plane.style.width = H + 'px'; plane.style.height = PH + 'px'; }
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the stop it leaves (see render). The neon is on from the start: a rebuilt road never comes up dark.
@@ -231,7 +231,16 @@
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
     }).join('');
-    plane.insertAdjacentHTML('afterbegin', '<span class="pgrid" aria-hidden="true"></span>');
+    // each week is its own clean slate: a slightly different tint, and a line where the new one begins
+    let bands = '';
+    if (VERT) {
+      const ws = STOPS.map((s, i) => (s.k === 'week' ? i : -1)).filter(i => i >= 0), cuts = [0, ...ws, LAST + 1];
+      for (let k = 0; k < cuts.length - 1; k++) {
+        const top = cuts[k + 1] > LAST ? 0 : pos[cuts[k + 1]].y, bot = k === 0 ? H : pos[cuts[k]].y;
+        bands += `<span class="pband w${k % 2}" aria-hidden="true" style="top:${top}px;height:${bot - top}px"></span>`;
+      }
+    }
+    plane.insertAdjacentHTML('afterbegin', bands + '<span class="pgrid" aria-hidden="true"></span>');
     plane.insertAdjacentHTML('beforeend', svg + nodes + '<span class="ptag" data-ptag aria-hidden="true"></span>');
     // sparks along the whole road, kept flat so they never slice through the stops
     const sp = q('.pp-plane .v3-sparks');
@@ -317,12 +326,12 @@
     }
     if (st === 'week' || st === 'pace' || st === 'deadline' || st === 'mark') return '';
     // before the due date there's nothing to say no to yet: done is the only answer
-    if (st === 'early') return `<div class="pp-row"><button class="act x ny" type="button" data-pp="notyet" aria-label="Not yet"><span class="face">${RING(16)} Not yet</span></button><button class="act" type="button" data-pp="yes"><span class="face">${CHK(18)} It's done</span></button></div>`;
+    if (st === 'early') return `<div class="pp-row"><button class="act" type="button" data-pp="yes"><span class="face">${CHK(18)} It's done</span></button></div>`;
     if (st === 'finish') return `<label class="act wide ghost pp-date"><span class="face">${endDate ? 'Change end date' : 'Set an end date'}</span><input type="date" data-pp-end min="2026-12-16" max="2027-12-31" aria-label="Pick an end date"></label>
       <button class="act wide" type="button" data-pp="ready"><span class="face">${CHK(18)} I'm ready</span></button>`;
     if (st === 'yes' || st === 'no') {
       const lost = st === 'no' && lostIn(S.pi);
-      return `${doseOf(active) > 1 ? doseStrip(active, S.d) : ''}<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : 'skip'}">${st === 'yes' ? CHK(12) + ' Yes' : RING(11) + (paid.has('nn:' + S.d) ? ' Not yet' : ' No')}</span><button class="undo" type="button" data-pp="undo">Change</button></div>`;
+      return `${doseOf(active) > 1 ? doseStrip(active, S.d) : ''}<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : 'skip'}">${st === 'yes' ? CHK(12) + ' Yes' : RING(11) + ' No'}</span><button class="undo" type="button" data-pp="undo">Change</button></div>`;
     }
     if (askShort(S)) {
       const [a, b] = shortSpan(), L = b - a + 1; shortPick = Math.max(1, Math.min(L, shortPick || Math.min(times(), L)));
@@ -343,10 +352,9 @@
     }
     const opt = optDay(active, S.d);
     const nyd = paid.has('ny:' + TODAY);
-    if (round(S, st)) return (opt ? `<button class="act x r ny${nyd ? ' on' : ''}" type="button" data-pp="notyet" aria-label="Not yet, check in"><span class="face">${nyd ? CHK(24) : RING(26)}</span><em class="cap">${nyd ? 'Checked in' : 'Not yet'}</em></button>` : '') +
-      `<button class="act x r rd" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(22)}</span><em class="cap">No</em></button>` +
+    if (round(S, st)) return `<button class="act x r rd${opt ? '' : ' hot'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(22)}</span><em class="cap">No</em></button>` +
       `<button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span><em class="cap">Yes</em></button>`;
-    const yn = (opt ? `<button class="act x ny" type="button" data-pp="notyet" aria-label="Not yet, check in"><span class="face">${RING(16)} Not yet</span></button>` : '') + `<button class="act x rd" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(16)} No</span></button>
+    const yn = `<button class="act x rd${opt ? '' : ' hot'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
     return lostN ? `${lostN}<div class="pp-row">${yn}</div>` : yn;
   }
@@ -398,6 +406,13 @@
       qa(`[data-c-done="${j}"]`).forEach(e => { e.textContent = `${i.yes}/${i.target}`; });
       qa(`[data-c-ring="${j}"]`).forEach(e => e.setAttribute('stroke-dasharray', `${Math.min(1, i.yes / Math.max(1, i.target)) * 100} 100`));
     });
+  }
+  // the question sits on a floating pointer right over the day, with its answer buttons; clamped inside the road
+  function placeAsk(node) {
+    const pw = plane.offsetWidth || 360, w = Math.min(pw, map.clientWidth - 8 || pw), x = VERT ? pos[sel].x / 100 * pw : pos[sel].x, bw = Math.min(206, w - 40);
+    tag.style.width = bw + 'px';
+    const left = Math.max(bw / 2 + 22, Math.min(w - bw / 2 - 26, x));
+    tag.style.left = left + 'px'; tag.style.setProperty('--ax', (x - left) + 'px');
   }
   function render(moved) {
     ensure();
@@ -464,12 +479,19 @@
     if (VERT) { const left = pos[sel].x > 50; tag.classList.toggle('l', left); tag.classList.toggle('r', !left); tag.classList.remove('up', 'dn'); }
     else { tag.classList.add('up'); tag.classList.remove('dn', 'l', 'r'); }
     tag.style.setProperty('--g', Math.round((node.offsetWidth || 46) / 2 + 12) + 'px');
-    tag.textContent = tagWord(sel, st) + ' · ' + short(sel);
+    const rq = round(STOPS[sel], st), dn = STOPS[sel].k === 'day' && (st === 'yes' || st === 'no') && doseOf(active) <= 1 && per !== 'year' || false;
+    tag.classList.toggle('ask', rq || dn);
+    if (rq || dn) {
+      const nm = rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d).replace(/ on [^ ?]+\?$/, '?');
+      const k2 = tag.dataset.k2 = [sel, st, nm].join('|');
+      if (tag.dataset.k3 !== k2) { tag.dataset.k3 = k2; tag.innerHTML = `<span class="pt-q">${nm}</span><span class="pt-b">${actions(sel, st)}</span>`; }
+      tag.removeAttribute('aria-hidden'); placeAsk(node);
+    } else { tag.dataset.k3 = ''; tag.setAttribute('aria-hidden', 'true'); tag.style.removeProperty('--ax'); tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
     tg.className = 'tag ' + tagCls(sel, st); tg.textContent = tagWord(sel, st);
     tg.hidden = st === 'yes' || st === 'no';   // the answer button below already says it
-    const rq = round(STOPS[sel], st); q('.pp-panel').classList.toggle('q', rq);
+    q('.pp-panel').classList.toggle('q', rq); q('.pp-panel').classList.toggle('tg', rq || dn);
     q('[data-sel-title]').textContent = rq ? qtext(STOPS[sel]) : title(sel);
     const sb = sub(sel, st), se = q('[data-sel-sub]'); se.textContent = sb; se.hidden = !sb;
     if (rq) { const n = new Date(), h = (new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 36e5, t = STOPS[sel].d === TODAY ? (h >= 2 ? `You have about ${Math.floor(h)} hours left today.` : h >= 1 ? 'You have about an hour left today.' : 'Less than an hour left today.') : ''; se.textContent = t; se.hidden = !t; }
@@ -651,8 +673,8 @@
       <g class="m-leg b"><rect x="17.2" y="29" width="4.2" height="11" rx="2.1" fill="#DCE8FF"/><rect x="16.4" y="37" width="7" height="5" rx="2.5" fill="#fff"/></g>
       <g class="m-leg a"><rect x="10.6" y="29" width="4.2" height="11" rx="2.1" fill="#DCE8FF"/><rect x="8.6" y="37" width="7" height="5" rx="2.5" fill="#fff"/></g>
       <rect x="8" y="16" width="16" height="15" rx="6" fill="#3B7BFF"/><rect x="8" y="22.5" width="16" height="2.6" fill="#fff" opacity=".9"/>
-      <circle cx="16" cy="9" r="8" fill="#fff"/><path d="M8 8.2a8 8 0 0 1 16 0z" fill="#1D4ED8"/><path d="M19 8.2h10" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/>
-      <rect x="9.5" y="8.6" width="13" height="4.4" rx="2.2" fill="#0A1330"/><path d="M12 10l2.2-.1" stroke="#8DB8FF" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+      <circle cx="16" cy="9" r="8" fill="#fff"/><path d="M8.4 8a7.6 7.6 0 0 1 15.2 0c-2.4-2.2-5-3-7.6-3s-5.2.8-7.6 3z" fill="#1D4ED8"/>
+      <circle cx="12.8" cy="10.6" r="1.1" fill="#0A1330"/><circle cx="19.2" cy="10.6" r="1.1" fill="#0A1330"/><path d="M13.6 13.4q2.4 1.6 4.8 0" stroke="#0A1330" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // the little runner lives on the road: he stands at today's stop and walks on to the next one each day
   let man = null, manAt = -1, introActive = false, manBusy = false, manDone = false;
@@ -683,7 +705,6 @@
   const land = () => {
     const v = gateView(); v.classList.remove('pp-intro', 'pp-reveal', 'pp-set'); v.classList.add('pp-gate'); v.dataset.gate = 'map';
     const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge'); gateBar(true);
-    later(1000, () => coach('This is your road. Tap today.', q(`[data-stop="${sel}"] .coin3d`), 'above', -70));
     scr.dispatchEvent(new CustomEvent('path:landed'));
   };
   // a quiet guide: one short line at a time, pointing at what to look at
@@ -727,7 +748,7 @@
     const g = v.dataset.gate; let ok = null;
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
     else if (g === 'map') ok = t.closest(`[data-stop="${sel}"]`);
-    else if (g === 'card') ok = t.closest('.pp-panel');
+    else if (g === 'card') ok = t.closest('.ptag.ask, .pp-panel');
     if (!ok) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
   function gateTo(s) {
@@ -735,7 +756,7 @@
     if (s === 'card' && v.dataset.gate === 'map') {                      // 2nd: the question, right under the map
       v.dataset.gate = 'card'; coachOff(); qa('.nudge').forEach(n => n.classList.remove('nudge'));
       setTimeout(() => reveal(0), 350); setTimeout(() => reveal(0), 900);
-      later(1100, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
+      
       return true;
     }
     if (s === 'full' && v.dataset.gate === 'card') { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); gateBar(false); }
@@ -781,7 +802,7 @@
   }
   function kickoff() {
     const j = active, view = gateView(), intro = view.classList.contains('pp-intro');
-    if (intro && !UI.reduce) { gateBar(true); const n = q('[data-stop="0"]'); n && n.classList.add('nudge'); later(900, () => coach('Tap to get started.', q('[data-stop="0"] .pstart'), 'above')); return; }
+    if (intro && !UI.reduce) { gateBar(true); const n = q('[data-stop="0"]'); n && n.classList.add('nudge'); return; }
     setTimeout(() => {
       if (j !== active || B(j).started) return;
       B(j).started = true;

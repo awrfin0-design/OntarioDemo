@@ -71,7 +71,9 @@
       extra.on.forEach(d => { const x = dOf(d), h = HOLN[`${x.getMonth()}-${x.getDate()}`]; if (h && !extra.names[d]) extra.names[d] = h; });   // a holiday knows its name
     }
     // a "won't" with a date is every day up to it: "not eat candy until Dec 31"
-    if (kind === 'by' && NEG.test(goal)) { extra.kind = 'every'; extra.days = [0, 1, 2, 3, 4, 5, 6]; extra.until = extra.by; delete extra.by; }
+    // (checked every day, once a week on that weekday, or just once at the end, as picked)
+    if (kind === 'by' && NEG.test(goal) && o.nfreq !== 'end') { extra.kind = 'every'; extra.days = o.nfreq === 'week' ? [dOf(extra.by).getDay()] : [0, 1, 2, 3, 4, 5, 6]; extra.until = extra.by; delete extra.by; }
+    if (kind === 'every' && o.until != null) extra.until = o.until | 0;
     if (kind !== 'times') {
       const n = extra.kind === 'every' ? extra.days.length : 1;
       return Object.assign({ goal, type, per: extra.kind === 'every' ? 'week' : extra.kind, start: s0, folder: '', quick: false, due: [], dose: 1, times: n,
@@ -435,12 +437,11 @@
     const rows = stepsData(), sig = stepsMode + JSON.stringify(rows);
     if (sig === stepsSig) return; stepsSig = sig;
     card.classList.toggle('settled', stepsMode === 'live');
-    card.querySelector('.steps-lbl').textContent = stepsMode === 'live' ? 'Up next' : 'Your next steps';
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       // while the hub is still to unlock, step 2 carries the button
-      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face">Unlock your<br>project folder</span></button>' : '';
+      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><b class="ack-n">2</b><span>Take me to the project folder</span></span></button>' : '';
       return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
-        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
+        <button class="cal" type="button"${go ? ' hidden' : ''} data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
         <div class="s-body">${go || `<b class="s-t">${esc(o.text)}</b>`}</div>${o.done ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
     }).join('');
   }
@@ -460,7 +461,6 @@
   async function ack(btn) {
     if (btn.disabled) return;
     btn.disabled = true; btn.classList.add('ok');
-    btn.querySelector('.face').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Let’s do it';
     await award(20, btn, 'Next steps');
     q('[data-steps-card]').classList.add('acked');
     await wait(500);
@@ -486,9 +486,8 @@
     const card = buildMapCard(), home = q('[data-view="home"]');
     stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
     homeView.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
-    drop.classList.add('pp-intro');                                         // the map opens on its own, just the road
-    if (!reduce && scr.__gateBar) scr.__gateBar(true);                     // and nothing else moves or scrolls until you tap Get started
-    openPath(0, true);
+    drop.classList.add('pp-intro');                                         // the folder stays shut; opening it shows just the road
+    setTimeout(() => { const w = q('[data-wrap="0"]'); if (w) { w.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); const mcard = w.querySelector('.map-card'); mcard && mcard.classList.add('nudgeIn'); } }, reduce ? 0 : 250);
     scr.addEventListener('path:landed', () => award(10, q('[data-pp-map]'), 'Project folder'), { once: true });
   }
   /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
@@ -801,18 +800,20 @@
     closePath();
     const w = q(`[data-wrap="${i}"]`); if (!w) return;
     openJ = i; showHeader(i);
-    w.querySelector('.mc-drop').appendChild(drop); w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true');
+    clearTimeout(closeT); w.querySelector('.mc-drop').appendChild(drop); void w.offsetHeight; w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true');
     if (!drop.classList.contains('pp-intro')) drop.classList.remove('pp-set');
     if (scr.__pathOpen) scr.__pathOpen(i); else if (scr.__pathRender) scr.__pathRender();
     { const o = homeView.getBoundingClientRect(), r = w.getBoundingClientRect(), k = o.width / homeView.offsetWidth || 1; homeView.scrollBy({ top: (r.top - o.top) / k - 96, behavior: 'auto' }); }   // one jump, before anything animates
     setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 650);
   }
+  let closeT = 0;
   function closePath() {
     scr.__coachOff && scr.__coachOff();
     popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
     if (openJ < 0) return;
     const w = q(`[data-wrap="${openJ}"]`); if (w) { w.classList.remove('open'); const mc = w.querySelector('.map-card'); mc && mc.setAttribute('aria-expanded', 'false'); }
-    pathView.appendChild(drop); openJ = -1;
+    openJ = -1; clearTimeout(closeT);
+    closeT = setTimeout(() => { if (openJ < 0) pathView.appendChild(drop); }, reduce ? 0 : 520);      // the folder folds shut first, then the map goes back to its shelf
   }
 
   /* ---------- Taken before the shared screens get them: the + makes a new commitment, the $ chip edits the pledge ---------- */

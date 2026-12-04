@@ -436,6 +436,7 @@
 @keyframes ptCf{0%,100%{transform:translateY(0) rotate(0);opacity:1}50%{transform:translateY(7px) rotate(25deg);opacity:.5}}
 /* slide 3: the picture, then the three no's, and "100% Free" sits at the bottom */
 .car-slide[data-slide="2"]{justify-content:space-between;padding-top:92px;padding-bottom:10px}
+.car-slide[data-slide="2"] .s2-free{margin-bottom:64px!important}
 .car-slide[data-slide="2"] .ob-lines{margin:0}
 .car-slide[data-slide="2"] .ob-art{margin:0}
 .car-slide[data-slide="2"] .s2-free{margin:0 0 6px}
@@ -456,3 +457,13 @@
 .pl-qt{margin:0 0 10px;font-size:19px;font-weight:800;line-height:1.3;color:#fff}
 .scr.light .pl-b{color:#0B1A45;background:rgba(47,111,237,.08);box-shadow:inset 0 0 0 1.5px rgba(47,111,237,.25)}
 .scr.light .pl-b.on{color:#fff}.scr.light .pl-info p,.scr.light .pl-qt{color:#0B1A45}
+/* the plan, one page at a time */
+.pl{display:flex;flex-direction:column;gap:18px}
+.pl-h{margin:6px 2px 4px;font-size:30px;line-height:1.15;font-weight:900;letter-spacing:-.02em;color:var(--ob-ink,#fff)}
+.pl [hidden]{display:none!important}
+.pl-col{display:flex;flex-direction:column;gap:10px}
+.pl-one{padding:26px 6px}
+.pl-one p{margin:0;font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:#DCE8FF}
+.pl-one b{color:#fff;font-weight:900}
+.pl-q .ob-times{margin-top:4px}
+.scr.light .pl-h,.scr.light .pl-one b{color:#0B1A45}.scr.light .pl-one p{color:#2B3A66}

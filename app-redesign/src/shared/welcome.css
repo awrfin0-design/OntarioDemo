@@ -714,3 +714,8 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .scr.light .today-sq.all{color:#fff}
 .td-b.x.ny.on{color:#5B3500;background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 55%,#D98A06);box-shadow:none}
 .td-row .td-b{width:44px;height:44px}
+
+.steps-card .step3 .ack .face{display:flex;align-items:center;justify-content:flex-start;gap:14px;text-align:left}
+.steps-card .step3 .ack .ack-n{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:900;color:#1D4ED8;background:#fff;box-shadow:0 2px 0 rgba(10,19,48,.25)}
+.steps-card .step3.has-go .cal[hidden]{display:none}
+.home-head .h-xl[data-hello]{font-size:30px}
