@@ -623,6 +623,7 @@
     man.classList.remove('walking'); man.classList.add('idle'); manBusy = false;
   }
   function syncMan(move) {
+    return;   // the runner only appears for the arrival
     if (introActive || manBusy || !STOPS || !B(active).started) return;
     const target = homeSel();
     if (!man || !man.isConnected) { man = document.createElement('div'); man.className = 'pp-man idle'; man.innerHTML = MAN; plane.appendChild(man); if (manAt < 0) manAt = target; manAtStop(manAt); }
@@ -715,7 +716,7 @@
       fig.classList.replace('walking', 'cheer');
       await sleep(850);
       sel = homeSel(); render(false);
-      fig.classList.remove('cheer'); fig.classList.add('idle'); manAt = 1; introActive = false;
+      fig.classList.add('out'); setTimeout(() => fig.remove(), 600); man = null; introActive = false;               // he slips away once he has arrived
       land();
     })();
   }

@@ -2884,7 +2884,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <section class="card3d name-card" data-name-card data-tilt3d aria-label="Your name" hidden>
         <h2 class="nc-title">Congratulations, you have a sprout!</h2>
         <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="&hellip;" autocomplete="given-name" maxlength="20" enterkeyhint="done" aria-label="Your first name"></span></label>
-        <button class="btn wf-cta dim" type="button" data-name-next><span class="face">Continue</span></button>
+        <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue</span></button>
       </section>
       <section class="card3d steps-card" data-steps-card data-tilt3d aria-label="Your next steps" hidden>
         <span class="steps-lbl">Your next steps</span>
@@ -4716,6 +4716,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     man.classList.remove('walking'); man.classList.add('idle'); manBusy = false;
   }
   function syncMan(move) {
+    return;   // the runner only appears for the arrival
     if (introActive || manBusy || !STOPS || !B(active).started) return;
     const target = homeSel();
     if (!man || !man.isConnected) { man = document.createElement('div'); man.className = 'pp-man idle'; man.innerHTML = MAN; plane.appendChild(man); if (manAt < 0) manAt = target; manAtStop(manAt); }
@@ -4808,7 +4809,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       fig.classList.replace('walking', 'cheer');
       await sleep(850);
       sel = homeSel(); render(false);
-      fig.classList.remove('cheer'); fig.classList.add('idle'); manAt = 1; introActive = false;
+      fig.classList.add('out'); setTimeout(() => fig.remove(), 600); man = null; introActive = false;               // he slips away once he has arrived
       land();
     })();
   }
