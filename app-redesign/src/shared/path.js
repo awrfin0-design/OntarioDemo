@@ -119,7 +119,10 @@
   const money = () => '$' + (C().pledge != null ? C().pledge : scr.dataset.money || 5);
   const ask = (d, n) => { const c = C(), K = KIND(c), base = c.ask || `Did you ${(c.goal || goalName()).replace(/^./, x => x.toLowerCase())}`;
     return K === 'by' ? `${base}?` : K === 'on' ? `${base} on ${nameOf(c, n) || md(d)}?` : `${base} on ${LONG[d.getDay()]}?`; };
-  const ROUNDS = 2, GAP = 74, PAD = 50, W = 366;
+  // two prototypes of the road: left to right (default), or bottom to top (<html data-road="v"> or ?road=v)
+  const VERT = document.documentElement.dataset.road === 'v' || /[?&]road=v/.test(location.search);
+  if (VERT) document.documentElement.dataset.road = 'v';
+  const ROUNDS = 2, GAP = VERT ? 74 : 86, PAD = VERT ? 50 : 60, W = 366, PH = 300;
   let per = '', P, STOPS, LAST, H, pos, PCOUNT, S0 = 0, FIN = 0, tag, sel = 1, endDate = '';
   const xpOut = (n, from, label) => { const r = from.getBoundingClientRect(); scr.dispatchEvent(new CustomEvent('lv:xp', { detail: { xp: n, from: { getBoundingClientRect: () => r }, label } })); };
   const perOf = () => PKC(C());
@@ -156,10 +159,12 @@
     }
     STOPS.push({ k: 'finish' });
     LAST = STOPS.length - 1; H = PAD * 2 + LAST * GAP;
-    pos = STOPS.map((s, i) => ({ x: i === 0 || i === LAST ? 50 : 50 + Math.sin(i * .9) * 30, y: H - PAD - i * GAP }));
+    pos = VERT ? STOPS.map((s, i) => ({ x: i === 0 || i === LAST ? 50 : 50 + Math.sin(i * .9) * 30, y: H - PAD - i * GAP }))
+      : STOPS.map((s, i) => ({ x: PAD + i * GAP, y: Math.round(PH / 2 + (i === 0 || i === LAST ? 0 : Math.sin(i * .9) * 52)) }));
   }
   const px = p => (p.x / 100 * W).toFixed(1);
-  const seg = (a, b) => `M ${px(a)} ${a.y} C ${px(a)} ${a.y - GAP * .55}, ${px(b)} ${b.y + GAP * .55}, ${px(b)} ${b.y}`;
+  const seg = (a, b) => VERT ? `M ${px(a)} ${a.y} C ${px(a)} ${a.y - GAP * .55}, ${px(b)} ${b.y + GAP * .55}, ${px(b)} ${b.y}`
+    : `M ${a.x} ${a.y} C ${a.x + GAP * .55} ${a.y}, ${b.x - GAP * .55} ${b.y}, ${b.x} ${b.y}`;
   const target = pi => tgt(per, times(), S0, pi == null ? periodOf(sel) : pi, C().short || B(active).short, C());
   const pName = pi => { const c = C(), K = KIND(c); if (K === 'on') { const d = (STOPS.find(s => s.k === 'day' && s.pi === pi) || {}).d; return nameOf(c, d) || md(dateOf(d || 0)); } return K === 'by' ? 'Deadline' : `${P.label} ${pi + 1}`; };
   const unit = () => P.unit || P.label.toLowerCase();
@@ -201,17 +206,17 @@
   const doseRing = D => `<svg class="dose" viewBox="0 0 60 60" aria-hidden="true">${Array.from({ length: D }, (_, i) => `<circle cx="30" cy="30" r="27" pathLength="100" stroke-dasharray="${(100 / D - 4).toFixed(2)} ${(100 - 100 / D + 4).toFixed(2)}" stroke-dashoffset="${(-i * 100 / D - 2).toFixed(2)}"/>`).join('')}</svg>`;
   function build() {
     qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pgrid').forEach(n => n.remove());
-    plane.style.height = H + 'px';
+    if (VERT) plane.style.height = H + 'px'; else { plane.style.width = H + 'px'; plane.style.height = PH + 'px'; }
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the stop it leaves (see render). The neon is on from the start: a rebuilt road never comes up dark.
-    const svg = `<svg class="trail ignited" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0"><stop offset="0" stop-color="#BFF3FF"/><stop offset=".35" stop-color="#5FD7F6"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
+    const svg = `<svg class="trail ignited" viewBox="${VERT ? `0 0 ${W} ${H}` : `0 0 ${H} ${PH}`}" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" ${VERT ? `x1="0" y1="${H}" x2="0" y2="0"` : `x1="0" y1="0" x2="${H}" y2="0"`}><stop offset="0" stop-color="#BFF3FF"/><stop offset=".35" stop-color="#5FD7F6"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
       <path class="base" d="${segs.join(' ')}"/>
       ${segs.map((d, i) => `<path class="seg todo" data-seg="${i + 1}" pathLength="100" d="${d}"/>`).join('')}</svg>`;
     const K = KIND(C());
     const nodes = STOPS.map((s, i) => {
-      const st = `left:${pos[i].x.toFixed(1)}%;top:${pos[i].y}px`;
-      if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}"><span class="pstart"><i class="ps-i">${FLAG(15)}</i>Commitment set</span></button>`;
+      const st = `left:${VERT ? pos[i].x.toFixed(1) + '%' : pos[i].x + 'px'};top:${pos[i].y}px`;
+      if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i>Commitment set</span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
       if (s.k === 'day') return `<button class="pnode day${s.due ? ' due' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${dayName(s)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${K === 'on' || s.due ? MON[dateOf(s.d).getMonth()] : DAYS[dateOf(s.d).getDay()]}</i></button>`;
       if (s.k === 'mark') return `<button class="pnode week mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="wk"><b>${togo(s, 1)}</b><i>to go</i></span></button>`;
       if (s.k === 'pace') return `<button class="pnode week pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="wk"><b data-pace-n></b><i>Pace</i></span></button>`;
@@ -292,14 +297,14 @@
     }
     if (askShort(S)) {
       const [a, b] = shortSpan(), L = b - a + 1; shortPick = Math.max(1, Math.min(L, shortPick || Math.min(times(), L)));
-      return `<div class="pp-short"><p class="pp-sh-t"><b>Short first week</b> · ${DAYS[dateOf(a).getDay()]}–${DAYS[dateOf(b).getDay()]}, ${L} days. How many will you do?</p>
+      return `<div class="pp-short"><p class="pp-sh-t"><b>Short first week</b><span>${DAYS[dateOf(a).getDay()]}–${DAYS[dateOf(b).getDay()]} · how many days?</span></p>
         <div class="pp-sh-row"><button class="pp-sn" type="button" data-pp-sn="-1" aria-label="One fewer"${shortPick <= 1 ? ' disabled' : ''}>−</button><b class="pp-sh-n" aria-live="polite">${shortPick}</b><button class="pp-sn" type="button" data-pp-sn="1" aria-label="One more"${shortPick >= L ? ' disabled' : ''}>+</button></div>
-        <button class="act wide" type="button" data-pp="short"><span class="face">Set ${shortPick} for this week</span></button>
+        <button class="act wide" type="button" data-pp="short"><span class="face">Set</span></button>
         <p class="pp-sh-h">Then ${times()} a week from Monday.</p></div>`;
     }
     const day = DAYS[dateOf(S.d).getDay()];
     // a period that can't make its number anymore says so, and what each day still logged is worth
-    const lostN = per !== 'year' && KIND(C()) !== 'on' && KIND(C()) !== 'by' && lostIn(S.pi) ? `<p class="pp-note pp-lostn">Out of reach this ${unit()}. Each one still saves ${money()}.</p>` : '';
+    const lostN = per === 'week' && KIND(C()) === 'times' && lostIn(S.pi) ? `<p class="pp-note pp-lostn">Out of reach this ${unit()}. Each one still saves ${money()}.</p>` : '';
     if (doseOf(active) > 1) {
       const L = slotsOf(active, S.d), w = slots(doseOf(active))[L.length];
       return `${lostN}${doseStrip(active, S.d)}
@@ -402,8 +407,11 @@
 
     const node = q(`[data-stop="${sel}"]`), st = stateOf(sel);
     // the label sits beside its stop, on the open side of the road, so it never covers the next one
-    tag.style.left = node.style.left; tag.style.top = node.style.top;
-    const left = pos[sel].x > 50; tag.classList.toggle('l', left); tag.classList.toggle('r', !left);
+    // above the stop, clear of its neighbours on either side
+    const topY = VERT ? pos[sel].y : Math.min(...[sel - 1, sel, sel + 1].filter(i => pos[i]).map(i => pos[i].y));
+    tag.style.left = node.style.left; tag.style.top = topY + 'px';
+    if (VERT) { const left = pos[sel].x > 50; tag.classList.toggle('l', left); tag.classList.toggle('r', !left); tag.classList.remove('up', 'dn'); }
+    else { tag.classList.add('up'); tag.classList.remove('dn', 'l', 'r'); }
     tag.style.setProperty('--g', Math.round((node.offsetWidth || 46) / 2 + 12) + 'px');
     tag.textContent = tagWord(sel, st) + ' · ' + short(sel);
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
@@ -423,9 +431,8 @@
     tick();
     if (moved) reveal();
     // the board pivots around the selected stop and glides so that stop sits in the map's sweet spot
-    const mh = map.clientHeight || 316, py = pos[sel].y;
-    plane.style.setProperty('--oy', py + 'px');
-    plane.style.setProperty('--cam', (mh * .6 - py).toFixed(1) + 'px');
+    if (VERT) { const mh = map.clientHeight || 316, py = pos[sel].y; plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * .6 - py).toFixed(1) + 'px'); }
+    else { const mw = map.clientWidth || 366, pxs = pos[sel].x; plane.style.setProperty('--oy', pxs + 'px'); plane.style.setProperty('--cam', (mw * .45 - pxs).toFixed(1) + 'px'); }
   }
   // the thing to do is always on screen: if the panel's buttons sit under the tab bar, the view slides up just enough
   function reveal(later) {

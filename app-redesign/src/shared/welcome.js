@@ -221,7 +221,7 @@
     q('[data-lu-num]').textContent = lv;
     q('[data-lu-name]').textContent = nameOf(lv);
     q('[data-lu-mod]').textContent = modText(lv);
-    q('[data-lu-note]').textContent = UNLOCKS[lv] ? `Unlocked: ${UNLOCKS[lv]}` : `${need(lv)} XP to level ${lv + 1}`;
+    q('[data-lu-note]').textContent = `${need(lv)} XP to level ${lv + 1}`;
     lvl.hidden = false; lvl.classList.remove('on', 'out', 'grown'); void lvl.offsetWidth; lvl.classList.add('on');
     const gl = sproutGl(), home = gl ? gl.parentNode : q('[data-hero-slot]');
     await wait(1050);                                                       // the screen has filled
@@ -437,7 +437,7 @@
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       const dt = dayDate(o.d), wd = WD3[dt.getDay()];
       return `<li class="step3 ${o.cls}" style="--k:${i}">
-        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="${o.top}, ${wd} ${MON3[dt.getMonth()]} ${dt.getDate()}: open on your path"><i aria-hidden="true"></i><b>${dt.getDate()}</b><em>${wd}</em></button>
+        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><i aria-hidden="true">Step</i><b>${i + 1}</b></button>
         <b class="s-t">${esc(o.text)}</b><span class="s-xp">${o.done ? TICK : o.xp}</span></li>`;
     }).join('');
   }

@@ -265,7 +265,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 /* the calm past, light theme: navy coins with green checks, soft rings for an honest no */
 .scr.light .pnode.yes .coin3d{color:#4ADE80;background:radial-gradient(circle at 35% 28%,#3D5A9E,#1D3A80 50%,#132A63);box-shadow:0 5px 0 #0B1A45,0 0 0 1.5px rgba(34,197,94,.5)}
 .scr.light .pnode.no .coin3d,.scr.light .pnode.no.lost .coin3d,.scr.light .pnode.missed .coin3d{color:#64748B;background:radial-gradient(circle at 35% 28%,#F1F5F9,#D5DEEA 55%,#B8C5D8);box-shadow:0 5px 0 #94A3B8}
-.scr.light .trail .seg.done{stroke:#1D3A80;filter:none}
+.scr.light .trail .seg.done{stroke:#1D3A80;filter:drop-shadow(0 0 4px rgba(47,111,237,.55)) drop-shadow(0 0 10px rgba(47,111,237,.3))}
 .scr.light .pill.skip{color:#475569;background:#E2E8F0}
 .scr.light .pnode.start.done .pstart{color:#fff;background:linear-gradient(180deg,#2E4585,#1D3A80);box-shadow:0 5px 0 #0B1A45,inset 0 0 0 1.5px rgba(34,197,94,.5)}
 .scr.light .pnode.start.done .ps-i{color:#4ADE80}

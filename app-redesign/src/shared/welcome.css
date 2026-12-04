@@ -635,3 +635,8 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .map-card .t .kind{min-width:0;max-width:100%}
 .map-card .t .kind .kd{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:24px;flex-shrink:1}
 .map-card .t .kind .kd svg{vertical-align:-2px;margin-right:5px}
+
+/* steps are numbered: a big number on a tile, no dates */
+.cal b{margin:auto 0;font-size:26px}
+.steps-card.settled .cal b{margin:auto 0;font-size:20px}
+.cal i{font-size:8px;letter-spacing:.12em}

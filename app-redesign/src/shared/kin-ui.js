@@ -3,8 +3,11 @@
    It works like the plant: a bar fills, and each level mends the bowl a little more.
    You start at level 1 with one shard. The chip on Home opens the bowl. */
 (() => {
-  const chip = document.querySelector('[data-kin]'); if (!chip) return;
+  const chips = [...document.querySelectorAll('[data-kin]')]; if (!chips.length) return;
+  let chip = chips[0];
   const scr = chip.closest('.scr') || document.body;
+  // the chip on whichever screen is showing (Home or the road)
+  const live = () => chips.find(c => c.offsetParent && !c.closest('[aria-hidden="true"]')) || chip;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const need = lv => 10 + Math.floor(lv / 5) * 2;          // much quicker than the plant: 10 XP at first, 48 at the top
   const hx = { lv: 1, cur: 0 };
@@ -18,8 +21,9 @@
 @keyframes kinp{40%{transform:scale(1.15);box-shadow:inset 0 0 0 1px #BFD5FF,0 0 16px rgba(141,184,255,.7)}}
 .scr.light .kin-chip{color:#1D3A80;background:rgba(47,111,237,.1);box-shadow:inset 0 0 0 1px rgba(47,111,237,.22)}
 .kin-fly{position:absolute;left:0;top:0;z-index:90;pointer-events:none;padding:6px 11px;border-radius:99px;background:linear-gradient(135deg,#F4F7FF,#AFC6EE);color:#0A1638;font-size:13px;font-weight:900;white-space:nowrap;box-shadow:0 0 18px rgba(141,184,255,.8)}
-.kin-sheet{position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 25%,#1A3270,#050B1E 70%);color:#fff;opacity:0;transition:opacity .3s}
+.kin-sheet{position:absolute;inset:0;z-index:58;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 25%,#1A3270,#050B1E 70%);color:#fff;opacity:0;transition:opacity .3s}
 .kin-sheet.on{opacity:1}
+.kin-sheet.auto{pointer-events:none}   /* a level-up shows itself and never gets in the way of what you tap */
 .kin-top{display:flex;align-items:center;justify-content:space-between;padding:58px 16px 0}
 .kin-top span{font-size:11px;font-weight:800;letter-spacing:.14em;color:#8DB8FF}
 .kin-x{width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:20px;line-height:1;cursor:pointer}
@@ -37,9 +41,11 @@
   const COPY = { Shard: 'One honest answer is where it starts.', Fragments: 'Every time you own up, a piece comes back.', Mending: 'Silver fills every crack you own up to.', Whole: 'Whole again, and stronger where it broke.', 'Silver-veined': 'The mended places are now the strongest part.', Unbreakable: 'Honesty this steady does not break.' };
   const load = () => window.THREE ? Promise.resolve() : three || (three = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }));
   function paint() {
-    chip.querySelector('[data-kin-n]').textContent = hx.lv;
-    chip.style.setProperty('--p', Math.min(100, hx.cur / need(hx.lv) * 100) + '%');
-    chip.setAttribute('aria-label', `Honesty level ${hx.lv}, ${hx.cur} of ${need(hx.lv)} honesty XP`);
+    chips.forEach(c => {
+      c.querySelector('[data-kin-n]').textContent = hx.lv;
+      c.style.setProperty('--p', Math.min(100, hx.cur / need(hx.lv) * 100) + '%');
+      c.setAttribute('aria-label', `Honesty level ${hx.lv}, ${hx.cur} of ${need(hx.lv)} honesty XP`);
+    });
     if (!sheet) return;
     const name = LeverageKintsugi.nameFor(hx.lv);
     sheet.querySelector('[data-kc-l]').textContent = 'Level ' + hx.lv;
@@ -75,7 +81,7 @@
     s.classList.remove('on'); setTimeout(() => { if (v) v.dispose(); s.remove(); }, 300); chip.focus({ preventScroll: true });
   }
   function fly(n, from, label) {
-    const to = sheet ? sheet.querySelector('.kin-bar') : chip;
+    const to = sheet ? sheet.querySelector('.kin-bar') : live();
     if (reduce || !from || !from.getBoundingClientRect || !to.offsetParent && to !== chip) return Promise.resolve();
     const o = scr.getBoundingClientRect(), k = o.width / scr.offsetWidth || 1, a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
     if (!a.width && !a.height) return Promise.resolve();
@@ -85,32 +91,32 @@
     return el.animate([{ transform: `translate(${x0}px,${y0 + 20}px) scale(.6)`, opacity: 0 }, { transform: `translate(${x0}px,${y0}px) scale(1.05)`, opacity: 1, offset: .25 }, { transform: `translate(${x1}px,${y1}px) scale(.4)`, opacity: .9 }],
       { duration: 1300, delay: 450, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' }).finished.then(() => el.remove(), () => el.remove());
   }
-  const busy = () => ['[data-lvlup]', '[data-streakfx]', '.cel', '.rel'].some(s => { const e = document.querySelector(s); return e && !e.hidden && e.offsetParent; });
+  const busy = () => ['[data-lvlup]', '[data-streakfx]', '.cel', '[data-release]'].some(s => { const e = document.querySelector(s); return e && !e.hidden && e.offsetParent; });
   async function levelUp(was) {
     while (busy()) await wait(300);                          // let the plant's level-up or a release finish first
     const mine = !sheet;                                     // opened for the level-up: it closes itself after
     await open(); if (!sheet) return;
-    const me = sheet; let skip = null; const tapped = new Promise(r => { skip = r; }); if (mine) me.addEventListener('click', skip);
+    const me = sheet; let skip = null; const tapped = new Promise(r => { skip = r; }); if (mine) { me.classList.add('auto'); scr.addEventListener('pointerdown', skip, { once: true }); }
     sheet.classList.add('up');
     if (view) { view.setLevel(was); await wait(500); view.setLevel(hx.lv); }
     paint();
     window.LeverageUI && LeverageUI.burst && LeverageUI.burst(sheet.querySelector('.kin-cap b'), 40, 9);
     await Promise.race([wait(2600), tapped]);
-    if (sheet === me) { me.classList.remove('up'); me.removeEventListener('click', skip); if (mine) close(); }
+    if (sheet === me) { me.classList.remove('up'); scr.removeEventListener('pointerdown', skip); if (mine) close(); }
   }
   async function grant(n, from, label) {
     await fly(n, from, label);
     let left = n, up = false; const from0 = hx.lv;
     while (left > 0) {
       const add = Math.min(need(hx.lv) - hx.cur, left); hx.cur += add; left -= add;
-      paint(); chip.classList.remove('pulse'); void chip.offsetWidth; chip.classList.add('pulse');
+      paint(); chips.forEach(c => { c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); });
       await wait(700);
       if (hx.cur >= need(hx.lv) && hx.lv < 99) { hx.lv++; hx.cur = 0; up = true; }
     }
     if (up) await levelUp(from0);
   }
   function gain(n, from, label) { chain = chain.then(() => grant(n, from, label)).catch(() => {}); return chain; }
-  chip.addEventListener('click', open);
+  chips.forEach(c => c.addEventListener('click', () => { chip = c; open(); }));
   document.addEventListener('leverage:honest', e => {
     const d = e.detail || {};
     if (d.kind === 'no') gain(15, d.from, 'Honest no');

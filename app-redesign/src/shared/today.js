@@ -62,6 +62,7 @@
     if (i.per === 'day') return 'Every day counts';
     const need = i.target - i.yes, u = i.unit.toLowerCase();
     if (need <= 0) return `${u.replace(/^./, c => c.toUpperCase())} done · a bonus day`;
+    if (i.lost && i.per !== 'week') return `${i.yes}/${i.target} this ${u}`;
     if (i.lost) { const p = (scr.__commits()[it.j] || {}).pledge; return `${i.yes}/${i.target} · out of reach this ${u}${p ? ` · each one saves $${p}` : ''}`; }
     if (need >= i.left) return `Needed today · ${i.yes}/${i.target} this ${u}`;
     return `Optional today · ${i.yes}/${i.target} this ${u}`;
@@ -135,7 +136,6 @@
     if (on.today) return;
     on.today = true; paint();
     qa('[data-today]').forEach(b => { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new'); });
-    app.toast && app.toast('Unlocked: your Today list. Log every commitment in one place.');
   }
 
   /* ================= Streaks: a real fire, in 3D ================= */
@@ -287,7 +287,7 @@
     requestAnimationFrame(step);
   }
   const TEXT = {
-    reveal: to => to ? 'Unlocked: streaks. Show up every day to keep it lit.' : 'Unlocked: streaks. Log your next yes to light it.',
+    reveal: to => to ? 'Show up every day to keep it lit.' : 'Log your next yes to light it.',
     light: () => 'It’s lit. Come back tomorrow to keep it burning.',
     douse: () => 'Doused. Your honest no still counts. Light a new one tomorrow.'
   };

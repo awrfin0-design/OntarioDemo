@@ -18,7 +18,7 @@
 .pp-map::after{display:none}
 .pp-map:active{cursor:grabbing}
 .pp-map:focus-visible{box-shadow:0 0 0 3px rgba(94,148,250,.6);border-radius:20px}
-.pp-plane{bottom:auto;height:392px;transform-origin:50% var(--oy,0px);transform:translateY(var(--cam,0px)) scale(1.1) rotateX(var(--px,22deg)) rotateY(var(--py,0deg));transition:--cam .7s var(--ease),--oy .7s var(--ease)}
+.pp-plane{bottom:auto;right:auto;top:8px;height:300px;transform-origin:var(--oy,0px) 50%;transform:translateX(var(--cam,0px)) scale(1.1) rotateX(var(--px,22deg)) rotateY(var(--py,0deg));transition:--cam .7s var(--ease),--oy .7s var(--ease)}
 .pnode{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;cursor:pointer}
 /* the stops never move on hover (a shared .day:hover lift used to knock them half a coin off-centre) */
 .pnode:hover,.pnode.day:hover{transform:translate(-50%,-50%)}
@@ -355,3 +355,30 @@
 .trail .comet-head.bead.yes{stroke:#fff;filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #4C86F7) drop-shadow(0 0 26px #2F6FED)}
 .pnode.landed:not(.no)::after{border-color:#BFD5FF;box-shadow:0 0 18px #4C86F7,inset 0 0 12px rgba(76,134,247,.6)}
 .pp-info .tag[hidden]{display:none}
+
+/* the short first week ask: a title, a hint, the number, Set */
+.pp-sh-t{display:flex;flex-direction:column;gap:2px}
+.pp-sh-t span{font-size:12.5px;font-weight:600;color:var(--faint)}
+.pp-short .act.wide{min-width:180px;max-width:220px}
+
+/* the road runs left to right: the label sits above or below its stop, pointing at it */
+.ptag.up{transform:translate(-50%,calc(-100% - var(--g,34px)))}
+.ptag.dn{transform:translate(-50%,var(--g,34px))}
+.ptag.up::after,.ptag.dn::after{left:50%;margin:0 0 0 -6px}
+.ptag.up::after{top:auto;bottom:-6px;box-shadow:inset -1px -1px 0 rgba(141,184,255,.45)}
+.ptag.dn::after{top:-6px;box-shadow:inset 1px 1px 0 rgba(141,184,255,.45)}
+/* the road you've travelled: dark blue, glowing */
+.trail .seg.done{stroke:#2D4A94;filter:drop-shadow(0 0 5px rgba(95,148,250,.95)) drop-shadow(0 0 14px rgba(47,111,237,.7))}
+.trail .base{filter:drop-shadow(0 0 8px rgba(47,111,237,.35))}
+/* buttons never squeeze their words: room on both sides, and a ghost button is as wide as its label needs */
+.pp-actions .act .face{padding:0 18px;white-space:nowrap}
+.pp-actions .act.ghost,.pp-row .act.ghost{flex:0 0 auto;min-width:42%}
+.pp-row{gap:10px}
+
+/* on the sideways road the start is a round flag stop, labelled underneath like the days */
+:root:not([data-road="v"]) .pnode.start,:root:not([data-road="v"]) .pnode.start.sel::after,:root:not([data-road="v"]) .pnode.start:not(.sel)::before{border-radius:50%}
+:root:not([data-road="v"]) .pnode .pstart{width:46px;height:46px;padding:0;justify-content:center;border-radius:50%}
+.pnode.start .wd{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);font-style:normal;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#BFD5FF;white-space:nowrap}
+
+/* the vertical prototype: a tall board that glides up and down */
+:root[data-road="v"] .pp-plane{right:0;top:0;width:auto;height:392px;transform-origin:50% var(--oy,0px);transform:translateY(var(--cam,0px)) scale(1.1) rotateX(var(--px,22deg)) rotateY(var(--py,0deg))}

@@ -19,3 +19,8 @@ for page in sorted(SRC.glob('*.html')):
     assert 'shared/' not in html, page.name
     (ROOT / page.name).write_text(html)
     print('built', page.name, len(html))
+    if page.name == 'welcome.html':   # the second prototype: the same app with the road running bottom to top
+        v = re.sub(r'<html\b', '<html data-road="v"', html, count=1)
+        assert v != html
+        (ROOT / 'welcome-vertical.html').write_text(v)
+        print('built welcome-vertical.html', len(v))
