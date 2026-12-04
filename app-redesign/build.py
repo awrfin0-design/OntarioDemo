@@ -24,3 +24,5 @@ for page in sorted(SRC.glob('*.html')):
         assert v != html
         (ROOT / 'welcome-vertical.html').write_text(v)
         print('built welcome-vertical.html', len(v))
+        (ROOT / 'index.html').write_text(v)          # the preferred prototype opens first
+        print('built index.html (vertical road)', len(v))
