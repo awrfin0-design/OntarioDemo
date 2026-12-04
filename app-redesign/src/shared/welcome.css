@@ -687,3 +687,12 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .steps-card .step3.has-go .s-body{justify-content:center}
 .steps-card .step3 .ack{height:auto;min-height:74px}
 .steps-card .step3 .ack .face{height:auto;min-height:68px;padding:12px 18px;font-size:18px;line-height:1.22;text-align:center;white-space:normal}
+
+/* ---- Today: upcoming ---- */
+.td-up{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.td-uh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px}
+.td-uh b{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#B8C7EA)}
+.td-uh span{font-size:12.5px;font-weight:600;color:var(--muted,#B8C7EA);opacity:.85}
+.td-row.up{opacity:.82}
+.td-row.up .td-ico{background:rgba(255,255,255,.08);color:#BFD5FF;box-shadow:inset 0 0 0 1px rgba(160,195,255,.3)}
+.td-none{margin:0;padding:2px;font-size:13.5px;color:var(--muted,#B8C7EA)}

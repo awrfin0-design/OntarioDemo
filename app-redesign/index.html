@@ -1228,7 +1228,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-gate[data-gate="top"] .xp-row,.pp-gate[data-gate="top"] .pp-head,.pp-gate[data-gate="top"] .pp-top{opacity:0;animation:none!important}
 .pp-gate[data-gate="top"].g1 .xp-row,.pp-gate[data-gate="top"].g2 .pp-head,.pp-gate[data-gate="top"].g3 .pp-top{opacity:1;animation:ppIn .7s var(--spring) both!important}
 .gate-bar{display:none;position:absolute;inset:0;z-index:56;background:transparent}
-.on-path .gate-bar{display:block}
+.gate-bar{display:block}
 .coach small{display:block;margin-top:2px;font-size:11px;font-weight:600;opacity:.75}
 .pp-gate[data-gate="card"] .pp-top,.pp-gate[data-gate="card"] .xp-row,.pp-gate[data-gate="card"] .pp-head{animation:none!important}
 .pp-gate[data-gate="top"] .pp-panel{opacity:0;pointer-events:none;transform:translateY(26px) scale(.94)}
@@ -1243,6 +1243,25 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .eod-card p{margin:0 0 18px;font-size:15px;line-height:1.45;color:#C6D6F5}.eod-card p b{color:#fff}
 .eod-card .btn{width:100%}
 .eod-ok{margin-top:8px;height:44px;padding:0 18px;font-size:15px;font-weight:700;color:#BFD5FF}
+
+/* ---- the map as a dropdown inside its card on the home page ---- */
+.mc-wrap{display:flex;flex-direction:column;min-width:0}
+.mc-drop{display:none}
+.mc-wrap.open .mc-drop{display:block}
+.mc-wrap .map-card .r>svg:last-child{transition:transform .35s var(--ease);transform:rotate(90deg)}
+.mc-wrap.open .map-card .r>svg:last-child{transform:rotate(-90deg)}
+.mc-wrap.open .map-card{border-bottom-left-radius:8px;border-bottom-right-radius:8px}
+.hm-drop{position:relative;margin:6px 0 6px;border-radius:22px;overflow:hidden;background:rgba(8,22,70,.5);box-shadow:inset 0 0 0 1px rgba(120,160,255,.2),0 14px 30px -18px rgba(0,10,60,.8);animation:dropIn .55s var(--spring) both}
+@keyframes dropIn{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+.hm-drop .pp-map{margin:0;border-radius:0}
+.hm-drop .pp-panel{margin:0;border-radius:0;box-shadow:none;background:rgba(255,255,255,.055);border-top:1px solid rgba(160,195,255,.16);padding:10px 12px;gap:8px}
+.hm-drop .pp-panel.q .pp-info b{font-size:16px;line-height:1.2}
+.hm-drop .pp-panel.q [data-sel-sub]{font-size:12px}
+.hm-drop .pp-panel.q .pp-actions .act{width:52px;height:52px}
+.hm-drop .pp-panel.q .pp-actions .act .face{width:48px;height:48px}
+.hm-drop.pp-intro .pp-panel,.hm-drop.pp-gate[data-gate="map"] .pp-panel{display:none}
+.hm-drop.pp-gate[data-gate="card"] .pp-panel{animation:ppIn .7s var(--spring) both!important}
+.scr.light .hm-drop{background:rgba(47,111,237,.08);box-shadow:inset 0 0 0 1px rgba(47,111,237,.18)}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -1934,6 +1953,15 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .steps-card .step3.has-go .s-body{justify-content:center}
 .steps-card .step3 .ack{height:auto;min-height:74px}
 .steps-card .step3 .ack .face{height:auto;min-height:68px;padding:12px 18px;font-size:18px;line-height:1.22;text-align:center;white-space:normal}
+
+/* ---- Today: upcoming ---- */
+.td-up{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.td-uh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px}
+.td-uh b{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#B8C7EA)}
+.td-uh span{font-size:12.5px;font-weight:600;color:var(--muted,#B8C7EA);opacity:.85}
+.td-row.up{opacity:.82}
+.td-row.up .td-ico{background:rgba(255,255,255,.08);color:#BFD5FF;box-shadow:inset 0 0 0 1px rgba(160,195,255,.3)}
+.td-none{margin:0;padding:2px;font-size:13.5px;color:var(--muted,#B8C7EA)}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -2374,7 +2402,8 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 @keyframes ptCf{0%,100%{transform:translateY(0) rotate(0);opacity:1}50%{transform:translateY(7px) rotate(25deg);opacity:.5}}
 /* slide 3: the picture, then the three no's, and "100% Free" sits at the bottom */
 .car-slide[data-slide="2"]{justify-content:space-between;padding-top:92px;padding-bottom:10px}
-.car-slide[data-slide="2"] .s2-top{display:flex;flex-direction:column;align-items:center}
+.car-slide[data-slide="2"] .ob-lines{margin:0}
+.car-slide[data-slide="2"] .ob-art{margin:0}
 .car-slide[data-slide="2"] .s2-free{margin:0 0 6px}
 </style>
 <style>
@@ -2710,12 +2739,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
             <ul class="ob-lines"><li data-tw><b>Results. Faster.</b></li><li data-tw>Backed by Science</li><li data-tw class="sm">Made with Love in the U.S.</li></ul>
           </div>
           <div class="car-slide" data-slide="2">
-            <div class="s2-top">
+            <ul class="ob-lines"><li data-tw>No Fees</li><li data-tw>No Subscriptions</li><li data-tw>No Ads</li></ul>
               <div class="ob-art"><span class="art-party" aria-hidden="true"><svg viewBox="0 0 180 170" width="190" height="180" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <g class="pt-man" stroke="#fff" stroke-width="7"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="#fff"/><circle cx="122" cy="41" r="3.5" fill="#fff"/></g>
               <g class="pt-cf"><rect x="28" y="30" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-24 32 32)"/><rect x="148" y="26" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(30 152 28)"/><circle cx="20" cy="82" r="4" fill="#22C55E"/><circle cx="162" cy="84" r="4" fill="#FF6B8B"/><rect x="40" y="10" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(40 44 12)"/><rect x="132" y="8" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-36 136 10)"/><circle cx="102" cy="14" r="3.5" fill="#fff"/><circle cx="72" cy="12" r="3" fill="#22C55E"/><rect x="14" y="52" width="9" height="5" rx="2" fill="#FF6B8B" transform="rotate(20 18 54)"/><rect x="158" y="56" width="9" height="5" rx="2" fill="#22C55E" transform="rotate(-18 162 58)"/></g></svg></span></div>
-              <ul class="ob-lines"><li data-tw>No Fees</li><li data-tw>No Subscriptions</li><li data-tw>No Ads</li></ul>
-            </div>
             <h1 class="ob-h big s2-free"><span data-tw>Leverage is</span><br><span data-tw><em>100% Free</em></span></h1>
           </div>
           <div class="car-slide" data-slide="3">
@@ -2979,12 +3006,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <span class="ring pp-ring"><svg width="56" height="56" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-wk-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-wk-done>0/3</b></span>
       </div>
       <div class="pp-chips enter" style="--i:2"><button class="chip gold" type="button" data-info="deadline"><span class="coin">$</span><span data-stake>$5 per miss</span></button><span class="chip" data-pp-times>3 days a week</span></div>
-      <div class="v3-map pp-map enter" style="--i:3" data-pp-map data-times="3" data-commit="You committed to 3 sessions a week" tabindex="0" aria-label="Your path, one stop per day. Swipe or use the arrow keys to move between days.">
+      <div class="hm-drop" data-hm-drop>
+      <div class="v3-map pp-map" data-pp-map data-times="3" data-commit="You committed to 3 sessions a week" tabindex="0" aria-label="Your path, one stop per day. Swipe or use the arrow keys to move between days.">
         <div class="v3-plane pp-plane">
         <div class="v3-sparks" aria-hidden="true"></div>
         </div>
       </div>
-      <section class="glass pp-panel enter" style="--i:4" aria-live="polite" aria-label="Selected stop">
+      <section class="glass pp-panel" aria-live="polite" aria-label="Selected stop">
         <div class="pp-sel">
           <button class="pp-arrow" type="button" data-sel="-1" aria-label="Previous stop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
           <div class="pp-info"><span class="tag" data-sel-tag>Next up</span><b data-sel-title>Check-in 1 of 3</b><span data-sel-sub>Due by Tue, Dec 15</span></div>
@@ -2992,6 +3020,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         </div>
         <div class="pp-actions" data-sel-actions></div>
       </section>
+      </div>
     </div>
     <!-- the reward moment and the level-up pour -->
     <div class="reward" data-reward role="dialog" aria-modal="true" aria-label="Commitment hub unlocked" hidden>
@@ -3033,6 +3062,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <div class="td-bar" aria-hidden="true"><i data-td-bar></i></div>
         <ul class="td-list" data-td-list></ul>
         <div class="td-set" data-td-done hidden><span class="td-sun" aria-hidden="true"></span><b>All set for today</b><span>See you tomorrow. Your road is lit up to here.</span></div>
+        <div class="td-up" data-td-up></div>
         <div class="td-add" data-td-add></div>
         <button class="btn wf-cta td-all" type="button" data-td-all><span class="face">All done</span></button>
       </div>
@@ -4507,7 +4537,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     m.querySelector('[data-eod-add]').addEventListener('click', () => { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 300); });
   }
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
-    clearTimeout(eodT); eodT = setTimeout(() => whenIdle(() => { if (scr.classList.contains('on-path') && allIn(TODAY) && eodDay !== TODAY) { eodDay = TODAY; eodModal(); } }), 900);
+    clearTimeout(eodT); eodT = setTimeout(() => whenIdle(() => { if (!!map.closest('.mc-drop') && allIn(TODAY) && eodDay !== TODAY) { eodDay = TODAY; eodModal(); } }), 900);
   }));
   const PLUS = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
   const LOCK = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
@@ -4642,6 +4672,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     Object.assign(foc.ring.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   }
   function focusPanel() {
+    if (!window.__dimPanel) { reveal(0); const y0 = q('[data-pp="yes"]') || q('[data-pp="one"]') || q('[data-pp="slot-yes"]'); y0 && y0.focus({ preventScroll: true }); return; }
     const panel = q('.pp-panel'), view = map.closest('.content'); if (!panel) return;
     if (!foc) {
       const mk = c => { const e = document.createElement('div'); e.className = c; e.setAttribute('aria-hidden', 'true'); scr.appendChild(e); return e; };
@@ -4810,7 +4841,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (move && target > manAt && !UI.reduce) manWalk(manAt, target); else if (move) manAt = target;
   }
   // the road is met one step at a time: just the map; then (tap a stop) the card; then (first answer) the rest of the page
-  const gateView = () => map.closest('.content');
+  const gateView = () => map.closest('[data-hm-drop]') || map.closest('.content');
   const land = () => {
     const v = gateView(); v.classList.remove('pp-intro', 'pp-reveal', 'pp-set'); v.classList.add('pp-gate'); v.dataset.gate = 'map';
     const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge'); gateBar(true);
@@ -4837,26 +4868,18 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     requestAnimationFrame(tick);                       // settles with the card's own animation
   }
   window.addEventListener('resize', placeCoach);
-  setTimeout(() => { const v = gateView(); v && v.addEventListener('scroll', placeCoach, { passive: true }); }, 0);
+  setTimeout(() => { const v = map.closest('.content'); v && v.addEventListener('scroll', placeCoach, { passive: true }); }, 0);
   const later = (ms, f) => coachT.push(setTimeout(f, ms));
   const busyUi = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
   const whenIdle = f => { const go = n => { if (busyUi() && n < 80) setTimeout(() => go(n + 1), 500); else setTimeout(f, 500); }; go(0); };
   // a tap barrier over the whole screen while the road is being introduced: only the thing being taught can be tapped
-  let bar = null, barLock = 0, topSub = 0;
-  const TOP = [['Every answer earns XP.', '.view-path .xp-row', 'below', 0], ['Your plant grows with you.', '.view-path .pp-hero', 'below', 0], ['All your check-ins live here.', '.view-path .pp-icon', 'below', -30]];
-  function topStep() {
-    const v = gateView(); if (topSub >= TOP.length) { gateTo('card'); return; }
-    const [t, sl, pl, dx] = TOP[topSub]; topSub++;
-    coachOff(); v.classList.add('g' + topSub);
-    later(topSub === 1 ? 500 : 650, () => coach(t + '<small>Tap to continue</small>', q(sl), pl, dx));
-  }
+  let bar = null;
   function gateBar(on) {
     if (!on) { if (bar) bar.remove(); bar = null; return; }
     if (bar) return;
     bar = document.createElement('div'); bar.className = 'gate-bar'; scr.appendChild(bar);
     bar.addEventListener('click', e => {
       const v = gateView(), g = v.dataset.gate;
-      if (g === 'top') { if (Date.now() < barLock) return; barLock = Date.now() + 1000; topStep(); return; }
       bar.style.pointerEvents = 'none'; const el = document.elementFromPoint(e.clientX, e.clientY); bar.style.pointerEvents = '';
       if (!el) return;
       let ok = null;
@@ -4868,15 +4891,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
-    if (s === 'top' && v.dataset.gate === 'map') {                       // 2nd: the top of the page, one tap per piece
-      v.dataset.gate = 'top'; qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff();
-      topSub = 0; barLock = Date.now() + 900; topStep();
-      return true;
-    }
-    if (s === 'card' && v.dataset.gate === 'top') {                      // 3rd: the card, and the question
-      v.dataset.gate = 'card'; coachOff(); v.classList.remove('g1', 'g2', 'g3');
+    if (s === 'card' && v.dataset.gate === 'map') {                      // 2nd: the question, right under the map
+      v.dataset.gate = 'card'; coachOff(); qa('.nudge').forEach(n => n.classList.remove('nudge'));
       setTimeout(() => reveal(0), 350); setTimeout(() => reveal(0), 900);
-      later(1300, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
+      later(1100, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
       return true;
     }
     if (s === 'full' && v.dataset.gate === 'card') { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); gateBar(false); }
@@ -4920,7 +4938,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     })();
   }
   function kickoff() {
-    const j = active, view = map.closest('.content'), intro = view.classList.contains('pp-intro');
+    const j = active, view = gateView(), intro = view.classList.contains('pp-intro');
     if (intro && !UI.reduce) { gateBar(true); const n = q('[data-stop="0"]'); n && n.classList.add('nudge'); later(900, () => coach('Tap to get started.', q('[data-stop="0"] .pstart'), 'above')); return; }
     setTimeout(() => {
       if (j !== active || B(j).started) return;
@@ -4997,7 +5015,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if ((el = t.closest('[data-stop]'))) {
       const s = +el.dataset.stop;
       if (STOPS[s].k === 'start' && gateView().classList.contains('pp-intro') && !B(active).started && !introActive) { qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff(); introRun(active); return; }
-      const gated = gateView().classList.contains('pp-gate'); gateTo('top');
+      const gated = gateView().classList.contains('pp-gate'); gateTo('card');
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
@@ -5034,7 +5052,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // open a commitment's road on today
   scr.__pathOpen = () => {
     unfocus(); built = ''; ensure();
-    const view = map.closest('.content'), intro = view.classList.contains('pp-intro') && !B(active).started;
+    const view = gateView(), intro = view.classList.contains('pp-intro') && !B(active).started;
     if (!intro) view.classList.remove('pp-intro');
     sel = intro ? 0 : homeSel(); render(false); if (!intro) { reveal(650); setTimeout(() => syncMan(true), 800); }
     if (!B(active).started) kickoff();
@@ -5045,6 +5063,12 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (want < 0 || want > TODAY) return null;
     const cs = commits();
     return { d: want, date: dateOf(want), today: want === TODAY, on: cs.map(c => isOn(c, want) || (KIND(c) === 'by' && want <= c.by)), due: cs.map(c => (KIND(c) === 'by' ? c.by : null)), ans: cs.map((c, j) => B(j).ans[KIND(c) === 'by' && want <= c.by ? c.by : want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), dose: cs.map((c, j) => doseOf(j)), cnt: cs.map((c, j) => cntOf(j, want)), info: cs.map((c, j) => pinfo(j, want)) };
+  };
+  // what is lined up for the next day(s): for the Today sheet's Upcoming
+  scr.__pathUpcoming = (n = 1) => {
+    ensure(); const d = TODAY + n, cs = commits();
+    return { d, date: dateOf(d), list: cs.map((c, j) => ({ c, j })).filter(({ c }) => (c.start || 0) <= d && (isOn(c, d) || (KIND(c) === 'by' && d <= c.by)))
+      .map(({ c, j }) => { const i = pinfo(j, d) || {}; return { j, name: c.goal, kind: KIND(c), label: i.label || '' }; }) };
   };
   scr.__pathLog = (d, j, a, btn) => {
     ensure(); B(j).started = true;
@@ -5472,7 +5496,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
 
   /* ================= 2. Into the card, then the next steps ================= */
-  const homeView = q('[data-view="home"]'), pathView = q('[data-view="path"]');
+  const homeView = q('[data-view="home"]'), pathView = q('[data-view="path"]'), drop = q('[data-hm-drop]');
+  let openJ = -1;                                                           // which commitment has its map open
   async function toHome() {
     const gl = sproutGl(), slot = q('[data-hero-slot]');
     const F = gl.getBoundingClientRect();
@@ -5590,8 +5615,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const card = buildMapCard(), home = q('[data-view="home"]');
     stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
     homeView.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
-    pathView.classList.add('pp-intro');                                     // the road opens on just the map
-    if (!scr.classList.contains('on-path')) openPath(0);
+    drop.classList.add('pp-intro');                                         // the map opens on its own, just the road
+    openPath(0, true);
     scr.addEventListener('path:landed', () => award(10, q('[data-pp-map]'), 'Commitment hub'), { once: true });
   }
   /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
@@ -5679,16 +5704,17 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
-    return `<div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-label="Open the path for ${esc(c.goal)}">
+    return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
         ${ring(j, c)}
         <span class="t"><b>${esc(c.goal)}</b><span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
         <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
-      </div>`;
+      </div><div class="mc-drop"></div></div>`;
   }
   const open = new Set();                                                  // folders you've opened
   function buildMapCard() {
     const lv4 = true, loose = commits.map((c, j) => [c, j]).filter(([c]) => !c.folder || !folders.includes(c.folder));
     let k = 0;
+    if (drop.closest('[data-map-slot]')) pathView.appendChild(drop);      // the map steps out while the list is redrawn
     q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Commitments</h3><span data-active>${commits.length}</span>${ORG_BTN}${TODAY_BTN}</div>
       <div class="commit-stack">
       ${loose.map(([c, j]) => card(c, j, k++)).join('')}
@@ -5699,6 +5725,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       }).join('') : ''}
       </div>`;
     qa('.map-card').forEach(tilt3d);
+    if (openJ >= 0) { const w = q(`[data-wrap="${openJ}"]`); if (w) { w.querySelector('.mc-drop').appendChild(drop); w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true'); } else openJ = -1; }
     if (scr.__pathRender) scr.__pathRender();                          // the hub is ready with your goal before it opens
     if (scr.__todayPaint) scr.__todayPaint();
     return q('.map-card');
@@ -5708,7 +5735,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   scr.__addCommitment = async o => {
     const today = scr.__pathDay ? scr.__pathDay() : 0, c = mk(o, today);
     c.fresh = true; commits.push(c);
-    if (scr.classList.contains('on-path')) closePath();
+    closePath();
     const el = buildMapCard(), mine = q(`[data-open-path="${commits.length - 1}"]`) || el;
     mine.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
     await wait(700);
@@ -5893,23 +5920,26 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const ppRing = q('.pp-ring'); if (ppRing) { ppRing.tabIndex = 0; ppRing.setAttribute('role', 'button'); ppRing.setAttribute('aria-label', 'This period, day by day'); }
 
   /* ================= The map (project path): opens in place, Back returns home ================= */
-  function openPath(i = 0) {
+  // a commitment's map drops down inside its card on the home page; tap the card again to fold it away
+  function openPath(i = 0, keep) {
     const c = commits[i]; if (!c) return;
     unspot();
-    if (!pathView.classList.contains('pp-intro')) pathView.classList.remove('pp-set');
     if (c.fresh || (i === 0 && hubNew)) { c.fresh = false; if (i === 0) hubNew = false; buildMapCard(); }
-    showHeader(i);
-    scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
-    pathView.scrollTop = 0;
-    const gl = sproutGl(); if (gl && !gl.closest('[data-lu-stage]')) { q('[data-pp-hero]').appendChild(gl); gl.dataset.zoom = '.55'; gl.dataset.mini = '1'; }   // your plant comes along, at the top of the road
+    if (openJ === i) { if (!keep && !drop.classList.contains('pp-gate') && !drop.classList.contains('pp-intro')) closePath(); return; }
+    closePath();
+    const w = q(`[data-wrap="${i}"]`); if (!w) return;
+    openJ = i; showHeader(i);
+    w.querySelector('.mc-drop').appendChild(drop); w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true');
+    if (!drop.classList.contains('pp-intro')) drop.classList.remove('pp-set');
     if (scr.__pathOpen) scr.__pathOpen(i); else if (scr.__pathRender) scr.__pathRender();
     setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 350);
-    setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
+    setTimeout(() => { const o = homeView.getBoundingClientRect(), r = w.getBoundingClientRect(), k = o.width / homeView.offsetWidth || 1; homeView.scrollBy({ top: (r.top - o.top) / k - 96, behavior: reduce ? 'auto' : 'smooth' }); }, reduce ? 0 : 120);
   }
   function closePath() {
     popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
-    scr.classList.remove('on-path'); pathView.setAttribute('aria-hidden', 'true'); homeView.setAttribute('aria-hidden', 'false');
-    const gl = sproutGl(); if (gl && gl.closest('[data-pp-hero]')) { q('[data-hero-slot]').appendChild(gl); gl.dataset.zoom = '.74'; gl.dataset.mini = ''; }
+    if (openJ < 0) return;
+    const w = q(`[data-wrap="${openJ}"]`); if (w) { w.classList.remove('open'); const mc = w.querySelector('.map-card'); mc && mc.setAttribute('aria-expanded', 'false'); }
+    pathView.appendChild(drop); openJ = -1;
   }
 
   /* ---------- Taken before the shared screens get them: the + makes a new commitment, the $ chip edits the pledge ---------- */
@@ -6096,6 +6126,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     q('[data-td-n]').textContent = `${p.done}/${p.all}`;
     q('[data-td-bar]').style.width = (p.done / p.all * 100) + '%';
     q('[data-td-list]').innerHTML = its.map(it => row(t, it)).join('');
+    // what's lined up for tomorrow
+    const up = scr.__pathUpcoming && t.today ? scr.__pathUpcoming(1) : null;
+    q('[data-td-up]').innerHTML = up ? `<div class="td-uh"><b>Upcoming</b><span>Tomorrow · ${esc(dayName(up.date))}</span></div>` +
+      (up.list.length ? `<ul class="td-list up">${up.list.map(o => `<li class="td-row up"><span class="td-ico">${esc(letter(o.name))}</span><span class="td-t"><b>${esc(o.name)}</b><span>${o.kind === 'by' && o.label ? esc(o.label) : 'Tomorrow'}</span></span></li>`).join('')}</ul>` : '<p class="td-none">Nothing lined up for tomorrow yet.</p>') : '';
     // a new commitment goes through the same steps as your first: the + flow
     q('[data-td-add]').innerHTML = its.length >= 10 ? '' : `<button class="td-addb" type="button" data-td-adding>${PLUS}Add a commitment</button>`;
     sheet.classList.toggle('all-set', all);

@@ -436,5 +436,6 @@
 @keyframes ptCf{0%,100%{transform:translateY(0) rotate(0);opacity:1}50%{transform:translateY(7px) rotate(25deg);opacity:.5}}
 /* slide 3: the picture, then the three no's, and "100% Free" sits at the bottom */
 .car-slide[data-slide="2"]{justify-content:space-between;padding-top:92px;padding-bottom:10px}
-.car-slide[data-slide="2"] .s2-top{display:flex;flex-direction:column;align-items:center}
+.car-slide[data-slide="2"] .ob-lines{margin:0}
+.car-slide[data-slide="2"] .ob-art{margin:0}
 .car-slide[data-slide="2"] .s2-free{margin:0 0 6px}

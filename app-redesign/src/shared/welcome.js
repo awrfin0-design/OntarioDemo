@@ -367,7 +367,8 @@
   }
 
   /* ================= 2. Into the card, then the next steps ================= */
-  const homeView = q('[data-view="home"]'), pathView = q('[data-view="path"]');
+  const homeView = q('[data-view="home"]'), pathView = q('[data-view="path"]'), drop = q('[data-hm-drop]');
+  let openJ = -1;                                                           // which commitment has its map open
   async function toHome() {
     const gl = sproutGl(), slot = q('[data-hero-slot]');
     const F = gl.getBoundingClientRect();
@@ -485,8 +486,8 @@
     const card = buildMapCard(), home = q('[data-view="home"]');
     stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
     homeView.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
-    pathView.classList.add('pp-intro');                                     // the road opens on just the map
-    if (!scr.classList.contains('on-path')) openPath(0);
+    drop.classList.add('pp-intro');                                         // the map opens on its own, just the road
+    openPath(0, true);
     scr.addEventListener('path:landed', () => award(10, q('[data-pp-map]'), 'Commitment hub'), { once: true });
   }
   /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
@@ -574,16 +575,17 @@
   }
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
-    return `<div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-label="Open the path for ${esc(c.goal)}">
+    return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
         ${ring(j, c)}
         <span class="t"><b>${esc(c.goal)}</b><span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
         <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
-      </div>`;
+      </div><div class="mc-drop"></div></div>`;
   }
   const open = new Set();                                                  // folders you've opened
   function buildMapCard() {
     const lv4 = true, loose = commits.map((c, j) => [c, j]).filter(([c]) => !c.folder || !folders.includes(c.folder));
     let k = 0;
+    if (drop.closest('[data-map-slot]')) pathView.appendChild(drop);      // the map steps out while the list is redrawn
     q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Commitments</h3><span data-active>${commits.length}</span>${ORG_BTN}${TODAY_BTN}</div>
       <div class="commit-stack">
       ${loose.map(([c, j]) => card(c, j, k++)).join('')}
@@ -594,6 +596,7 @@
       }).join('') : ''}
       </div>`;
     qa('.map-card').forEach(tilt3d);
+    if (openJ >= 0) { const w = q(`[data-wrap="${openJ}"]`); if (w) { w.querySelector('.mc-drop').appendChild(drop); w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true'); } else openJ = -1; }
     if (scr.__pathRender) scr.__pathRender();                          // the hub is ready with your goal before it opens
     if (scr.__todayPaint) scr.__todayPaint();
     return q('.map-card');
@@ -603,7 +606,7 @@
   scr.__addCommitment = async o => {
     const today = scr.__pathDay ? scr.__pathDay() : 0, c = mk(o, today);
     c.fresh = true; commits.push(c);
-    if (scr.classList.contains('on-path')) closePath();
+    closePath();
     const el = buildMapCard(), mine = q(`[data-open-path="${commits.length - 1}"]`) || el;
     mine.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
     await wait(700);
@@ -788,23 +791,26 @@
   const ppRing = q('.pp-ring'); if (ppRing) { ppRing.tabIndex = 0; ppRing.setAttribute('role', 'button'); ppRing.setAttribute('aria-label', 'This period, day by day'); }
 
   /* ================= The map (project path): opens in place, Back returns home ================= */
-  function openPath(i = 0) {
+  // a commitment's map drops down inside its card on the home page; tap the card again to fold it away
+  function openPath(i = 0, keep) {
     const c = commits[i]; if (!c) return;
     unspot();
-    if (!pathView.classList.contains('pp-intro')) pathView.classList.remove('pp-set');
     if (c.fresh || (i === 0 && hubNew)) { c.fresh = false; if (i === 0) hubNew = false; buildMapCard(); }
-    showHeader(i);
-    scr.classList.add('on-path'); pathView.setAttribute('aria-hidden', 'false'); homeView.setAttribute('aria-hidden', 'true');
-    pathView.scrollTop = 0;
-    const gl = sproutGl(); if (gl && !gl.closest('[data-lu-stage]')) { q('[data-pp-hero]').appendChild(gl); gl.dataset.zoom = '.55'; gl.dataset.mini = '1'; }   // your plant comes along, at the top of the road
+    if (openJ === i) { if (!keep && !drop.classList.contains('pp-gate') && !drop.classList.contains('pp-intro')) closePath(); return; }
+    closePath();
+    const w = q(`[data-wrap="${i}"]`); if (!w) return;
+    openJ = i; showHeader(i);
+    w.querySelector('.mc-drop').appendChild(drop); w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true');
+    if (!drop.classList.contains('pp-intro')) drop.classList.remove('pp-set');
     if (scr.__pathOpen) scr.__pathOpen(i); else if (scr.__pathRender) scr.__pathRender();
     setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 350);
-    setTimeout(() => { const m = q('[data-pp-map]'); m && m.focus({ preventScroll: true }); }, reduce ? 0 : 500);
+    setTimeout(() => { const o = homeView.getBoundingClientRect(), r = w.getBoundingClientRect(), k = o.width / homeView.offsetWidth || 1; homeView.scrollBy({ top: (r.top - o.top) / k - 96, behavior: reduce ? 'auto' : 'smooth' }); }, reduce ? 0 : 120);
   }
   function closePath() {
     popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
-    scr.classList.remove('on-path'); pathView.setAttribute('aria-hidden', 'true'); homeView.setAttribute('aria-hidden', 'false');
-    const gl = sproutGl(); if (gl && gl.closest('[data-pp-hero]')) { q('[data-hero-slot]').appendChild(gl); gl.dataset.zoom = '.74'; gl.dataset.mini = ''; }
+    if (openJ < 0) return;
+    const w = q(`[data-wrap="${openJ}"]`); if (w) { w.classList.remove('open'); const mc = w.querySelector('.map-card'); mc && mc.setAttribute('aria-expanded', 'false'); }
+    pathView.appendChild(drop); openJ = -1;
   }
 
   /* ---------- Taken before the shared screens get them: the + makes a new commitment, the $ chip edits the pledge ---------- */

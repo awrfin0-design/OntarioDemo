@@ -501,7 +501,7 @@
 .pp-gate[data-gate="top"] .xp-row,.pp-gate[data-gate="top"] .pp-head,.pp-gate[data-gate="top"] .pp-top{opacity:0;animation:none!important}
 .pp-gate[data-gate="top"].g1 .xp-row,.pp-gate[data-gate="top"].g2 .pp-head,.pp-gate[data-gate="top"].g3 .pp-top{opacity:1;animation:ppIn .7s var(--spring) both!important}
 .gate-bar{display:none;position:absolute;inset:0;z-index:56;background:transparent}
-.on-path .gate-bar{display:block}
+.gate-bar{display:block}
 .coach small{display:block;margin-top:2px;font-size:11px;font-weight:600;opacity:.75}
 .pp-gate[data-gate="card"] .pp-top,.pp-gate[data-gate="card"] .xp-row,.pp-gate[data-gate="card"] .pp-head{animation:none!important}
 .pp-gate[data-gate="top"] .pp-panel{opacity:0;pointer-events:none;transform:translateY(26px) scale(.94)}
@@ -516,3 +516,22 @@
 .eod-card p{margin:0 0 18px;font-size:15px;line-height:1.45;color:#C6D6F5}.eod-card p b{color:#fff}
 .eod-card .btn{width:100%}
 .eod-ok{margin-top:8px;height:44px;padding:0 18px;font-size:15px;font-weight:700;color:#BFD5FF}
+
+/* ---- the map as a dropdown inside its card on the home page ---- */
+.mc-wrap{display:flex;flex-direction:column;min-width:0}
+.mc-drop{display:none}
+.mc-wrap.open .mc-drop{display:block}
+.mc-wrap .map-card .r>svg:last-child{transition:transform .35s var(--ease);transform:rotate(90deg)}
+.mc-wrap.open .map-card .r>svg:last-child{transform:rotate(-90deg)}
+.mc-wrap.open .map-card{border-bottom-left-radius:8px;border-bottom-right-radius:8px}
+.hm-drop{position:relative;margin:6px 0 6px;border-radius:22px;overflow:hidden;background:rgba(8,22,70,.5);box-shadow:inset 0 0 0 1px rgba(120,160,255,.2),0 14px 30px -18px rgba(0,10,60,.8);animation:dropIn .55s var(--spring) both}
+@keyframes dropIn{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+.hm-drop .pp-map{margin:0;border-radius:0}
+.hm-drop .pp-panel{margin:0;border-radius:0;box-shadow:none;background:rgba(255,255,255,.055);border-top:1px solid rgba(160,195,255,.16);padding:10px 12px;gap:8px}
+.hm-drop .pp-panel.q .pp-info b{font-size:16px;line-height:1.2}
+.hm-drop .pp-panel.q [data-sel-sub]{font-size:12px}
+.hm-drop .pp-panel.q .pp-actions .act{width:52px;height:52px}
+.hm-drop .pp-panel.q .pp-actions .act .face{width:48px;height:48px}
+.hm-drop.pp-intro .pp-panel,.hm-drop.pp-gate[data-gate="map"] .pp-panel{display:none}
+.hm-drop.pp-gate[data-gate="card"] .pp-panel{animation:ppIn .7s var(--spring) both!important}
+.scr.light .hm-drop{background:rgba(47,111,237,.08);box-shadow:inset 0 0 0 1px rgba(47,111,237,.18)}

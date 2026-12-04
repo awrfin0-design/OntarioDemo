@@ -97,6 +97,10 @@
     q('[data-td-n]').textContent = `${p.done}/${p.all}`;
     q('[data-td-bar]').style.width = (p.done / p.all * 100) + '%';
     q('[data-td-list]').innerHTML = its.map(it => row(t, it)).join('');
+    // what's lined up for tomorrow
+    const up = scr.__pathUpcoming && t.today ? scr.__pathUpcoming(1) : null;
+    q('[data-td-up]').innerHTML = up ? `<div class="td-uh"><b>Upcoming</b><span>Tomorrow · ${esc(dayName(up.date))}</span></div>` +
+      (up.list.length ? `<ul class="td-list up">${up.list.map(o => `<li class="td-row up"><span class="td-ico">${esc(letter(o.name))}</span><span class="td-t"><b>${esc(o.name)}</b><span>${o.kind === 'by' && o.label ? esc(o.label) : 'Tomorrow'}</span></span></li>`).join('')}</ul>` : '<p class="td-none">Nothing lined up for tomorrow yet.</p>') : '';
     // a new commitment goes through the same steps as your first: the + flow
     q('[data-td-add]').innerHTML = its.length >= 10 ? '' : `<button class="td-addb" type="button" data-td-adding>${PLUS}Add a commitment</button>`;
     sheet.classList.toggle('all-set', all);

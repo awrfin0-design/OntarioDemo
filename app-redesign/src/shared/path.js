@@ -342,7 +342,7 @@
     m.querySelector('[data-eod-add]').addEventListener('click', () => { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 300); });
   }
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
-    clearTimeout(eodT); eodT = setTimeout(() => whenIdle(() => { if (scr.classList.contains('on-path') && allIn(TODAY) && eodDay !== TODAY) { eodDay = TODAY; eodModal(); } }), 900);
+    clearTimeout(eodT); eodT = setTimeout(() => whenIdle(() => { if (!!map.closest('.mc-drop') && allIn(TODAY) && eodDay !== TODAY) { eodDay = TODAY; eodModal(); } }), 900);
   }));
   const PLUS = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
   const LOCK = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
@@ -477,6 +477,7 @@
     Object.assign(foc.ring.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   }
   function focusPanel() {
+    if (!window.__dimPanel) { reveal(0); const y0 = q('[data-pp="yes"]') || q('[data-pp="one"]') || q('[data-pp="slot-yes"]'); y0 && y0.focus({ preventScroll: true }); return; }
     const panel = q('.pp-panel'), view = map.closest('.content'); if (!panel) return;
     if (!foc) {
       const mk = c => { const e = document.createElement('div'); e.className = c; e.setAttribute('aria-hidden', 'true'); scr.appendChild(e); return e; };
@@ -645,7 +646,7 @@
     if (move && target > manAt && !UI.reduce) manWalk(manAt, target); else if (move) manAt = target;
   }
   // the road is met one step at a time: just the map; then (tap a stop) the card; then (first answer) the rest of the page
-  const gateView = () => map.closest('.content');
+  const gateView = () => map.closest('[data-hm-drop]') || map.closest('.content');
   const land = () => {
     const v = gateView(); v.classList.remove('pp-intro', 'pp-reveal', 'pp-set'); v.classList.add('pp-gate'); v.dataset.gate = 'map';
     const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge'); gateBar(true);
@@ -672,26 +673,18 @@
     requestAnimationFrame(tick);                       // settles with the card's own animation
   }
   window.addEventListener('resize', placeCoach);
-  setTimeout(() => { const v = gateView(); v && v.addEventListener('scroll', placeCoach, { passive: true }); }, 0);
+  setTimeout(() => { const v = map.closest('.content'); v && v.addEventListener('scroll', placeCoach, { passive: true }); }, 0);
   const later = (ms, f) => coachT.push(setTimeout(f, ms));
   const busyUi = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
   const whenIdle = f => { const go = n => { if (busyUi() && n < 80) setTimeout(() => go(n + 1), 500); else setTimeout(f, 500); }; go(0); };
   // a tap barrier over the whole screen while the road is being introduced: only the thing being taught can be tapped
-  let bar = null, barLock = 0, topSub = 0;
-  const TOP = [['Every answer earns XP.', '.view-path .xp-row', 'below', 0], ['Your plant grows with you.', '.view-path .pp-hero', 'below', 0], ['All your check-ins live here.', '.view-path .pp-icon', 'below', -30]];
-  function topStep() {
-    const v = gateView(); if (topSub >= TOP.length) { gateTo('card'); return; }
-    const [t, sl, pl, dx] = TOP[topSub]; topSub++;
-    coachOff(); v.classList.add('g' + topSub);
-    later(topSub === 1 ? 500 : 650, () => coach(t + '<small>Tap to continue</small>', q(sl), pl, dx));
-  }
+  let bar = null;
   function gateBar(on) {
     if (!on) { if (bar) bar.remove(); bar = null; return; }
     if (bar) return;
     bar = document.createElement('div'); bar.className = 'gate-bar'; scr.appendChild(bar);
     bar.addEventListener('click', e => {
       const v = gateView(), g = v.dataset.gate;
-      if (g === 'top') { if (Date.now() < barLock) return; barLock = Date.now() + 1000; topStep(); return; }
       bar.style.pointerEvents = 'none'; const el = document.elementFromPoint(e.clientX, e.clientY); bar.style.pointerEvents = '';
       if (!el) return;
       let ok = null;
@@ -703,15 +696,10 @@
   }
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
-    if (s === 'top' && v.dataset.gate === 'map') {                       // 2nd: the top of the page, one tap per piece
-      v.dataset.gate = 'top'; qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff();
-      topSub = 0; barLock = Date.now() + 900; topStep();
-      return true;
-    }
-    if (s === 'card' && v.dataset.gate === 'top') {                      // 3rd: the card, and the question
-      v.dataset.gate = 'card'; coachOff(); v.classList.remove('g1', 'g2', 'g3');
+    if (s === 'card' && v.dataset.gate === 'map') {                      // 2nd: the question, right under the map
+      v.dataset.gate = 'card'; coachOff(); qa('.nudge').forEach(n => n.classList.remove('nudge'));
       setTimeout(() => reveal(0), 350); setTimeout(() => reveal(0), 900);
-      later(1300, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
+      later(1100, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
       return true;
     }
     if (s === 'full' && v.dataset.gate === 'card') { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); gateBar(false); }
@@ -755,7 +743,7 @@
     })();
   }
   function kickoff() {
-    const j = active, view = map.closest('.content'), intro = view.classList.contains('pp-intro');
+    const j = active, view = gateView(), intro = view.classList.contains('pp-intro');
     if (intro && !UI.reduce) { gateBar(true); const n = q('[data-stop="0"]'); n && n.classList.add('nudge'); later(900, () => coach('Tap to get started.', q('[data-stop="0"] .pstart'), 'above')); return; }
     setTimeout(() => {
       if (j !== active || B(j).started) return;
@@ -832,7 +820,7 @@
     if ((el = t.closest('[data-stop]'))) {
       const s = +el.dataset.stop;
       if (STOPS[s].k === 'start' && gateView().classList.contains('pp-intro') && !B(active).started && !introActive) { qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff(); introRun(active); return; }
-      const gated = gateView().classList.contains('pp-gate'); gateTo('top');
+      const gated = gateView().classList.contains('pp-gate'); gateTo('card');
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
@@ -869,7 +857,7 @@
   // open a commitment's road on today
   scr.__pathOpen = () => {
     unfocus(); built = ''; ensure();
-    const view = map.closest('.content'), intro = view.classList.contains('pp-intro') && !B(active).started;
+    const view = gateView(), intro = view.classList.contains('pp-intro') && !B(active).started;
     if (!intro) view.classList.remove('pp-intro');
     sel = intro ? 0 : homeSel(); render(false); if (!intro) { reveal(650); setTimeout(() => syncMan(true), 800); }
     if (!B(active).started) kickoff();
@@ -880,6 +868,12 @@
     if (want < 0 || want > TODAY) return null;
     const cs = commits();
     return { d: want, date: dateOf(want), today: want === TODAY, on: cs.map(c => isOn(c, want) || (KIND(c) === 'by' && want <= c.by)), due: cs.map(c => (KIND(c) === 'by' ? c.by : null)), ans: cs.map((c, j) => B(j).ans[KIND(c) === 'by' && want <= c.by ? c.by : want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), dose: cs.map((c, j) => doseOf(j)), cnt: cs.map((c, j) => cntOf(j, want)), info: cs.map((c, j) => pinfo(j, want)) };
+  };
+  // what is lined up for the next day(s): for the Today sheet's Upcoming
+  scr.__pathUpcoming = (n = 1) => {
+    ensure(); const d = TODAY + n, cs = commits();
+    return { d, date: dateOf(d), list: cs.map((c, j) => ({ c, j })).filter(({ c }) => (c.start || 0) <= d && (isOn(c, d) || (KIND(c) === 'by' && d <= c.by)))
+      .map(({ c, j }) => { const i = pinfo(j, d) || {}; return { j, name: c.goal, kind: KIND(c), label: i.label || '' }; }) };
   };
   scr.__pathLog = (d, j, a, btn) => {
     ensure(); B(j).started = true;
