@@ -82,7 +82,7 @@
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h1 class="ob-h" data-tw data-will-h>I will...</h1>
         <div class="ob-late">
-          <label class="ob-field"><input type="text" data-ob-goal placeholder="Sleep by 10pm" maxlength="40" autocomplete="off" enterkeyhint="next" aria-label="I will"></label>
+          <label class="ob-field"><input type="text" data-ob-goal placeholder="Sleep by 10pm" maxlength="90" autocomplete="off" enterkeyhint="next" aria-label="I will"></label>
           <p class="ob-hint">(Don't worry, you can change it later)</p>
           <div class="card3d ob-sugg" data-tilt3d>
             <div class="sg-head"><button type="button" class="sg-arrow" data-cat="-1" aria-label="Previous category"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b data-cat-name>Health</b><button type="button" class="sg-arrow" data-cat="1" aria-label="Next category"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
@@ -159,8 +159,8 @@
         <p class="ob-echo">I will <button type="button" class="ob-link" data-ob-go="will" data-echo-full>hit the gym 3 times per week</button>...</p>
         <div class="ob-late pl">
           <h1 class="pl-h" data-pl-h aria-live="polite"></h1>
-          <div class="pl-sec" data-pl-s="start"><div class="pl-row"><button type="button" class="pl-b on" data-pl="start" data-v="now">Now</button><button type="button" class="pl-b" data-pl="start" data-v="date"><span data-pl-sd>On date</span></button></div></div>
-          <div class="pl-sec" data-pl-s="until"><div class="pl-row"><button type="button" class="pl-b on" data-pl="until" data-v="end">I end it</button><button type="button" class="pl-b" data-pl="until" data-v="date"><span data-pl-ud>Date</span></button></div></div>
+          <div class="pl-sec" data-pl-s="when" data-pl-p="start"><b>Starts</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="start" data-v="now">Now</button><button type="button" class="pl-b" data-pl="start" data-v="date"><span data-pl-sd>On date</span></button></div></div>
+          <div class="pl-sec" data-pl-s="when" data-pl-p="until"><b>Finishes</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="until" data-v="end">I end it</button><button type="button" class="pl-b" data-pl="until" data-v="date"><span data-pl-ud>Date</span></button></div></div>
           <div class="pl-sec" data-pl-s="freq"><div class="pl-col"><button type="button" class="pl-b on" data-pl="freq" data-v="day">Every day</button><button type="button" class="pl-b" data-pl="freq" data-v="week">Once a week</button><button type="button" class="pl-b" data-pl="freq" data-v="end">Just at the end</button></div></div>
           <div class="ob-cal pl-cal" data-cal="plan" hidden></div>
           <div class="pl-one" data-pl-info data-pl-s="info"></div>
@@ -334,6 +334,7 @@
       </div>
       <div class="pp-chips enter" style="--i:2"><button class="chip gold" type="button" data-info="deadline"><span class="coin">$</span><span data-stake>$5 per miss</span></button><span class="chip" data-pp-times>3 days a week</span></div>
       <div class="hm-drop" data-hm-drop>
+      <span class="ring pp-ring in-map"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-wk-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-wk-done>0/3</b></span>
       <button class="today-sq in-map" type="button" data-today-map aria-label="Today and upcoming, all your commitments"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><b class="sq-n" data-today-mn>0/1</b></button>
       <div class="v3-map pp-map" data-pp-map data-times="3" data-commit="You committed to 3 sessions a week" tabindex="0" aria-label="Your path, one stop per day. Swipe or use the arrow keys to move between days.">
         <div class="v3-plane pp-plane">

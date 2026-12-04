@@ -219,13 +219,12 @@
   const calPlan = makeCal(q('[data-cal="plan"]'), {
     min: () => (PLN.pick === 'start' ? now() + 1 : startDay() + 1),
     isSel: n => (PLN.pick === 'start' ? n === ob.start : n === ob.until),
-    pick: n => { if (PLN.pick === 'start') { ob.start = n; if (ob.until != null && ob.until <= n) ob.until = null; } else ob.until = n; PLN.pick = null; PLN.touched = false; paintPlan(); setTimeout(planNext, 300); } });
+    pick: n => { if (PLN.pick === 'start') { ob.start = n; if (ob.until != null && ob.until <= n) ob.until = null; } else ob.until = n; PLN.pick = null; PLN.touched = false; paintPlan(); } });
   // the steps of this goal's plan, one at a time. Each answer is its own page; what depends on an answer is worked out when you reach it.
   function planSteps() {
     const k = ob.kind, st = [];
     if (k === 'on') return st;
-    if (mode === 'add') st.push('start');
-    if (k === 'times' || k === 'every') st.push('until');
+    if ((mode === 'add' && k !== 'on') || k === 'times' || k === 'every') st.push('when');
     if (k === 'by' && ob.neg) st.push('freq');
     if (needShort()) {
       const s = startDay(), [a] = perSpan(ob.per, s);
@@ -239,6 +238,7 @@
     PLN.max = Math.max(1, Math.min(ob.times, left));
     if (!PLN.touched) ob.short = per === 'week' ? Math.min(ob.times, left) : Math.max(1, Math.min(PLN.max, Math.round(ob.times * left / len)));
     ob.short = Math.max(0, Math.min(PLN.max, ob.short)); shortIn.value = ob.short;
+    const sS = mode === 'add' && ob.kind !== 'on', sF = ob.kind === 'times' || ob.kind === 'every';
     const steps = planSteps(); PLN.i = Math.max(0, Math.min(steps.length - 1, PLN.i)); const cs = steps[PLN.i] || 'count';
     qa('[data-pl]', screens.short).forEach(btn => {
       const k = btn.dataset.pl, on = k === 'start' ? (btn.dataset.v === 'now') === (ob.start == null) : k === 'until' ? (btn.dataset.v === 'end') === (ob.until == null) : btn.dataset.v === (ob.nfreq || 'day');
@@ -246,13 +246,13 @@
     });
     q('[data-pl-sd]').textContent = ob.start == null ? 'On date' : `${WD[dOf(ob.start).getDay()]}, ${md(ob.start)}`;
     q('[data-pl-ud]').textContent = ob.until == null ? 'Date' : `${WD[dOf(ob.until).getDay()]}, ${md(ob.until)}`;
-    const cal = q('[data-cal="plan"]'); cal.hidden = !PLN.pick || (cs !== 'start' && cs !== 'until'); if (!cal.hidden) calPlan.render();
+    const cal = q('[data-cal="plan"]'); cal.hidden = !PLN.pick || cs !== 'when'; if (!cal.hidden) calPlan.render();
     const lines = { i1: per === 'week' ? 'The week is <b>Mon–Sun</b>.' : per === 'fortnight' ? `This two-week period runs <b>${WD[dOf(a).getDay()]} ${md(a)} – ${WD[dOf(b).getDay()]} ${md(b)}</b>.` : `This month runs <b>${md(a)} – ${md(b)}</b>.`,
       i2: now0 ? `Today is <b>${WDL[dOf(s).getDay()]}</b>.` : `You start <b>${WDL[dOf(s).getDay()]}, ${md(s)}</b>.`,
       i3: `<b>${left}</b> more day${left === 1 ? '' : 's'} left this ${w}${now0 ? '' : ' from then'}.` };
-    const H = { start: 'When do you start?', until: 'When does it end?', freq: 'How often do you check in?', count: `How many times will you ${g} ${now0 ? 'this' : 'this first'} ${w}?` };
+    const H = { when: sS && sF ? 'When does it run?' : sS ? 'When do you start?' : 'When do you finish?', freq: 'How often do you check in?', count: `How many times will you ${g} ${now0 ? 'this' : 'this first'} ${w}?` };
     const hh = q('[data-pl-h]'); hh.innerHTML = H[cs] || ''; hh.hidden = !H[cs];
-    qa('[data-pl-s]', screens.short).forEach(e => { e.hidden = e.dataset.plS !== (/^i\d$/.test(cs) ? 'info' : cs); });
+    qa('[data-pl-s]', screens.short).forEach(e => { e.hidden = e.dataset.plS !== (/^i\d$/.test(cs) ? 'info' : cs) || (cs === 'when' && ((e.dataset.plP === 'start' && !sS) || (e.dataset.plP === 'until' && !sF))); });
     q('[data-pl-info]').innerHTML = lines[cs] ? `<p>${lines[cs]}</p>` : '';
     q('[data-short-of]').textContent = `0–${PLN.max}`;
     q('[data-short-hint]').textContent = ob.short === 0 ? `You’ll start ${WDL[dOf(b + 1).getDay()]}, ${md(b + 1)}, with the next ${w}.` : `After that, ${ob.times} ${ob.times === 1 ? 'time' : 'times'} ${per === 'fortnight' ? 'every two weeks' : per === 'month' ? 'a month' : 'a week'}.`;
@@ -271,8 +271,8 @@
   function planPick(el) {
     const w = el.dataset.pl, v = el.dataset.v;
     if (w === 'freq') { ob.nfreq = v; paintPlan(); setTimeout(planNext, 260); return; }
-    if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; paintPlan(); setTimeout(planNext, 260); return; } PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); }
-    else if (v === 'end') { ob.until = null; PLN.pick = null; paintPlan(); setTimeout(planNext, 260); return; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
+    if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; paintPlan(); return; } PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); }
+    else if (v === 'end') { ob.until = null; PLN.pick = null; paintPlan(); return; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
     paintPlan();
   }
   shortIn.addEventListener('input', () => { shortIn.value = shortIn.value.replace(/\D/g, ''); if (shortIn.value) setShort(+shortIn.value, true); });

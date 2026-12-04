@@ -1379,6 +1379,37 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .ptag .pt-b .pp-done .undo{background:none;box-shadow:none;color:#8DB8FF;min-height:30px;padding:0 6px;text-decoration:underline}
 .ptag.ask,.ptag.ask.l,.ptag.ask.r{width:max-content}
 .ptag .pt-q{max-width:none;width:94px;font-size:12.5px}
+
+/* ---- space-purple glass hubs; green for done, white for no ---- */
+.pnode.day .coin3d{width:44px;height:44px;color:#fff;border:0;
+  background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.6),rgba(255,255,255,0) 40%),linear-gradient(160deg,rgba(176,128,255,.85),rgba(96,48,190,.9) 58%,rgba(46,20,112,.95));
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 -7px 10px rgba(30,10,80,.55),0 10px 18px -6px rgba(8,0,36,.85),0 0 0 1.5px rgba(214,186,255,.5);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.pnode.day.today .coin3d,.pnode.day.next .coin3d,.pnode.day.late .coin3d{color:#fff;
+  background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.7),rgba(255,255,255,0) 42%),linear-gradient(160deg,#C79BFF,#7B3FE0 58%,#4A1FA8);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.7),inset 0 -7px 10px rgba(40,10,110,.5),0 10px 18px -6px rgba(8,0,36,.85),0 0 0 2px rgba(226,205,255,.8),0 0 20px rgba(170,110,255,.75)}
+.pnode.day.future .coin3d{opacity:.62}
+.pnode.day.yes .coin3d{color:#fff;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.65),rgba(255,255,255,0) 42%),linear-gradient(160deg,#6BF0A0,#1FB454 62%,#0F7A38);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.65),inset 0 -7px 10px rgba(5,70,30,.5),0 10px 18px -6px rgba(0,30,10,.8),0 0 0 2px rgba(150,255,190,.5)}
+.pnode.day.no .coin3d{color:#5B2FB8;background:radial-gradient(circle at 30% 22%,#fff,rgba(255,255,255,.2) 45%),linear-gradient(160deg,#FFFFFF,#E4DAFA 62%,#C9B8F2);
+  box-shadow:inset 0 1.5px 1px #fff,inset 0 -7px 10px rgba(110,70,200,.35),0 10px 18px -6px rgba(8,0,36,.8),0 0 0 2px rgba(255,255,255,.55)}
+.pnode.day.no.lost .coin3d{color:#fff;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),linear-gradient(160deg,#FF8A8A,#E03A3A 62%,#A81F1F);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 -7px 10px rgba(100,10,10,.5),0 10px 18px -6px rgba(40,0,0,.8),0 0 0 2px rgba(255,170,170,.5)}
+.pnode.no.landed::after{border-color:#fff;box-shadow:0 0 16px rgba(255,255,255,.8)}
+.pnode.day .wd{color:#E4D6FF;font-size:10px}
+/* rings sit dead-centre on the coin, nothing offset */
+.pnode.sel::after,.pnode.day.sel::after{inset:auto;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:2px solid rgba(226,205,255,.8)}
+.pnode.day.today::before{inset:auto;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border:2px solid rgba(214,186,255,.65)}
+.pnode.next::before{display:none}
+.pp-plane .pband.w0{background:linear-gradient(90deg,rgba(130,80,230,.16),rgba(130,80,230,.06) 50%,rgba(130,80,230,.16))}
+/* the question pill: No white, Yes green */
+.ptag .pt-b .act.rd.x .face{color:#5B2FB8;background:#fff;box-shadow:0 3px 0 #B9A6EA}
+.ptag .pt-b .act.rd.x.hot .face{color:#fff;background:#EF4444;box-shadow:0 3px 0 #991B1B}
+/* this period's count lives on the map now */
+.pp-ring.in-map{position:absolute;top:10px;left:10px;z-index:6;width:48px;height:48px;border-radius:50%;background:rgba(10,28,84,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
+.pp-ring.in-map svg{width:48px;height:48px}
+.hm-drop.pp-intro .pp-ring.in-map{display:none}
+.hm-drop.pp-gate .today-sq.in-map{display:grid}
 </style>
 </head>
 <body>
@@ -2778,10 +2809,13 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   const wkState = pi => (yesIn(pi) >= target(pi) ? 'hit' : lostIn(pi) ? 'lost' : '');
   const tagWord = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'Hit', lost: 'Missed' }[wkState(STOPS[s].pi)] || (st === 'week' ? `New ${unit()}` : TAG[st][0])) : STOPS[s].k === 'day' && st === 'future' ? dayName(STOPS[s]) : STOPS[s].due && st === 'today' ? 'Due today' : TAG[st][0]);
   const tagCls = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'green-tag', lost: 'soft' }[wkState(STOPS[s].pi)] || TAG[st][1]) : TAG[st][1]);
+  const MONF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const ordn = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+  const longD = d => { const x = dateOf(d); return `${LONG[x.getDay()]}, ${MONF[x.getMonth()]} ${ordn(x.getDate())}`; };
   function title(s) {
     const S = STOPS[s];
     if (S.k === 'start') return 'Commitment set';
-    if (S.k === 'day') return KIND(C()) === 'times' ? `Day ${dn(S.d)} · ${fmt(dateOf(S.d))}` : S.due ? `Due ${fmt(dateOf(S.d))}` : KIND(C()) === 'on' && nameOf(C(), S.d) ? `${nameOf(C(), S.d)} · ${md(dateOf(S.d))}` : fmt(dateOf(S.d));
+    if (S.k === 'day') return KIND(C()) === 'times' ? longD(S.d) : S.due ? `Due ${fmt(dateOf(S.d))}` : KIND(C()) === 'on' && nameOf(C(), S.d) ? `${nameOf(C(), S.d)} · ${md(dateOf(S.d))}` : fmt(dateOf(S.d));
     if (S.k === 'mark') return togo(S);
     if (S.k === 'week') return pName(S.pi);
     if (S.k === 'pace') return 'Pace check';
@@ -3173,8 +3207,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       <g class="m-leg b"><rect x="17.2" y="29" width="4.2" height="11" rx="2.1" fill="#DCE8FF"/><rect x="16.4" y="37" width="7" height="5" rx="2.5" fill="#fff"/></g>
       <g class="m-leg a"><rect x="10.6" y="29" width="4.2" height="11" rx="2.1" fill="#DCE8FF"/><rect x="8.6" y="37" width="7" height="5" rx="2.5" fill="#fff"/></g>
       <rect x="8" y="16" width="16" height="15" rx="6" fill="#3B7BFF"/><rect x="8" y="22.5" width="16" height="2.6" fill="#fff" opacity=".9"/>
-      <circle cx="16" cy="9" r="8" fill="#fff"/><path d="M8.4 8a7.6 7.6 0 0 1 15.2 0c-2.4-2.2-5-3-7.6-3s-5.2.8-7.6 3z" fill="#1D4ED8"/>
-      <circle cx="12.8" cy="10.6" r="1.1" fill="#0A1330"/><circle cx="19.2" cy="10.6" r="1.1" fill="#0A1330"/><path d="M13.6 13.4q2.4 1.6 4.8 0" stroke="#0A1330" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`;
+      <circle cx="16" cy="9" r="7.5" fill="#fff"/></svg>`;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // the little runner lives on the road: he stands at today's stop and walks on to the next one each day
   let man = null, manAt = -1, introActive = false, manBusy = false, manDone = false;
@@ -3244,7 +3277,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const v = gateView();
     if (!v || !scr.contains(v) || !(v.classList.contains('pp-intro') || v.classList.contains('pp-gate'))) { gateOn = false; return; }
     const t = e.target; if (!t.closest || !scr.contains(t)) return;
-    if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys')) return;
+    if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake')) return;
     const g = v.dataset.gate; let ok = null;
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
     else if (g === 'map') ok = t.closest(`[data-stop="${sel}"]`);

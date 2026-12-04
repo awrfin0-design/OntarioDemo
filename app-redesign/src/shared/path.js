@@ -271,10 +271,13 @@
   const wkState = pi => (yesIn(pi) >= target(pi) ? 'hit' : lostIn(pi) ? 'lost' : '');
   const tagWord = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'Hit', lost: 'Missed' }[wkState(STOPS[s].pi)] || (st === 'week' ? `New ${unit()}` : TAG[st][0])) : STOPS[s].k === 'day' && st === 'future' ? dayName(STOPS[s]) : STOPS[s].due && st === 'today' ? 'Due today' : TAG[st][0]);
   const tagCls = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'green-tag', lost: 'soft' }[wkState(STOPS[s].pi)] || TAG[st][1]) : TAG[st][1]);
+  const MONF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const ordn = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+  const longD = d => { const x = dateOf(d); return `${LONG[x.getDay()]}, ${MONF[x.getMonth()]} ${ordn(x.getDate())}`; };
   function title(s) {
     const S = STOPS[s];
     if (S.k === 'start') return 'Commitment set';
-    if (S.k === 'day') return KIND(C()) === 'times' ? `Day ${dn(S.d)} · ${fmt(dateOf(S.d))}` : S.due ? `Due ${fmt(dateOf(S.d))}` : KIND(C()) === 'on' && nameOf(C(), S.d) ? `${nameOf(C(), S.d)} · ${md(dateOf(S.d))}` : fmt(dateOf(S.d));
+    if (S.k === 'day') return KIND(C()) === 'times' ? longD(S.d) : S.due ? `Due ${fmt(dateOf(S.d))}` : KIND(C()) === 'on' && nameOf(C(), S.d) ? `${nameOf(C(), S.d)} · ${md(dateOf(S.d))}` : fmt(dateOf(S.d));
     if (S.k === 'mark') return togo(S);
     if (S.k === 'week') return pName(S.pi);
     if (S.k === 'pace') return 'Pace check';
@@ -666,8 +669,7 @@
       <g class="m-leg b"><rect x="17.2" y="29" width="4.2" height="11" rx="2.1" fill="#DCE8FF"/><rect x="16.4" y="37" width="7" height="5" rx="2.5" fill="#fff"/></g>
       <g class="m-leg a"><rect x="10.6" y="29" width="4.2" height="11" rx="2.1" fill="#DCE8FF"/><rect x="8.6" y="37" width="7" height="5" rx="2.5" fill="#fff"/></g>
       <rect x="8" y="16" width="16" height="15" rx="6" fill="#3B7BFF"/><rect x="8" y="22.5" width="16" height="2.6" fill="#fff" opacity=".9"/>
-      <circle cx="16" cy="9" r="8" fill="#fff"/><path d="M8.4 8a7.6 7.6 0 0 1 15.2 0c-2.4-2.2-5-3-7.6-3s-5.2.8-7.6 3z" fill="#1D4ED8"/>
-      <circle cx="12.8" cy="10.6" r="1.1" fill="#0A1330"/><circle cx="19.2" cy="10.6" r="1.1" fill="#0A1330"/><path d="M13.6 13.4q2.4 1.6 4.8 0" stroke="#0A1330" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`;
+      <circle cx="16" cy="9" r="7.5" fill="#fff"/></svg>`;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // the little runner lives on the road: he stands at today's stop and walks on to the next one each day
   let man = null, manAt = -1, introActive = false, manBusy = false, manDone = false;
@@ -737,7 +739,7 @@
     const v = gateView();
     if (!v || !scr.contains(v) || !(v.classList.contains('pp-intro') || v.classList.contains('pp-gate'))) { gateOn = false; return; }
     const t = e.target; if (!t.closest || !scr.contains(t)) return;
-    if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys')) return;
+    if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake')) return;
     const g = v.dataset.gate; let ok = null;
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
     else if (g === 'map') ok = t.closest(`[data-stop="${sel}"]`);

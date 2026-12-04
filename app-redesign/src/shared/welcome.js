@@ -59,7 +59,7 @@
   const map = q('[data-pp-map]');
   // one commitment, from onboarding answers (or the link)
   function mk(o, start) {
-    const goal = (o.goal || 'Hit the gym').trim().slice(0, 40).replace(/^./, c => c.toUpperCase());
+    const goal = (o.goal || 'Hit the gym').trim().slice(0, 90).replace(/^./, c => c.toUpperCase());
     const type = classify(goal);
     // "Every...", "By..." and "On..." keep their own calendar; "# times per..." keeps the counts below
     const kind = /^(every|by|on)$/.test(o.kind) ? o.kind : 'times', s0 = start || 0, extra = { kind };
@@ -488,7 +488,7 @@
     stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
     homeView.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
     drop.classList.add('pp-intro');                                         // the folder stays shut; opening it shows just the road
-    setTimeout(() => { const w = q('[data-wrap="0"]'); if (w) { w.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); const mcard = w.querySelector('.map-card'); mcard && mcard.classList.add('nudgeIn'); } }, reduce ? 0 : 250);
+    setTimeout(() => { const w = q('[data-wrap="0"]'); if (!w) return; w.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); setTimeout(() => spotlight(w.querySelector('.map-card')), reduce ? 0 : 650); }, reduce ? 0 : 250);
     scr.addEventListener('path:landed', () => award(10, q('[data-pp-map]'), 'Project folder'), { once: true });
   }
   /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
@@ -499,7 +499,7 @@
     const mk2 = cls => { const e = document.createElement('div'); e.className = cls; scr.appendChild(e); return e; };
     spot = { card, dim: mk2('spot'), ring: mk2('spot-ring'), tip: mk2('spot-tip') };
     spot.dim.setAttribute('aria-hidden', 'true'); spot.ring.setAttribute('aria-hidden', 'true');
-    spot.tip.innerHTML = `<span>Go to hub</span>${DOWN}`;
+    spot.tip.innerHTML = `<span>Open your project folder</span>${DOWN}`;
     placeSpot();
     homeView.addEventListener('scroll', placeSpot, { passive: true });
     window.addEventListener('resize', placeSpot);
@@ -577,7 +577,6 @@
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
     return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        ${ring(j, c)}
         <span class="t"><b>${esc(c.goal)}</b><span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
         <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
@@ -797,20 +796,22 @@
     const c = commits[i]; if (!c) return;
     unspot();
     if (c.fresh || (i === 0 && hubNew)) { c.fresh = false; if (i === 0) hubNew = false; buildMapCard(); }
-    if (openJ === i) { if (!keep && !drop.classList.contains('pp-gate') && !drop.classList.contains('pp-intro')) closePath(); return; }
+    if (openJ === i) { if (!keep) closePath(); return; }
     closePath();
     const w = q(`[data-wrap="${i}"]`); if (!w) return;
     openJ = i; showHeader(i);
     clearTimeout(closeT); w.querySelector('.mc-drop').appendChild(drop); void w.offsetHeight; w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true');
     if (!drop.classList.contains('pp-intro')) drop.classList.remove('pp-set');
     if (scr.__pathOpen) scr.__pathOpen(i); else if (scr.__pathRender) scr.__pathRender();
-    { const o = homeView.getBoundingClientRect(), r = w.getBoundingClientRect(), k = o.width / homeView.offsetWidth || 1; homeView.scrollBy({ top: (r.top - o.top) / k - 96, behavior: 'auto' }); }   // one jump, before anything animates
+    const toFolder = smooth => { const o = homeView.getBoundingClientRect(), r = w.getBoundingClientRect(), k = o.width / homeView.offsetWidth || 1; homeView.scrollBy({ top: (r.top - o.top) / k - 74, behavior: smooth && !reduce ? 'smooth' : 'auto' }); };
+    toFolder(false); setTimeout(() => toFolder(true), reduce ? 0 : 560);                            // up to the folder, and again once it has opened
     setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 650);
   }
   let closeT = 0;
   function closePath() {
     scr.__coachOff && scr.__coachOff();
     popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
+    scr.__gateBar && scr.__gateBar(false); drop.classList.remove('pp-gate'); if (!drop.classList.contains('pp-intro')) drop.classList.add('pp-set');   // folding it shut ends the lesson
     if (openJ < 0) return;
     const w = q(`[data-wrap="${openJ}"]`); if (w) { w.classList.remove('open'); const mc = w.querySelector('.map-card'); mc && mc.setAttribute('aria-expanded', 'false'); }
     openJ = -1; clearTimeout(closeT);

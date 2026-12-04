@@ -719,3 +719,5 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .steps-card .step3 .ack .ack-n{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:900;color:#1D4ED8;background:#fff;box-shadow:0 2px 0 rgba(10,19,48,.25)}
 .steps-card .step3.has-go .cal[hidden]{display:none}
 .home-head .h-xl[data-hello]{font-size:30px}
+.td-b.x.ny{color:#5B2FB8;background:#fff;box-shadow:none}
+.td-state.ny{color:#fff}
