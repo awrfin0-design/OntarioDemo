@@ -610,7 +610,8 @@
       <rect x="9.5" y="8.6" width="13" height="4.4" rx="2.2" fill="#0A1330"/><path d="M12 10l2.2-.1" stroke="#8DB8FF" stroke-width="1.2" stroke-linecap="round"/></svg>`;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // the little runner lives on the road: he stands at today's stop and walks on to the next one each day
-  let man = null, manAt = -1, introActive = false, manBusy = false;
+  let man = null, manAt = -1, introActive = false, manBusy = false, manDone = false;
+  const manGoal = () => { if (!man) return; man.classList.add('out'); const m = man; setTimeout(() => m.remove(), 600); man = null; manDone = true; };   // he vanishes at the goal
   const manPlace = (x, y) => { man.style.left = VERT ? (x / W * 100).toFixed(2) + '%' : x + 'px'; man.style.top = y + 'px'; };
   const manAtStop = i => { if (pos[i]) { man.style.left = VERT ? pos[i].x.toFixed(2) + '%' : pos[i].x + 'px'; man.style.top = pos[i].y + 'px'; } };
   async function manWalk(from, to) {
@@ -621,13 +622,13 @@
       await new Promise(res => { const t0 = performance.now(), step = now => { const k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, p = seg.getPointAtLength(L * e); manPlace(p.x, p.y); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
     }
     man.classList.remove('walking'); man.classList.add('idle'); manBusy = false;
+    if (to >= LAST) manGoal();
   }
   function syncMan(move) {
-    return;   // the runner only appears for the arrival
-    if (introActive || manBusy || !STOPS || !B(active).started) return;
+    if (introActive || manBusy || manDone || !STOPS || !B(active).started) return;
     const target = homeSel();
     if (!man || !man.isConnected) { man = document.createElement('div'); man.className = 'pp-man idle'; man.innerHTML = MAN; plane.appendChild(man); if (manAt < 0) manAt = target; manAtStop(manAt); }
-    if (move && target !== manAt) { const f = manAt; manAt = target; if (target > f && !UI.reduce) manWalk(f, target); else manAtStop(target); }
+    if (move && target !== manAt) { const f = manAt; manAt = target; if (target > f && !UI.reduce) manWalk(f, target); else manAtStop(target); if (target >= LAST && !manBusy) manGoal(); }
   }
   scr.addEventListener('path:day', () => setTimeout(() => syncMan(true), 500));
   // the road is met one step at a time: just the map; then (tap a stop) the card; then (first answer) the rest of the page
@@ -716,7 +717,7 @@
       fig.classList.replace('walking', 'cheer');
       await sleep(850);
       sel = homeSel(); render(false);
-      fig.classList.add('out'); setTimeout(() => fig.remove(), 600); man = null; introActive = false;               // he slips away once he has arrived
+      fig.classList.remove('cheer'); fig.classList.add('idle'); manAt = 1; introActive = false;
       land();
     })();
   }
