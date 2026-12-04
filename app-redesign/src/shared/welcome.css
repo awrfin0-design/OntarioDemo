@@ -671,3 +671,6 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .scr.kb .content{padding-bottom:calc(var(--kb,0px) + 24px);scroll-padding-bottom:calc(var(--kb,0px) + 24px)}
 .scr.kb .ob-scr.on{overflow-y:auto;padding-bottom:calc(var(--kb,0px) + 24px);scrollbar-width:none}
 .scr.kb .ob-scr.on::-webkit-scrollbar{display:none}
+/* next steps: no connector lines, no XP counter */
+.steps-card .step3::before,.steps-card .step3::after,.steps-card .step3 + .step3::before{display:none!important}
+.steps-card .s-xp{display:none!important}

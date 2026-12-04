@@ -642,7 +642,14 @@
     }
     return false;
   }
-  ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => { coachOff(); if (gateView().dataset.gate === 'card') setTimeout(() => gateTo('full'), 1500); }));
+  ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
+    coachOff();
+    if (gateView().dataset.gate !== 'card') return;
+    // the tutorial carries on only once any level-up has been seen
+    const busy = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
+    const go = n => { if (busy() && n < 60) setTimeout(() => go(n + 1), 500); else setTimeout(() => gateTo('full'), 600); };
+    setTimeout(() => go(0), 1500);
+  }));
   // the first visit: a stickman drops in like Mario into a new world, then walks the road from "Commitment set" to Day 1
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');

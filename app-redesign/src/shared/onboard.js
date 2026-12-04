@@ -172,7 +172,7 @@
   const timesIn = q('[data-ob-times]');
   const MAX = { day: 5, week: 7, fortnight: 14, month: 30 };
   const PERW = { day: 'day', week: 'week', fortnight: '2 weeks', month: 'month' };
-  const freqT = () => (ob.per === 'day' && ob.times === 1 ? 'every day' : `${ob.times} ${ob.times === 1 ? 'time' : 'times'} per ${PERW[ob.per]}`);
+  const freqT = () => (ob.times === 1 && ob.per !== 'week' ? (ob.per === 'day' ? 'every day' : `every ${PERW[ob.per]}`) : `${ob.times} ${ob.times === 1 ? 'time' : 'times'} per ${PERW[ob.per]}`);
   // the calendar the road runs on (day 0 is Wed, Dec 2), and today on it
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const T0 = new Date(2026, 11, 2), dOf = n => new Date(2026, 11, 2 + n), absOf = dt => Math.round((new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - T0) / 864e5);
@@ -223,7 +223,14 @@
     q('[data-ob-next="every"]').classList.toggle('dim', !ob.days.length);
     q('[data-every-hint]').textContent = !ob.days.length ? 'Pick at least one day.' : ob.days.length === 7 ? `Every day counts. Miss one and it’s charged.` : `${ob.days.length} day${ob.days.length === 1 ? '' : 's'} a week, and only those count. Miss one and it’s charged.`;
   }
-  screens.every.__enter = () => setDays(ob.days);
+  screens.every.__enter = () => { setDays(ob.days); qa('[data-ev]', screens.every).forEach(b => b.classList.remove('on')); };
+  function pickEvery(el) {
+    const v = el.dataset.ev;
+    qa('[data-ev]', screens.every).forEach(b => b.classList.toggle('on', b === el));
+    if (v === 'fortnight' || v === 'month') { ob.kind = 'times'; setPer(v); ob.per = v; setTimes(1); }
+    else { ob.kind = 'every'; setDays(v === 'day' ? [0, 1, 2, 3, 4, 5, 6] : [+v]); }
+    setTimeout(() => { if (cur === 'every') go('why'); }, 320);
+  }
 
   /* ---------- By...: one result by a date. "I won't ... by Dec 31" means every day until then. ---------- */
   const byIn = q('[data-ob-by]');
@@ -247,8 +254,36 @@
     q('[data-by-picks]').innerHTML = P.map(([w, n]) => `<button type="button" class="ob-per" data-byq="${n}" role="radio" aria-checked="false">${w}<i>${WD[dOf(n).getDay()]}, ${md(n)}</i></button>`).join('');
     byIn.min = iso(now() + 1);
     setBy(ob.by != null && ob.by > now() ? ob.by : P[2][1]);
+    calBy.view(ob.by);
   };
   byIn.addEventListener('change', () => { if (byIn.value) setBy(fromIso(byIn.value)); });
+
+  /* ---------- A month calendar: tap a day ---------- */
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function makeCal(host, o) {
+    let vm = null;
+    const first = n => { const d = dOf(n); return new Date(d.getFullYear(), d.getMonth(), 1); };
+    const render = () => {
+      if (!vm) vm = first(o.min());
+      const y = vm.getFullYear(), m = vm.getMonth(), off = vm.getDay(), dim = new Date(y, m + 1, 0).getDate(), rows = Math.ceil((off + dim) / 7), today = now();
+      const c0 = first(o.min()), canPrev = vm > c0, canNext = (y - c0.getFullYear()) * 12 + m - c0.getMonth() < 24;
+      let cells = '';
+      for (let i = 0; i < rows * 7; i++) {
+        const dt = new Date(y, m, 1 - off + i), n = absOf(dt), inM = dt.getMonth() === m, ok = inM && n >= o.min(), sel = ok && o.isSel(n);
+        cells += `<button type="button" class="cd${inM ? '' : ' out'}${n === today ? ' today' : ''}${sel ? ' on' : ''}" ${ok ? `data-cd="${n}"` : 'disabled'} aria-label="${WD[dt.getDay()]}, ${MONTHS[dt.getMonth()]} ${dt.getDate()}" aria-pressed="${sel}">${dt.getDate()}</button>`;
+      }
+      host.innerHTML = `<div class="cal-h"><button type="button" class="cal-n" data-cm="-1" aria-label="Previous month"${canPrev ? '' : ' disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b>${MONTHS[m]} ${y}</b><button type="button" class="cal-n" data-cm="1" aria-label="Next month"${canNext ? '' : ' disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+        <div class="cal-w">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<i>${d}</i>`).join('')}</div><div class="cal-g">${cells}</div>`;
+    };
+    host.addEventListener('click', e => {
+      const t = e.target; let el;
+      if ((el = t.closest('[data-cm]'))) { vm = new Date(vm.getFullYear(), vm.getMonth() + +el.dataset.cm, 1); render(); return; }
+      if ((el = t.closest('[data-cd]'))) o.pick(+el.dataset.cd);
+    });
+    return { render, view: n => { vm = first(Math.max(n, o.min())); render(); } };
+  }
+  const calBy = makeCal(q('[data-cal="by"]'), { min: () => now() + 1, isSel: n => n === ob.by, pick: n => { setBy(n); calBy.render(); setTimeout(() => { if (cur === 'by') go('why'); }, 320); } });
+  const calOn = makeCal(q('[data-cal="on"]'), { min: () => now(), isSel: n => ob.on.includes(n), pick: n => toggleOn(n) });
 
   /* ---------- On...: holidays (the next time each comes round) and any date you add ---------- */
   const onIn = q('[data-ob-on]');
@@ -259,14 +294,15 @@
     q('[data-on-chips]').innerHTML = H.map(([w, n], k) => `<button type="button" class="sg${ob.on.includes(n) ? ' on' : ''}" style="--k:${k}" data-onq="${n}" data-onw="${esc(w)}" aria-pressed="${ob.on.includes(n)}">${esc(w)}<i>${md(n)}</i></button>`).join('')
       + own.map(n => `<button type="button" class="sg on" data-onq="${n}" aria-pressed="true">${md(n)}<i>×</i></button>`).join('');
     q('[data-on-n]').textContent = ob.on.length ? `${ob.on.length} picked` : '';
-    q('[data-ob-next="on"]').classList.toggle('dim', !ob.on.length);
+    qa('[data-ob-next="on"]').forEach(b => b.classList.toggle('dim', !ob.on.length));
+    calOn.render();
   }
   function toggleOn(n, w) {
     if (ob.on.includes(n)) { ob.on = ob.on.filter(x => x !== n); delete ob.names[n]; }
     else { ob.on = ob.on.concat(n).sort((a, b) => a - b); if (w) ob.names[n] = w; }
     paintOn();
   }
-  screens.on.__enter = () => { onIn.min = iso(now()); onIn.value = ''; paintOn(); };
+  screens.on.__enter = () => { onIn.min = iso(now()); onIn.value = ''; calOn.view(ob.on[0] || now()); paintOn(); };
   onIn.addEventListener('change', () => { if (!onIn.value) return; const n = fromIso(onIn.value); if (n >= now() && !ob.on.includes(n)) toggleOn(n); onIn.value = ''; });
 
   /* ---------- in order to ---------- */
@@ -384,6 +420,7 @@
     if (t.closest('[data-ob-close]')) { closeAdd(); return; }
     if ((el = t.closest('[data-cat]'))) { ci = (ci + +el.dataset.cat + CATS.length) % CATS.length; paintCat(); return; }
     if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; syncGoal(); return; }
+    if ((el = t.closest('[data-ev]'))) { pickEvery(el); return; }
     if ((el = t.closest('[data-dset]'))) { setDays(el.dataset.dset.split('').map(Number)); return; }
     if ((el = t.closest('[data-wd]'))) { const d = +el.dataset.wd; setDays(ob.days.includes(d) ? ob.days.filter(x => x !== d) : ob.days.concat(d)); return; }
     if ((el = t.closest('[data-byq]'))) { setBy(+el.dataset.byq); return; }

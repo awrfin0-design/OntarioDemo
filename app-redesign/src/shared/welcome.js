@@ -487,7 +487,7 @@
     homeView.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
     pathView.classList.add('pp-intro');                                     // the road opens on just the map
     if (!scr.classList.contains('on-path')) openPath(0);
-    scr.addEventListener('path:landed', () => award(30, q('[data-pp-map]'), 'Commitment hub'), { once: true });
+    scr.addEventListener('path:landed', () => award(10, q('[data-pp-map]'), 'Commitment hub'), { once: true });
   }
   /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
   let spot = null;

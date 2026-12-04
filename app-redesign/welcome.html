@@ -1872,6 +1872,9 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .scr.kb .content{padding-bottom:calc(var(--kb,0px) + 24px);scroll-padding-bottom:calc(var(--kb,0px) + 24px)}
 .scr.kb .ob-scr.on{overflow-y:auto;padding-bottom:calc(var(--kb,0px) + 24px);scrollbar-width:none}
 .scr.kb .ob-scr.on::-webkit-scrollbar{display:none}
+/* next steps: no connector lines, no XP counter */
+.steps-card .step3::before,.steps-card .step3::after,.steps-card .step3 + .step3::before{display:none!important}
+.steps-card .s-xp{display:none!important}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -2269,6 +2272,27 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 @media (prefers-reduced-motion:reduce){.sp-name,.sp-sub{animation:none;opacity:1}}
 
 .splash{background:var(--ob-bg)}
+
+/* Every / By / On: big plain choices, and a month calendar */
+.ob-scr[data-ob="every"] .ob-echo,.ob-scr[data-ob="by"] .ob-echo,.ob-scr[data-ob="on"] .ob-echo{display:none}
+.ob-evgrid{margin-top:22px}
+.ob-evgrid .ob-per{font-size:19px;height:62px}
+.ob-cal{margin-top:22px;padding:14px 12px 16px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-h b{font-size:18px;font-weight:800;color:#fff}
+.cal-n{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--ob-acc,#8DB8FF)}
+.cal-n:disabled{opacity:.3}
+.cal-w{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;font-weight:700;color:var(--ob-sub);margin-bottom:4px}.cal-w i{font-style:normal}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.cd{height:44px;border-radius:50%;font-size:16px;font-weight:600;color:#fff;transition:background .2s,transform .2s var(--spring)}
+.cd.out,.cd:disabled{color:rgba(255,255,255,.28)}
+.cd.today{color:#8DB8FF;font-weight:800}
+.cd:not(:disabled):active{transform:scale(.9)}
+.cd.on{color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 0 0 2px rgba(141,184,255,.5)}
+.scr.light .cal-h b,.scr.light .cd{color:#0B1A45}.scr.light .cd.out,.scr.light .cd:disabled{color:rgba(11,26,69,.28)}.scr.light .cd.on{color:#fff}
+.ob-scr[data-ob="on"] .ob-foot .ob-cta.dim{opacity:0;pointer-events:none}
+.ob-scr[data-ob="on"] .ob-foot .ob-cta{transition:opacity .35s}
+.ob-scr[data-ob="every"] .ob-h,.ob-scr[data-ob="by"] .ob-h,.ob-scr[data-ob="on"] .ob-h{margin-top:62px}
 </style>
 <style>
 /* ===================== Light and dark =====================
@@ -2593,6 +2617,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <div class="car-track" data-car-track>
           <div class="car-slide" data-slide="0">
             <div class="ob-art"><span class="art-fly" aria-hidden="true"><i class="w l"></i><i class="w r"></i><i class="bd"></i></span></div>
+            <h1 class="ob-h big"><span data-tw>What will you <em>achieve...</em></span></h1>
             <p class="ob-p" data-tw>When you do those things you wish you were doing, but have been avoiding?</p>
           </div>
           <div class="car-slide" data-slide="1">
@@ -2643,14 +2668,15 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
         <h1 class="ob-h" data-tw>Every...</h1>
-        <div class="ob-late ob-pers three" role="radiogroup" aria-label="Which days">
+        <div class="ob-late ob-pers ob-evgrid" role="group" aria-label="Every"><button type="button" class="ob-per" data-ev="day">Day</button><button type="button" class="ob-per" data-ev="fortnight">2 Weeks</button><button type="button" class="ob-per" data-ev="month">Month</button><button type="button" class="ob-per" data-ev="1">Monday</button><button type="button" class="ob-per" data-ev="2">Tuesday</button><button type="button" class="ob-per" data-ev="3">Wednesday</button><button type="button" class="ob-per" data-ev="4">Thursday</button><button type="button" class="ob-per" data-ev="5">Friday</button><button type="button" class="ob-per" data-ev="6">Saturday</button><button type="button" class="ob-per" data-ev="0">Sunday</button></div>
+        <div hidden><div class="ob-late ob-pers three" role="radiogroup" aria-label="Which days">
           <button type="button" class="ob-per on" data-dset="0123456" role="radio" aria-checked="true">Day</button><button type="button" class="ob-per" data-dset="12345" role="radio" aria-checked="false">Weekdays</button><button type="button" class="ob-per" data-dset="06" role="radio" aria-checked="false">Weekends</button>
         </div>
         <div class="ob-late ob-wdays" role="group" aria-label="Or pick the days">
           <button type="button" data-wd="1" aria-label="Monday">M</button><button type="button" data-wd="2" aria-label="Tuesday">T</button><button type="button" data-wd="3" aria-label="Wednesday">W</button><button type="button" data-wd="4" aria-label="Thursday">T</button><button type="button" data-wd="5" aria-label="Friday">F</button><button type="button" data-wd="6" aria-label="Saturday">S</button><button type="button" data-wd="0" aria-label="Sunday">S</button>
         </div>
         <p class="ob-hint ob-late ob-khint" data-every-hint>Every one of these days counts.</p>
-        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="every"><span class="face">Continue</span></button></div>
+        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="every"><span class="face">Continue</span></button></div></div>
       </div>
 
       <!-- By... : one result by a date (a "won't" runs every day until it) -->
@@ -2658,10 +2684,11 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
         <h1 class="ob-h" data-tw data-by-h>By...</h1>
-        <div class="ob-late ob-pers two" role="radiogroup" aria-label="Quick picks" data-by-picks></div>
+        <div class="ob-late ob-cal" data-cal="by"></div>
+        <div hidden><div class="ob-late ob-pers two" role="radiogroup" aria-label="Quick picks" data-by-picks></div>
         <label class="ob-late ob-field ob-datef"><span>Or pick a date</span><input type="date" data-ob-by aria-label="Pick a date"></label>
         <p class="ob-hint ob-late ob-khint" data-by-hint>Done once, any day before it.</p>
-        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="by"><span class="face">Continue</span></button></div>
+        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="by"><span class="face">Continue</span></button></div></div>
       </div>
 
       <!-- On... : particular dates, like holidays -->
@@ -2669,12 +2696,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
         <h1 class="ob-h" data-tw>On...</h1>
-        <div class="ob-late">
+        <div class="ob-late ob-cal" data-cal="on"></div>
+        <div hidden><div class="ob-late">
           <div class="card3d ob-sugg"><div class="sg-head"><b>Holidays</b><span class="ob-on-n" data-on-n></span></div><div class="sg-chips" data-on-chips></div></div>
           <label class="ob-field ob-datef"><span>Add another date</span><input type="date" data-ob-on aria-label="Add a date"></label>
           <p class="ob-hint ob-khint">Pick one or more. Each date is its own check-in.</p>
         </div>
-        <div class="ob-foot ob-late"><button class="btn ob-cta dim" type="button" data-ob-next="on"><span class="face">Continue</span></button></div>
+        <div class="ob-foot"><button class="btn ob-cta dim" type="button" data-ob-next="on"><span class="face">Continue</span></button></div></div>
+        <div class="ob-foot ob-late"><button class="btn ob-cta dim" type="button" data-ob-next="on" data-on-go><span class="face">Continue</span></button></div>
       </div>
 
       <!-- [3] times per... -->
@@ -2881,14 +2910,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     <div class="reward" data-reward role="dialog" aria-modal="true" aria-label="Commitment hub unlocked" hidden>
       <span class="rw-rays" aria-hidden="true"></span>
       <div class="rw-card">
-        <span class="rw-kicker">New</span>
+        <span class="rw-kicker">Unlocked</span>
         <div class="rw-box" aria-hidden="true">
           <span class="rw-hub"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></span>
           <span class="gift big"><span class="cube"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></span>
         </div>
         <h3>Commitment hub</h3>
         <p data-reward-body>Your whole path, one day at a time.</p>
-        <span class="rw-xp">+30 XP</span>
+        <span class="rw-xp">+10 XP</span>
         <button class="btn" type="button" data-reward-go><span class="face">Let’s go</span></button>
       </div>
     </div>
@@ -4691,7 +4720,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     }
     return false;
   }
-  ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => { coachOff(); if (gateView().dataset.gate === 'card') setTimeout(() => gateTo('full'), 1500); }));
+  ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
+    coachOff();
+    if (gateView().dataset.gate !== 'card') return;
+    // the tutorial carries on only once any level-up has been seen
+    const busy = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
+    const go = n => { if (busy() && n < 60) setTimeout(() => go(n + 1), 500); else setTimeout(() => gateTo('full'), 600); };
+    setTimeout(() => go(0), 1500);
+  }));
   // the first visit: a stickman drops in like Mario into a new world, then walks the road from "Commitment set" to Day 1
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
@@ -5397,7 +5433,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     homeView.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
     pathView.classList.add('pp-intro');                                     // the road opens on just the map
     if (!scr.classList.contains('on-path')) openPath(0);
-    scr.addEventListener('path:landed', () => award(30, q('[data-pp-map]'), 'Commitment hub'), { once: true });
+    scr.addEventListener('path:landed', () => award(10, q('[data-pp-map]'), 'Commitment hub'), { once: true });
   }
   /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
   let spot = null;
@@ -5806,7 +5842,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
    Level 2: the Today list. Every commitment for the day you're on, one tap each, "All done" for the lot.
             Counted goals get a counter, limits count down, sleep and steps fill in from Health.
             Once everything for the day is in: all set, see you tomorrow.
-   Level 2 too: streaks. A 3D fire that catches with every day you show up; an honest "no" puts it out with a bucket of water. */
+   Level 3: streaks. A 3D fire that catches with every day you show up; an honest "no" puts it out with a bucket of water. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr || !scr.__pathToday) return;
   const app = scr.__app || {}, UI = window.LeverageUI || {};
@@ -6119,7 +6155,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 
   /* ---------- Wiring ---------- */
   scr.addEventListener('path:day', () => { if (!sheet.hidden) { cur = scr.__pathDay(); render(); } paint(); });
-  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 2) { unlockToday(); unlockStreak(); } });
+  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 2) unlockToday(); if (e.detail.lv >= 3) unlockStreak(); });
   scr.addEventListener('path:log', e => {
     const { j, a, streak, was } = e.detail;
     if (on.streak && j === 0) {
@@ -6331,7 +6367,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const timesIn = q('[data-ob-times]');
   const MAX = { day: 5, week: 7, fortnight: 14, month: 30 };
   const PERW = { day: 'day', week: 'week', fortnight: '2 weeks', month: 'month' };
-  const freqT = () => (ob.per === 'day' && ob.times === 1 ? 'every day' : `${ob.times} ${ob.times === 1 ? 'time' : 'times'} per ${PERW[ob.per]}`);
+  const freqT = () => (ob.times === 1 && ob.per !== 'week' ? (ob.per === 'day' ? 'every day' : `every ${PERW[ob.per]}`) : `${ob.times} ${ob.times === 1 ? 'time' : 'times'} per ${PERW[ob.per]}`);
   // the calendar the road runs on (day 0 is Wed, Dec 2), and today on it
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const T0 = new Date(2026, 11, 2), dOf = n => new Date(2026, 11, 2 + n), absOf = dt => Math.round((new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - T0) / 864e5);
@@ -6382,7 +6418,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     q('[data-ob-next="every"]').classList.toggle('dim', !ob.days.length);
     q('[data-every-hint]').textContent = !ob.days.length ? 'Pick at least one day.' : ob.days.length === 7 ? `Every day counts. Miss one and it’s charged.` : `${ob.days.length} day${ob.days.length === 1 ? '' : 's'} a week, and only those count. Miss one and it’s charged.`;
   }
-  screens.every.__enter = () => setDays(ob.days);
+  screens.every.__enter = () => { setDays(ob.days); qa('[data-ev]', screens.every).forEach(b => b.classList.remove('on')); };
+  function pickEvery(el) {
+    const v = el.dataset.ev;
+    qa('[data-ev]', screens.every).forEach(b => b.classList.toggle('on', b === el));
+    if (v === 'fortnight' || v === 'month') { ob.kind = 'times'; setPer(v); ob.per = v; setTimes(1); }
+    else { ob.kind = 'every'; setDays(v === 'day' ? [0, 1, 2, 3, 4, 5, 6] : [+v]); }
+    setTimeout(() => { if (cur === 'every') go('why'); }, 320);
+  }
 
   /* ---------- By...: one result by a date. "I won't ... by Dec 31" means every day until then. ---------- */
   const byIn = q('[data-ob-by]');
@@ -6406,8 +6449,36 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     q('[data-by-picks]').innerHTML = P.map(([w, n]) => `<button type="button" class="ob-per" data-byq="${n}" role="radio" aria-checked="false">${w}<i>${WD[dOf(n).getDay()]}, ${md(n)}</i></button>`).join('');
     byIn.min = iso(now() + 1);
     setBy(ob.by != null && ob.by > now() ? ob.by : P[2][1]);
+    calBy.view(ob.by);
   };
   byIn.addEventListener('change', () => { if (byIn.value) setBy(fromIso(byIn.value)); });
+
+  /* ---------- A month calendar: tap a day ---------- */
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function makeCal(host, o) {
+    let vm = null;
+    const first = n => { const d = dOf(n); return new Date(d.getFullYear(), d.getMonth(), 1); };
+    const render = () => {
+      if (!vm) vm = first(o.min());
+      const y = vm.getFullYear(), m = vm.getMonth(), off = vm.getDay(), dim = new Date(y, m + 1, 0).getDate(), rows = Math.ceil((off + dim) / 7), today = now();
+      const c0 = first(o.min()), canPrev = vm > c0, canNext = (y - c0.getFullYear()) * 12 + m - c0.getMonth() < 24;
+      let cells = '';
+      for (let i = 0; i < rows * 7; i++) {
+        const dt = new Date(y, m, 1 - off + i), n = absOf(dt), inM = dt.getMonth() === m, ok = inM && n >= o.min(), sel = ok && o.isSel(n);
+        cells += `<button type="button" class="cd${inM ? '' : ' out'}${n === today ? ' today' : ''}${sel ? ' on' : ''}" ${ok ? `data-cd="${n}"` : 'disabled'} aria-label="${WD[dt.getDay()]}, ${MONTHS[dt.getMonth()]} ${dt.getDate()}" aria-pressed="${sel}">${dt.getDate()}</button>`;
+      }
+      host.innerHTML = `<div class="cal-h"><button type="button" class="cal-n" data-cm="-1" aria-label="Previous month"${canPrev ? '' : ' disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b>${MONTHS[m]} ${y}</b><button type="button" class="cal-n" data-cm="1" aria-label="Next month"${canNext ? '' : ' disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+        <div class="cal-w">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<i>${d}</i>`).join('')}</div><div class="cal-g">${cells}</div>`;
+    };
+    host.addEventListener('click', e => {
+      const t = e.target; let el;
+      if ((el = t.closest('[data-cm]'))) { vm = new Date(vm.getFullYear(), vm.getMonth() + +el.dataset.cm, 1); render(); return; }
+      if ((el = t.closest('[data-cd]'))) o.pick(+el.dataset.cd);
+    });
+    return { render, view: n => { vm = first(Math.max(n, o.min())); render(); } };
+  }
+  const calBy = makeCal(q('[data-cal="by"]'), { min: () => now() + 1, isSel: n => n === ob.by, pick: n => { setBy(n); calBy.render(); setTimeout(() => { if (cur === 'by') go('why'); }, 320); } });
+  const calOn = makeCal(q('[data-cal="on"]'), { min: () => now(), isSel: n => ob.on.includes(n), pick: n => toggleOn(n) });
 
   /* ---------- On...: holidays (the next time each comes round) and any date you add ---------- */
   const onIn = q('[data-ob-on]');
@@ -6418,14 +6489,15 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     q('[data-on-chips]').innerHTML = H.map(([w, n], k) => `<button type="button" class="sg${ob.on.includes(n) ? ' on' : ''}" style="--k:${k}" data-onq="${n}" data-onw="${esc(w)}" aria-pressed="${ob.on.includes(n)}">${esc(w)}<i>${md(n)}</i></button>`).join('')
       + own.map(n => `<button type="button" class="sg on" data-onq="${n}" aria-pressed="true">${md(n)}<i>×</i></button>`).join('');
     q('[data-on-n]').textContent = ob.on.length ? `${ob.on.length} picked` : '';
-    q('[data-ob-next="on"]').classList.toggle('dim', !ob.on.length);
+    qa('[data-ob-next="on"]').forEach(b => b.classList.toggle('dim', !ob.on.length));
+    calOn.render();
   }
   function toggleOn(n, w) {
     if (ob.on.includes(n)) { ob.on = ob.on.filter(x => x !== n); delete ob.names[n]; }
     else { ob.on = ob.on.concat(n).sort((a, b) => a - b); if (w) ob.names[n] = w; }
     paintOn();
   }
-  screens.on.__enter = () => { onIn.min = iso(now()); onIn.value = ''; paintOn(); };
+  screens.on.__enter = () => { onIn.min = iso(now()); onIn.value = ''; calOn.view(ob.on[0] || now()); paintOn(); };
   onIn.addEventListener('change', () => { if (!onIn.value) return; const n = fromIso(onIn.value); if (n >= now() && !ob.on.includes(n)) toggleOn(n); onIn.value = ''; });
 
   /* ---------- in order to ---------- */
@@ -6543,6 +6615,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (t.closest('[data-ob-close]')) { closeAdd(); return; }
     if ((el = t.closest('[data-cat]'))) { ci = (ci + +el.dataset.cat + CATS.length) % CATS.length; paintCat(); return; }
     if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; syncGoal(); return; }
+    if ((el = t.closest('[data-ev]'))) { pickEvery(el); return; }
     if ((el = t.closest('[data-dset]'))) { setDays(el.dataset.dset.split('').map(Number)); return; }
     if ((el = t.closest('[data-wd]'))) { const d = +el.dataset.wd; setDays(ob.days.includes(d) ? ob.days.filter(x => x !== d) : ob.days.concat(d)); return; }
     if ((el = t.closest('[data-byq]'))) { setBy(+el.dataset.byq); return; }
