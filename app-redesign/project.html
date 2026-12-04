@@ -1410,6 +1410,10 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-ring.in-map svg{width:48px;height:48px}
 .hm-drop.pp-intro .pp-ring.in-map{display:none}
 .hm-drop.pp-gate .today-sq.in-map{display:grid}
+
+/* the count ring and the Today square are there from the first moment the map shows */
+.hm-drop.pp-intro .pp-ring.in-map,.hm-drop.pp-gate .pp-ring.in-map{display:grid}
+.hm-drop.pp-intro .today-sq.in-map,.hm-drop.pp-gate .today-sq.in-map{display:grid}
 </style>
 </head>
 <body>
@@ -2811,7 +2815,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   const tagCls = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'green-tag', lost: 'soft' }[wkState(STOPS[s].pi)] || TAG[st][1]) : TAG[st][1]);
   const MONF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const ordn = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
-  const longD = d => { const x = dateOf(d); return `${LONG[x.getDay()]}, ${MONF[x.getMonth()]} ${ordn(x.getDate())}`; };
+  const longD = d => { const x = dateOf(d); return `${DAYS[x.getDay()]} ${MON[x.getMonth()]} ${x.getDate()}`; };
   function title(s) {
     const S = STOPS[s];
     if (S.k === 'start') return 'Commitment set';
@@ -3201,13 +3205,13 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   }
   const pop = (el, cls, ms) => { if (!el || UI.reduce) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
   // the first visit: you already committed, so Start ticks itself off and the road fills green out to Day 1
-  const MAN = `<svg viewBox="0 0 32 46" width="30" height="43" aria-hidden="true">
-      <ellipse cx="16" cy="44" rx="9" ry="2" fill="rgba(0,0,0,.4)"/>
-      <rect class="m-arm b" x="24.5" y="17" width="4" height="11" rx="2" fill="#DCE8FF"/><rect class="m-arm a" x="3.5" y="17" width="4" height="11" rx="2" fill="#DCE8FF"/>
-      <g class="m-leg b"><rect x="17.2" y="29" width="4.2" height="11" rx="2.1" fill="#DCE8FF"/><rect x="16.4" y="37" width="7" height="5" rx="2.5" fill="#fff"/></g>
-      <g class="m-leg a"><rect x="10.6" y="29" width="4.2" height="11" rx="2.1" fill="#DCE8FF"/><rect x="8.6" y="37" width="7" height="5" rx="2.5" fill="#fff"/></g>
-      <rect x="8" y="16" width="16" height="15" rx="6" fill="#3B7BFF"/><rect x="8" y="22.5" width="16" height="2.6" fill="#fff" opacity=".9"/>
-      <circle cx="16" cy="9" r="7.5" fill="#fff"/></svg>`;
+  const MAN = `<svg viewBox="0 0 32 46" width="30" height="43" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="16" cy="44" rx="9" ry="2" fill="rgba(0,0,0,.35)" stroke="none"/>
+      <path class="m-arm b" d="M26.5 18v10" stroke-width="2.4"/><path class="m-arm a" d="M5.5 18v10" stroke-width="2.4"/>
+      <g class="m-leg b"><path d="M19.3 30v10.5h3.6" stroke-width="2.4"/></g>
+      <g class="m-leg a"><path d="M12.7 30v10.5H9.2" stroke-width="2.4"/></g>
+      <path d="M9 18.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2V30H9z"/>
+      <circle cx="16" cy="8.5" r="6.5"/></svg>`;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // the little runner lives on the road: he stands at today's stop and walks on to the next one each day
   let man = null, manAt = -1, introActive = false, manBusy = false, manDone = false;
