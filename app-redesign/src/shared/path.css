@@ -492,3 +492,25 @@
 .pp-man.into svg{animation:manIn .5s ease-in forwards}
 @keyframes manOut{from{transform:translateY(14px) scale(.2);opacity:0}to{transform:none;opacity:1}}
 @keyframes manIn{to{transform:translateY(12px) scale(.15);opacity:0}}
+
+/* ---- the road, new order: tap to get started, then the top of the page, then the card ---- */
+.st-l{font-style:normal}
+.pnode.start.nudge .pstart{animation:nudgeS 1.5s ease-out infinite}
+@keyframes nudgeS{0%{box-shadow:0 0 0 0 rgba(160,200,255,.9)}100%{box-shadow:0 0 0 20px rgba(160,200,255,0)}}
+.pp-gate[data-gate="top"] .pp-top,.pp-gate[data-gate="card"] .pp-top,.pp-gate[data-gate="top"] .xp-row,.pp-gate[data-gate="card"] .xp-row,.pp-gate[data-gate="top"] .pp-head,.pp-gate[data-gate="card"] .pp-head{opacity:1;pointer-events:auto;transform:none}
+.pp-gate[data-gate="top"] .xp-row{animation:ppIn .7s var(--spring) both .15s!important}
+.pp-gate[data-gate="top"] .pp-head{animation:ppIn .8s var(--spring) both 1.9s!important}
+.pp-gate[data-gate="top"] .pp-top{animation:ppIn .7s var(--spring) both 3.8s!important}
+.pp-gate[data-gate="card"] .pp-top,.pp-gate[data-gate="card"] .xp-row,.pp-gate[data-gate="card"] .pp-head{animation:none!important}
+.pp-gate[data-gate="top"] .pp-panel{opacity:0;pointer-events:none;transform:translateY(26px) scale(.94)}
+.pp-panel.q [data-sel-sub]{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.pp-panel.q [data-sel-sub][hidden]{display:none}
+/* that's it for today: in the middle of the screen */
+.eod{position:absolute;inset:0;z-index:64;display:grid;place-items:center;padding:24px;background:rgba(3,8,24,.72);animation:ppfIn .4s ease both;transition:opacity .35s}
+.eod.out{opacity:0}
+.eod-card{width:100%;max-width:320px;padding:26px 22px 18px;border-radius:26px;text-align:center;color:#fff;background:linear-gradient(180deg,#1A3070,#0E1F4F);box-shadow:0 30px 60px -20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(141,184,255,.35);animation:ppIn .6s var(--spring) both .1s}
+.eod-ico{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 12px;border-radius:50%;color:#FFD84A;background:radial-gradient(circle at 35% 28%,#3A5FC4,#1D3FA8);box-shadow:0 0 0 6px rgba(94,148,250,.18),0 0 30px rgba(94,148,250,.5)}
+.eod-card h3{margin:0 0 8px;font-size:23px;font-weight:900}
+.eod-card p{margin:0 0 18px;font-size:15px;line-height:1.45;color:#C6D6F5}.eod-card p b{color:#fff}
+.eod-card .btn{width:100%}
+.eod-ok{margin-top:8px;height:44px;padding:0 18px;font-size:15px;font-weight:700;color:#BFD5FF}

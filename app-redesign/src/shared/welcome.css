@@ -674,3 +674,16 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 /* next steps: no connector lines, no XP counter */
 .steps-card .step3::before,.steps-card .step3::after,.steps-card .step3 + .step3::before{display:none!important}
 .steps-card .s-xp{display:none!important}
+
+/* after the name: the welcome, then the day and level, then the next steps (1 ticked, 2 the button) */
+.seq .home-head .hello{animation:ppIn .8s var(--spring) both .1s}
+.seq .home-head .h-xl,.seq .home-head .h-date,.seq .home-head .head-chips{animation:ppIn .8s var(--spring) both 1.1s}
+.steps-card .s-xp{display:none!important}
+.steps-card .s-ck{flex-shrink:0;align-self:flex-start;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#4ADE80,#16A34A);box-shadow:0 0 0 3px rgba(34,197,94,.22)}
+.steps-card .s-ck svg{width:15px;height:15px}
+.steps-card.fx .step3{animation:ppIn .7s var(--spring) both;animation-delay:calc(var(--k) * .9s + .2s)}
+.steps-card.fx .s-ck{animation:ckPop .6s var(--spring) both;animation-delay:.9s}
+@keyframes ckPop{from{transform:scale(0)}to{transform:scale(1)}}
+.steps-card .step3.has-go .s-body{justify-content:center}
+.steps-card .step3 .ack{height:auto;min-height:74px}
+.steps-card .step3 .ack .face{height:auto;min-height:68px;padding:12px 18px;font-size:18px;line-height:1.22;text-align:center;white-space:normal}

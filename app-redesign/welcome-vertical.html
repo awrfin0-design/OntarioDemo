@@ -1219,6 +1219,28 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-man.into svg{animation:manIn .5s ease-in forwards}
 @keyframes manOut{from{transform:translateY(14px) scale(.2);opacity:0}to{transform:none;opacity:1}}
 @keyframes manIn{to{transform:translateY(12px) scale(.15);opacity:0}}
+
+/* ---- the road, new order: tap to get started, then the top of the page, then the card ---- */
+.st-l{font-style:normal}
+.pnode.start.nudge .pstart{animation:nudgeS 1.5s ease-out infinite}
+@keyframes nudgeS{0%{box-shadow:0 0 0 0 rgba(160,200,255,.9)}100%{box-shadow:0 0 0 20px rgba(160,200,255,0)}}
+.pp-gate[data-gate="top"] .pp-top,.pp-gate[data-gate="card"] .pp-top,.pp-gate[data-gate="top"] .xp-row,.pp-gate[data-gate="card"] .xp-row,.pp-gate[data-gate="top"] .pp-head,.pp-gate[data-gate="card"] .pp-head{opacity:1;pointer-events:auto;transform:none}
+.pp-gate[data-gate="top"] .xp-row{animation:ppIn .7s var(--spring) both .15s!important}
+.pp-gate[data-gate="top"] .pp-head{animation:ppIn .8s var(--spring) both 1.9s!important}
+.pp-gate[data-gate="top"] .pp-top{animation:ppIn .7s var(--spring) both 3.8s!important}
+.pp-gate[data-gate="card"] .pp-top,.pp-gate[data-gate="card"] .xp-row,.pp-gate[data-gate="card"] .pp-head{animation:none!important}
+.pp-gate[data-gate="top"] .pp-panel{opacity:0;pointer-events:none;transform:translateY(26px) scale(.94)}
+.pp-panel.q [data-sel-sub]{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.pp-panel.q [data-sel-sub][hidden]{display:none}
+/* that's it for today: in the middle of the screen */
+.eod{position:absolute;inset:0;z-index:64;display:grid;place-items:center;padding:24px;background:rgba(3,8,24,.72);animation:ppfIn .4s ease both;transition:opacity .35s}
+.eod.out{opacity:0}
+.eod-card{width:100%;max-width:320px;padding:26px 22px 18px;border-radius:26px;text-align:center;color:#fff;background:linear-gradient(180deg,#1A3070,#0E1F4F);box-shadow:0 30px 60px -20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(141,184,255,.35);animation:ppIn .6s var(--spring) both .1s}
+.eod-ico{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 12px;border-radius:50%;color:#FFD84A;background:radial-gradient(circle at 35% 28%,#3A5FC4,#1D3FA8);box-shadow:0 0 0 6px rgba(94,148,250,.18),0 0 30px rgba(94,148,250,.5)}
+.eod-card h3{margin:0 0 8px;font-size:23px;font-weight:900}
+.eod-card p{margin:0 0 18px;font-size:15px;line-height:1.45;color:#C6D6F5}.eod-card p b{color:#fff}
+.eod-card .btn{width:100%}
+.eod-ok{margin-top:8px;height:44px;padding:0 18px;font-size:15px;font-weight:700;color:#BFD5FF}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -1897,6 +1919,19 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 /* next steps: no connector lines, no XP counter */
 .steps-card .step3::before,.steps-card .step3::after,.steps-card .step3 + .step3::before{display:none!important}
 .steps-card .s-xp{display:none!important}
+
+/* after the name: the welcome, then the day and level, then the next steps (1 ticked, 2 the button) */
+.seq .home-head .hello{animation:ppIn .8s var(--spring) both .1s}
+.seq .home-head .h-xl,.seq .home-head .h-date,.seq .home-head .head-chips{animation:ppIn .8s var(--spring) both 1.1s}
+.steps-card .s-xp{display:none!important}
+.steps-card .s-ck{flex-shrink:0;align-self:flex-start;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#4ADE80,#16A34A);box-shadow:0 0 0 3px rgba(34,197,94,.22)}
+.steps-card .s-ck svg{width:15px;height:15px}
+.steps-card.fx .step3{animation:ppIn .7s var(--spring) both;animation-delay:calc(var(--k) * .9s + .2s)}
+.steps-card.fx .s-ck{animation:ckPop .6s var(--spring) both;animation-delay:.9s}
+@keyframes ckPop{from{transform:scale(0)}to{transform:scale(1)}}
+.steps-card .step3.has-go .s-body{justify-content:center}
+.steps-card .step3 .ack{height:auto;min-height:74px}
+.steps-card .step3 .ack .face{height:auto;min-height:68px;padding:12px 18px;font-size:18px;line-height:1.22;text-align:center;white-space:normal}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -2315,6 +2350,26 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .ob-scr[data-ob="on"] .ob-foot .ob-cta.dim{opacity:0;pointer-events:none}
 .ob-scr[data-ob="on"] .ob-foot .ob-cta{transition:opacity .35s}
 .ob-scr[data-ob="every"] .ob-h,.ob-scr[data-ob="by"] .ob-h,.ob-scr[data-ob="on"] .ob-h{margin-top:62px}
+
+/* the star (Mario Galaxy-ish): glossy gold, eyes, twinkles */
+.art-star{display:block;width:170px;height:170px;animation:float 3.2s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(255,205,70,.55)) drop-shadow(0 14px 18px rgba(0,0,40,.5))}
+.art-star svg{display:block;overflow:visible}
+.art-star .st-spin{transform-origin:70px 68px;animation:stRock 3.4s ease-in-out infinite}
+.art-star .st-tw path{transform-box:fill-box;transform-origin:center;animation:stTw 1.8s ease-in-out infinite}
+.art-star .st-tw .t2{animation-delay:.6s}.art-star .st-tw .t3{animation-delay:1.2s}
+@keyframes stRock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes stTw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
+/* the celebrating person */
+.art-party{display:block;filter:drop-shadow(0 0 12px rgba(150,190,255,.7))}
+.art-party .pt-man{animation:ptJump 1.1s ease-in-out infinite;transform-origin:90px 144px}
+.art-party .pt-cf>*{transform-box:fill-box;transform-origin:center;animation:ptCf 1.6s ease-in-out infinite}
+.art-party .pt-cf>*:nth-child(2n){animation-delay:.4s}.art-party .pt-cf>*:nth-child(3n){animation-delay:.9s}
+@keyframes ptJump{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes ptCf{0%,100%{transform:translateY(0) rotate(0);opacity:1}50%{transform:translateY(7px) rotate(25deg);opacity:.5}}
+/* slide 3: the picture, then the three no's, and "100% Free" sits at the bottom */
+.car-slide[data-slide="2"]{justify-content:space-between;padding-top:92px;padding-bottom:10px}
+.car-slide[data-slide="2"] .s2-top{display:flex;flex-direction:column;align-items:center}
+.car-slide[data-slide="2"] .s2-free{margin:0 0 6px}
 </style>
 <style>
 /* ===================== Light and dark =====================
@@ -2638,7 +2693,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <div class="ob-scr ob-car on" data-ob="car">
         <div class="car-track" data-car-track>
           <div class="car-slide" data-slide="0">
-            <div class="ob-art"><span class="art-fly" aria-hidden="true"><i class="w l"></i><i class="w r"></i><i class="bd"></i></span></div>
+            <div class="ob-art"><span class="art-star" aria-hidden="true"><svg viewBox="0 0 140 140" width="170" height="170">
+              <defs><radialGradient id="stg" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFBD0"/><stop offset=".42" stop-color="#FFD84A"/><stop offset="1" stop-color="#F29A0B"/></radialGradient></defs>
+              <g class="st-spin" transform="translate(10 4)"><polygon points="60.0,12.0 74.7,43.8 109.5,47.9 83.8,71.7 90.6,106.1 60.0,89.0 29.4,106.1 36.2,71.7 10.5,47.9 45.3,43.8" fill="url(#stg)" stroke="#FFC933" stroke-width="12" stroke-linejoin="round"/>
+              <polygon points="60.0,12.0 74.7,43.8 109.5,47.9 83.8,71.7 90.6,106.1 60.0,89.0 29.4,106.1 36.2,71.7 10.5,47.9 45.3,43.8" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linejoin="round" transform="translate(-3 -3) scale(.9)" transform-origin="60 64"/>
+              <ellipse cx="48" cy="66" rx="4.2" ry="6.2" fill="#2B1A05"/><ellipse cx="72" cy="66" rx="4.2" ry="6.2" fill="#2B1A05"/><circle cx="49.4" cy="63.6" r="1.7" fill="#fff"/><circle cx="73.4" cy="63.6" r="1.7" fill="#fff"/>
+              <path d="M54 78q6 6 12 0" fill="none" stroke="#2B1A05" stroke-width="2.6" stroke-linecap="round"/><circle cx="40" cy="76" r="4" fill="#FF8A5B" opacity=".55"/><circle cx="80" cy="76" r="4" fill="#FF8A5B" opacity=".55"/></g>
+              <g class="st-tw" fill="#fff"><path class="t1" d="M18 30l2.6 6.4L27 39l-6.4 2.6L18 48l-2.6-6.4L9 39l6.4-2.6z"/><path class="t2" d="M126 22l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z"/><path class="t3" d="M120 100l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z"/></g></svg></span></div>
             <h1 class="ob-h big"><span data-tw>What will you <em>achieve...</em></span></h1>
             <p class="ob-p" data-tw>When you do those things you wish you were doing, but have been avoiding?</p>
           </div>
@@ -2649,9 +2710,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
             <ul class="ob-lines"><li data-tw><b>Results. Faster.</b></li><li data-tw>Backed by Science</li><li data-tw class="sm">Made with Love in the U.S.</li></ul>
           </div>
           <div class="car-slide" data-slide="2">
-            <div class="ob-art"><span class="art-tag" aria-hidden="true"><i class="str"></i><i class="tg"><b>FREE</b></i></span></div>
-            <h1 class="ob-h big"><span data-tw>Leverage is</span><br><span data-tw><em>100% Free</em></span></h1>
-            <ul class="ob-lines"><li data-tw>No Fees</li><li data-tw>No Subscriptions</li><li data-tw>No Ads</li></ul>
+            <div class="s2-top">
+              <div class="ob-art"><span class="art-party" aria-hidden="true"><svg viewBox="0 0 180 170" width="190" height="180" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <g class="pt-man" stroke="#fff" stroke-width="7"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="#fff"/><circle cx="122" cy="41" r="3.5" fill="#fff"/></g>
+              <g class="pt-cf"><rect x="28" y="30" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-24 32 32)"/><rect x="148" y="26" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(30 152 28)"/><circle cx="20" cy="82" r="4" fill="#22C55E"/><circle cx="162" cy="84" r="4" fill="#FF6B8B"/><rect x="40" y="10" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(40 44 12)"/><rect x="132" y="8" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-36 136 10)"/><circle cx="102" cy="14" r="3.5" fill="#fff"/><circle cx="72" cy="12" r="3" fill="#22C55E"/><rect x="14" y="52" width="9" height="5" rx="2" fill="#FF6B8B" transform="rotate(20 18 54)"/><rect x="158" y="56" width="9" height="5" rx="2" fill="#22C55E" transform="rotate(-18 162 58)"/></g></svg></span></div>
+              <ul class="ob-lines"><li data-tw>No Fees</li><li data-tw>No Subscriptions</li><li data-tw>No Ads</li></ul>
+            </div>
+            <h1 class="ob-h big s2-free"><span data-tw>Leverage is</span><br><span data-tw><em>100% Free</em></span></h1>
           </div>
           <div class="car-slide" data-slide="3">
             <div class="ob-art"><span class="art-seed" aria-hidden="true"><i class="mound"></i><i class="stem"></i><i class="lf l"></i><i class="lf r"></i></span></div>
@@ -4316,7 +4381,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const K = KIND(C());
     const nodes = STOPS.map((s, i) => {
       const st = `left:${VERT ? pos[i].x.toFixed(1) + '%' : pos[i].x + 'px'};top:${pos[i].y}px`;
-      if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i>Commitment set</span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
+      if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i><em class="st-l" data-start-l>${B(active).started ? 'Commitment set' : 'Get started'}</em></span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
       if (s.k === 'day') return `<button class="pnode day${s.due ? ' due' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${dayName(s)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${K === 'on' || s.due ? MON[dateOf(s.d).getMonth()] : DAYS[dateOf(s.d).getDay()]}</i></button>`;
       if (s.k === 'mark') return `<button class="pnode week mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="wk"><b>${togo(s, 1)}</b><i>to go</i></span></button>`;
       if (s.k === 'pace') return `<button class="pnode week pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="wk"><b data-pace-n></b><i>Pace</i></span></button>`;
@@ -4427,14 +4492,23 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       return `${i ? `<span class="pd-l${L[i - 1] === 'yes' && L[i] === 'yes' ? ' on' : ''}" aria-hidden="true"></span>` : ''}<span class="pd${k}" role="listitem" aria-label="${w}: ${L[i] === 'yes' ? 'done' : L[i] === 'no' ? 'missed' : 'open'}"><b>${L[i] === 'yes' ? CHK(13) : L[i] === 'no' ? RING(12) : over ? '–' : i + 1}</b><i>${w}</i></span>`;
     }).join('')}</div>`;
   }
-  // when the day's check-ins are all in: a quick notification, not a block in the card
-  function eodToast() {
-    qa('.eod-toast').forEach(e => e.remove());
-    const t = document.createElement('div'); t.className = 'eod-toast'; t.setAttribute('role', 'status');
-    t.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span><b>That’s all for today.</b> Come back tomorrow for your daily check-in. Thanks for your hard work.</span>';
-    scr.appendChild(t); setTimeout(() => t.classList.add('out'), 3000); setTimeout(() => t.remove(), 3400);
+  // when the day's check-ins are all in: a message in the middle of the screen
+  let eodDay = -1, eodT = 0;
+  function eodModal() {
+    qa('.eod').forEach(e => e.remove());
+    const no = commits().some((c, j) => B(j).ans[TODAY] === 'no'), m = document.createElement('div');
+    m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'That’s it for today');
+    m.innerHTML = `<div class="eod-card"><span class="eod-ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg></span>
+      <h3>${no ? 'Thank you for being honest.' : 'Good job.'}</h3><p><b>That’s it for today.</b> Come back tomorrow, or add another commitment. You’re doing beautifully.</p>
+      <button class="btn" type="button" data-eod-add><span class="face">Add a commitment</span></button><button class="eod-ok" type="button" data-eod-ok>See you tomorrow</button></div>`;
+    scr.appendChild(m);
+    const close = () => { m.classList.add('out'); setTimeout(() => m.remove(), 350); };
+    m.querySelector('[data-eod-ok]').addEventListener('click', close);
+    m.querySelector('[data-eod-add]').addEventListener('click', () => { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 300); });
   }
-  scr.addEventListener('path:log', () => setTimeout(() => { if (scr.classList.contains('on-path') && allIn(TODAY)) eodToast(); }, 650));
+  ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
+    clearTimeout(eodT); eodT = setTimeout(() => whenIdle(() => { if (scr.classList.contains('on-path') && allIn(TODAY) && eodDay !== TODAY) { eodDay = TODAY; eodModal(); } }), 900);
+  }));
   const PLUS = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
   const LOCK = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
   const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -4515,6 +4589,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     qa('[data-wk-ring]').forEach(c => c.setAttribute('stroke-dasharray', `${Math.min(1, y / Math.max(1, of)) * 100} 100`));
     paintCards();
 
+    const sl = q('[data-start-l]'); if (sl) sl.textContent = B(active).started ? 'Commitment set' : 'Get started';
     const node = q(`[data-stop="${sel}"]`), st = stateOf(sel);
     // the label sits beside its stop, on the open side of the road, so it never covers the next one
     // above the stop, clear of its neighbours on either side
@@ -4531,6 +4606,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const rq = round(STOPS[sel], st); q('.pp-panel').classList.toggle('q', rq);
     q('[data-sel-title]').textContent = rq ? qtext(STOPS[sel]) : title(sel);
     const sb = sub(sel, st), se = q('[data-sel-sub]'); se.textContent = sb; se.hidden = !sb;
+    if (rq) { const n = new Date(), h = (new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 36e5, t = STOPS[sel].d === TODAY ? (h >= 2 ? `You have about ${Math.floor(h)} hours left today.` : h >= 1 ? 'You have about an hour left today.' : 'Less than an hour left today.') : ''; se.textContent = t; se.hidden = !t; }
     q('[data-sel-actions]').innerHTML = actions(sel, st);
     q('[data-sel-actions]').classList.toggle('col', st === 'start' || st === 'early' || !reach(sel) || ((st === 'today' || st === 'late') && (doseOf(active) > 1 || lostSel || askShort(STOPS[sel]))));
     q('[data-sel-actions]').classList.toggle('done', st === 'yes' || st === 'no');
@@ -4763,33 +4839,31 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   window.addEventListener('resize', placeCoach);
   setTimeout(() => { const v = gateView(); v && v.addEventListener('scroll', placeCoach, { passive: true }); }, 0);
   const later = (ms, f) => coachT.push(setTimeout(f, ms));
+  const busyUi = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
+  const whenIdle = f => { const go = n => { if (busyUi() && n < 80) setTimeout(() => go(n + 1), 500); else setTimeout(f, 500); }; go(0); };
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
-    if (s === 'card' && v.dataset.gate === 'map') {
-      v.dataset.gate = 'card'; qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff();
+    if (s === 'top' && v.dataset.gate === 'map') {                       // 2nd: the top of the page, piece by piece
+      v.dataset.gate = 'top'; qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff();
+      later(700, () => coach('Every answer earns XP.', q('.view-path .xp-row'), 'below'));
+      later(2600, () => coach('Your plant grows with you.', q('.view-path .pp-hero'), 'below'));
+      later(4500, () => coach('All your check-ins live here.', q('.view-path .pp-icon'), 'below', -30));
+      later(6600, () => gateTo('card'));
+      return true;
+    }
+    if (s === 'card' && v.dataset.gate === 'top') {                      // 3rd: the card, and the question
+      v.dataset.gate = 'card'; coachOff();
       setTimeout(() => reveal(0), 350); setTimeout(() => reveal(0), 900);
       later(1300, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
       return true;
     }
-    if (s === 'full' && v.dataset.gate === 'card') {
-      v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-reveal'); coachOff();
-      later(600, () => coach('Every answer earns XP.', q('.view-path .xp-row'), 'below'));
-      later(2300, () => coach('Your plant grows with you.', q('.view-path .pp-hero'), 'below'));
-      later(3900, () => coach('All your check-ins live here.', q('.view-path .pp-icon'), 'below', -30));
-      later(6000, coachOff);
-      setTimeout(() => { v.classList.remove('pp-reveal'); v.classList.add('pp-set'); }, 5600);
-    }
+    if (s === 'full' && v.dataset.gate === 'card') { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); }
     return false;
   }
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
     coachOff();
-    if (gateView().dataset.gate !== 'card') return;
-    // the tutorial carries on only once any level-up has been seen
-    const busy = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
-    const go = n => { if (busy() && n < 60) setTimeout(() => go(n + 1), 500); else setTimeout(() => gateTo('full'), 600); };
-    setTimeout(() => go(0), 1500);
+    if (gateView().dataset.gate === 'card') whenIdle(() => gateTo('full'));
   }));
-  // the first visit: a stickman drops in like Mario into a new world, then walks the road from "Commitment set" to Day 1
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
     if (!seg || !st) { B(j).started = true; render(false); land(); return; }
@@ -4825,7 +4899,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   function kickoff() {
     const j = active, view = map.closest('.content'), intro = view.classList.contains('pp-intro');
-    if (intro && !UI.reduce) { introRun(j); return; }
+    if (intro && !UI.reduce) { const n = q('[data-stop="0"]'); n && n.classList.add('nudge'); later(900, () => coach('Tap to get started.', q('[data-stop="0"] .pstart'), 'above')); return; }
     setTimeout(() => {
       if (j !== active || B(j).started) return;
       B(j).started = true;
@@ -4899,11 +4973,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const t = e.target; let el;
     if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
     if ((el = t.closest('[data-stop]'))) {
-      const s = +el.dataset.stop, first = gateTo('card');
+      const s = +el.dataset.stop;
+      if (STOPS[s].k === 'start' && gateView().classList.contains('pp-intro') && !B(active).started && !introActive) { qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff(); introRun(active); return; }
+      const gated = gateView().classList.contains('pp-gate'); gateTo('top');
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
-      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s]) && !first) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
+      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s]) && !gated) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
       return;
     }
     if ((el = t.closest('.pp-date'))) { const d = el.querySelector('input'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }
@@ -5408,10 +5484,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     q('[data-hello]').textContent = `Hi, ${n}`;
     nc.classList.add('out');
     await wait(420);
-    nc.hidden = true; homeView.classList.remove('bare');             // the whole home arrives, as it was
+    nc.hidden = true; homeView.classList.remove('bare'); homeView.classList.add('seq');   // first the welcome, then the day and level, then the next steps
     award(15, q('[data-hello]'), 'Name added');
-    await wait(700);
-    showSteps();
+    await wait(2100);
+    showSteps(); const sc = q('[data-steps-card]'); sc.classList.add('fx'); setTimeout(() => { sc.classList.remove('fx'); homeView.classList.remove('seq'); }, 4200);
   }
   fitName(); syncName();
   /* ---------- Next steps: during the welcome, today and tomorrow. Once your hub is yours, the card stays as a quiet
@@ -5444,10 +5520,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     card.querySelector('.steps-lbl').textContent = stepsMode === 'live' ? 'Up next' : 'Your next steps';
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       // while the hub is still to unlock, step 2 carries the button
-      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face">Let’s do it</span></button>' : '';
+      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face">Discover the<br>commitment hub</span></button>' : '';
       return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
         <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
-        <div class="s-body"><b class="s-t">${esc(o.text)}</b>${go}</div><span class="s-xp">${o.done ? TICK : o.xp}</span></li>`;
+        <div class="s-body">${go || `<b class="s-t">${esc(o.text)}</b>`}</div>${o.done ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
     }).join('');
   }
   function showSteps() {

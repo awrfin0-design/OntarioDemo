@@ -216,7 +216,7 @@
     const K = KIND(C());
     const nodes = STOPS.map((s, i) => {
       const st = `left:${VERT ? pos[i].x.toFixed(1) + '%' : pos[i].x + 'px'};top:${pos[i].y}px`;
-      if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i>Commitment set</span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
+      if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i><em class="st-l" data-start-l>${B(active).started ? 'Commitment set' : 'Get started'}</em></span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
       if (s.k === 'day') return `<button class="pnode day${s.due ? ' due' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${dayName(s)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${K === 'on' || s.due ? MON[dateOf(s.d).getMonth()] : DAYS[dateOf(s.d).getDay()]}</i></button>`;
       if (s.k === 'mark') return `<button class="pnode week mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="wk"><b>${togo(s, 1)}</b><i>to go</i></span></button>`;
       if (s.k === 'pace') return `<button class="pnode week pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="wk"><b data-pace-n></b><i>Pace</i></span></button>`;
@@ -327,14 +327,23 @@
       return `${i ? `<span class="pd-l${L[i - 1] === 'yes' && L[i] === 'yes' ? ' on' : ''}" aria-hidden="true"></span>` : ''}<span class="pd${k}" role="listitem" aria-label="${w}: ${L[i] === 'yes' ? 'done' : L[i] === 'no' ? 'missed' : 'open'}"><b>${L[i] === 'yes' ? CHK(13) : L[i] === 'no' ? RING(12) : over ? '–' : i + 1}</b><i>${w}</i></span>`;
     }).join('')}</div>`;
   }
-  // when the day's check-ins are all in: a quick notification, not a block in the card
-  function eodToast() {
-    qa('.eod-toast').forEach(e => e.remove());
-    const t = document.createElement('div'); t.className = 'eod-toast'; t.setAttribute('role', 'status');
-    t.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span><b>That’s all for today.</b> Come back tomorrow for your daily check-in. Thanks for your hard work.</span>';
-    scr.appendChild(t); setTimeout(() => t.classList.add('out'), 3000); setTimeout(() => t.remove(), 3400);
+  // when the day's check-ins are all in: a message in the middle of the screen
+  let eodDay = -1, eodT = 0;
+  function eodModal() {
+    qa('.eod').forEach(e => e.remove());
+    const no = commits().some((c, j) => B(j).ans[TODAY] === 'no'), m = document.createElement('div');
+    m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'That’s it for today');
+    m.innerHTML = `<div class="eod-card"><span class="eod-ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg></span>
+      <h3>${no ? 'Thank you for being honest.' : 'Good job.'}</h3><p><b>That’s it for today.</b> Come back tomorrow, or add another commitment. You’re doing beautifully.</p>
+      <button class="btn" type="button" data-eod-add><span class="face">Add a commitment</span></button><button class="eod-ok" type="button" data-eod-ok>See you tomorrow</button></div>`;
+    scr.appendChild(m);
+    const close = () => { m.classList.add('out'); setTimeout(() => m.remove(), 350); };
+    m.querySelector('[data-eod-ok]').addEventListener('click', close);
+    m.querySelector('[data-eod-add]').addEventListener('click', () => { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 300); });
   }
-  scr.addEventListener('path:log', () => setTimeout(() => { if (scr.classList.contains('on-path') && allIn(TODAY)) eodToast(); }, 650));
+  ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
+    clearTimeout(eodT); eodT = setTimeout(() => whenIdle(() => { if (scr.classList.contains('on-path') && allIn(TODAY) && eodDay !== TODAY) { eodDay = TODAY; eodModal(); } }), 900);
+  }));
   const PLUS = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
   const LOCK = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
   const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -415,6 +424,7 @@
     qa('[data-wk-ring]').forEach(c => c.setAttribute('stroke-dasharray', `${Math.min(1, y / Math.max(1, of)) * 100} 100`));
     paintCards();
 
+    const sl = q('[data-start-l]'); if (sl) sl.textContent = B(active).started ? 'Commitment set' : 'Get started';
     const node = q(`[data-stop="${sel}"]`), st = stateOf(sel);
     // the label sits beside its stop, on the open side of the road, so it never covers the next one
     // above the stop, clear of its neighbours on either side
@@ -431,6 +441,7 @@
     const rq = round(STOPS[sel], st); q('.pp-panel').classList.toggle('q', rq);
     q('[data-sel-title]').textContent = rq ? qtext(STOPS[sel]) : title(sel);
     const sb = sub(sel, st), se = q('[data-sel-sub]'); se.textContent = sb; se.hidden = !sb;
+    if (rq) { const n = new Date(), h = (new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 36e5, t = STOPS[sel].d === TODAY ? (h >= 2 ? `You have about ${Math.floor(h)} hours left today.` : h >= 1 ? 'You have about an hour left today.' : 'Less than an hour left today.') : ''; se.textContent = t; se.hidden = !t; }
     q('[data-sel-actions]').innerHTML = actions(sel, st);
     q('[data-sel-actions]').classList.toggle('col', st === 'start' || st === 'early' || !reach(sel) || ((st === 'today' || st === 'late') && (doseOf(active) > 1 || lostSel || askShort(STOPS[sel]))));
     q('[data-sel-actions]').classList.toggle('done', st === 'yes' || st === 'no');
@@ -663,33 +674,31 @@
   window.addEventListener('resize', placeCoach);
   setTimeout(() => { const v = gateView(); v && v.addEventListener('scroll', placeCoach, { passive: true }); }, 0);
   const later = (ms, f) => coachT.push(setTimeout(f, ms));
+  const busyUi = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
+  const whenIdle = f => { const go = n => { if (busyUi() && n < 80) setTimeout(() => go(n + 1), 500); else setTimeout(f, 500); }; go(0); };
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
-    if (s === 'card' && v.dataset.gate === 'map') {
-      v.dataset.gate = 'card'; qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff();
+    if (s === 'top' && v.dataset.gate === 'map') {                       // 2nd: the top of the page, piece by piece
+      v.dataset.gate = 'top'; qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff();
+      later(700, () => coach('Every answer earns XP.', q('.view-path .xp-row'), 'below'));
+      later(2600, () => coach('Your plant grows with you.', q('.view-path .pp-hero'), 'below'));
+      later(4500, () => coach('All your check-ins live here.', q('.view-path .pp-icon'), 'below', -30));
+      later(6600, () => gateTo('card'));
+      return true;
+    }
+    if (s === 'card' && v.dataset.gate === 'top') {                      // 3rd: the card, and the question
+      v.dataset.gate = 'card'; coachOff();
       setTimeout(() => reveal(0), 350); setTimeout(() => reveal(0), 900);
       later(1300, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
       return true;
     }
-    if (s === 'full' && v.dataset.gate === 'card') {
-      v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-reveal'); coachOff();
-      later(600, () => coach('Every answer earns XP.', q('.view-path .xp-row'), 'below'));
-      later(2300, () => coach('Your plant grows with you.', q('.view-path .pp-hero'), 'below'));
-      later(3900, () => coach('All your check-ins live here.', q('.view-path .pp-icon'), 'below', -30));
-      later(6000, coachOff);
-      setTimeout(() => { v.classList.remove('pp-reveal'); v.classList.add('pp-set'); }, 5600);
-    }
+    if (s === 'full' && v.dataset.gate === 'card') { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); }
     return false;
   }
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
     coachOff();
-    if (gateView().dataset.gate !== 'card') return;
-    // the tutorial carries on only once any level-up has been seen
-    const busy = () => [...document.querySelectorAll('[data-lvlup],[data-streakfx],.cel,[data-release]')].some(e => !e.hidden && e.offsetParent && !/auto/.test(e.className));
-    const go = n => { if (busy() && n < 60) setTimeout(() => go(n + 1), 500); else setTimeout(() => gateTo('full'), 600); };
-    setTimeout(() => go(0), 1500);
+    if (gateView().dataset.gate === 'card') whenIdle(() => gateTo('full'));
   }));
-  // the first visit: a stickman drops in like Mario into a new world, then walks the road from "Commitment set" to Day 1
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
     if (!seg || !st) { B(j).started = true; render(false); land(); return; }
@@ -725,7 +734,7 @@
   }
   function kickoff() {
     const j = active, view = map.closest('.content'), intro = view.classList.contains('pp-intro');
-    if (intro && !UI.reduce) { introRun(j); return; }
+    if (intro && !UI.reduce) { const n = q('[data-stop="0"]'); n && n.classList.add('nudge'); later(900, () => coach('Tap to get started.', q('[data-stop="0"] .pstart'), 'above')); return; }
     setTimeout(() => {
       if (j !== active || B(j).started) return;
       B(j).started = true;
@@ -799,11 +808,13 @@
     const t = e.target; let el;
     if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
     if ((el = t.closest('[data-stop]'))) {
-      const s = +el.dataset.stop, first = gateTo('card');
+      const s = +el.dataset.stop;
+      if (STOPS[s].k === 'start' && gateView().classList.contains('pp-intro') && !B(active).started && !introActive) { qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff(); introRun(active); return; }
+      const gated = gateView().classList.contains('pp-gate'); gateTo('top');
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
-      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s]) && !first) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
+      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s]) && !gated) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
       return;
     }
     if ((el = t.closest('.pp-date'))) { const d = el.querySelector('input'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }

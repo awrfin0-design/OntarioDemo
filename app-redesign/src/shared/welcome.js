@@ -401,10 +401,10 @@
     q('[data-hello]').textContent = `Hi, ${n}`;
     nc.classList.add('out');
     await wait(420);
-    nc.hidden = true; homeView.classList.remove('bare');             // the whole home arrives, as it was
+    nc.hidden = true; homeView.classList.remove('bare'); homeView.classList.add('seq');   // first the welcome, then the day and level, then the next steps
     award(15, q('[data-hello]'), 'Name added');
-    await wait(700);
-    showSteps();
+    await wait(2100);
+    showSteps(); const sc = q('[data-steps-card]'); sc.classList.add('fx'); setTimeout(() => { sc.classList.remove('fx'); homeView.classList.remove('seq'); }, 4200);
   }
   fitName(); syncName();
   /* ---------- Next steps: during the welcome, today and tomorrow. Once your hub is yours, the card stays as a quiet
@@ -437,10 +437,10 @@
     card.querySelector('.steps-lbl').textContent = stepsMode === 'live' ? 'Up next' : 'Your next steps';
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       // while the hub is still to unlock, step 2 carries the button
-      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face">Let’s do it</span></button>' : '';
+      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face">Discover the<br>commitment hub</span></button>' : '';
       return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
         <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
-        <div class="s-body"><b class="s-t">${esc(o.text)}</b>${go}</div><span class="s-xp">${o.done ? TICK : o.xp}</span></li>`;
+        <div class="s-body">${go || `<b class="s-t">${esc(o.text)}</b>`}</div>${o.done ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
     }).join('');
   }
   function showSteps() {
