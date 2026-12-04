@@ -38,7 +38,8 @@
     return scr.__commits().map((c, j) => ({ j, name: c.goal, kind: c.dose > 1 ? { k: 'count', goal: c.dose, step: 1, dose: true } : c.quick ? kindOf(c.goal) : { k: 'check' }, main: j === 0 }))
       .filter(it => !t || (t.live[it.j] && (!t.on || t.on[it.j])));
   }
-  const stateOf = (t, it) => t.ans[it.j];
+  const stateOf = (t, it) => t.ans[it.j] || (t.nyet && t.nyet[it.j] ? 'ny' : '');
+  const RING = ico('<circle cx="12" cy="12" r="7.5"/>', 3.4, 14);
   function progress(t) { const its = items(t); return { done: its.filter(it => stateOf(t, it)).length, all: its.length }; }
   // today is today: the road's own calendar (it moves on with the demo's "+1 day")
   const today = () => scr.__pathToday();
@@ -72,8 +73,10 @@
     let sub = '', ctl = '';
     if (it.kind.k === 'check') sub = noteFor(t, it);
     if (st) {
-      const label = st === 'yes' ? (K.k === 'auto' ? K.val : K.k === 'count' ? `${K.goal}/${K.goal}` : 'Done') : 'Missed';
-      ctl = `<button class="td-state ${st}" type="button" data-td-undo="${it.j}" aria-label="${esc(it.name)}: ${st === 'yes' ? 'done' : 'missed'}. Tap to change.">${st === 'yes' ? CHK : XX}<span>${label}</span></button>`;
+      const soft = st === 'ny' || (st === 'no' && t.soft && t.soft[it.j]);
+      const label = st === 'yes' ? (K.k === 'auto' ? K.val : K.k === 'count' ? `${K.goal}/${K.goal}` : 'Done') : soft ? 'Not yet' : 'Missed';
+      ctl = st === 'ny' ? `<span class="td-state ny">${RING}<span>Not yet</span></span><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`
+        : `<button class="td-state ${soft ? 'ny' : st}" type="button" data-td-undo="${it.j}" aria-label="${esc(it.name)}: ${st === 'yes' ? 'done' : soft ? 'not yet' : 'missed'}. Tap to change.">${st === 'yes' ? CHK : soft ? RING : XX}<span>${label}</span></button>`;
       if (K.k === 'auto') sub = `${HEART} Synced from ${K.src}`;
     } else if (K.k === 'auto') {
       sub = `${HEART} Syncing from ${K.src}…`; ctl = '<span class="td-sync" aria-hidden="true"><i></i><i></i><i></i></span>';
@@ -83,7 +86,8 @@
       ctl = `<span class="td-ctr"><button type="button" data-td-step="${it.j}" data-n="-1" aria-label="Less">${MINUS}</button><b>${c}</b><button type="button" data-td-step="${it.j}" data-n="1" aria-label="More">${PLUS}</button></span>
         <button class="td-b ok" type="button" data-td-log="${it.j}" data-a="${over ? 'no' : 'yes'}" aria-label="${esc(it.name)}: log it">${over ? XX : CHK}</button>`;
     } else {
-      ctl = `<button class="td-b x" type="button" data-td-log="${it.j}" data-a="no" aria-label="${esc(it.name)}: no">${XX}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
+      const opt = t.opt && t.opt[it.j], byK = it.kind.k === 'check' && t.due && t.due[it.j] != null;
+      ctl = `<button class="td-b x ${opt ? 'ny' : 'req'}" type="button" data-td-log="${it.j}" data-a="${opt && byK ? 'notyet' : 'no'}" aria-label="${esc(it.name)}: ${opt ? 'not yet' : 'no'}">${opt ? RING : XX}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
     }
     const pct = K.k === 'count' && !st ? Math.min(100, c / K.goal * 100) : 0;
     return `<li class="td-row ${st || ''} k-${K.k}" data-td-row="${it.j}" style="--p:${pct}%"><span class="td-ico">${esc(letter(it.name))}</span>
@@ -339,6 +343,7 @@
     e.stopPropagation();
     if (t.closest('[data-today-close]') || !t.closest('.lv-sheet')) { close(); return; }
     const T = scr.__pathToday(cur); if (!T) return;
+    if ((el = t.closest('[data-td-log]')) && el.dataset.a === 'notyet') { scr.__pathNotYet(+el.dataset.tdLog, el); render(); paint(); return; }
     if ((el = t.closest('[data-td-log]'))) { scr.__pathLog(T.d, +el.dataset.tdLog, el.dataset.a, el); return; }
     if ((el = t.closest('[data-td-undo]'))) { scr.__pathLog(T.d, +el.dataset.tdUndo, 'undo', el); return; }
     if ((el = t.closest('[data-td-step]'))) {

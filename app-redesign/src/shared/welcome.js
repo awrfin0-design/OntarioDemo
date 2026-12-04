@@ -421,7 +421,7 @@
       const unit = state.per === 'day' ? 'day' : noun(1);
       // the first one is already behind you: you just made your commitment
       return [{ d: T, top: 'Today', text: 'Create your first commitment', cls: 'done', done: true, j: 0 },
-        { d: T, top: 'Today', text: 'Discover the commitment hub', cls: 'next', xp: '+30 XP', j: 0 }];
+        { d: T, top: 'Today', text: 'Unlock your project folder', cls: 'next', xp: '+30 XP', j: 0 }];
     }
     const t = scr.__pathToday && scr.__pathToday(), cs = scr.__commits(); if (!t || !cs.length) return [];
     // today: head over and check in (done once everything is in), then tomorrow's check-in. Always two, always something next.
@@ -438,7 +438,7 @@
     card.querySelector('.steps-lbl').textContent = stepsMode === 'live' ? 'Up next' : 'Your next steps';
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       // while the hub is still to unlock, step 2 carries the button
-      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face">Discover the<br>commitment hub</span></button>' : '';
+      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face">Unlock your<br>project folder</span></button>' : '';
       return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
         <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
         <div class="s-body">${go || `<b class="s-t">${esc(o.text)}</b>`}</div>${o.done ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
@@ -452,7 +452,7 @@
   ['path:log', 'path:start', 'path:day', 'lv:up'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintSteps, 30)));
   // a date on the card opens that day on your road (tomorrow shows its countdown)
   function calOpen(el) {
-    if (!ready()) { app && app.toast(stepsMode === 'intro' ? 'Tap “Let’s do it” to unlock your commitment hub.' : 'Tap “Got it” to unlock your commitment hub.'); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); return; }
+    if (!ready()) { app && app.toast(stepsMode === 'intro' ? 'Tap “Let’s do it” to unlock your project folder.' : 'Tap “Got it” to unlock your project folder.'); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); return; }
     const j = +el.dataset.calJ || 0;
     openPath(j);
     setTimeout(() => scr.__pathGo && scr.__pathGo(+el.dataset.cal, el.dataset.calK), reduce ? 0 : 80);
@@ -487,8 +487,9 @@
     stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
     homeView.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
     drop.classList.add('pp-intro');                                         // the map opens on its own, just the road
+    if (!reduce && scr.__gateBar) scr.__gateBar(true);                     // and nothing else moves or scrolls until you tap Get started
     openPath(0, true);
-    scr.addEventListener('path:landed', () => award(10, q('[data-pp-map]'), 'Commitment hub'), { once: true });
+    scr.addEventListener('path:landed', () => award(10, q('[data-pp-map]'), 'Project folder'), { once: true });
   }
   /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
   let spot = null;
@@ -803,8 +804,8 @@
     w.querySelector('.mc-drop').appendChild(drop); w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true');
     if (!drop.classList.contains('pp-intro')) drop.classList.remove('pp-set');
     if (scr.__pathOpen) scr.__pathOpen(i); else if (scr.__pathRender) scr.__pathRender();
-    setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 350);
-    setTimeout(() => { const o = homeView.getBoundingClientRect(), r = w.getBoundingClientRect(), k = o.width / homeView.offsetWidth || 1; homeView.scrollBy({ top: (r.top - o.top) / k - 96, behavior: reduce ? 'auto' : 'smooth' }); }, reduce ? 0 : 120);
+    { const o = homeView.getBoundingClientRect(), r = w.getBoundingClientRect(), k = o.width / homeView.offsetWidth || 1; homeView.scrollBy({ top: (r.top - o.top) / k - 96, behavior: 'auto' }); }   // one jump, before anything animates
+    setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 650);
   }
   function closePath() {
     popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
@@ -821,7 +822,7 @@
     if ((el = t.closest('.fab'))) {
       e.stopPropagation(); e.preventDefault();
       el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn'); setTimeout(() => el.classList.remove('turn'), 600);
-      if (!ready()) { app && app.toast('Unlock your commitment hub first. It’s right after your next steps.'); return; }
+      if (!ready()) { app && app.toast('Unlock your project folder first. It’s right after your next steps.'); return; }
       scr.__obAdd && scr.__obAdd();
       return;
     }

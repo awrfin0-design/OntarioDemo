@@ -1251,8 +1251,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .mc-wrap .map-card .r>svg:last-child{transition:transform .35s var(--ease);transform:rotate(90deg)}
 .mc-wrap.open .map-card .r>svg:last-child{transform:rotate(-90deg)}
 .mc-wrap.open .map-card{border-bottom-left-radius:8px;border-bottom-right-radius:8px}
-.hm-drop{position:relative;margin:6px 0 6px;border-radius:22px;overflow:hidden;background:rgba(8,22,70,.5);box-shadow:inset 0 0 0 1px rgba(120,160,255,.2),0 14px 30px -18px rgba(0,10,60,.8);animation:dropIn .55s var(--spring) both}
-@keyframes dropIn{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+.hm-drop{position:relative;margin:6px 0 6px;border-radius:22px;overflow:hidden;background:rgba(8,22,70,.5);box-shadow:inset 0 0 0 1px rgba(120,160,255,.2),0 14px 30px -18px rgba(0,10,60,.8);animation:dropIn .35s ease-out both;contain:layout paint}
+@keyframes dropIn{from{opacity:0}to{opacity:1}}
 .hm-drop .pp-map{margin:0;border-radius:0}
 .hm-drop .pp-panel{margin:0;border-radius:0;box-shadow:none;background:rgba(255,255,255,.055);border-top:1px solid rgba(160,195,255,.16);padding:10px 12px;gap:8px}
 .hm-drop .pp-panel.q .pp-info b{font-size:16px;line-height:1.2}
@@ -1262,6 +1262,19 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .hm-drop.pp-intro .pp-panel,.hm-drop.pp-gate[data-gate="map"] .pp-panel{display:none}
 .hm-drop.pp-gate[data-gate="card"] .pp-panel{animation:ppIn .7s var(--spring) both!important}
 .scr.light .hm-drop{background:rgba(47,111,237,.08);box-shadow:inset 0 0 0 1px rgba(47,111,237,.18)}
+.scr.gate-lock .content{overflow:hidden!important}
+.gate-bar{touch-action:none;overscroll-behavior:contain}
+
+/* ---- optional days: a yellow "Not yet"; a red "No" when a miss would sink the goal ---- */
+.act{position:relative}
+.act em.cap{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap;color:var(--muted,#B8C7EA)}
+.act.x.ny em.cap{color:#FBBF24}.act.x.rd em.cap{color:#F87171}
+.pp-panel.q .pp-actions{padding-bottom:18px}
+.pp-panel.q .pp-actions .act.x.ny .face{color:#5B3500;background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06);box-shadow:inset 0 2px 3px rgba(255,255,255,.7),inset 0 -5px 8px rgba(120,60,0,.3)}
+.pp-panel.q .pp-actions .act.x.rd .face{color:#fff;background:radial-gradient(circle at 34% 24%,#FFD3D3,#EF4444 52%,#B91C1C);box-shadow:inset 0 2px 3px rgba(255,255,255,.6),inset 0 -5px 8px rgba(80,0,0,.3)}
+.act.x.ny:not(.r) .face{color:#FBBF24;box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.7)}
+.act.x.rd:not(.r) .face{color:#F87171;box-shadow:inset 0 0 0 1.5px rgba(248,113,113,.7)}
+.eod-ico.ny{color:#5B3500;background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06)}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -1962,6 +1975,10 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .td-row.up{opacity:.82}
 .td-row.up .td-ico{background:rgba(255,255,255,.08);color:#BFD5FF;box-shadow:inset 0 0 0 1px rgba(160,195,255,.3)}
 .td-none{margin:0;padding:2px;font-size:13.5px;color:var(--muted,#B8C7EA)}
+
+.td-b.x.ny{color:#FBBF24;box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.7)}
+.td-b.x.req{color:#F87171;box-shadow:inset 0 0 0 1.5px rgba(248,113,113,.7)}
+.td-state.ny{color:#FBBF24}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -3023,15 +3040,15 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       </div>
     </div>
     <!-- the reward moment and the level-up pour -->
-    <div class="reward" data-reward role="dialog" aria-modal="true" aria-label="Commitment hub unlocked" hidden>
+    <div class="reward" data-reward role="dialog" aria-modal="true" aria-label="Project folder unlocked" hidden>
       <span class="rw-rays" aria-hidden="true"></span>
       <div class="rw-card">
         <span class="rw-kicker">Unlocked</span>
         <div class="rw-box" aria-hidden="true">
-          <span class="rw-hub"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></span>
+          <span class="rw-hub"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>
           <span class="gift big"><span class="cube"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></span>
         </div>
-        <h3>Commitment hub</h3>
+        <h3>Project folder</h3>
         <p data-reward-body>Your whole path, one day at a time.</p>
         <span class="rw-xp">+10 XP</span>
         <button class="btn" type="button" data-reward-go><span class="face">Let’s go</span></button>
@@ -4473,6 +4490,25 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (askShort(S)) return '';
     return ask(dateOf(S.d), S.d);
   }
+  // an optional day: the goal doesn't need it yet (X times a week/month/..., or before a due date). Never "on a date", never every day.
+  // yellow "Not yet" while there's room to spare; red "No" once a miss would make the goal unreachable.
+  const optDay = (j, d) => {
+    const i = pinfo(j, d); if (!i || i.kind === 'on' || i.kind === 'every') return false;
+    if (i.kind === 'by') return d < i.to;
+    if (i.per === 'day') return false;
+    return i.target - i.yes < i.left;
+  };
+  let nyTold = false;
+  function nyTip() {
+    if (nyTold) return; nyTold = true;
+    whenIdle(() => {
+      const m = document.createElement('div');
+      m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Yellow is optional');
+      m.innerHTML = `<div class="eod-card"><span class="eod-ico ny" aria-hidden="true">${RING(30)}</span><h3>Yellow is optional</h3><p>Tapping yellow O’s is optional but encouraged. You still have time to complete your commitment. This just keeps it top of mind for you every day to help you succeed.</p><button class="btn" type="button" data-ny-ok><span class="face">Got it</span></button></div>`;
+      scr.appendChild(m);
+      m.querySelector('[data-ny-ok]').addEventListener('click', () => { m.classList.add('out'); setTimeout(() => m.remove(), 350); });
+    });
+  }
   const round = (S, st) => S.k === 'day' && (st === 'today' || st === 'late') && doseOf(active) <= 1 && !(per === 'week' && KIND(C()) === 'times' && lostIn(S.pi));
   const qtext = S => { const t = ask(dateOf(S.d), S.d); return KIND(C()) !== 'on' && S.d === TODAY ? t.replace(/ on [^ ?]+\?$/, ' today?') : t; };
   function actions(s, st) {
@@ -4484,12 +4520,12 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     }
     if (st === 'week' || st === 'pace' || st === 'deadline' || st === 'mark') return '';
     // before the due date there's nothing to say no to yet: done is the only answer
-    if (st === 'early') return `<button class="act wide" type="button" data-pp="yes"><span class="face">${CHK(18)} It's done</span></button>`;
+    if (st === 'early') return `<div class="pp-row"><button class="act x ny" type="button" data-pp="notyet" aria-label="Not yet"><span class="face">${RING(16)} Not yet</span></button><button class="act" type="button" data-pp="yes"><span class="face">${CHK(18)} It's done</span></button></div>`;
     if (st === 'finish') return `<label class="act wide ghost pp-date"><span class="face">${endDate ? 'Change end date' : 'Set an end date'}</span><input type="date" data-pp-end min="2026-12-16" max="2027-12-31" aria-label="Pick an end date"></label>
       <button class="act wide" type="button" data-pp="ready"><span class="face">${CHK(18)} I'm ready</span></button>`;
     if (st === 'yes' || st === 'no') {
       const lost = st === 'no' && lostIn(S.pi);
-      return `${doseOf(active) > 1 ? doseStrip(active, S.d) : ''}<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : 'skip'}">${st === 'yes' ? CHK(12) + ' Yes' : RING(11) + ' No'}</span><button class="undo" type="button" data-pp="undo">Change</button></div>`;
+      return `${doseOf(active) > 1 ? doseStrip(active, S.d) : ''}<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : 'skip'}">${st === 'yes' ? CHK(12) + ' Yes' : RING(11) + (paid.has('nn:' + S.d) ? ' Not yet' : ' No')}</span><button class="undo" type="button" data-pp="undo">Change</button></div>`;
     }
     if (askShort(S)) {
       const [a, b] = shortSpan(), L = b - a + 1; shortPick = Math.max(1, Math.min(L, shortPick || Math.min(times(), L)));
@@ -4508,9 +4544,11 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <button class="act" type="button" data-pp="slot-yes" aria-label="${w}: done"><span class="face">${CHK(18)} ${w} done</span></button></div>
         ${L.length ? '<button class="undo pp-slot-undo" type="button" data-pp="slot-undo">Undo last</button>' : ''}`;
     }
-    if (round(S, st)) return `<button class="act x r" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(26)}</span></button>
-      <button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span></button>`;
-    const yn = `<button class="act x" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(16)} No</span></button>
+    const opt = optDay(active, S.d);
+    if (round(S, st)) return (opt ? `<button class="act x r ny" type="button" data-pp="no" aria-label="Not yet, not on ${day}"><span class="face">${RING(26)}</span><em class="cap">Not yet</em></button>`
+        : `<button class="act x r rd" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(22)}</span><em class="cap">No</em></button>`) +
+      `<button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span><em class="cap">Yes</em></button>`;
+    const yn = `<button class="act x ${opt ? 'ny' : 'rd'}" type="button" data-pp="no" aria-label="${opt ? 'Not yet' : 'No'}, not on ${day}"><span class="face">${opt ? RING(16) + ' Not yet' : XX(16) + ' No'}</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
     return lostN ? `${lostN}<div class="pp-row">${yn}</div>` : yn;
   }
@@ -4525,8 +4563,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // when the day's check-ins are all in: a message in the middle of the screen
   let eodDay = -1, eodT = 0;
   function eodModal() {
-    qa('.eod').forEach(e => e.remove());
-    const no = commits().some((c, j) => B(j).ans[TODAY] === 'no'), m = document.createElement('div');
+    if (q('.eod')) { setTimeout(eodModal, 1200); return; }               // one at a time
+    const no = commits().some((c, j) => B(j).ans[TODAY] === 'no' && !B(j).paid.has('nn:' + TODAY)), m = document.createElement('div');
     m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'That’s it for today');
     m.innerHTML = `<div class="eod-card"><span class="eod-ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg></span>
       <h3>${no ? 'Thank you for being honest.' : 'Good job.'}</h3><p><b>That’s it for today.</b> Come back tomorrow, or add another commitment. You’re doing beautifully.</p>
@@ -4748,10 +4786,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (a === 'undo') { delete bk.cnt[key]; delete bk.sl[key]; }
     if (a === 'undo') { delete bk.ans[key]; told(d, j, a, streak()); return true; }
     const was = streak();
+    const optNo = a === 'no' && optDay(j, d);
+    if (optNo) bk.paid.add('nn:' + d);
     bk.ans[key] = a; told(d, j, a, was);
     if (a === 'yes' && UI.burst && btn) UI.burst(btn, 14, 6);
-    if (!bk.paid.has(key)) { bk.paid.add(key); xpOut(a === 'yes' ? 25 : 10, btn || map, a === 'yes' ? commits()[j].goal : 'Honest check-in'); document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind: a, from: btn || map } })); }
-    if (a === 'no') honest(btn);
+    if (!bk.paid.has(key)) { bk.paid.add(key); xpOut(a === 'yes' ? 25 : optNo ? 1 : 10, btn || map, a === 'yes' ? commits()[j].goal : optNo ? 'Checked in' : 'Honest check-in'); if (!optNo) document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind: a, from: btn || map } })); }
+    if (optNo) nyTip();
+    if (a === 'no' && !optNo) honest(btn);
     settle(j, d);
     return true;
   }
@@ -4874,7 +4915,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const whenIdle = f => { const go = n => { if (busyUi() && n < 80) setTimeout(() => go(n + 1), 500); else setTimeout(f, 500); }; go(0); };
   // a tap barrier over the whole screen while the road is being introduced: only the thing being taught can be tapped
   let bar = null;
+  scr.__gateBar = on => gateBar(on);
   function gateBar(on) {
+    scr.classList.toggle('gate-lock', !!on);                              // no scrolling while the road is being taught
     if (!on) { if (bar) bar.remove(); bar = null; return; }
     if (bar) return;
     bar = document.createElement('div'); bar.className = 'gate-bar'; scr.appendChild(bar);
@@ -4971,6 +5014,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const S = STOPS[sel]; if (S.k !== 'day' || (S.d > TODAY && !S.due)) return;
     B(active).started = true;
     if (kind === 'undo') { delete ans[S.d]; delete B(active).cnt[S.d]; delete B(active).sl[S.d]; render(true); told(S.d, active, 'undo', streak()); return; }
+    // "Not yet" before a due date: nothing is logged, checking in is worth a point
+    if (kind === 'notyet') { const key = 'ny:' + TODAY; if (!paid.has(key)) { paid.add(key); xpOut(1, btn || map, 'Checked in'); UI.burst && btn && UI.burst(btn, 10, 5); } nyTip(); return; }
     // a time slot: done moves on to the next one; a miss decides the day
     if (kind === 'slot-yes') kind = 'one';
     if (kind === 'slot-undo') kind = 'less';
@@ -4984,8 +5029,11 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       kind = 'yes';                                                      // the last one fills the day
     }
     const t = target(S.pi), before = yesIn(S.pi), was = streak(), at = sel, stopsNow = STOPS;
+    const optNo = kind === 'no' && optDay(active, S.d);
+    if (optNo) paid.add('nn:' + S.d);
     ans[S.d] = kind;
-    if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : 10, btn, kind === 'yes' ? 'Day logged' : 'Honest check-in'); document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind, from: btn } })); }
+    if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : optNo ? 1 : 10, btn, kind === 'yes' ? 'Day logged' : optNo ? 'Checked in' : 'Honest check-in'); if (!optNo) document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind, from: btn } })); }
+    if (optNo) nyTip();
     // the coin turns right away, then the light runs out of it to the next stop; after that, on to the next open day
     // (unless other commitments still wait on this one)
     const list = others(S.d), waiting = list.length && !list.every(o => B(o.j).ans[S.d]);
@@ -4993,7 +5041,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const node = q(`[data-stop="${at}"]`);
     pop(node, 'landed', 1300);
     if (kind === 'yes' && UI.burst && node) UI.burst(node, 24, 8);
-    if (kind === 'no') honest(node || btn);
+    if (kind === 'no' && !optNo) honest(node || btn);
     flow(at + 1, kind === 'yes' ? 'yes' : 'skip').then(() => {
       if (waiting || sel !== at || STOPS !== stopsNow) return;
       const n = nextOpen(at); if (n !== sel) { sel = n; render(true); }
@@ -5062,7 +5110,12 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     ensure();
     if (want < 0 || want > TODAY) return null;
     const cs = commits();
-    return { d: want, date: dateOf(want), today: want === TODAY, on: cs.map(c => isOn(c, want) || (KIND(c) === 'by' && want <= c.by)), due: cs.map(c => (KIND(c) === 'by' ? c.by : null)), ans: cs.map((c, j) => B(j).ans[KIND(c) === 'by' && want <= c.by ? c.by : want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), dose: cs.map((c, j) => doseOf(j)), cnt: cs.map((c, j) => cntOf(j, want)), info: cs.map((c, j) => pinfo(j, want)) };
+    return { d: want, date: dateOf(want), today: want === TODAY, on: cs.map(c => isOn(c, want) || (KIND(c) === 'by' && want <= c.by)), due: cs.map(c => (KIND(c) === 'by' ? c.by : null)), ans: cs.map((c, j) => B(j).ans[KIND(c) === 'by' && want <= c.by ? c.by : want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), dose: cs.map((c, j) => doseOf(j)), cnt: cs.map((c, j) => cntOf(j, want)), info: cs.map((c, j) => pinfo(j, want)), opt: cs.map((c, j) => optDay(j, want)), soft: cs.map((c, j) => B(j).paid.has('nn:' + want)), nyet: cs.map((c, j) => B(j).paid.has('ny:' + want)) };
+  };
+  scr.__pathNotYet = (j, btn) => {
+    ensure(); const bk = B(j), key = 'ny:' + TODAY; bk.started = true;
+    if (!bk.paid.has(key)) { bk.paid.add(key); xpOut(1, btn || map, 'Checked in'); }
+    nyTip();
   };
   // what is lined up for the next day(s): for the Today sheet's Upcoming
   scr.__pathUpcoming = (n = 1) => {
@@ -5550,7 +5603,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       const unit = state.per === 'day' ? 'day' : noun(1);
       // the first one is already behind you: you just made your commitment
       return [{ d: T, top: 'Today', text: 'Create your first commitment', cls: 'done', done: true, j: 0 },
-        { d: T, top: 'Today', text: 'Discover the commitment hub', cls: 'next', xp: '+30 XP', j: 0 }];
+        { d: T, top: 'Today', text: 'Unlock your project folder', cls: 'next', xp: '+30 XP', j: 0 }];
     }
     const t = scr.__pathToday && scr.__pathToday(), cs = scr.__commits(); if (!t || !cs.length) return [];
     // today: head over and check in (done once everything is in), then tomorrow's check-in. Always two, always something next.
@@ -5567,7 +5620,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     card.querySelector('.steps-lbl').textContent = stepsMode === 'live' ? 'Up next' : 'Your next steps';
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       // while the hub is still to unlock, step 2 carries the button
-      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face">Discover the<br>commitment hub</span></button>' : '';
+      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face">Unlock your<br>project folder</span></button>' : '';
       return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
         <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
         <div class="s-body">${go || `<b class="s-t">${esc(o.text)}</b>`}</div>${o.done ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
@@ -5581,7 +5634,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   ['path:log', 'path:start', 'path:day', 'lv:up'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintSteps, 30)));
   // a date on the card opens that day on your road (tomorrow shows its countdown)
   function calOpen(el) {
-    if (!ready()) { app && app.toast(stepsMode === 'intro' ? 'Tap “Let’s do it” to unlock your commitment hub.' : 'Tap “Got it” to unlock your commitment hub.'); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); return; }
+    if (!ready()) { app && app.toast(stepsMode === 'intro' ? 'Tap “Let’s do it” to unlock your project folder.' : 'Tap “Got it” to unlock your project folder.'); el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope'); return; }
     const j = +el.dataset.calJ || 0;
     openPath(j);
     setTimeout(() => scr.__pathGo && scr.__pathGo(+el.dataset.cal, el.dataset.calK), reduce ? 0 : 80);
@@ -5616,8 +5669,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
     homeView.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
     drop.classList.add('pp-intro');                                         // the map opens on its own, just the road
+    if (!reduce && scr.__gateBar) scr.__gateBar(true);                     // and nothing else moves or scrolls until you tap Get started
     openPath(0, true);
-    scr.addEventListener('path:landed', () => award(10, q('[data-pp-map]'), 'Commitment hub'), { once: true });
+    scr.addEventListener('path:landed', () => award(10, q('[data-pp-map]'), 'Project folder'), { once: true });
   }
   /* ---------- Then it's obvious where to go: everything dims but your commitment, and an arrow says "Go to hub" ---------- */
   let spot = null;
@@ -5932,8 +5986,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     w.querySelector('.mc-drop').appendChild(drop); w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true');
     if (!drop.classList.contains('pp-intro')) drop.classList.remove('pp-set');
     if (scr.__pathOpen) scr.__pathOpen(i); else if (scr.__pathRender) scr.__pathRender();
-    setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 350);
-    setTimeout(() => { const o = homeView.getBoundingClientRect(), r = w.getBoundingClientRect(), k = o.width / homeView.offsetWidth || 1; homeView.scrollBy({ top: (r.top - o.top) / k - 96, behavior: reduce ? 'auto' : 'smooth' }); }, reduce ? 0 : 120);
+    { const o = homeView.getBoundingClientRect(), r = w.getBoundingClientRect(), k = o.width / homeView.offsetWidth || 1; homeView.scrollBy({ top: (r.top - o.top) / k - 96, behavior: 'auto' }); }   // one jump, before anything animates
+    setTimeout(() => scr.__pathIgnite && scr.__pathIgnite(), reduce ? 0 : 650);
   }
   function closePath() {
     popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
@@ -5950,7 +6004,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if ((el = t.closest('.fab'))) {
       e.stopPropagation(); e.preventDefault();
       el.classList.remove('turn'); void el.offsetWidth; el.classList.add('turn'); setTimeout(() => el.classList.remove('turn'), 600);
-      if (!ready()) { app && app.toast('Unlock your commitment hub first. It’s right after your next steps.'); return; }
+      if (!ready()) { app && app.toast('Unlock your project folder first. It’s right after your next steps.'); return; }
       scr.__obAdd && scr.__obAdd();
       return;
     }
@@ -6067,7 +6121,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     return scr.__commits().map((c, j) => ({ j, name: c.goal, kind: c.dose > 1 ? { k: 'count', goal: c.dose, step: 1, dose: true } : c.quick ? kindOf(c.goal) : { k: 'check' }, main: j === 0 }))
       .filter(it => !t || (t.live[it.j] && (!t.on || t.on[it.j])));
   }
-  const stateOf = (t, it) => t.ans[it.j];
+  const stateOf = (t, it) => t.ans[it.j] || (t.nyet && t.nyet[it.j] ? 'ny' : '');
+  const RING = ico('<circle cx="12" cy="12" r="7.5"/>', 3.4, 14);
   function progress(t) { const its = items(t); return { done: its.filter(it => stateOf(t, it)).length, all: its.length }; }
   // today is today: the road's own calendar (it moves on with the demo's "+1 day")
   const today = () => scr.__pathToday();
@@ -6101,8 +6156,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     let sub = '', ctl = '';
     if (it.kind.k === 'check') sub = noteFor(t, it);
     if (st) {
-      const label = st === 'yes' ? (K.k === 'auto' ? K.val : K.k === 'count' ? `${K.goal}/${K.goal}` : 'Done') : 'Missed';
-      ctl = `<button class="td-state ${st}" type="button" data-td-undo="${it.j}" aria-label="${esc(it.name)}: ${st === 'yes' ? 'done' : 'missed'}. Tap to change.">${st === 'yes' ? CHK : XX}<span>${label}</span></button>`;
+      const soft = st === 'ny' || (st === 'no' && t.soft && t.soft[it.j]);
+      const label = st === 'yes' ? (K.k === 'auto' ? K.val : K.k === 'count' ? `${K.goal}/${K.goal}` : 'Done') : soft ? 'Not yet' : 'Missed';
+      ctl = st === 'ny' ? `<span class="td-state ny">${RING}<span>Not yet</span></span><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`
+        : `<button class="td-state ${soft ? 'ny' : st}" type="button" data-td-undo="${it.j}" aria-label="${esc(it.name)}: ${st === 'yes' ? 'done' : soft ? 'not yet' : 'missed'}. Tap to change.">${st === 'yes' ? CHK : soft ? RING : XX}<span>${label}</span></button>`;
       if (K.k === 'auto') sub = `${HEART} Synced from ${K.src}`;
     } else if (K.k === 'auto') {
       sub = `${HEART} Syncing from ${K.src}…`; ctl = '<span class="td-sync" aria-hidden="true"><i></i><i></i><i></i></span>';
@@ -6112,7 +6169,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       ctl = `<span class="td-ctr"><button type="button" data-td-step="${it.j}" data-n="-1" aria-label="Less">${MINUS}</button><b>${c}</b><button type="button" data-td-step="${it.j}" data-n="1" aria-label="More">${PLUS}</button></span>
         <button class="td-b ok" type="button" data-td-log="${it.j}" data-a="${over ? 'no' : 'yes'}" aria-label="${esc(it.name)}: log it">${over ? XX : CHK}</button>`;
     } else {
-      ctl = `<button class="td-b x" type="button" data-td-log="${it.j}" data-a="no" aria-label="${esc(it.name)}: no">${XX}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
+      const opt = t.opt && t.opt[it.j], byK = it.kind.k === 'check' && t.due && t.due[it.j] != null;
+      ctl = `<button class="td-b x ${opt ? 'ny' : 'req'}" type="button" data-td-log="${it.j}" data-a="${opt && byK ? 'notyet' : 'no'}" aria-label="${esc(it.name)}: ${opt ? 'not yet' : 'no'}">${opt ? RING : XX}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
     }
     const pct = K.k === 'count' && !st ? Math.min(100, c / K.goal * 100) : 0;
     return `<li class="td-row ${st || ''} k-${K.k}" data-td-row="${it.j}" style="--p:${pct}%"><span class="td-ico">${esc(letter(it.name))}</span>
@@ -6368,6 +6426,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     e.stopPropagation();
     if (t.closest('[data-today-close]') || !t.closest('.lv-sheet')) { close(); return; }
     const T = scr.__pathToday(cur); if (!T) return;
+    if ((el = t.closest('[data-td-log]')) && el.dataset.a === 'notyet') { scr.__pathNotYet(+el.dataset.tdLog, el); render(); paint(); return; }
     if ((el = t.closest('[data-td-log]'))) { scr.__pathLog(T.d, +el.dataset.tdLog, el.dataset.a, el); return; }
     if ((el = t.closest('[data-td-undo]'))) { scr.__pathLog(T.d, +el.dataset.tdUndo, 'undo', el); return; }
     if ((el = t.closest('[data-td-step]'))) {

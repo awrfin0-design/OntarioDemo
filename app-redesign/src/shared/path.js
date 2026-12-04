@@ -278,6 +278,25 @@
     if (askShort(S)) return '';
     return ask(dateOf(S.d), S.d);
   }
+  // an optional day: the goal doesn't need it yet (X times a week/month/..., or before a due date). Never "on a date", never every day.
+  // yellow "Not yet" while there's room to spare; red "No" once a miss would make the goal unreachable.
+  const optDay = (j, d) => {
+    const i = pinfo(j, d); if (!i || i.kind === 'on' || i.kind === 'every') return false;
+    if (i.kind === 'by') return d < i.to;
+    if (i.per === 'day') return false;
+    return i.target - i.yes < i.left;
+  };
+  let nyTold = false;
+  function nyTip() {
+    if (nyTold) return; nyTold = true;
+    whenIdle(() => {
+      const m = document.createElement('div');
+      m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Yellow is optional');
+      m.innerHTML = `<div class="eod-card"><span class="eod-ico ny" aria-hidden="true">${RING(30)}</span><h3>Yellow is optional</h3><p>Tapping yellow O’s is optional but encouraged. You still have time to complete your commitment. This just keeps it top of mind for you every day to help you succeed.</p><button class="btn" type="button" data-ny-ok><span class="face">Got it</span></button></div>`;
+      scr.appendChild(m);
+      m.querySelector('[data-ny-ok]').addEventListener('click', () => { m.classList.add('out'); setTimeout(() => m.remove(), 350); });
+    });
+  }
   const round = (S, st) => S.k === 'day' && (st === 'today' || st === 'late') && doseOf(active) <= 1 && !(per === 'week' && KIND(C()) === 'times' && lostIn(S.pi));
   const qtext = S => { const t = ask(dateOf(S.d), S.d); return KIND(C()) !== 'on' && S.d === TODAY ? t.replace(/ on [^ ?]+\?$/, ' today?') : t; };
   function actions(s, st) {
@@ -289,12 +308,12 @@
     }
     if (st === 'week' || st === 'pace' || st === 'deadline' || st === 'mark') return '';
     // before the due date there's nothing to say no to yet: done is the only answer
-    if (st === 'early') return `<button class="act wide" type="button" data-pp="yes"><span class="face">${CHK(18)} It's done</span></button>`;
+    if (st === 'early') return `<div class="pp-row"><button class="act x ny" type="button" data-pp="notyet" aria-label="Not yet"><span class="face">${RING(16)} Not yet</span></button><button class="act" type="button" data-pp="yes"><span class="face">${CHK(18)} It's done</span></button></div>`;
     if (st === 'finish') return `<label class="act wide ghost pp-date"><span class="face">${endDate ? 'Change end date' : 'Set an end date'}</span><input type="date" data-pp-end min="2026-12-16" max="2027-12-31" aria-label="Pick an end date"></label>
       <button class="act wide" type="button" data-pp="ready"><span class="face">${CHK(18)} I'm ready</span></button>`;
     if (st === 'yes' || st === 'no') {
       const lost = st === 'no' && lostIn(S.pi);
-      return `${doseOf(active) > 1 ? doseStrip(active, S.d) : ''}<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : 'skip'}">${st === 'yes' ? CHK(12) + ' Yes' : RING(11) + ' No'}</span><button class="undo" type="button" data-pp="undo">Change</button></div>`;
+      return `${doseOf(active) > 1 ? doseStrip(active, S.d) : ''}<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : 'skip'}">${st === 'yes' ? CHK(12) + ' Yes' : RING(11) + (paid.has('nn:' + S.d) ? ' Not yet' : ' No')}</span><button class="undo" type="button" data-pp="undo">Change</button></div>`;
     }
     if (askShort(S)) {
       const [a, b] = shortSpan(), L = b - a + 1; shortPick = Math.max(1, Math.min(L, shortPick || Math.min(times(), L)));
@@ -313,9 +332,11 @@
         <button class="act" type="button" data-pp="slot-yes" aria-label="${w}: done"><span class="face">${CHK(18)} ${w} done</span></button></div>
         ${L.length ? '<button class="undo pp-slot-undo" type="button" data-pp="slot-undo">Undo last</button>' : ''}`;
     }
-    if (round(S, st)) return `<button class="act x r" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(26)}</span></button>
-      <button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span></button>`;
-    const yn = `<button class="act x" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(16)} No</span></button>
+    const opt = optDay(active, S.d);
+    if (round(S, st)) return (opt ? `<button class="act x r ny" type="button" data-pp="no" aria-label="Not yet, not on ${day}"><span class="face">${RING(26)}</span><em class="cap">Not yet</em></button>`
+        : `<button class="act x r rd" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${XX(22)}</span><em class="cap">No</em></button>`) +
+      `<button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span><em class="cap">Yes</em></button>`;
+    const yn = `<button class="act x ${opt ? 'ny' : 'rd'}" type="button" data-pp="no" aria-label="${opt ? 'Not yet' : 'No'}, not on ${day}"><span class="face">${opt ? RING(16) + ' Not yet' : XX(16) + ' No'}</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
     return lostN ? `${lostN}<div class="pp-row">${yn}</div>` : yn;
   }
@@ -330,8 +351,8 @@
   // when the day's check-ins are all in: a message in the middle of the screen
   let eodDay = -1, eodT = 0;
   function eodModal() {
-    qa('.eod').forEach(e => e.remove());
-    const no = commits().some((c, j) => B(j).ans[TODAY] === 'no'), m = document.createElement('div');
+    if (q('.eod')) { setTimeout(eodModal, 1200); return; }               // one at a time
+    const no = commits().some((c, j) => B(j).ans[TODAY] === 'no' && !B(j).paid.has('nn:' + TODAY)), m = document.createElement('div');
     m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'That’s it for today');
     m.innerHTML = `<div class="eod-card"><span class="eod-ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg></span>
       <h3>${no ? 'Thank you for being honest.' : 'Good job.'}</h3><p><b>That’s it for today.</b> Come back tomorrow, or add another commitment. You’re doing beautifully.</p>
@@ -553,10 +574,13 @@
     if (a === 'undo') { delete bk.cnt[key]; delete bk.sl[key]; }
     if (a === 'undo') { delete bk.ans[key]; told(d, j, a, streak()); return true; }
     const was = streak();
+    const optNo = a === 'no' && optDay(j, d);
+    if (optNo) bk.paid.add('nn:' + d);
     bk.ans[key] = a; told(d, j, a, was);
     if (a === 'yes' && UI.burst && btn) UI.burst(btn, 14, 6);
-    if (!bk.paid.has(key)) { bk.paid.add(key); xpOut(a === 'yes' ? 25 : 10, btn || map, a === 'yes' ? commits()[j].goal : 'Honest check-in'); document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind: a, from: btn || map } })); }
-    if (a === 'no') honest(btn);
+    if (!bk.paid.has(key)) { bk.paid.add(key); xpOut(a === 'yes' ? 25 : optNo ? 1 : 10, btn || map, a === 'yes' ? commits()[j].goal : optNo ? 'Checked in' : 'Honest check-in'); if (!optNo) document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind: a, from: btn || map } })); }
+    if (optNo) nyTip();
+    if (a === 'no' && !optNo) honest(btn);
     settle(j, d);
     return true;
   }
@@ -679,7 +703,9 @@
   const whenIdle = f => { const go = n => { if (busyUi() && n < 80) setTimeout(() => go(n + 1), 500); else setTimeout(f, 500); }; go(0); };
   // a tap barrier over the whole screen while the road is being introduced: only the thing being taught can be tapped
   let bar = null;
+  scr.__gateBar = on => gateBar(on);
   function gateBar(on) {
+    scr.classList.toggle('gate-lock', !!on);                              // no scrolling while the road is being taught
     if (!on) { if (bar) bar.remove(); bar = null; return; }
     if (bar) return;
     bar = document.createElement('div'); bar.className = 'gate-bar'; scr.appendChild(bar);
@@ -776,6 +802,8 @@
     const S = STOPS[sel]; if (S.k !== 'day' || (S.d > TODAY && !S.due)) return;
     B(active).started = true;
     if (kind === 'undo') { delete ans[S.d]; delete B(active).cnt[S.d]; delete B(active).sl[S.d]; render(true); told(S.d, active, 'undo', streak()); return; }
+    // "Not yet" before a due date: nothing is logged, checking in is worth a point
+    if (kind === 'notyet') { const key = 'ny:' + TODAY; if (!paid.has(key)) { paid.add(key); xpOut(1, btn || map, 'Checked in'); UI.burst && btn && UI.burst(btn, 10, 5); } nyTip(); return; }
     // a time slot: done moves on to the next one; a miss decides the day
     if (kind === 'slot-yes') kind = 'one';
     if (kind === 'slot-undo') kind = 'less';
@@ -789,8 +817,11 @@
       kind = 'yes';                                                      // the last one fills the day
     }
     const t = target(S.pi), before = yesIn(S.pi), was = streak(), at = sel, stopsNow = STOPS;
+    const optNo = kind === 'no' && optDay(active, S.d);
+    if (optNo) paid.add('nn:' + S.d);
     ans[S.d] = kind;
-    if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : 10, btn, kind === 'yes' ? 'Day logged' : 'Honest check-in'); document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind, from: btn } })); }
+    if (!paid.has(S.d)) { paid.add(S.d); xpOut(kind === 'yes' ? 25 : optNo ? 1 : 10, btn, kind === 'yes' ? 'Day logged' : optNo ? 'Checked in' : 'Honest check-in'); if (!optNo) document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind, from: btn } })); }
+    if (optNo) nyTip();
     // the coin turns right away, then the light runs out of it to the next stop; after that, on to the next open day
     // (unless other commitments still wait on this one)
     const list = others(S.d), waiting = list.length && !list.every(o => B(o.j).ans[S.d]);
@@ -798,7 +829,7 @@
     const node = q(`[data-stop="${at}"]`);
     pop(node, 'landed', 1300);
     if (kind === 'yes' && UI.burst && node) UI.burst(node, 24, 8);
-    if (kind === 'no') honest(node || btn);
+    if (kind === 'no' && !optNo) honest(node || btn);
     flow(at + 1, kind === 'yes' ? 'yes' : 'skip').then(() => {
       if (waiting || sel !== at || STOPS !== stopsNow) return;
       const n = nextOpen(at); if (n !== sel) { sel = n; render(true); }
@@ -867,7 +898,12 @@
     ensure();
     if (want < 0 || want > TODAY) return null;
     const cs = commits();
-    return { d: want, date: dateOf(want), today: want === TODAY, on: cs.map(c => isOn(c, want) || (KIND(c) === 'by' && want <= c.by)), due: cs.map(c => (KIND(c) === 'by' ? c.by : null)), ans: cs.map((c, j) => B(j).ans[KIND(c) === 'by' && want <= c.by ? c.by : want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), dose: cs.map((c, j) => doseOf(j)), cnt: cs.map((c, j) => cntOf(j, want)), info: cs.map((c, j) => pinfo(j, want)) };
+    return { d: want, date: dateOf(want), today: want === TODAY, on: cs.map(c => isOn(c, want) || (KIND(c) === 'by' && want <= c.by)), due: cs.map(c => (KIND(c) === 'by' ? c.by : null)), ans: cs.map((c, j) => B(j).ans[KIND(c) === 'by' && want <= c.by ? c.by : want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), dose: cs.map((c, j) => doseOf(j)), cnt: cs.map((c, j) => cntOf(j, want)), info: cs.map((c, j) => pinfo(j, want)), opt: cs.map((c, j) => optDay(j, want)), soft: cs.map((c, j) => B(j).paid.has('nn:' + want)), nyet: cs.map((c, j) => B(j).paid.has('ny:' + want)) };
+  };
+  scr.__pathNotYet = (j, btn) => {
+    ensure(); const bk = B(j), key = 'ny:' + TODAY; bk.started = true;
+    if (!bk.paid.has(key)) { bk.paid.add(key); xpOut(1, btn || map, 'Checked in'); }
+    nyTip();
   };
   // what is lined up for the next day(s): for the Today sheet's Upcoming
   scr.__pathUpcoming = (n = 1) => {

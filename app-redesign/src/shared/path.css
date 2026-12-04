@@ -524,8 +524,8 @@
 .mc-wrap .map-card .r>svg:last-child{transition:transform .35s var(--ease);transform:rotate(90deg)}
 .mc-wrap.open .map-card .r>svg:last-child{transform:rotate(-90deg)}
 .mc-wrap.open .map-card{border-bottom-left-radius:8px;border-bottom-right-radius:8px}
-.hm-drop{position:relative;margin:6px 0 6px;border-radius:22px;overflow:hidden;background:rgba(8,22,70,.5);box-shadow:inset 0 0 0 1px rgba(120,160,255,.2),0 14px 30px -18px rgba(0,10,60,.8);animation:dropIn .55s var(--spring) both}
-@keyframes dropIn{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+.hm-drop{position:relative;margin:6px 0 6px;border-radius:22px;overflow:hidden;background:rgba(8,22,70,.5);box-shadow:inset 0 0 0 1px rgba(120,160,255,.2),0 14px 30px -18px rgba(0,10,60,.8);animation:dropIn .35s ease-out both;contain:layout paint}
+@keyframes dropIn{from{opacity:0}to{opacity:1}}
 .hm-drop .pp-map{margin:0;border-radius:0}
 .hm-drop .pp-panel{margin:0;border-radius:0;box-shadow:none;background:rgba(255,255,255,.055);border-top:1px solid rgba(160,195,255,.16);padding:10px 12px;gap:8px}
 .hm-drop .pp-panel.q .pp-info b{font-size:16px;line-height:1.2}
@@ -535,3 +535,16 @@
 .hm-drop.pp-intro .pp-panel,.hm-drop.pp-gate[data-gate="map"] .pp-panel{display:none}
 .hm-drop.pp-gate[data-gate="card"] .pp-panel{animation:ppIn .7s var(--spring) both!important}
 .scr.light .hm-drop{background:rgba(47,111,237,.08);box-shadow:inset 0 0 0 1px rgba(47,111,237,.18)}
+.scr.gate-lock .content{overflow:hidden!important}
+.gate-bar{touch-action:none;overscroll-behavior:contain}
+
+/* ---- optional days: a yellow "Not yet"; a red "No" when a miss would sink the goal ---- */
+.act{position:relative}
+.act em.cap{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap;color:var(--muted,#B8C7EA)}
+.act.x.ny em.cap{color:#FBBF24}.act.x.rd em.cap{color:#F87171}
+.pp-panel.q .pp-actions{padding-bottom:18px}
+.pp-panel.q .pp-actions .act.x.ny .face{color:#5B3500;background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06);box-shadow:inset 0 2px 3px rgba(255,255,255,.7),inset 0 -5px 8px rgba(120,60,0,.3)}
+.pp-panel.q .pp-actions .act.x.rd .face{color:#fff;background:radial-gradient(circle at 34% 24%,#FFD3D3,#EF4444 52%,#B91C1C);box-shadow:inset 0 2px 3px rgba(255,255,255,.6),inset 0 -5px 8px rgba(80,0,0,.3)}
+.act.x.ny:not(.r) .face{color:#FBBF24;box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.7)}
+.act.x.rd:not(.r) .face{color:#F87171;box-shadow:inset 0 0 0 1.5px rgba(248,113,113,.7)}
+.eod-ico.ny{color:#5B3500;background:radial-gradient(circle at 34% 24%,#FFF6BF,#FBBF24 52%,#D98A06)}
