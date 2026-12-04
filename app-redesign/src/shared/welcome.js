@@ -401,7 +401,7 @@
     q('[data-hello]').textContent = `Hi, ${n}`;
     nc.classList.add('out');
     await wait(420);
-    nc.hidden = true;
+    nc.hidden = true; homeView.classList.remove('bare');             // the whole home arrives, as it was
     award(15, q('[data-hello]'), 'Name added');
     await wait(700);
     showSteps();
@@ -484,7 +484,7 @@
     hubNew = true;
     const card = buildMapCard(), home = q('[data-view="home"]');
     stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
-    home.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
+    homeView.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
     pathView.classList.add('pp-intro');                                     // the road opens on just the map
     if (!scr.classList.contains('on-path')) openPath(0);
     scr.addEventListener('path:landed', () => award(30, q('[data-pp-map]'), 'Commitment hub'), { once: true });

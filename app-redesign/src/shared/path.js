@@ -294,8 +294,7 @@
       <button class="act wide" type="button" data-pp="ready"><span class="face">${CHK(18)} I'm ready</span></button>`;
     if (st === 'yes' || st === 'no') {
       const lost = st === 'no' && lostIn(S.pi);
-      return `${doseOf(active) > 1 ? doseStrip(active, S.d) : ''}<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : 'skip'}">${st === 'yes' ? CHK(12) + ' Yes' : RING(11) + ' No'}</span><button class="undo" type="button" data-pp="undo">Change</button></div>
-        ${S.d === TODAY && allIn(TODAY) ? EOD : ''}`;
+      return `${doseOf(active) > 1 ? doseStrip(active, S.d) : ''}<div class="pp-done"><span class="pill ${st === 'yes' ? 'met' : 'skip'}">${st === 'yes' ? CHK(12) + ' Yes' : RING(11) + ' No'}</span><button class="undo" type="button" data-pp="undo">Change</button></div>`;
     }
     if (askShort(S)) {
       const [a, b] = shortSpan(), L = b - a + 1; shortPick = Math.max(1, Math.min(L, shortPick || Math.min(times(), L)));
@@ -328,7 +327,14 @@
       return `${i ? `<span class="pd-l${L[i - 1] === 'yes' && L[i] === 'yes' ? ' on' : ''}" aria-hidden="true"></span>` : ''}<span class="pd${k}" role="listitem" aria-label="${w}: ${L[i] === 'yes' ? 'done' : L[i] === 'no' ? 'missed' : 'open'}"><b>${L[i] === 'yes' ? CHK(13) : L[i] === 'no' ? RING(12) : over ? '–' : i + 1}</b><i>${w}</i></span>`;
     }).join('')}</div>`;
   }
-  const EOD = `<div class="pp-eod" role="status"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span><b>That’s all for today.</b> Come back tomorrow for your daily check-in. Thanks for your hard work.</span></div>`;
+  // when the day's check-ins are all in: a quick notification, not a block in the card
+  function eodToast() {
+    qa('.eod-toast').forEach(e => e.remove());
+    const t = document.createElement('div'); t.className = 'eod-toast'; t.setAttribute('role', 'status');
+    t.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span><b>That’s all for today.</b> Come back tomorrow for your daily check-in. Thanks for your hard work.</span>';
+    scr.appendChild(t); setTimeout(() => t.classList.add('out'), 3000); setTimeout(() => t.remove(), 3400);
+  }
+  scr.addEventListener('path:log', () => setTimeout(() => { if (scr.classList.contains('on-path') && allIn(TODAY)) eodToast(); }, 650));
   const PLUS = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
   const LOCK = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
   const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -593,29 +599,50 @@
   }
   const pop = (el, cls, ms) => { if (!el || UI.reduce) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
   // the first visit: you already committed, so Start ticks itself off and the road fills green out to Day 1
-  const MAN = `<svg viewBox="0 0 40 64" width="34" height="54" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#fff" stroke-width="5">
-      <g class="m-leg b"><path d="M20 38v20"/></g><g class="m-arm b"><path d="M20 22v14"/></g>
-      <path d="M20 18v21"/>
-      <g class="m-leg a"><path d="M20 38v20"/></g><g class="m-arm a"><path d="M20 22v14"/></g></g>
-      <circle cx="20" cy="10" r="7.5" fill="#fff"/><path d="M12.5 9a7.5 7.5 0 0 1 15 0z" fill="#2F6FED"/><path d="M25 9h8" stroke="#2F6FED" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+  const MAN = `<svg viewBox="0 0 40 70" width="44" height="77" aria-hidden="true" fill="#fff">
+      <rect class="m-arm b" x="31" y="17" width="6.5" height="25" rx="3.25"/><rect class="m-arm a" x="2.5" y="17" width="6.5" height="25" rx="3.25"/>
+      <rect class="m-leg b" x="20.8" y="38" width="8.4" height="30" rx="4.2"/><rect class="m-leg a" x="10.8" y="38" width="8.4" height="30" rx="4.2"/>
+      <rect x="10.5" y="16" width="19" height="26" rx="6"/><circle cx="20" cy="7" r="6.2"/></svg>`;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // the road is met one step at a time: just the map; then (tap a stop) the card; then (first answer) the rest of the page
   const gateView = () => map.closest('.content');
   const land = () => {
     const v = gateView(); v.classList.remove('pp-intro', 'pp-reveal', 'pp-set'); v.classList.add('pp-gate'); v.dataset.gate = 'map';
     const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge');
+    later(1000, () => coach('This is your road. Tap today.', q(`[data-stop="${sel}"] .coin3d`), 'above', -70));
     scr.dispatchEvent(new CustomEvent('path:landed'));
   };
+  // a quiet guide: one short line at a time, pointing at what to look at
+  let coachEl = null, coachT = [];
+  const coachOff = () => { coachT.forEach(clearTimeout); coachT = []; if (coachEl) { const e = coachEl; coachEl = null; e.classList.add('out'); setTimeout(() => e.remove(), 350); } };
+  function coach(text, el, place = 'above', dx = 0) {
+    if (!el) return;
+    if (coachEl) { coachEl.remove(); coachEl = null; }
+    const b = document.createElement('div'); b.className = 'coach ' + place; b.setAttribute('role', 'status'); b.innerHTML = `<span>${text}</span>`; scr.appendChild(b); coachEl = b;
+    const o = scr.getBoundingClientRect(), k = o.width / scr.offsetWidth || 1, r = el.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight, W = scr.offsetWidth;
+    const cx = (r.left + r.width / 2 - o.left) / k, left = Math.max(12, Math.min(W - bw - 12, cx - bw / 2 + dx));
+    b.style.left = left + 'px'; b.style.top = (place === 'above' ? (r.top - o.top) / k - bh - 14 : (r.bottom - o.top) / k + 14) + 'px';
+    b.style.setProperty('--ax', Math.max(18, Math.min(bw - 18, cx - left)) + 'px');
+  }
+  const later = (ms, f) => coachT.push(setTimeout(f, ms));
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
-    if (s === 'card' && v.dataset.gate === 'map') { v.dataset.gate = 'card'; qa('.nudge').forEach(n => n.classList.remove('nudge')); return true; }
+    if (s === 'card' && v.dataset.gate === 'map') {
+      v.dataset.gate = 'card'; qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff();
+      later(1100, () => coach('Did you do it? Be honest.', q('.pp-panel'), 'above'));
+      return true;
+    }
     if (s === 'full' && v.dataset.gate === 'card') {
-      v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-reveal');
-      setTimeout(() => { v.classList.remove('pp-reveal'); v.classList.add('pp-set'); }, 3000);
+      v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-reveal'); coachOff();
+      later(600, () => coach('Every answer earns XP.', q('.view-path .xp-row'), 'below'));
+      later(2300, () => coach('Your plant grows with you.', q('.view-path .pp-hero'), 'below'));
+      later(3900, () => coach('All your check-ins live here.', q('.view-path .pp-icon'), 'below', -30));
+      later(6000, coachOff);
+      setTimeout(() => { v.classList.remove('pp-reveal'); v.classList.add('pp-set'); }, 5600);
     }
     return false;
   }
-  ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => { if (gateView().dataset.gate === 'card') setTimeout(() => gateTo('full'), 1500); }));
+  ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => { coachOff(); if (gateView().dataset.gate === 'card') setTimeout(() => gateTo('full'), 1500); }));
   // the first visit: a stickman drops in like Mario into a new world, then walks the road from "Commitment set" to Day 1
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');

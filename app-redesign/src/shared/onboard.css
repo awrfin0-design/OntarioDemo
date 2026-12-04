@@ -391,3 +391,5 @@
 .sp-sub{opacity:0;animation:spIn 1.1s var(--ease) forwards 5.2s;text-align:center;width:100%}
 .scr.light .splash{background:#fff}.scr.light .sp-mark svg{color:#0B1A45;filter:none}
 @media (prefers-reduced-motion:reduce){.sp-name,.sp-sub{animation:none;opacity:1}}
+
+.splash{background:var(--ob-bg)}
