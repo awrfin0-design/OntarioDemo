@@ -96,7 +96,7 @@
   });
 
   /* ================= Screens ================= */
-  const ob = { goal: '', times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0, tracking: false, reminders: false, share: false };
+  const ob = { goal: '', base: '', neg: false, kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0, tracking: false, reminders: false, share: false };
   const screens = {}; qa('[data-ob]').forEach(s => { screens[s.dataset.ob] = s; });
   let cur = 'car', mode = 'intro';
   const hist = [];
@@ -148,7 +148,16 @@
     ['Money', ['Save $20', 'No takeout', 'Track my spending']]
   ];
   let ci = 0;
-  const goalIn = q('[data-ob-goal]'), goalBtn = q('[data-ob-next="will"]');
+  const goalIn = q('[data-ob-goal]'), kindBtns = qa('[data-ob-kind]');
+  /* I will / I won't: "I won't eat candy" is kept as "Not eat candy". Type or pick "not ..." and it flips on its own. */
+  function setPol(n) {
+    ob.neg = !!n;
+    qa('[data-pol]').forEach(b => { const on = +b.dataset.pol === +ob.neg; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    const h = q('[data-will-h]'), want = ob.neg ? 'I won’t...' : 'I will...';
+    if (screens.will.__typed && h.textContent !== want) { h.textContent = want; h.__tw = null; }
+    goalIn.placeholder = ob.neg ? 'Eat candy' : 'Sleep by 10pm';
+  }
+  const unNot = () => { const m = goalIn.value.match(/^\s*not\s+(.*)$/i); if (m) { goalIn.value = m[1]; setPol(1); } };
   const clean = v => v.trim().replace(/\s+/g, ' ');
   function paintCat() {
     q('[data-cat-name]').textContent = CATS[ci][0];
@@ -157,11 +166,11 @@
   }
   function syncGoal() {
     const v = clean(goalIn.value).toLowerCase();
-    qa('[data-sg]', screens.will).forEach(b => b.classList.toggle('on', b.dataset.sg.toLowerCase() === v));
-    goalBtn.classList.toggle('dim', !v);
+    qa('[data-sg]', screens.will).forEach(b => b.classList.toggle('on', b.dataset.sg.toLowerCase().replace(/^not\s+/, '') === v && /^not\s/i.test(b.dataset.sg) === ob.neg));
+    kindBtns.forEach(b => b.classList.toggle('dim', !v));
   }
-  goalIn.addEventListener('input', syncGoal);
-  goalIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goalBtn.click(); } });
+  goalIn.addEventListener('input', () => { unNot(); syncGoal(); });
+  goalIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goalIn.blur(); } });
   paintCat();
   screens.will.__onTyped = () => setTimeout(() => cur === 'will' && !goalIn.value && goalIn.focus({ preventScroll: true }), 500);
 
@@ -169,7 +178,18 @@
   const timesIn = q('[data-ob-times]');
   const MAX = { day: 5, week: 7, fortnight: 14, month: 30 };
   const PERW = { day: 'day', week: 'week', fortnight: '2 weeks', month: 'month' };
-  const freq = () => (ob.per === 'day' && ob.times === 1 ? 'every day' : `${ob.times} ${ob.times === 1 ? 'time' : 'times'} per ${PERW[ob.per]}`);
+  const freqT = () => (ob.per === 'day' && ob.times === 1 ? 'every day' : `${ob.times} ${ob.times === 1 ? 'time' : 'times'} per ${PERW[ob.per]}`);
+  // the calendar the road runs on (day 0 is Wed, Dec 2), and today on it
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const T0 = new Date(2026, 11, 2), dOf = n => new Date(2026, 11, 2 + n), absOf = dt => Math.round((new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - T0) / 864e5);
+  const now = () => (scr.__pathDay ? scr.__pathDay() : 0), md = n => `${MON[dOf(n).getMonth()]} ${dOf(n).getDate()}`;
+  const p2 = n => String(n).padStart(2, '0'), iso = n => { const d = dOf(n); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+  const fromIso = v => { const [y, m, d] = v.split('-').map(Number); return absOf(new Date(y, m - 1, d)); };
+  const andList = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+  const daysTxt = ds => { const k = ds.slice().sort().join(''); return k === '0123456' ? 'every day' : k === '12345' ? 'every weekday' : k === '06' ? 'on weekends' : 'every ' + andList(ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => WD[d])); };
+  const onTxt = () => { const ns = ob.on.map(d => ob.names[d] || md(d)); return ns.length > 3 ? `on ${ns.length} dates` : 'on ' + andList(ns); };
+  const freq = () => (ob.kind === 'every' ? daysTxt(ob.days) : ob.kind === 'by' ? `${ob.neg ? 'until' : 'by'} ${md(ob.by)}` : ob.kind === 'on' ? onTxt() : freqT());
+  const KSCR = { times: 'times', every: 'every', by: 'by', on: 'on' };
   const daily = g => /sleep|smok|candy|wake|phone|journal|meditat|steps|takeout|spending|sugar|alcohol|drink|vape/i.test(g);
   function setTimes(n) {
     ob.times = Math.max(1, Math.min(MAX[ob.per], n | 0 || 1));
@@ -200,6 +220,61 @@
   shortIn.addEventListener('input', () => { shortIn.value = shortIn.value.replace(/\D/g, ''); if (shortIn.value) setShort(+shortIn.value); });
   shortIn.addEventListener('blur', () => setShort(+shortIn.value));
 
+  /* ---------- Every...: day, weekdays, weekends, or any days you pick ---------- */
+  function setDays(ds) {
+    ob.days = [...new Set(ds)].sort();
+    const k = ob.days.join('');
+    qa('[data-dset]', screens.every).forEach(b => { const on = b.dataset.dset === k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    qa('[data-wd]', screens.every).forEach(b => { const on = ob.days.includes(+b.dataset.wd); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    q('[data-ob-next="every"]').classList.toggle('dim', !ob.days.length);
+    q('[data-every-hint]').textContent = !ob.days.length ? 'Pick at least one day.' : ob.days.length === 7 ? `Every day counts. Miss one and it’s charged.` : `${ob.days.length} day${ob.days.length === 1 ? '' : 's'} a week, and only those count. Miss one and it’s charged.`;
+  }
+  screens.every.__enter = () => setDays(ob.days);
+
+  /* ---------- By...: one result by a date. "I won't ... by Dec 31" means every day until then. ---------- */
+  const byIn = q('[data-ob-by]');
+  function byPicks() {
+    const t = now(), dt = dOf(t), sun = t + ((7 - dt.getDay()) % 7 || 7);
+    let eom = absOf(new Date(dt.getFullYear(), dt.getMonth() + 1, 0)); if (eom - t < 3) eom = absOf(new Date(dt.getFullYear(), dt.getMonth() + 2, 0));
+    const m3 = absOf(new Date(dt.getFullYear(), dt.getMonth() + 3, dt.getDate()));
+    return [['This Sunday', sun], ['In 2 weeks', t + 14], ['End of month', eom], ['In 3 months', m3]];
+  }
+  function setBy(n) {
+    ob.by = Math.max(now() + 1, n | 0);
+    qa('[data-byq]', screens.by).forEach(b => { const on = +b.dataset.byq === ob.by; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    byIn.value = iso(ob.by);
+    const left = ob.by - now();
+    q('[data-by-hint]').textContent = ob.neg ? `Every day until ${WD[dOf(ob.by).getDay()]}, ${md(ob.by)} (${left + 1} days). Slip once and it’s charged.` : `Done once, any day before ${WD[dOf(ob.by).getDay()]}, ${md(ob.by)}. That’s ${left} days.`;
+  }
+  screens.by.__enter = () => {
+    const h = q('[data-by-h]'), want = ob.neg ? 'Until...' : 'By...';
+    if (h.textContent !== want) { h.textContent = want; h.__tw = null; screens.by.__typed = false; }
+    const P = byPicks();
+    q('[data-by-picks]').innerHTML = P.map(([w, n]) => `<button type="button" class="ob-per" data-byq="${n}" role="radio" aria-checked="false">${w}<i>${WD[dOf(n).getDay()]}, ${md(n)}</i></button>`).join('');
+    byIn.min = iso(now() + 1);
+    setBy(ob.by != null && ob.by > now() ? ob.by : P[2][1]);
+  };
+  byIn.addEventListener('change', () => { if (byIn.value) setBy(fromIso(byIn.value)); });
+
+  /* ---------- On...: holidays (the next time each comes round) and any date you add ---------- */
+  const onIn = q('[data-ob-on]');
+  const HOL = [['Christmas Eve', 11, 24], ['Christmas', 11, 25], ['New Year’s Eve', 11, 31], ['New Year’s Day', 0, 1], ['Valentine’s Day', 1, 14], ['Halloween', 9, 31], ['Independence Day', 6, 4]];
+  const holidays = () => HOL.map(([w, m, d]) => { const t = now(); let n = absOf(new Date(dOf(t).getFullYear(), m, d)); if (n < t) n = absOf(new Date(dOf(t).getFullYear() + 1, m, d)); return [w, n]; }).sort((a, b) => a[1] - b[1]).slice(0, 6);
+  function paintOn() {
+    const H = holidays(), hn = H.map(h => h[1]), own = ob.on.filter(d => !hn.includes(d));
+    q('[data-on-chips]').innerHTML = H.map(([w, n], k) => `<button type="button" class="sg${ob.on.includes(n) ? ' on' : ''}" style="--k:${k}" data-onq="${n}" data-onw="${esc(w)}" aria-pressed="${ob.on.includes(n)}">${esc(w)}<i>${md(n)}</i></button>`).join('')
+      + own.map(n => `<button type="button" class="sg on" data-onq="${n}" aria-pressed="true">${md(n)}<i>×</i></button>`).join('');
+    q('[data-on-n]').textContent = ob.on.length ? `${ob.on.length} picked` : '';
+    q('[data-ob-next="on"]').classList.toggle('dim', !ob.on.length);
+  }
+  function toggleOn(n, w) {
+    if (ob.on.includes(n)) { ob.on = ob.on.filter(x => x !== n); delete ob.names[n]; }
+    else { ob.on = ob.on.concat(n).sort((a, b) => a - b); if (w) ob.names[n] = w; }
+    paintOn();
+  }
+  screens.on.__enter = () => { onIn.min = iso(now()); onIn.value = ''; paintOn(); };
+  onIn.addEventListener('change', () => { if (!onIn.value) return; const n = fromIso(onIn.value); if (n >= now() && !ob.on.includes(n)) toggleOn(n); onIn.value = ''; });
+
   /* ---------- in order to ---------- */
   const whyIn = q('[data-ob-why]'), whyBtn = q('[data-ob-next="why"]');
   const WHYS = [
@@ -226,7 +301,7 @@
   /* ---------- your commitment, in one sentence ---------- */
   screens.quote.__enter = () => {
     const p = q('[data-quote]');
-    p.innerHTML = `“I will <button type="button" class="ob-link" data-ob-go="will">${esc(lower(ob.goal))}</button> <button type="button" class="ob-link" data-ob-go="times">${freq()}</button> in order to <button type="button" class="ob-link" data-ob-go="why">${esc(ob.why)}</button>.”`;
+    p.innerHTML = `“I will <button type="button" class="ob-link" data-ob-go="will">${esc(lower(ob.goal))}</button> <button type="button" class="ob-link" data-ob-go="${KSCR[ob.kind]}">${esc(freq())}</button> in order to <button type="button" class="ob-link" data-ob-go="why">${esc(ob.why)}</button>.”`;
     p.__tw = null; screens.quote.__typed = false;
   };
 
@@ -300,9 +375,11 @@
   }
 
   /* ---------- done: into the seed ---------- */
+  const pack = () => ({ goal: ob.goal, kind: ob.kind, days: ob.days.slice(), by: ob.by, on: ob.on.slice(), names: Object.assign({}, ob.names),
+    times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: ob.kind === 'times' && needShort() ? ob.short : 0 });
   function finish() {
     run++;
-    scr.__startSeed && scr.__startSeed({ goal: ob.goal, times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: needShort() ? ob.short : 0 });
+    scr.__startSeed && scr.__startSeed(pack());
     setTimeout(() => { onb.hidden = true; }, reduce ? 0 : 800);
   }
 
@@ -312,7 +389,13 @@
     if (t.closest('[data-ob-back]')) { backOne(); return; }
     if (t.closest('[data-ob-close]')) { closeAdd(); return; }
     if ((el = t.closest('[data-cat]'))) { ci = (ci + +el.dataset.cat + CATS.length) % CATS.length; paintCat(); return; }
-    if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; syncGoal(); return; }
+    if ((el = t.closest('[data-pol]'))) { setPol(+el.dataset.pol); syncGoal(); return; }
+    if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; if (!/^not\s/i.test(el.dataset.sg) && ob.neg) setPol(0); unNot(); syncGoal(); return; }
+    if ((el = t.closest('[data-dset]'))) { setDays(el.dataset.dset.split('').map(Number)); return; }
+    if ((el = t.closest('[data-wd]'))) { const d = +el.dataset.wd; setDays(ob.days.includes(d) ? ob.days.filter(x => x !== d) : ob.days.concat(d)); return; }
+    if ((el = t.closest('[data-byq]'))) { setBy(+el.dataset.byq); return; }
+    if (t.closest('.ob-datef') && !t.matches('input')) { const d = t.closest('.ob-datef').querySelector('input'); try { d.showPicker(); } catch (err) { d.focus(); } return; }
+    if ((el = t.closest('[data-onq]'))) { toggleOn(+el.dataset.onq, el.dataset.onw); return; }
     if ((el = t.closest('[data-why]'))) { whyIn.value = el.dataset.why; syncWhy(); return; }
     if ((el = t.closest('[data-per]'))) { setPer(el.dataset.per); return; }
     if ((el = t.closest('[data-n]'))) { setTimes(ob.times + +el.dataset.n); return; }
@@ -332,14 +415,17 @@
       case 'will': {
         const v = clean(goalIn.value);
         if (!v) { goalIn.classList.remove('bad'); void goalIn.offsetWidth; goalIn.classList.add('bad'); goalIn.focus(); return; }
-        const changed = v !== ob.goal;
-        ob.goal = v.replace(/^./, c => c.toUpperCase());
-        if (changed) { if (daily(v)) { ob.per = 'day'; ob.times = 1; } else { ob.per = 'week'; ob.times = 3; } setPer(ob.per); setTimes(ob.times); }
-        q('[data-echo-goal]').textContent = lower(ob.goal);
-        goalIn.blur(); go('times'); break;
+        const full = (ob.neg ? 'Not ' + lower(v) : v).replace(/^./, c => c.toUpperCase()), changed = full !== ob.goal;
+        ob.goal = full; ob.kind = el.dataset.obKind || 'times';
+        if (changed) { if (daily(v) || ob.neg) { ob.per = 'day'; ob.times = 1; } else { ob.per = 'week'; ob.times = 3; } setPer(ob.per); setTimes(ob.times); ob.days = daily(v) || ob.neg ? [0, 1, 2, 3, 4, 5, 6] : [1, 3, 5]; }
+        qa('[data-echo-goal]').forEach(e => { e.textContent = lower(ob.goal); });
+        goalIn.blur(); go(KSCR[ob.kind]); break;
       }
       case 'times': setTimes(+timesIn.value); go(needShort() ? 'short' : 'why'); break;
       case 'short': setShort(+shortIn.value); go('why'); break;
+      case 'every': if (!ob.days.length) return; go('why'); break;
+      case 'by': if (byIn.value) setBy(fromIso(byIn.value)); go('why'); break;
+      case 'on': if (!ob.on.length) { app && app.toast('Pick at least one date.'); return; } go('why'); break;
       case 'why': {
         const v = clean(whyIn.value);
         if (!v) { whyIn.classList.remove('bad'); void whyIn.offsetWidth; whyIn.classList.add('bad'); whyIn.focus(); return; }
@@ -364,14 +450,14 @@
   // nothing scrolls the frame itself (a focused field can try)
   [scr, onb].forEach(el => el.addEventListener('scroll', () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }));
   /* ================= A new commitment, later: the same steps, in a sheet that pulls up from the + button ================= */
-  const ADD = ['will', 'times', 'short', 'why', 'quote', 'pledge'];
+  const ADD = ['will', 'times', 'every', 'by', 'on', 'short', 'why', 'quote', 'pledge'];
   const scrim = scr.querySelector('[data-onb-scrim]');
   onb.insertAdjacentHTML('afterbegin', '<span class="onb-grab" aria-hidden="true"></span><button class="onb-x" type="button" data-ob-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');
   scr.__obAdd = () => {
     if (mode === 'add') return;
     mode = 'add'; run++; typing = null; vplay++;
-    Object.assign(ob, { goal: '', times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0 });
-    goalIn.value = ''; whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
+    Object.assign(ob, { goal: '', kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0 });
+    goalIn.value = ''; setPol(0); whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
     hist.length = 0;
     ADD.forEach(id => {
       const sc = screens[id]; sc.__typed = false; sc.classList.remove('typed');
@@ -399,7 +485,7 @@
     cur = 'car'; screens.car.classList.add('on');
   }
   function finishAdd() {
-    const o = { goal: ob.goal, times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: needShort() ? ob.short : 0 };
+    const o = pack();
     closeAdd().then(() => scr.__addCommitment && scr.__addCommitment(o));
   }
   if (scrim) scrim.addEventListener('click', closeAdd);

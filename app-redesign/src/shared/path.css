@@ -343,3 +343,9 @@
 .pp-title .sub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .pp-head .pp-ring{flex-shrink:0}
 .pp-info b,.pp-info > span{overflow-wrap:anywhere}
+/* "By...": the due stop is open from day one (a flag, done any day before); countdown stops along the way */
+.pnode.day.due .coin3d{width:46px;height:46px}
+.pnode.early .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 0 2px rgba(141,184,255,.5),0 0 14px rgba(47,111,237,.4)}
+.pnode.early .wd{color:#BFD5FF}
+.pnode.mark .wk{width:52px;height:40px;border-style:dashed}
+.pnode.mark .wk b{font-size:14px}

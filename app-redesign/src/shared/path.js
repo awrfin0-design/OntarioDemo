@@ -35,8 +35,21 @@
     week:  { len: 7,  perRound: 2, label: 'Week',  target: t => Math.min(7, t) },
     fortnight: { len: 14, perRound: 1, label: 'Stretch', unit: '2-week stretch', target: t => Math.min(14, t) },
     month: { len: 30, perRound: 1, label: 'Month', target: t => Math.min(30, t) },
-    year:  { len: 7,  perRound: 2, label: 'Week',  target: t => Math.max(1, Math.ceil(t * 7 / 365)) }   // weekly pace toward the yearly total
+    year:  { len: 7,  perRound: 2, label: 'Week',  target: t => Math.max(1, Math.ceil(t * 7 / 365)) },  // weekly pace toward the yearly total
+    on:    { len: 1,  perRound: 1, label: 'Date', unit: 'date', target: () => 1 },             // "On...": each date is its own check-in
+    by:    { len: 1,  perRound: 1, label: 'Deadline', unit: 'deadline', target: () => 1 }      // "By...": one result, due by a date
   };
+  /* Four kinds of commitment, one engine:
+       times  "# times per..."  any days, a number per day / week / month
+       every  "Every..."        fixed weekdays (every day, weekdays, weekends, Mon/Wed/Fri...), each one counts
+       on     "On..."           one or more dates (a holiday, a birthday...), each one counts
+       by     "By..."           one result, due by a date; you can say it's done any day before
+     The same days carry a yes or a no, the same miss is charged the moment it's certain. */
+  const KIND = c => (c && c.kind) || 'times';
+  // is a day one this commitment counts? (a negative "by" - "no candy until Dec 31" - is every day up to that date)
+  const isOn = (c, d) => { const k = KIND(c); return k === 'every' ? (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(dateOf(d).getDay()) && (c.until == null || d <= c.until) : k === 'on' ? (c.on || []).includes(d) : k === 'by' ? d === c.by : true; };
+  const PKC = c => { const k = KIND(c); return k === 'on' || k === 'by' ? k : k === 'every' ? 'week' : (PERIODS[c.per] ? c.per : 'week'); };
+  const nameOf = (c, d) => (c.names && c.names[d]) || '';
   const legacy = () => { try { return JSON.parse(map.dataset.others || '[]'); } catch (e) { return []; } };
   const goalName = () => ((q('[data-pp-name]') || {}).textContent || 'Hit the gym').trim();
   const commits = () => scr.__commits ? scr.__commits()
@@ -55,20 +68,26 @@
      from your start to that Sunday, with its own number (you pick it when you sign up). */
   const MONSUN = per => per === 'week' || per === 'day';
   const sun0 = s0 => s0 + (7 - dateOf(s0).getDay()) % 7;           // the Sunday that ends your first week
-  function span(per, s0, pi) {
-    if (MONSUN(per)) { const e = sun0(s0); return pi ? [e + 1 + (pi - 1) * 7, e + pi * 7] : [s0, e]; }
+  function span(per, s0, pi, c) {
+    if (KIND(c) === 'on') { const ds = c.on || [s0], d = ds[Math.min(pi, ds.length - 1)]; return [d, d]; }
+    if (KIND(c) === 'by') return [s0, Math.max(s0, c.by)];
+    if (MONSUN(per)) { const e = sun0(s0), r = pi ? [e + 1 + (pi - 1) * 7, e + pi * 7] : [s0, e]; if (c && c.until != null) r[1] = Math.max(r[0], Math.min(r[1], c.until)); return r; }
     if (per !== 'month') { const L = PL(per).len, a = s0 + pi * L; return [a, a + L - 1]; }
     const d0 = dateOf(s0), y = d0.getFullYear(), m = d0.getMonth() + pi;
     return [pi ? absOf(new Date(y, m, 1)) : s0, absOf(new Date(y, m + 1, 0))];
   }
-  const piOf = (per, s0, d) => {
+  const piOf = (per, s0, d, c) => {
+    if (KIND(c) === 'on') { const ds = c.on || [], i = ds.findIndex(x => x >= d); return i < 0 ? Math.max(0, ds.length - 1) : i; }
+    if (KIND(c) === 'by') return 0;
     if (d <= s0) return 0;
     if (MONSUN(per)) { const e = sun0(s0); return d <= e ? 0 : 1 + Math.floor((d - e - 1) / 7); }
     if (per !== 'month') return Math.floor((d - s0) / PL(per).len);
     const a = dateOf(s0), b = dateOf(d); return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
   };
-  function tgt(per, t, s0, pi, sh) {
-    const [a, b] = span(per, s0, pi), len = b - a + 1;
+  function tgt(per, t, s0, pi, sh, c) {
+    const [a, b] = span(per, s0, pi, c), len = b - a + 1;
+    if (KIND(c) === 'on' || KIND(c) === 'by') return 1;
+    if (KIND(c) === 'every') { let n = 0; for (let x = Math.max(a, s0); x <= b; x++) if (isOn(c, x)) n++; return n; }   // every scheduled day counts
     if (per === 'day') return len;                                     // every day counts
     if (per === 'week') return Math.max(1, Math.min(len, pi === 0 && len < 7 && sh > 0 ? sh : t));
     if (per !== 'month') return PL(per).target(t);
@@ -85,11 +104,12 @@
   // how a commitment's current period stands on a given day
   function pinfo(j, d) {
     const c = commits()[j]; if (!c) return null;
-    const pk = PK(c.per), P2 = PL(pk), s0 = c.start || 0, pi = piOf(pk, s0, d), [a, b] = span(pk, s0, pi), A = B(j).ans;
-    let yes = 0, no = 0; for (let x = a; x <= b; x++) { if (A[x] === 'yes') yes++; else if (A[x] === 'no') no++; }
-    const target = tgt(pk, c.times || 1, s0, pi, c.short || B(j).short), left = b - a + 1 - yes - no;
+    if (c.until != null && d > c.until) d = c.until;                     // after "until", it stays on its last week
+    const pk = PKC(c), P2 = PL(pk), s0 = c.start || 0, pi = piOf(pk, s0, d, c), [a, b] = span(pk, s0, pi, c), A = B(j).ans;
+    let yes = 0, no = 0, n = 0; for (let x = a; x <= b; x++) { if (!isOn(c, x) || x < s0) continue; n++; if (A[x] === 'yes') yes++; else if (A[x] === 'no') no++; }
+    const target = tgt(pk, c.times || 1, s0, pi, c.short || B(j).short, c), left = n - yes - no;
     // lost: the number can't be reached anymore (or the period ended short). Only then does it turn red.
-    return { j, pi, from: a, to: b, yes, no, left, target, lost: yes < target && (yes + left < target || b < TODAY), per: c.per, unit: P2.unit || P2.label.toLowerCase(), label: `${P2.label} ${pi + 1}` };
+    return { j, pi, from: a, to: b, yes, no, left, target, lost: yes < target && (yes + left < target || b < TODAY), per: c.per, kind: KIND(c), unit: P2.unit || P2.label.toLowerCase(), label: KIND(c) === 'on' ? (nameOf(c, a) || md(dateOf(a))) : KIND(c) === 'by' ? `By ${md(dateOf(b))}` : `${P2.label} ${pi + 1}` };
   }
 
   /* ---------- The road for the commitment you're looking at ---------- */
@@ -97,59 +117,81 @@
   const C = () => commits()[active] || commits()[0];
   const times = () => Math.max(1, +C().times || 3);
   const money = () => '$' + (C().pledge != null ? C().pledge : scr.dataset.money || 5);
-  const ask = d => (C().ask || `Did you ${(C().goal || goalName()).replace(/^./, c => c.toLowerCase())}`) + ` on ${LONG[d.getDay()]}?`;
+  const ask = (d, n) => { const c = C(), K = KIND(c), base = c.ask || `Did you ${(c.goal || goalName()).replace(/^./, x => x.toLowerCase())}`;
+    return K === 'by' ? `${base}?` : K === 'on' ? `${base} on ${nameOf(c, n) || md(d)}?` : `${base} on ${LONG[d.getDay()]}?`; };
   const ROUNDS = 2, GAP = 74, PAD = 50, W = 366;
   let per = '', P, STOPS, LAST, H, pos, PCOUNT, S0 = 0, FIN = 0, tag, sel = 1, endDate = '';
   const xpOut = (n, from, label) => { const r = from.getBoundingClientRect(); scr.dispatchEvent(new CustomEvent('lv:xp', { detail: { xp: n, from: { getBoundingClientRect: () => r }, label } })); };
-  const perOf = () => (PERIODS[C().per] ? C().per : 'week');
+  const perOf = () => PKC(C());
   function layout() {
     per = perOf(); P = PERIODS[per]; S0 = C().start || 0;
-    STOPS = [{ k: 'start' }]; PCOUNT = ROUNDS * P.perRound;
-    for (let pi = 0; pi < PCOUNT; pi++) {
-      const r = Math.floor(pi / P.perRound), [a, b] = span(per, S0, pi);
-      // each new period opens with its own marker (the first one opens at Commitment set): Monday is a clean slate
-      if (pi) STOPS.push({ k: 'week', pi, r, a, from: dateOf(a), to: dateOf(b), end: b });
-      for (let n = a; n <= b; n++) {
-        STOPS.push({ k: 'day', d: n, pi, r });
-        // a month is long: every 7 days a pace check says whether you're on track (none in the last few days)
-        if (per === 'month' && (n - a) % 7 === 6 && b - n >= 4) STOPS.push({ k: 'pace', pi, r, a, from: dateOf(a), to: dateOf(n), end: n });
+    const c = C(), K = KIND(c);
+    STOPS = [{ k: 'start' }];
+    if (K === 'on') {
+      // "On...": each date is its own stop, nothing in between
+      const ds = (c.on && c.on.length ? c.on : [S0]).slice().sort((x, y) => x - y);
+      PCOUNT = ds.length; ds.forEach((d, pi) => STOPS.push({ k: 'day', d, pi, r: 0 }));
+      FIN = ds[ds.length - 1];
+    } else if (K === 'by') {
+      // "By...": a countdown each week, then the one due stop (you can say it's done any day before)
+      const due = Math.max(S0, c.by); PCOUNT = 1;
+      for (let w = Math.floor((due - S0 - 3) / 7); w >= 1; w--) STOPS.push({ k: 'mark', d: due - 7 * w, pi: 0, r: 0, end: due - 7 * w, due });   // 3 weeks to go, 2 weeks, 1 week
+      STOPS.push({ k: 'day', d: due, pi: 0, r: 0, due: true });
+      FIN = due;
+    } else {
+      // "# times per..." and "Every...": calendar periods; "Every..." only puts its own days on the road
+      PCOUNT = c.until != null ? piOf(per, S0, c.until, c) + 1 : ROUNDS * P.perRound;
+      for (let pi = 0; pi < PCOUNT; pi++) {
+        const r = Math.floor(pi / P.perRound), [a, b] = span(per, S0, pi, c);
+        // each new period opens with its own marker (the first one opens at Commitment set): Monday is a clean slate
+        if (pi) STOPS.push({ k: 'week', pi, r, a, from: dateOf(a), to: dateOf(b), end: b });
+        for (let n = a; n <= b; n++) {
+          if (isOn(c, n)) STOPS.push({ k: 'day', d: n, pi, r });
+          // a month is long: every 7 days a pace check says whether you're on track (none in the last few days)
+          if (per === 'month' && (n - a) % 7 === 6 && b - n >= 4) STOPS.push({ k: 'pace', pi, r, a, from: dateOf(a), to: dateOf(n), end: n });
+        }
+        if ((pi + 1) % P.perRound === 0 || pi === PCOUNT - 1) STOPS.push({ k: 'deadline', pi, r, from: dateOf(a), to: dateOf(b), end: b });
       }
-      if ((pi + 1) % P.perRound === 0) STOPS.push({ k: 'deadline', pi, r, from: dateOf(a), to: dateOf(b), end: b });
+      FIN = span(per, S0, PCOUNT - 1, c)[1];
     }
-    FIN = span(per, S0, PCOUNT - 1)[1];
     STOPS.push({ k: 'finish' });
     LAST = STOPS.length - 1; H = PAD * 2 + LAST * GAP;
     pos = STOPS.map((s, i) => ({ x: i === 0 || i === LAST ? 50 : 50 + Math.sin(i * .9) * 30, y: H - PAD - i * GAP }));
   }
   const px = p => (p.x / 100 * W).toFixed(1);
   const seg = (a, b) => `M ${px(a)} ${a.y} C ${px(a)} ${a.y - GAP * .55}, ${px(b)} ${b.y + GAP * .55}, ${px(b)} ${b.y}`;
-  const target = pi => tgt(per, times(), S0, pi == null ? periodOf(sel) : pi, C().short || B(active).short);
-  const pName = pi => `${P.label} ${pi + 1}`;
+  const target = pi => tgt(per, times(), S0, pi == null ? periodOf(sel) : pi, C().short || B(active).short, C());
+  const pName = pi => { const c = C(), K = KIND(c); if (K === 'on') { const d = (STOPS.find(s => s.k === 'day' && s.pi === pi) || {}).d; return nameOf(c, d) || md(dateOf(d || 0)); } return K === 'by' ? 'Deadline' : `${P.label} ${pi + 1}`; };
   const unit = () => P.unit || P.label.toLowerCase();
   const daysIn = pi => STOPS.filter(s => s.k === 'day' && s.pi === pi).map(s => s.d);
   const yesIn = pi => daysIn(pi).filter(d => ans[d] === 'yes').length;
   const noIn = pi => daysIn(pi).filter(d => ans[d] === 'no').length;
   const daysLeft = pi => daysIn(pi).length - yesIn(pi) - noIn(pi);
   // where a pace check stands: what you've done so far in the month against the share of it that's gone by
-  const paceOf = S => { const [a, b] = span(per, S0, S.pi), y = daysIn(S.pi).filter(d => d <= S.end && ans[d] === 'yes').length; return { y, exp: Math.round(target(S.pi) * (S.end - a + 1) / (b - a + 1)), end: b }; };
+  const paceOf = S => { const [a, b] = span(per, S0, S.pi, C()), y = daysIn(S.pi).filter(d => d <= S.end && ans[d] === 'yes').length; return { y, exp: Math.round(target(S.pi) * (S.end - a + 1) / (b - a + 1)), end: b }; };
   const yesAll = () => Object.values(ans).filter(v => v === 'yes').length;
   // a period that can't reach its number anymore, or ended short: the only time the road turns red
   const lostIn = pi => { const t = target(pi), y = yesIn(pi), ds = daysIn(pi); return y < t && (y + daysLeft(pi) < t || ds[ds.length - 1] < TODAY); };
   // a weekly goal that starts mid-week gets a short first week; if its number wasn't picked at sign-up, the road asks first
   let shortPick = 0;
-  const shortSpan = () => span(per, S0, 0);
-  const askShort = S => { if (per !== 'week' || C().short > 0 || B(active).short > 0 || !S || S.k !== 'day' || S.pi !== 0 || ans[S.d]) return false; const [a, b] = shortSpan(); return b - a + 1 < 7 && TODAY <= b; };
+  const shortSpan = () => span(per, S0, 0, C());
+  const askShort = S => { if (per !== 'week' || KIND(C()) !== 'times' || C().short > 0 || B(active).short > 0 || !S || S.k !== 'day' || S.pi !== 0 || ans[S.d]) return false; const [a, b] = shortSpan(); return b - a + 1 < 7 && TODAY <= b; };
   const dn = d => d - S0 + 1;                           // the day's number on this road: Day 1, Day 2, ...
+  // what a day stop is called: Day 3 on a "# times" road, the date (or holiday) on the others
+  const dayName = S => { const K = KIND(C()); return S.due ? 'Due date' : K === 'on' ? (nameOf(C(), S.d) || md(dateOf(S.d))) : K === 'every' ? `${LONG[dateOf(S.d).getDay()]}` : `Day ${dn(S.d)}`; };
+  const coinN = d => (KIND(C()) === 'times' ? dn(d) : dateOf(d).getDate());
+  // a countdown stop on a "By..." road: 3 weeks, 2 weeks, 10 days...
+  const togo = (S, tiny) => { const n = S.due - S.d; return n % 7 === 0 ? (tiny ? `${n / 7}w` : `${n / 7} week${n > 7 ? 's' : ''} to go`) : (tiny ? `${n}d` : `${n} days to go`); };
   const periodOf = s => { const S = STOPS[s]; return S.pi != null ? S.pi : s === LAST ? PCOUNT - 1 : 0; };
   // a stop is open once its day has come: today and before. Checkpoints open when their last day has come.
-  const reach = i => { const S = STOPS[i]; if (!S) return false; if (S.k === 'start') return true; if (S.k === 'day') return S.d <= TODAY; if (S.k === 'finish') return FIN <= TODAY; if (S.k === 'week') return S.a <= TODAY; return S.end <= TODAY; };
+  const reach = i => { const S = STOPS[i]; if (!S) return false; if (S.k === 'start') return true; if (S.k === 'day') return S.d <= TODAY || !!S.due; if (S.k === 'mark') return true; if (S.k === 'finish') return FIN <= TODAY; if (S.k === 'week') return S.a <= TODAY; return S.end <= TODAY; };
   const maxSel = () => { let m = 0; while (m < LAST && reach(m + 1)) m++; return m; };
   const dayStop = d => STOPS.findIndex(s => s.k === 'day' && s.d === d);
   const homeSel = () => { const t = dayStop(TODAY); return t >= 0 ? t : Math.max(1, maxSel()); };
   // every commitment that has begun is in for this day
-  const allIn = d => commits().every((c, j) => (c.start || 0) > d || !!B(j).ans[d]);
+  const allIn = d => commits().every((c, j) => (c.start || 0) > d || !isOn(c, d) || !!B(j).ans[d]);
   // when a stop that isn't open yet opens: the start of its day, on the prototype's calendar with the real time of day
-  const opensDay = i => { const S = STOPS[i]; return S.k === 'day' ? S.d : S.k === 'finish' ? FIN : S.k === 'week' ? S.a : S.end; };
+  const opensDay = i => { const S = STOPS[i]; return S.k === 'day' || S.k === 'mark' ? S.d : S.k === 'finish' ? FIN : S.k === 'week' ? S.a : S.end; };
   const msTo = d => { const n = new Date(), mid = new Date(n); mid.setHours(24, 0, 0, 0); return Math.max(0, (d - TODAY - 1) * 864e5 + (mid - n)); };
   const p2 = n => String(n).padStart(2, '0');
   const left = (ms, secs) => { const t = Math.floor(ms / 1000), D = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), sx = t % 60;
@@ -166,10 +208,12 @@
       <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0"><stop offset="0" stop-color="#BFF3FF"/><stop offset=".35" stop-color="#5FD7F6"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
       <path class="base" d="${segs.join(' ')}"/>
       ${segs.map((d, i) => `<path class="seg todo" data-seg="${i + 1}" pathLength="100" d="${d}"/>`).join('')}</svg>`;
+    const K = KIND(C());
     const nodes = STOPS.map((s, i) => {
       const st = `left:${pos[i].x.toFixed(1)}%;top:${pos[i].y}px`;
       if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}"><span class="pstart"><i class="ps-i">${FLAG(15)}</i>Commitment set</span></button>`;
-      if (s.k === 'day') return `<button class="pnode day" type="button" data-stop="${i}" style="${st}" aria-label="Day ${dn(s.d)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]}</i></button>`;
+      if (s.k === 'day') return `<button class="pnode day${s.due ? ' due' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${dayName(s)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${K === 'on' || s.due ? MON[dateOf(s.d).getMonth()] : DAYS[dateOf(s.d).getDay()]}</i></button>`;
+      if (s.k === 'mark') return `<button class="pnode week mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="wk"><b>${togo(s, 1)}</b><i>to go</i></span></button>`;
       if (s.k === 'pace') return `<button class="pnode week pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="wk"><b data-pace-n></b><i>Pace</i></span></button>`;
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} starts, ${fmt(s.from)}"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
@@ -187,7 +231,7 @@
   // lay the road out again when you switch commitments (or one's period changes). Answers live in the book, so nothing is lost.
   function ensure() {
     const cs = commits(), a = Math.max(0, Math.min(cs.length - 1, +map.dataset.active || 0)), c = cs[a];
-    const key = `${a}:${c.per}:${c.start || 0}:${c.dose || 1}`;
+    const key = `${a}:${c.per}:${KIND(c)}:${c.start || 0}:${c.dose || 1}:${(c.days || []).join('')}:${(c.on || []).join(',')}:${c.by}:${c.until}`;
     if (STOPS && key === built) return;
     built = key; active = a; ans = B(a).ans; paid = B(a).paid;
     layout(); build(); sel = homeSel();
@@ -198,17 +242,19 @@
     const S = STOPS[s];
     if (S.k !== 'day') return S.k;
     if (ans[S.d]) return ans[S.d];
+    if (S.due && S.d > TODAY) return 'early';            // a "By..." goal can be done any day before it's due
     return S.d === TODAY ? 'today' : S.d < TODAY ? 'late' : 'future';
   }
-  const TAG = { pace: ['Pace check', 'soft'], start: ['Done', 'green-tag'], week: ['New week', 'soft'], deadline: ['Deadline', 'gold-tag'], finish: ['Finish line', 'gold-tag'],
+  const TAG = { mark: ['Countdown', 'soft'], early: ['Open', ''], pace: ['Pace check', 'soft'], start: ['Done', 'green-tag'], week: ['New week', 'soft'], deadline: ['Deadline', 'gold-tag'], finish: ['Finish line', 'gold-tag'],
     today: ['Today', ''], late: ['Not logged', 'soft'], future: ['Coming up', 'soft'], yes: ['Yes', 'green-tag'], no: ['No', 'soft'] };
   const wkState = pi => (yesIn(pi) >= target(pi) ? 'hit' : lostIn(pi) ? 'lost' : '');
-  const tagWord = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'Hit', lost: 'Missed' }[wkState(STOPS[s].pi)] || (st === 'week' ? `New ${unit()}` : TAG[st][0])) : STOPS[s].k === 'day' && st === 'future' ? `Day ${dn(STOPS[s].d)}` : TAG[st][0]);
+  const tagWord = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'Hit', lost: 'Missed' }[wkState(STOPS[s].pi)] || (st === 'week' ? `New ${unit()}` : TAG[st][0])) : STOPS[s].k === 'day' && st === 'future' ? dayName(STOPS[s]) : STOPS[s].due && st === 'today' ? 'Due today' : TAG[st][0]);
   const tagCls = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'green-tag', lost: 'soft' }[wkState(STOPS[s].pi)] || TAG[st][1]) : TAG[st][1]);
   function title(s) {
     const S = STOPS[s];
     if (S.k === 'start') return 'Commitment set';
-    if (S.k === 'day') return `Day ${dn(S.d)} · ${fmt(dateOf(S.d))}`;
+    if (S.k === 'day') return KIND(C()) === 'times' ? `Day ${dn(S.d)} · ${fmt(dateOf(S.d))}` : S.due ? `Due ${fmt(dateOf(S.d))}` : KIND(C()) === 'on' && nameOf(C(), S.d) ? `${nameOf(C(), S.d)} · ${md(dateOf(S.d))}` : fmt(dateOf(S.d));
+    if (S.k === 'mark') return togo(S);
     if (S.k === 'week') return pName(S.pi);
     if (S.k === 'pace') return 'Pace check';
     if (S.k === 'deadline') return fmt(S.to);
@@ -217,13 +263,15 @@
   function sub(s, st) {
     const S = STOPS[s];
     if (st === 'start') return fmt(dateOf(S0));
+    if (st === 'mark') return `${fmt(dateOf(S.d))} · due ${md(dateOf(S.due))}`;
+    if (st === 'early') return `${ask(dateOf(S.d), S.d)} ${S.d - TODAY === 1 ? 'Due tomorrow' : `${S.d - TODAY} days left`}.`;
     if (!reach(s)) return S.k === 'finish' ? 'Opens after your last deadline' : '';
     if (st === 'week' || st === 'deadline') return `${md(S.from)} – ${md(S.to)}`;
     if (st === 'pace') { const pc = paceOf(S); return `${pc.y} of ${pc.exp} by ${md(S.to)}`; }
     if (st === 'finish') return '';
     if (st === 'yes' || st === 'no') return '';
     if (askShort(S)) return '';
-    return ask(dateOf(S.d));
+    return ask(dateOf(S.d), S.d);
   }
   function actions(s, st) {
     const S = STOPS[s];
@@ -232,7 +280,9 @@
       return `<div class="pp-row"><button class="act wide ghost" type="button" data-pp="pledge"><span class="face">Change pledge</span></button>
         <button class="act wide" type="button" data-pp="today"><span class="face">Go to today ${CHEV}</span></button></div>`;
     }
-    if (st === 'week' || st === 'pace' || st === 'deadline') return '';
+    if (st === 'week' || st === 'pace' || st === 'deadline' || st === 'mark') return '';
+    // before the due date there's nothing to say no to yet: done is the only answer
+    if (st === 'early') return `<button class="act wide" type="button" data-pp="yes"><span class="face">${CHK(18)} It's done</span></button>`;
     if (st === 'finish') return `<label class="act wide ghost pp-date"><span class="face">${endDate ? 'Change end date' : 'Set an end date'}</span><input type="date" data-pp-end min="2026-12-16" max="2027-12-31" aria-label="Pick an end date"></label>
       <button class="act wide" type="button" data-pp="ready"><span class="face">${CHK(18)} I'm ready</span></button>`;
     if (st === 'yes' || st === 'no') {
@@ -249,7 +299,7 @@
     }
     const day = DAYS[dateOf(S.d).getDay()];
     // a period that can't make its number anymore says so, and what each day still logged is worth
-    const lostN = per !== 'year' && lostIn(S.pi) ? `<p class="pp-note pp-lostn">Out of reach this ${unit()}. Each one still saves ${money()}.</p>` : '';
+    const lostN = per !== 'year' && KIND(C()) !== 'on' && KIND(C()) !== 'by' && lostIn(S.pi) ? `<p class="pp-note pp-lostn">Out of reach this ${unit()}. Each one still saves ${money()}.</p>` : '';
     if (doseOf(active) > 1) {
       const L = slotsOf(active, S.d), w = slots(doseOf(active))[L.length];
       return `${lostN}${doseStrip(active, S.d)}
@@ -278,19 +328,20 @@
     if (!reach(s)) return 'opens in ' + left(msTo(opensDay(s)));
     if (S.k === 'start') return md(dateOf(S0));
     if (S.k === 'day') return md(dateOf(S.d));
+    if (S.k === 'mark') return togo(S, 1) + ' left';
     if (S.k === 'week') return `${yesIn(S.pi)}/${target(S.pi)}`;
     if (S.k === 'pace') { const pc = paceOf(S); return `${pc.y}/${pc.exp}`; }
     if (S.k === 'deadline') return md(S.to);
     return endDate ? endDate.replace(/^\w+, /, '') : 'Finish';
   };
-  const resolved = i => { const S = STOPS[i]; return S.k === 'start' || (S.k === 'day' ? !!ans[S.d] : S.k === 'pace' ? daysIn(S.pi).every(d => d > S.end || ans[d]) : (S.k === 'week' || S.k === 'deadline') && (daysIn(S.pi).every(d => ans[d]) || S.end < TODAY)); };
+  const resolved = i => { const S = STOPS[i]; return S.k === 'start' || S.k === 'mark' || (S.k === 'day' ? !!ans[S.d] : S.k === 'pace' ? daysIn(S.pi).every(d => d > S.end || ans[d]) : (S.k === 'week' || S.k === 'deadline') && (daysIn(S.pi).every(d => ans[d]) || S.end < TODAY)); };
 
   // every commitment card keeps a live count for its current period
   function paintCards() {
     commits().forEach((c, j) => {
       const i = pinfo(j, Math.max(TODAY, c.start || 0)); if (!i) return;
       qa(`[data-c-done="${j}"]`).forEach(e => { e.textContent = `${i.yes}/${i.target}`; });
-      qa(`[data-c-ring="${j}"]`).forEach(e => e.setAttribute('stroke-dasharray', `${Math.min(1, i.yes / i.target) * 100} 100`));
+      qa(`[data-c-ring="${j}"]`).forEach(e => e.setAttribute('stroke-dasharray', `${Math.min(1, i.yes / Math.max(1, i.target)) * 100} 100`));
     });
   }
   function render(moved) {
@@ -299,12 +350,12 @@
     qa('[data-stop]').forEach(b => {
       const s = +b.dataset.stop, S = STOPS[s], st = stateOf(s), open = reach(s);
       if (S.k === 'day') {
-        b.classList.remove('today', 'late', 'future', 'yes', 'no'); b.classList.add(st);
+        b.classList.remove('today', 'late', 'future', 'yes', 'no', 'early'); b.classList.add(st);
         b.classList.toggle('lost', st === 'no' && lostIn(S.pi));
-        const face = b.querySelector('.coin3d'), want = st === 'yes' || st === 'no' ? st : 'date';
+        const face = b.querySelector('.coin3d'), want = st === 'yes' || st === 'no' ? st : S.due ? 'due' : 'date';
         if (face.dataset.face !== want) {
           face.dataset.face = want;
-          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? RING(15) : `<b>${dn(S.d)}</b>`;
+          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? RING(15) : S.due ? FLAG(17) : `<b>${coinN(S.d)}</b>`;
         }
       } else b.classList.toggle('future', !open);
       if (S.k === 'start') {
@@ -337,13 +388,16 @@
       else if (F.k === 'day') { if (ans[F.d]) k = 'done'; }
       else if (F.k === 'week') { if (T && T.k === 'day' && ans[T.d]) k = 'done'; }
       else if (F.k === 'deadline' || F.k === 'pace') { if (reach(i - 1) && resolved(i - 1)) k = 'done'; }
+      else if (F.k === 'mark') { if (ans[F.due] || (T.k === 'mark' && T.d <= TODAY)) k = 'done'; }
+      // a "By..." road is travelled week by week: a countdown stop ahead isn't reached until its date (or until it's done)
+      if (T && T.k === 'mark' && T.d > TODAY && !ans[T.due]) k = F.k === 'start' || F.d <= TODAY ? 'todo' : 'todo later';
       if (k === 'todo' && !reach(i)) k = 'todo later';
       if (p.dataset.k !== k) { p.dataset.k = k; p.setAttribute('class', 'seg ' + k); }
     });
     // the counter adapts to the goal: this week / this month for the period you're looking at, the whole year for a yearly goal
     const pi = periodOf(sel), y = per === 'year' ? yesAll() : yesIn(pi), of = per === 'year' ? times() : target(pi);
     qa('[data-wk-done]').forEach(e => { e.textContent = `${y}/${of}`; });
-    qa('[data-wk-ring]').forEach(c => c.setAttribute('stroke-dasharray', `${Math.min(1, y / of) * 100} 100`));
+    qa('[data-wk-ring]').forEach(c => c.setAttribute('stroke-dasharray', `${Math.min(1, y / Math.max(1, of)) * 100} 100`));
     paintCards();
 
     const node = q(`[data-stop="${sel}"]`), st = stateOf(sel);
@@ -358,7 +412,7 @@
     q('[data-sel-title]').textContent = title(sel);
     const sb = sub(sel, st), se = q('[data-sel-sub]'); se.textContent = sb; se.hidden = !sb;
     q('[data-sel-actions]').innerHTML = actions(sel, st);
-    q('[data-sel-actions]').classList.toggle('col', st === 'start' || !reach(sel) || ((st === 'today' || st === 'late') && (doseOf(active) > 1 || lostSel || askShort(STOPS[sel]))));
+    q('[data-sel-actions]').classList.toggle('col', st === 'start' || st === 'early' || !reach(sel) || ((st === 'today' || st === 'late') && (doseOf(active) > 1 || lostSel || askShort(STOPS[sel]))));
     q('[data-sel-actions]').classList.toggle('done', st === 'yes' || st === 'no');
     renderAlso(st);
     if (foc) requestAnimationFrame(placeFocus);
@@ -409,14 +463,14 @@
     [f.dim, f.ring].forEach(e => { e.classList.add('out'); setTimeout(() => e.remove(), UI.reduce ? 0 : 260); });
   }
   scr.__pathUnfocus = unfocus;
-  const others = d => commits().map((c, j) => ({ c, j })).filter(o => o.j !== active && (o.c.start || 0) <= d);
+  const others = d => commits().map((c, j) => ({ c, j })).filter(o => o.j !== active && (o.c.start || 0) <= d && isOn(o.c, d));
   const initial = g => (g.replace(/^(under|over|max|no)\s+/i, '').replace(/^[\d,]+\s*/, '').trim() || g).slice(0, 1).toUpperCase();
   function renderAlso(st) {
     const S = STOPS[sel], list = S.k === 'day' ? others(S.d) : [];
     let box = q('[data-pp-also]');
     if (!list.length) { if (box) box.hidden = true; return; }
     if (!box) { box = document.createElement('div'); box.className = 'pp-also'; box.dataset.ppAlso = ''; q('[data-sel-actions]').after(box); }
-    const open = S.k === 'day' && st !== 'future';
+    const open = S.k === 'day' && st !== 'future' && S.d <= TODAY;      // a due date ahead: the others can't be logged for it yet
     box.hidden = !open;
     if (!open) return;
     const d = dateOf(S.d), done = list.filter(o => B(o.j).ans[S.d]).length;
@@ -461,7 +515,7 @@
     return L.length >= D && n >= D;
   }
   function logAny(d, j, a, btn) {
-    if (d > TODAY) return false;
+    const c0 = commits()[j]; if (d > TODAY && !(c0 && KIND(c0) === 'by' && d === c0.by)) return false;
     const bk = B(j), key = d; bk.started = true;
     if (a === 'one' || a === 'less') { if (!doseStep(j, d, a === 'one' ? 1 : -1, btn)) { told(d, j, a, streak()); return true; } a = 'yes'; }
     if (a === 'undo') { delete bk.cnt[key]; delete bk.sl[key]; }
@@ -497,7 +551,7 @@
     const deadline = ps.every(p => yesIn(p) >= target(p));
     const h = q('.cel h4'), pl = q('.cel .pl2'), nm = q('.cel .nm'), bd = q('.cel .bd');
     const was = [h, pl, nm, bd].map(e => e && e.textContent);
-    if (h) h.textContent = deadline ? 'Deadline met!' : per === 'year' ? 'On pace!' : `${pName(pi)} done!`;
+    if (h) h.textContent = KIND(C()) === 'by' ? 'Done on time!' : KIND(C()) === 'on' ? `${pName(pi)}: kept!` : deadline ? 'Deadline met!' : per === 'year' ? 'On pace!' : `${pName(pi)} done!`;
     if (pl) pl.textContent = deadline ? `Your ${money()} stays yours` : `${target(pi)} of ${target(pi)} this ${unit()}`;
     if (nm) nm.textContent = C().goal || goalName();
     if (bd && !deadline) bd.textContent = `One ${per === 'year' ? 'week' : unit()} down. Keep it up all the way to your deadline.`;
@@ -555,7 +609,7 @@
     }
     unfocus();
     if (kind === 'pledge') { scr.dispatchEvent(new CustomEvent('path:pledge', { detail: { j: active } })); return; }
-    const S = STOPS[sel]; if (S.k !== 'day' || S.d > TODAY) return;
+    const S = STOPS[sel]; if (S.k !== 'day' || (S.d > TODAY && !S.due)) return;
     B(active).started = true;
     if (kind === 'undo') { delete ans[S.d]; delete B(active).cnt[S.d]; delete B(active).sl[S.d]; render(true); told(S.d, active, 'undo', streak()); return; }
     // a time slot: done moves on to the next one; a miss decides the day
@@ -604,7 +658,7 @@
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
-      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late') && !askShort(STOPS[s])) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
+      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s])) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
       return;
     }
     if ((el = t.closest('.pp-date'))) { const d = el.querySelector('input'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }
@@ -641,11 +695,12 @@
     ensure();
     if (want < 0 || want > TODAY) return null;
     const cs = commits();
-    return { d: want, date: dateOf(want), today: want === TODAY, ans: cs.map((c, j) => B(j).ans[want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), dose: cs.map((c, j) => doseOf(j)), cnt: cs.map((c, j) => cntOf(j, want)), info: cs.map((c, j) => pinfo(j, want)) };
+    return { d: want, date: dateOf(want), today: want === TODAY, on: cs.map(c => isOn(c, want) || (KIND(c) === 'by' && want <= c.by)), due: cs.map(c => (KIND(c) === 'by' ? c.by : null)), ans: cs.map((c, j) => B(j).ans[KIND(c) === 'by' && want <= c.by ? c.by : want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), dose: cs.map((c, j) => doseOf(j)), cnt: cs.map((c, j) => cntOf(j, want)), info: cs.map((c, j) => pinfo(j, want)) };
   };
   scr.__pathLog = (d, j, a, btn) => {
     ensure(); B(j).started = true;
-    if (j === active) { const i = dayStop(d); if (i < 0 || d > TODAY) return; sel = i; act(a, btn); }
+    const c = commits()[j]; if (c && KIND(c) === 'by' && d <= c.by) d = c.by;        // a "By..." goal is logged on its due day, whenever it's done
+    if (j === active) { const i = dayStop(d); if (i < 0 || (d > TODAY && !STOPS[i].due)) return; sel = i; act(a, btn); }
     else if (logAny(d, j, a, btn)) render(false);
   };
   scr.__pathInfo = (j, d) => pinfo(j, d);
@@ -665,8 +720,8 @@
     const onRoad = j === active && STOPS && STOPS[sel] && STOPS[sel].k !== 'start';
     const i = pinfo(j, onRoad ? (STOPS[sel].d != null ? STOPS[sel].d : (STOPS[sel].end != null ? STOPS[sel].end : TODAY)) : Math.max(TODAY, c.start || 0));
     const A = B(j).ans, s0 = c.start || 0, days = [];
-    for (let d = i.from; d <= i.to; d++) { const x = dateOf(d); days.push({ d, n: d - s0 + 1, wd: DAYS[x.getDay()], date: md(x), a: A[d] || '', today: d === TODAY, future: d > TODAY }); }
-    return Object.assign({}, i, { days, goal: c.goal, pledge: c.pledge != null ? c.pledge : 5, label: `${PL(c.per).label} ${i.pi + 1}`, range: `${md(dateOf(i.from))} – ${md(dateOf(i.to))}`, failed: i.lost, started: !!B(j).started });
+    for (let d = i.from; d <= i.to; d++) { const x = dateOf(d), off = !isOn(c, d) || d < s0; if (off && KIND(c) !== 'every') continue; days.push({ d, off, n: d - s0 + 1, wd: DAYS[x.getDay()], date: md(x), a: A[d] || '', today: d === TODAY, future: d > TODAY }); }
+    return Object.assign({}, i, { days, goal: c.goal, pledge: c.pledge != null ? c.pledge : 5, label: i.label, range: `${md(dateOf(i.from))} – ${md(dateOf(i.to))}`, failed: i.lost, started: !!B(j).started });
   };
   // demo: a new day comes round
   scr.__pathDay = n => {

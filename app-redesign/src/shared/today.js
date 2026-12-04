@@ -36,7 +36,7 @@
   // every commitment that has started by that day; quick ones (sleep, steps, counts) log their own way, the rest are yes / no
   function items(t) {
     return scr.__commits().map((c, j) => ({ j, name: c.goal, kind: c.dose > 1 ? { k: 'count', goal: c.dose, step: 1, dose: true } : c.quick ? kindOf(c.goal) : { k: 'check' }, main: j === 0 }))
-      .filter(it => !t || t.live[it.j]);
+      .filter(it => !t || (t.live[it.j] && (!t.on || t.on[it.j])));
   }
   const stateOf = (t, it) => t.ans[it.j];
   function progress(t) { const its = items(t); return { done: its.filter(it => stateOf(t, it)).length, all: its.length }; }
@@ -55,6 +55,10 @@
   /* ---------- The sheet ---------- */
   function noteFor(t, it) {         // a weekly goal only asks for today when the week needs it
     const i = t.info[it.j]; if (!i) return '';
+    // "Every...", "On..." and "By..." say what today is to them
+    if (i.kind === 'every') return i.target === 7 && !(scr.__commits()[it.j] || {}).until ? 'Every day counts' : `One of your days · ${i.yes}/${i.target} this week`;
+    if (i.kind === 'on') return `${i.label} · today counts`;
+    if (i.kind === 'by') { const n = i.to - t.d; return n <= 0 ? 'Due today' : `Due ${i.label.replace(/^By /, '')} · ${n} day${n === 1 ? '' : 's'} left`; }
     if (i.per === 'day') return 'Every day counts';
     const need = i.target - i.yes, u = i.unit.toLowerCase();
     if (need <= 0) return `${u.replace(/^./, c => c.toUpperCase())} done · a bonus day`;

@@ -1070,6 +1070,12 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-title .sub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .pp-head .pp-ring{flex-shrink:0}
 .pp-info b,.pp-info > span{overflow-wrap:anywhere}
+/* "By...": the due stop is open from day one (a flag, done any day before); countdown stops along the way */
+.pnode.day.due .coin3d{width:46px;height:46px}
+.pnode.early .coin3d{color:#fff;background:radial-gradient(circle at 35% 28%,#BCD4FF,#4C86F7 45%,#2459D6);box-shadow:0 5px 0 #1B43A8,0 0 0 2px rgba(141,184,255,.5),0 0 14px rgba(47,111,237,.4)}
+.pnode.early .wd{color:#BFD5FF}
+.pnode.mark .wk{width:52px;height:40px;border-style:dashed}
+.pnode.mark .wk b{font-size:14px}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -1702,6 +1708,13 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .rl-kick{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
 [data-rl-p],[data-reward-body],.s-t,.td-t span{overflow-wrap:anywhere}
 .td-t b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+/* the $ column lines up card to card: a fixed slot, each badge centred in it, the chevron on one edge */
+.map-card .r{display:grid;grid-template-columns:72px 16px;align-items:center;justify-items:center;gap:6px;margin-right:-4px}
+.map-card .r .c-stake,.map-card .r .c-due{min-width:52px;max-width:72px;padding:0 8px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.map-card .r .c-due{font-size:12.5px;padding:0 6px}
+.map-card .t .kind{min-width:0;max-width:100%}
+.map-card .t .kind .kd{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:24px;flex-shrink:1}
+.map-card .t .kind .kd svg{vertical-align:-2px;margin-right:5px}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -2027,6 +2040,33 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
   .ob-art>span,.ob-art>span *{animation:none!important}
   .tw-c.cur::after{animation:none}
 }
+
+/* I will / I won't */
+.ob-pol{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--ob-field);border:1.5px solid var(--ob-fieldb);margin-top:14px}
+.ob-pol button{height:34px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:800;color:var(--ob-sub);transition:background .2s,color .2s}
+.ob-pol button.on{color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 2px 0 #1B43A8}
+.ob-pol + .ob-field{margin-top:12px}
+[data-ob="will"] .ob-hint{margin-bottom:12px}
+/* the four kinds, stacked */
+.ob-kinds{gap:10px;padding-top:14px}
+.ob-kinds .ob-cta .face{height:50px;font-size:17px}
+/* Every... / By... */
+.ob-pers.three{grid-template-columns:repeat(3,1fr);gap:10px}
+.ob-pers.three .ob-per{font-size:16px;height:56px;padding:0 4px}
+.ob-pers.two .ob-per{font-size:16px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+.ob-pers.two .ob-per i{font-style:normal;font-size:12px;font-weight:700;opacity:.7}
+.ob-wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:18px}
+.ob-wdays button{aspect-ratio:1;border-radius:50%;font-size:15px;font-weight:900;color:var(--ob-sub);background:var(--ob-coin);box-shadow:inset 0 0 0 1px rgba(141,184,255,.16),0 3px 0 var(--ob-coin-edge);transition:background .2s,color .2s,transform .2s var(--spring)}
+.ob-wdays button.on{color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 0 0 2px var(--ob-acc),0 3px 0 #1B43A8}
+.ob-wdays button:active{transform:translateY(2px)}
+.ob-khint{margin-top:14px}
+.ob-datef{position:relative}
+.ob-datef span{display:block;margin:0 2px 6px;font-size:12.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ob-sub)}
+.ob-datef input{color-scheme:dark}
+.scr.light .ob-datef input{color-scheme:light}
+.ob-on-n{font-size:12.5px;font-weight:800;color:var(--ob-acc)}
+.sg i{font-style:normal;font-weight:700;opacity:.65;margin-left:6px;font-size:13px}
+.sg.on i{opacity:.85}
 </style>
 <style>
 /* ===================== Light and dark =====================
@@ -2310,6 +2350,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 .scr.light .pd.on b{color:#4ADE80;background:#1D3A80;box-shadow:none}
 .scr.light .pd.miss b{color:#64748B;background:#E2E8F0;box-shadow:none}
 .scr.light .pd-l.on{background:#1D3A80}
+/* a day that isn't one of yours ("Every Mon, Wed, Fri"): there, but out of play */
+.scr .rp-d.off b{opacity:.32;box-shadow:inset 0 0 0 1px currentColor;background:none}
+.scr .rp-d.off i{opacity:.45}
+.scr.light .pnode.early .wd{color:#2F6FED}
 </style>
 </head>
 <body>
@@ -2363,8 +2407,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <!-- I will... -->
       <div class="ob-scr" data-ob="will">
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <h1 class="ob-h" data-tw>I will...</h1>
+        <h1 class="ob-h" data-tw data-will-h>I will...</h1>
         <div class="ob-late">
+          <div class="ob-pol" role="radiogroup" aria-label="Do it or keep away from it"><button type="button" class="on" data-pol="0" role="radio" aria-checked="true">I will</button><button type="button" data-pol="1" role="radio" aria-checked="false">I won’t</button></div>
           <label class="ob-field"><input type="text" data-ob-goal placeholder="Sleep by 10pm" maxlength="40" autocomplete="off" enterkeyhint="next" aria-label="I will"></label>
           <p class="ob-hint">(Don't worry, you can change it later)</p>
           <div class="card3d ob-sugg" data-tilt3d>
@@ -2372,7 +2417,52 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
             <div class="sg-chips" data-cat-chips></div>
           </div>
         </div>
-        <div class="ob-foot ob-late"><button class="btn ob-cta dim" type="button" data-ob-next="will"><span class="face">Continue</span></button></div>
+        <!-- how it's kept: four kinds of commitment -->
+        <div class="ob-foot ob-late ob-kinds" role="group" aria-label="How often">
+          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="times"><span class="face"># times per…</span></button>
+          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="every"><span class="face">Every…</span></button>
+          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="by"><span class="face" data-by-lbl>By…</span></button>
+          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="on"><span class="face">On…</span></button>
+        </div>
+      </div>
+
+      <!-- Every... : the days of the week it's on -->
+      <div class="ob-scr" data-ob="every">
+        <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
+        <h1 class="ob-h" data-tw>Every...</h1>
+        <div class="ob-late ob-pers three" role="radiogroup" aria-label="Which days">
+          <button type="button" class="ob-per on" data-dset="0123456" role="radio" aria-checked="true">Day</button><button type="button" class="ob-per" data-dset="12345" role="radio" aria-checked="false">Weekdays</button><button type="button" class="ob-per" data-dset="06" role="radio" aria-checked="false">Weekends</button>
+        </div>
+        <div class="ob-late ob-wdays" role="group" aria-label="Or pick the days">
+          <button type="button" data-wd="1" aria-label="Monday">M</button><button type="button" data-wd="2" aria-label="Tuesday">T</button><button type="button" data-wd="3" aria-label="Wednesday">W</button><button type="button" data-wd="4" aria-label="Thursday">T</button><button type="button" data-wd="5" aria-label="Friday">F</button><button type="button" data-wd="6" aria-label="Saturday">S</button><button type="button" data-wd="0" aria-label="Sunday">S</button>
+        </div>
+        <p class="ob-hint ob-late ob-khint" data-every-hint>Every one of these days counts.</p>
+        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="every"><span class="face">Continue</span></button></div>
+      </div>
+
+      <!-- By... : one result by a date (a "won't" runs every day until it) -->
+      <div class="ob-scr" data-ob="by">
+        <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
+        <h1 class="ob-h" data-tw data-by-h>By...</h1>
+        <div class="ob-late ob-pers two" role="radiogroup" aria-label="Quick picks" data-by-picks></div>
+        <label class="ob-late ob-field ob-datef"><span>Or pick a date</span><input type="date" data-ob-by aria-label="Pick a date"></label>
+        <p class="ob-hint ob-late ob-khint" data-by-hint>Done once, any day before it.</p>
+        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="by"><span class="face">Continue</span></button></div>
+      </div>
+
+      <!-- On... : particular dates, like holidays -->
+      <div class="ob-scr" data-ob="on">
+        <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
+        <h1 class="ob-h" data-tw>On...</h1>
+        <div class="ob-late">
+          <div class="card3d ob-sugg"><div class="sg-head"><b>Holidays</b><span class="ob-on-n" data-on-n></span></div><div class="sg-chips" data-on-chips></div></div>
+          <label class="ob-field ob-datef"><span>Add another date</span><input type="date" data-ob-on aria-label="Add a date"></label>
+          <p class="ob-hint ob-khint">Pick one or more. Each date is its own check-in.</p>
+        </div>
+        <div class="ob-foot ob-late"><button class="btn ob-cta dim" type="button" data-ob-next="on"><span class="face">Continue</span></button></div>
       </div>
 
       <!-- [3] times per... -->
@@ -3783,8 +3873,21 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     week:  { len: 7,  perRound: 2, label: 'Week',  target: t => Math.min(7, t) },
     fortnight: { len: 14, perRound: 1, label: 'Stretch', unit: '2-week stretch', target: t => Math.min(14, t) },
     month: { len: 30, perRound: 1, label: 'Month', target: t => Math.min(30, t) },
-    year:  { len: 7,  perRound: 2, label: 'Week',  target: t => Math.max(1, Math.ceil(t * 7 / 365)) }   // weekly pace toward the yearly total
+    year:  { len: 7,  perRound: 2, label: 'Week',  target: t => Math.max(1, Math.ceil(t * 7 / 365)) },  // weekly pace toward the yearly total
+    on:    { len: 1,  perRound: 1, label: 'Date', unit: 'date', target: () => 1 },             // "On...": each date is its own check-in
+    by:    { len: 1,  perRound: 1, label: 'Deadline', unit: 'deadline', target: () => 1 }      // "By...": one result, due by a date
   };
+  /* Four kinds of commitment, one engine:
+       times  "# times per..."  any days, a number per day / week / month
+       every  "Every..."        fixed weekdays (every day, weekdays, weekends, Mon/Wed/Fri...), each one counts
+       on     "On..."           one or more dates (a holiday, a birthday...), each one counts
+       by     "By..."           one result, due by a date; you can say it's done any day before
+     The same days carry a yes or a no, the same miss is charged the moment it's certain. */
+  const KIND = c => (c && c.kind) || 'times';
+  // is a day one this commitment counts? (a negative "by" - "no candy until Dec 31" - is every day up to that date)
+  const isOn = (c, d) => { const k = KIND(c); return k === 'every' ? (c.days || [0, 1, 2, 3, 4, 5, 6]).includes(dateOf(d).getDay()) && (c.until == null || d <= c.until) : k === 'on' ? (c.on || []).includes(d) : k === 'by' ? d === c.by : true; };
+  const PKC = c => { const k = KIND(c); return k === 'on' || k === 'by' ? k : k === 'every' ? 'week' : (PERIODS[c.per] ? c.per : 'week'); };
+  const nameOf = (c, d) => (c.names && c.names[d]) || '';
   const legacy = () => { try { return JSON.parse(map.dataset.others || '[]'); } catch (e) { return []; } };
   const goalName = () => ((q('[data-pp-name]') || {}).textContent || 'Hit the gym').trim();
   const commits = () => scr.__commits ? scr.__commits()
@@ -3803,20 +3906,26 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
      from your start to that Sunday, with its own number (you pick it when you sign up). */
   const MONSUN = per => per === 'week' || per === 'day';
   const sun0 = s0 => s0 + (7 - dateOf(s0).getDay()) % 7;           // the Sunday that ends your first week
-  function span(per, s0, pi) {
-    if (MONSUN(per)) { const e = sun0(s0); return pi ? [e + 1 + (pi - 1) * 7, e + pi * 7] : [s0, e]; }
+  function span(per, s0, pi, c) {
+    if (KIND(c) === 'on') { const ds = c.on || [s0], d = ds[Math.min(pi, ds.length - 1)]; return [d, d]; }
+    if (KIND(c) === 'by') return [s0, Math.max(s0, c.by)];
+    if (MONSUN(per)) { const e = sun0(s0), r = pi ? [e + 1 + (pi - 1) * 7, e + pi * 7] : [s0, e]; if (c && c.until != null) r[1] = Math.max(r[0], Math.min(r[1], c.until)); return r; }
     if (per !== 'month') { const L = PL(per).len, a = s0 + pi * L; return [a, a + L - 1]; }
     const d0 = dateOf(s0), y = d0.getFullYear(), m = d0.getMonth() + pi;
     return [pi ? absOf(new Date(y, m, 1)) : s0, absOf(new Date(y, m + 1, 0))];
   }
-  const piOf = (per, s0, d) => {
+  const piOf = (per, s0, d, c) => {
+    if (KIND(c) === 'on') { const ds = c.on || [], i = ds.findIndex(x => x >= d); return i < 0 ? Math.max(0, ds.length - 1) : i; }
+    if (KIND(c) === 'by') return 0;
     if (d <= s0) return 0;
     if (MONSUN(per)) { const e = sun0(s0); return d <= e ? 0 : 1 + Math.floor((d - e - 1) / 7); }
     if (per !== 'month') return Math.floor((d - s0) / PL(per).len);
     const a = dateOf(s0), b = dateOf(d); return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
   };
-  function tgt(per, t, s0, pi, sh) {
-    const [a, b] = span(per, s0, pi), len = b - a + 1;
+  function tgt(per, t, s0, pi, sh, c) {
+    const [a, b] = span(per, s0, pi, c), len = b - a + 1;
+    if (KIND(c) === 'on' || KIND(c) === 'by') return 1;
+    if (KIND(c) === 'every') { let n = 0; for (let x = Math.max(a, s0); x <= b; x++) if (isOn(c, x)) n++; return n; }   // every scheduled day counts
     if (per === 'day') return len;                                     // every day counts
     if (per === 'week') return Math.max(1, Math.min(len, pi === 0 && len < 7 && sh > 0 ? sh : t));
     if (per !== 'month') return PL(per).target(t);
@@ -3833,11 +3942,12 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // how a commitment's current period stands on a given day
   function pinfo(j, d) {
     const c = commits()[j]; if (!c) return null;
-    const pk = PK(c.per), P2 = PL(pk), s0 = c.start || 0, pi = piOf(pk, s0, d), [a, b] = span(pk, s0, pi), A = B(j).ans;
-    let yes = 0, no = 0; for (let x = a; x <= b; x++) { if (A[x] === 'yes') yes++; else if (A[x] === 'no') no++; }
-    const target = tgt(pk, c.times || 1, s0, pi, c.short || B(j).short), left = b - a + 1 - yes - no;
+    if (c.until != null && d > c.until) d = c.until;                     // after "until", it stays on its last week
+    const pk = PKC(c), P2 = PL(pk), s0 = c.start || 0, pi = piOf(pk, s0, d, c), [a, b] = span(pk, s0, pi, c), A = B(j).ans;
+    let yes = 0, no = 0, n = 0; for (let x = a; x <= b; x++) { if (!isOn(c, x) || x < s0) continue; n++; if (A[x] === 'yes') yes++; else if (A[x] === 'no') no++; }
+    const target = tgt(pk, c.times || 1, s0, pi, c.short || B(j).short, c), left = n - yes - no;
     // lost: the number can't be reached anymore (or the period ended short). Only then does it turn red.
-    return { j, pi, from: a, to: b, yes, no, left, target, lost: yes < target && (yes + left < target || b < TODAY), per: c.per, unit: P2.unit || P2.label.toLowerCase(), label: `${P2.label} ${pi + 1}` };
+    return { j, pi, from: a, to: b, yes, no, left, target, lost: yes < target && (yes + left < target || b < TODAY), per: c.per, kind: KIND(c), unit: P2.unit || P2.label.toLowerCase(), label: KIND(c) === 'on' ? (nameOf(c, a) || md(dateOf(a))) : KIND(c) === 'by' ? `By ${md(dateOf(b))}` : `${P2.label} ${pi + 1}` };
   }
 
   /* ---------- The road for the commitment you're looking at ---------- */
@@ -3845,59 +3955,81 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const C = () => commits()[active] || commits()[0];
   const times = () => Math.max(1, +C().times || 3);
   const money = () => '$' + (C().pledge != null ? C().pledge : scr.dataset.money || 5);
-  const ask = d => (C().ask || `Did you ${(C().goal || goalName()).replace(/^./, c => c.toLowerCase())}`) + ` on ${LONG[d.getDay()]}?`;
+  const ask = (d, n) => { const c = C(), K = KIND(c), base = c.ask || `Did you ${(c.goal || goalName()).replace(/^./, x => x.toLowerCase())}`;
+    return K === 'by' ? `${base}?` : K === 'on' ? `${base} on ${nameOf(c, n) || md(d)}?` : `${base} on ${LONG[d.getDay()]}?`; };
   const ROUNDS = 2, GAP = 74, PAD = 50, W = 366;
   let per = '', P, STOPS, LAST, H, pos, PCOUNT, S0 = 0, FIN = 0, tag, sel = 1, endDate = '';
   const xpOut = (n, from, label) => { const r = from.getBoundingClientRect(); scr.dispatchEvent(new CustomEvent('lv:xp', { detail: { xp: n, from: { getBoundingClientRect: () => r }, label } })); };
-  const perOf = () => (PERIODS[C().per] ? C().per : 'week');
+  const perOf = () => PKC(C());
   function layout() {
     per = perOf(); P = PERIODS[per]; S0 = C().start || 0;
-    STOPS = [{ k: 'start' }]; PCOUNT = ROUNDS * P.perRound;
-    for (let pi = 0; pi < PCOUNT; pi++) {
-      const r = Math.floor(pi / P.perRound), [a, b] = span(per, S0, pi);
-      // each new period opens with its own marker (the first one opens at Commitment set): Monday is a clean slate
-      if (pi) STOPS.push({ k: 'week', pi, r, a, from: dateOf(a), to: dateOf(b), end: b });
-      for (let n = a; n <= b; n++) {
-        STOPS.push({ k: 'day', d: n, pi, r });
-        // a month is long: every 7 days a pace check says whether you're on track (none in the last few days)
-        if (per === 'month' && (n - a) % 7 === 6 && b - n >= 4) STOPS.push({ k: 'pace', pi, r, a, from: dateOf(a), to: dateOf(n), end: n });
+    const c = C(), K = KIND(c);
+    STOPS = [{ k: 'start' }];
+    if (K === 'on') {
+      // "On...": each date is its own stop, nothing in between
+      const ds = (c.on && c.on.length ? c.on : [S0]).slice().sort((x, y) => x - y);
+      PCOUNT = ds.length; ds.forEach((d, pi) => STOPS.push({ k: 'day', d, pi, r: 0 }));
+      FIN = ds[ds.length - 1];
+    } else if (K === 'by') {
+      // "By...": a countdown each week, then the one due stop (you can say it's done any day before)
+      const due = Math.max(S0, c.by); PCOUNT = 1;
+      for (let w = Math.floor((due - S0 - 3) / 7); w >= 1; w--) STOPS.push({ k: 'mark', d: due - 7 * w, pi: 0, r: 0, end: due - 7 * w, due });   // 3 weeks to go, 2 weeks, 1 week
+      STOPS.push({ k: 'day', d: due, pi: 0, r: 0, due: true });
+      FIN = due;
+    } else {
+      // "# times per..." and "Every...": calendar periods; "Every..." only puts its own days on the road
+      PCOUNT = c.until != null ? piOf(per, S0, c.until, c) + 1 : ROUNDS * P.perRound;
+      for (let pi = 0; pi < PCOUNT; pi++) {
+        const r = Math.floor(pi / P.perRound), [a, b] = span(per, S0, pi, c);
+        // each new period opens with its own marker (the first one opens at Commitment set): Monday is a clean slate
+        if (pi) STOPS.push({ k: 'week', pi, r, a, from: dateOf(a), to: dateOf(b), end: b });
+        for (let n = a; n <= b; n++) {
+          if (isOn(c, n)) STOPS.push({ k: 'day', d: n, pi, r });
+          // a month is long: every 7 days a pace check says whether you're on track (none in the last few days)
+          if (per === 'month' && (n - a) % 7 === 6 && b - n >= 4) STOPS.push({ k: 'pace', pi, r, a, from: dateOf(a), to: dateOf(n), end: n });
+        }
+        if ((pi + 1) % P.perRound === 0 || pi === PCOUNT - 1) STOPS.push({ k: 'deadline', pi, r, from: dateOf(a), to: dateOf(b), end: b });
       }
-      if ((pi + 1) % P.perRound === 0) STOPS.push({ k: 'deadline', pi, r, from: dateOf(a), to: dateOf(b), end: b });
+      FIN = span(per, S0, PCOUNT - 1, c)[1];
     }
-    FIN = span(per, S0, PCOUNT - 1)[1];
     STOPS.push({ k: 'finish' });
     LAST = STOPS.length - 1; H = PAD * 2 + LAST * GAP;
     pos = STOPS.map((s, i) => ({ x: i === 0 || i === LAST ? 50 : 50 + Math.sin(i * .9) * 30, y: H - PAD - i * GAP }));
   }
   const px = p => (p.x / 100 * W).toFixed(1);
   const seg = (a, b) => `M ${px(a)} ${a.y} C ${px(a)} ${a.y - GAP * .55}, ${px(b)} ${b.y + GAP * .55}, ${px(b)} ${b.y}`;
-  const target = pi => tgt(per, times(), S0, pi == null ? periodOf(sel) : pi, C().short || B(active).short);
-  const pName = pi => `${P.label} ${pi + 1}`;
+  const target = pi => tgt(per, times(), S0, pi == null ? periodOf(sel) : pi, C().short || B(active).short, C());
+  const pName = pi => { const c = C(), K = KIND(c); if (K === 'on') { const d = (STOPS.find(s => s.k === 'day' && s.pi === pi) || {}).d; return nameOf(c, d) || md(dateOf(d || 0)); } return K === 'by' ? 'Deadline' : `${P.label} ${pi + 1}`; };
   const unit = () => P.unit || P.label.toLowerCase();
   const daysIn = pi => STOPS.filter(s => s.k === 'day' && s.pi === pi).map(s => s.d);
   const yesIn = pi => daysIn(pi).filter(d => ans[d] === 'yes').length;
   const noIn = pi => daysIn(pi).filter(d => ans[d] === 'no').length;
   const daysLeft = pi => daysIn(pi).length - yesIn(pi) - noIn(pi);
   // where a pace check stands: what you've done so far in the month against the share of it that's gone by
-  const paceOf = S => { const [a, b] = span(per, S0, S.pi), y = daysIn(S.pi).filter(d => d <= S.end && ans[d] === 'yes').length; return { y, exp: Math.round(target(S.pi) * (S.end - a + 1) / (b - a + 1)), end: b }; };
+  const paceOf = S => { const [a, b] = span(per, S0, S.pi, C()), y = daysIn(S.pi).filter(d => d <= S.end && ans[d] === 'yes').length; return { y, exp: Math.round(target(S.pi) * (S.end - a + 1) / (b - a + 1)), end: b }; };
   const yesAll = () => Object.values(ans).filter(v => v === 'yes').length;
   // a period that can't reach its number anymore, or ended short: the only time the road turns red
   const lostIn = pi => { const t = target(pi), y = yesIn(pi), ds = daysIn(pi); return y < t && (y + daysLeft(pi) < t || ds[ds.length - 1] < TODAY); };
   // a weekly goal that starts mid-week gets a short first week; if its number wasn't picked at sign-up, the road asks first
   let shortPick = 0;
-  const shortSpan = () => span(per, S0, 0);
-  const askShort = S => { if (per !== 'week' || C().short > 0 || B(active).short > 0 || !S || S.k !== 'day' || S.pi !== 0 || ans[S.d]) return false; const [a, b] = shortSpan(); return b - a + 1 < 7 && TODAY <= b; };
+  const shortSpan = () => span(per, S0, 0, C());
+  const askShort = S => { if (per !== 'week' || KIND(C()) !== 'times' || C().short > 0 || B(active).short > 0 || !S || S.k !== 'day' || S.pi !== 0 || ans[S.d]) return false; const [a, b] = shortSpan(); return b - a + 1 < 7 && TODAY <= b; };
   const dn = d => d - S0 + 1;                           // the day's number on this road: Day 1, Day 2, ...
+  // what a day stop is called: Day 3 on a "# times" road, the date (or holiday) on the others
+  const dayName = S => { const K = KIND(C()); return S.due ? 'Due date' : K === 'on' ? (nameOf(C(), S.d) || md(dateOf(S.d))) : K === 'every' ? `${LONG[dateOf(S.d).getDay()]}` : `Day ${dn(S.d)}`; };
+  const coinN = d => (KIND(C()) === 'times' ? dn(d) : dateOf(d).getDate());
+  // a countdown stop on a "By..." road: 3 weeks, 2 weeks, 10 days...
+  const togo = (S, tiny) => { const n = S.due - S.d; return n % 7 === 0 ? (tiny ? `${n / 7}w` : `${n / 7} week${n > 7 ? 's' : ''} to go`) : (tiny ? `${n}d` : `${n} days to go`); };
   const periodOf = s => { const S = STOPS[s]; return S.pi != null ? S.pi : s === LAST ? PCOUNT - 1 : 0; };
   // a stop is open once its day has come: today and before. Checkpoints open when their last day has come.
-  const reach = i => { const S = STOPS[i]; if (!S) return false; if (S.k === 'start') return true; if (S.k === 'day') return S.d <= TODAY; if (S.k === 'finish') return FIN <= TODAY; if (S.k === 'week') return S.a <= TODAY; return S.end <= TODAY; };
+  const reach = i => { const S = STOPS[i]; if (!S) return false; if (S.k === 'start') return true; if (S.k === 'day') return S.d <= TODAY || !!S.due; if (S.k === 'mark') return true; if (S.k === 'finish') return FIN <= TODAY; if (S.k === 'week') return S.a <= TODAY; return S.end <= TODAY; };
   const maxSel = () => { let m = 0; while (m < LAST && reach(m + 1)) m++; return m; };
   const dayStop = d => STOPS.findIndex(s => s.k === 'day' && s.d === d);
   const homeSel = () => { const t = dayStop(TODAY); return t >= 0 ? t : Math.max(1, maxSel()); };
   // every commitment that has begun is in for this day
-  const allIn = d => commits().every((c, j) => (c.start || 0) > d || !!B(j).ans[d]);
+  const allIn = d => commits().every((c, j) => (c.start || 0) > d || !isOn(c, d) || !!B(j).ans[d]);
   // when a stop that isn't open yet opens: the start of its day, on the prototype's calendar with the real time of day
-  const opensDay = i => { const S = STOPS[i]; return S.k === 'day' ? S.d : S.k === 'finish' ? FIN : S.k === 'week' ? S.a : S.end; };
+  const opensDay = i => { const S = STOPS[i]; return S.k === 'day' || S.k === 'mark' ? S.d : S.k === 'finish' ? FIN : S.k === 'week' ? S.a : S.end; };
   const msTo = d => { const n = new Date(), mid = new Date(n); mid.setHours(24, 0, 0, 0); return Math.max(0, (d - TODAY - 1) * 864e5 + (mid - n)); };
   const p2 = n => String(n).padStart(2, '0');
   const left = (ms, secs) => { const t = Math.floor(ms / 1000), D = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), sx = t % 60;
@@ -3914,10 +4046,12 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" x1="0" y1="${H}" x2="0" y2="0"><stop offset="0" stop-color="#BFF3FF"/><stop offset=".35" stop-color="#5FD7F6"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
       <path class="base" d="${segs.join(' ')}"/>
       ${segs.map((d, i) => `<path class="seg todo" data-seg="${i + 1}" pathLength="100" d="${d}"/>`).join('')}</svg>`;
+    const K = KIND(C());
     const nodes = STOPS.map((s, i) => {
       const st = `left:${pos[i].x.toFixed(1)}%;top:${pos[i].y}px`;
       if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}"><span class="pstart"><i class="ps-i">${FLAG(15)}</i>Commitment set</span></button>`;
-      if (s.k === 'day') return `<button class="pnode day" type="button" data-stop="${i}" style="${st}" aria-label="Day ${dn(s.d)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]}</i></button>`;
+      if (s.k === 'day') return `<button class="pnode day${s.due ? ' due' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${dayName(s)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${K === 'on' || s.due ? MON[dateOf(s.d).getMonth()] : DAYS[dateOf(s.d).getDay()]}</i></button>`;
+      if (s.k === 'mark') return `<button class="pnode week mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="wk"><b>${togo(s, 1)}</b><i>to go</i></span></button>`;
       if (s.k === 'pace') return `<button class="pnode week pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="wk"><b data-pace-n></b><i>Pace</i></span></button>`;
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} starts, ${fmt(s.from)}"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
@@ -3935,7 +4069,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // lay the road out again when you switch commitments (or one's period changes). Answers live in the book, so nothing is lost.
   function ensure() {
     const cs = commits(), a = Math.max(0, Math.min(cs.length - 1, +map.dataset.active || 0)), c = cs[a];
-    const key = `${a}:${c.per}:${c.start || 0}:${c.dose || 1}`;
+    const key = `${a}:${c.per}:${KIND(c)}:${c.start || 0}:${c.dose || 1}:${(c.days || []).join('')}:${(c.on || []).join(',')}:${c.by}:${c.until}`;
     if (STOPS && key === built) return;
     built = key; active = a; ans = B(a).ans; paid = B(a).paid;
     layout(); build(); sel = homeSel();
@@ -3946,17 +4080,19 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const S = STOPS[s];
     if (S.k !== 'day') return S.k;
     if (ans[S.d]) return ans[S.d];
+    if (S.due && S.d > TODAY) return 'early';            // a "By..." goal can be done any day before it's due
     return S.d === TODAY ? 'today' : S.d < TODAY ? 'late' : 'future';
   }
-  const TAG = { pace: ['Pace check', 'soft'], start: ['Done', 'green-tag'], week: ['New week', 'soft'], deadline: ['Deadline', 'gold-tag'], finish: ['Finish line', 'gold-tag'],
+  const TAG = { mark: ['Countdown', 'soft'], early: ['Open', ''], pace: ['Pace check', 'soft'], start: ['Done', 'green-tag'], week: ['New week', 'soft'], deadline: ['Deadline', 'gold-tag'], finish: ['Finish line', 'gold-tag'],
     today: ['Today', ''], late: ['Not logged', 'soft'], future: ['Coming up', 'soft'], yes: ['Yes', 'green-tag'], no: ['No', 'soft'] };
   const wkState = pi => (yesIn(pi) >= target(pi) ? 'hit' : lostIn(pi) ? 'lost' : '');
-  const tagWord = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'Hit', lost: 'Missed' }[wkState(STOPS[s].pi)] || (st === 'week' ? `New ${unit()}` : TAG[st][0])) : STOPS[s].k === 'day' && st === 'future' ? `Day ${dn(STOPS[s].d)}` : TAG[st][0]);
+  const tagWord = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'Hit', lost: 'Missed' }[wkState(STOPS[s].pi)] || (st === 'week' ? `New ${unit()}` : TAG[st][0])) : STOPS[s].k === 'day' && st === 'future' ? dayName(STOPS[s]) : STOPS[s].due && st === 'today' ? 'Due today' : TAG[st][0]);
   const tagCls = (s, st) => (st === 'week' || st === 'deadline' ? ({ hit: 'green-tag', lost: 'soft' }[wkState(STOPS[s].pi)] || TAG[st][1]) : TAG[st][1]);
   function title(s) {
     const S = STOPS[s];
     if (S.k === 'start') return 'Commitment set';
-    if (S.k === 'day') return `Day ${dn(S.d)} · ${fmt(dateOf(S.d))}`;
+    if (S.k === 'day') return KIND(C()) === 'times' ? `Day ${dn(S.d)} · ${fmt(dateOf(S.d))}` : S.due ? `Due ${fmt(dateOf(S.d))}` : KIND(C()) === 'on' && nameOf(C(), S.d) ? `${nameOf(C(), S.d)} · ${md(dateOf(S.d))}` : fmt(dateOf(S.d));
+    if (S.k === 'mark') return togo(S);
     if (S.k === 'week') return pName(S.pi);
     if (S.k === 'pace') return 'Pace check';
     if (S.k === 'deadline') return fmt(S.to);
@@ -3965,13 +4101,15 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function sub(s, st) {
     const S = STOPS[s];
     if (st === 'start') return fmt(dateOf(S0));
+    if (st === 'mark') return `${fmt(dateOf(S.d))} · due ${md(dateOf(S.due))}`;
+    if (st === 'early') return `${ask(dateOf(S.d), S.d)} ${S.d - TODAY === 1 ? 'Due tomorrow' : `${S.d - TODAY} days left`}.`;
     if (!reach(s)) return S.k === 'finish' ? 'Opens after your last deadline' : '';
     if (st === 'week' || st === 'deadline') return `${md(S.from)} – ${md(S.to)}`;
     if (st === 'pace') { const pc = paceOf(S); return `${pc.y} of ${pc.exp} by ${md(S.to)}`; }
     if (st === 'finish') return '';
     if (st === 'yes' || st === 'no') return '';
     if (askShort(S)) return '';
-    return ask(dateOf(S.d));
+    return ask(dateOf(S.d), S.d);
   }
   function actions(s, st) {
     const S = STOPS[s];
@@ -3980,7 +4118,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       return `<div class="pp-row"><button class="act wide ghost" type="button" data-pp="pledge"><span class="face">Change pledge</span></button>
         <button class="act wide" type="button" data-pp="today"><span class="face">Go to today ${CHEV}</span></button></div>`;
     }
-    if (st === 'week' || st === 'pace' || st === 'deadline') return '';
+    if (st === 'week' || st === 'pace' || st === 'deadline' || st === 'mark') return '';
+    // before the due date there's nothing to say no to yet: done is the only answer
+    if (st === 'early') return `<button class="act wide" type="button" data-pp="yes"><span class="face">${CHK(18)} It's done</span></button>`;
     if (st === 'finish') return `<label class="act wide ghost pp-date"><span class="face">${endDate ? 'Change end date' : 'Set an end date'}</span><input type="date" data-pp-end min="2026-12-16" max="2027-12-31" aria-label="Pick an end date"></label>
       <button class="act wide" type="button" data-pp="ready"><span class="face">${CHK(18)} I'm ready</span></button>`;
     if (st === 'yes' || st === 'no') {
@@ -3997,7 +4137,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     }
     const day = DAYS[dateOf(S.d).getDay()];
     // a period that can't make its number anymore says so, and what each day still logged is worth
-    const lostN = per !== 'year' && lostIn(S.pi) ? `<p class="pp-note pp-lostn">Out of reach this ${unit()}. Each one still saves ${money()}.</p>` : '';
+    const lostN = per !== 'year' && KIND(C()) !== 'on' && KIND(C()) !== 'by' && lostIn(S.pi) ? `<p class="pp-note pp-lostn">Out of reach this ${unit()}. Each one still saves ${money()}.</p>` : '';
     if (doseOf(active) > 1) {
       const L = slotsOf(active, S.d), w = slots(doseOf(active))[L.length];
       return `${lostN}${doseStrip(active, S.d)}
@@ -4026,19 +4166,20 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (!reach(s)) return 'opens in ' + left(msTo(opensDay(s)));
     if (S.k === 'start') return md(dateOf(S0));
     if (S.k === 'day') return md(dateOf(S.d));
+    if (S.k === 'mark') return togo(S, 1) + ' left';
     if (S.k === 'week') return `${yesIn(S.pi)}/${target(S.pi)}`;
     if (S.k === 'pace') { const pc = paceOf(S); return `${pc.y}/${pc.exp}`; }
     if (S.k === 'deadline') return md(S.to);
     return endDate ? endDate.replace(/^\w+, /, '') : 'Finish';
   };
-  const resolved = i => { const S = STOPS[i]; return S.k === 'start' || (S.k === 'day' ? !!ans[S.d] : S.k === 'pace' ? daysIn(S.pi).every(d => d > S.end || ans[d]) : (S.k === 'week' || S.k === 'deadline') && (daysIn(S.pi).every(d => ans[d]) || S.end < TODAY)); };
+  const resolved = i => { const S = STOPS[i]; return S.k === 'start' || S.k === 'mark' || (S.k === 'day' ? !!ans[S.d] : S.k === 'pace' ? daysIn(S.pi).every(d => d > S.end || ans[d]) : (S.k === 'week' || S.k === 'deadline') && (daysIn(S.pi).every(d => ans[d]) || S.end < TODAY)); };
 
   // every commitment card keeps a live count for its current period
   function paintCards() {
     commits().forEach((c, j) => {
       const i = pinfo(j, Math.max(TODAY, c.start || 0)); if (!i) return;
       qa(`[data-c-done="${j}"]`).forEach(e => { e.textContent = `${i.yes}/${i.target}`; });
-      qa(`[data-c-ring="${j}"]`).forEach(e => e.setAttribute('stroke-dasharray', `${Math.min(1, i.yes / i.target) * 100} 100`));
+      qa(`[data-c-ring="${j}"]`).forEach(e => e.setAttribute('stroke-dasharray', `${Math.min(1, i.yes / Math.max(1, i.target)) * 100} 100`));
     });
   }
   function render(moved) {
@@ -4047,12 +4188,12 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     qa('[data-stop]').forEach(b => {
       const s = +b.dataset.stop, S = STOPS[s], st = stateOf(s), open = reach(s);
       if (S.k === 'day') {
-        b.classList.remove('today', 'late', 'future', 'yes', 'no'); b.classList.add(st);
+        b.classList.remove('today', 'late', 'future', 'yes', 'no', 'early'); b.classList.add(st);
         b.classList.toggle('lost', st === 'no' && lostIn(S.pi));
-        const face = b.querySelector('.coin3d'), want = st === 'yes' || st === 'no' ? st : 'date';
+        const face = b.querySelector('.coin3d'), want = st === 'yes' || st === 'no' ? st : S.due ? 'due' : 'date';
         if (face.dataset.face !== want) {
           face.dataset.face = want;
-          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? RING(15) : `<b>${dn(S.d)}</b>`;
+          face.innerHTML = st === 'yes' ? CHK(18) : st === 'no' ? RING(15) : S.due ? FLAG(17) : `<b>${coinN(S.d)}</b>`;
         }
       } else b.classList.toggle('future', !open);
       if (S.k === 'start') {
@@ -4085,13 +4226,16 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       else if (F.k === 'day') { if (ans[F.d]) k = 'done'; }
       else if (F.k === 'week') { if (T && T.k === 'day' && ans[T.d]) k = 'done'; }
       else if (F.k === 'deadline' || F.k === 'pace') { if (reach(i - 1) && resolved(i - 1)) k = 'done'; }
+      else if (F.k === 'mark') { if (ans[F.due] || (T.k === 'mark' && T.d <= TODAY)) k = 'done'; }
+      // a "By..." road is travelled week by week: a countdown stop ahead isn't reached until its date (or until it's done)
+      if (T && T.k === 'mark' && T.d > TODAY && !ans[T.due]) k = F.k === 'start' || F.d <= TODAY ? 'todo' : 'todo later';
       if (k === 'todo' && !reach(i)) k = 'todo later';
       if (p.dataset.k !== k) { p.dataset.k = k; p.setAttribute('class', 'seg ' + k); }
     });
     // the counter adapts to the goal: this week / this month for the period you're looking at, the whole year for a yearly goal
     const pi = periodOf(sel), y = per === 'year' ? yesAll() : yesIn(pi), of = per === 'year' ? times() : target(pi);
     qa('[data-wk-done]').forEach(e => { e.textContent = `${y}/${of}`; });
-    qa('[data-wk-ring]').forEach(c => c.setAttribute('stroke-dasharray', `${Math.min(1, y / of) * 100} 100`));
+    qa('[data-wk-ring]').forEach(c => c.setAttribute('stroke-dasharray', `${Math.min(1, y / Math.max(1, of)) * 100} 100`));
     paintCards();
 
     const node = q(`[data-stop="${sel}"]`), st = stateOf(sel);
@@ -4106,7 +4250,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     q('[data-sel-title]').textContent = title(sel);
     const sb = sub(sel, st), se = q('[data-sel-sub]'); se.textContent = sb; se.hidden = !sb;
     q('[data-sel-actions]').innerHTML = actions(sel, st);
-    q('[data-sel-actions]').classList.toggle('col', st === 'start' || !reach(sel) || ((st === 'today' || st === 'late') && (doseOf(active) > 1 || lostSel || askShort(STOPS[sel]))));
+    q('[data-sel-actions]').classList.toggle('col', st === 'start' || st === 'early' || !reach(sel) || ((st === 'today' || st === 'late') && (doseOf(active) > 1 || lostSel || askShort(STOPS[sel]))));
     q('[data-sel-actions]').classList.toggle('done', st === 'yes' || st === 'no');
     renderAlso(st);
     if (foc) requestAnimationFrame(placeFocus);
@@ -4157,14 +4301,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     [f.dim, f.ring].forEach(e => { e.classList.add('out'); setTimeout(() => e.remove(), UI.reduce ? 0 : 260); });
   }
   scr.__pathUnfocus = unfocus;
-  const others = d => commits().map((c, j) => ({ c, j })).filter(o => o.j !== active && (o.c.start || 0) <= d);
+  const others = d => commits().map((c, j) => ({ c, j })).filter(o => o.j !== active && (o.c.start || 0) <= d && isOn(o.c, d));
   const initial = g => (g.replace(/^(under|over|max|no)\s+/i, '').replace(/^[\d,]+\s*/, '').trim() || g).slice(0, 1).toUpperCase();
   function renderAlso(st) {
     const S = STOPS[sel], list = S.k === 'day' ? others(S.d) : [];
     let box = q('[data-pp-also]');
     if (!list.length) { if (box) box.hidden = true; return; }
     if (!box) { box = document.createElement('div'); box.className = 'pp-also'; box.dataset.ppAlso = ''; q('[data-sel-actions]').after(box); }
-    const open = S.k === 'day' && st !== 'future';
+    const open = S.k === 'day' && st !== 'future' && S.d <= TODAY;      // a due date ahead: the others can't be logged for it yet
     box.hidden = !open;
     if (!open) return;
     const d = dateOf(S.d), done = list.filter(o => B(o.j).ans[S.d]).length;
@@ -4209,7 +4353,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     return L.length >= D && n >= D;
   }
   function logAny(d, j, a, btn) {
-    if (d > TODAY) return false;
+    const c0 = commits()[j]; if (d > TODAY && !(c0 && KIND(c0) === 'by' && d === c0.by)) return false;
     const bk = B(j), key = d; bk.started = true;
     if (a === 'one' || a === 'less') { if (!doseStep(j, d, a === 'one' ? 1 : -1, btn)) { told(d, j, a, streak()); return true; } a = 'yes'; }
     if (a === 'undo') { delete bk.cnt[key]; delete bk.sl[key]; }
@@ -4245,7 +4389,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const deadline = ps.every(p => yesIn(p) >= target(p));
     const h = q('.cel h4'), pl = q('.cel .pl2'), nm = q('.cel .nm'), bd = q('.cel .bd');
     const was = [h, pl, nm, bd].map(e => e && e.textContent);
-    if (h) h.textContent = deadline ? 'Deadline met!' : per === 'year' ? 'On pace!' : `${pName(pi)} done!`;
+    if (h) h.textContent = KIND(C()) === 'by' ? 'Done on time!' : KIND(C()) === 'on' ? `${pName(pi)}: kept!` : deadline ? 'Deadline met!' : per === 'year' ? 'On pace!' : `${pName(pi)} done!`;
     if (pl) pl.textContent = deadline ? `Your ${money()} stays yours` : `${target(pi)} of ${target(pi)} this ${unit()}`;
     if (nm) nm.textContent = C().goal || goalName();
     if (bd && !deadline) bd.textContent = `One ${per === 'year' ? 'week' : unit()} down. Keep it up all the way to your deadline.`;
@@ -4303,7 +4447,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     }
     unfocus();
     if (kind === 'pledge') { scr.dispatchEvent(new CustomEvent('path:pledge', { detail: { j: active } })); return; }
-    const S = STOPS[sel]; if (S.k !== 'day' || S.d > TODAY) return;
+    const S = STOPS[sel]; if (S.k !== 'day' || (S.d > TODAY && !S.due)) return;
     B(active).started = true;
     if (kind === 'undo') { delete ans[S.d]; delete B(active).cnt[S.d]; delete B(active).sl[S.d]; render(true); told(S.d, active, 'undo', streak()); return; }
     // a time slot: done moves on to the next one; a miss decides the day
@@ -4352,7 +4496,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
-      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late') && !askShort(STOPS[s])) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
+      if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s])) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
       return;
     }
     if ((el = t.closest('.pp-date'))) { const d = el.querySelector('input'); if (e.target !== d) { try { d.showPicker(); } catch (err) { d.focus(); } } return; }
@@ -4389,11 +4533,12 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     ensure();
     if (want < 0 || want > TODAY) return null;
     const cs = commits();
-    return { d: want, date: dateOf(want), today: want === TODAY, ans: cs.map((c, j) => B(j).ans[want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), dose: cs.map((c, j) => doseOf(j)), cnt: cs.map((c, j) => cntOf(j, want)), info: cs.map((c, j) => pinfo(j, want)) };
+    return { d: want, date: dateOf(want), today: want === TODAY, on: cs.map(c => isOn(c, want) || (KIND(c) === 'by' && want <= c.by)), due: cs.map(c => (KIND(c) === 'by' ? c.by : null)), ans: cs.map((c, j) => B(j).ans[KIND(c) === 'by' && want <= c.by ? c.by : want]), live: cs.map(c => (c.start || 0) <= want), started: cs.map((c, j) => !!B(j).started), dose: cs.map((c, j) => doseOf(j)), cnt: cs.map((c, j) => cntOf(j, want)), info: cs.map((c, j) => pinfo(j, want)) };
   };
   scr.__pathLog = (d, j, a, btn) => {
     ensure(); B(j).started = true;
-    if (j === active) { const i = dayStop(d); if (i < 0 || d > TODAY) return; sel = i; act(a, btn); }
+    const c = commits()[j]; if (c && KIND(c) === 'by' && d <= c.by) d = c.by;        // a "By..." goal is logged on its due day, whenever it's done
+    if (j === active) { const i = dayStop(d); if (i < 0 || (d > TODAY && !STOPS[i].due)) return; sel = i; act(a, btn); }
     else if (logAny(d, j, a, btn)) render(false);
   };
   scr.__pathInfo = (j, d) => pinfo(j, d);
@@ -4413,8 +4558,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const onRoad = j === active && STOPS && STOPS[sel] && STOPS[sel].k !== 'start';
     const i = pinfo(j, onRoad ? (STOPS[sel].d != null ? STOPS[sel].d : (STOPS[sel].end != null ? STOPS[sel].end : TODAY)) : Math.max(TODAY, c.start || 0));
     const A = B(j).ans, s0 = c.start || 0, days = [];
-    for (let d = i.from; d <= i.to; d++) { const x = dateOf(d); days.push({ d, n: d - s0 + 1, wd: DAYS[x.getDay()], date: md(x), a: A[d] || '', today: d === TODAY, future: d > TODAY }); }
-    return Object.assign({}, i, { days, goal: c.goal, pledge: c.pledge != null ? c.pledge : 5, label: `${PL(c.per).label} ${i.pi + 1}`, range: `${md(dateOf(i.from))} – ${md(dateOf(i.to))}`, failed: i.lost, started: !!B(j).started });
+    for (let d = i.from; d <= i.to; d++) { const x = dateOf(d), off = !isOn(c, d) || d < s0; if (off && KIND(c) !== 'every') continue; days.push({ d, off, n: d - s0 + 1, wd: DAYS[x.getDay()], date: md(x), a: A[d] || '', today: d === TODAY, future: d > TODAY }); }
+    return Object.assign({}, i, { days, goal: c.goal, pledge: c.pledge != null ? c.pledge : 5, label: i.label, range: `${md(dateOf(i.from))} – ${md(dateOf(i.to))}`, failed: i.lost, started: !!B(j).started });
   };
   // demo: a new day comes round
   scr.__pathDay = n => {
@@ -4483,6 +4628,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 
   /* ---------- State: nothing is remembered between visits ---------- */
   const PERS = /^(day|week|fortnight|month|year)$/;
+  const NEG = /^(not|no|never|don'?t|won'?t|quit|stop|avoid|cut)\b/i;
   const capMax = p => (p === 'week' ? 7 : p === 'fortnight' ? 14 : p === 'month' ? 30 : 365);
   const state = { goal: 'Hit the gym', type: DEFAULT, per: 'week', times: 3, why: 'to feel good', pledge: 5, grace: 7, waters: 0, phase: scr.dataset.phase || 'seed', busy: false };
   // every commitment you make: the first one is the goal you watered; more come from the + button
@@ -4490,7 +4636,18 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   let folders = [];
   const noun = (n, c = state) => c.type.noun[n === 1 ? 0 : 1];
   const PERW = { day: 'day', week: 'week', fortnight: '2 weeks', month: 'month', year: 'year' };
-  const often = c => (c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day` : 'Every day') : c.per === 'week' ? `${c.times} ${c.times === 1 ? 'day' : 'days'} a week`
+  // the calendar the road runs on: day 0 is Wed, Dec 2
+  const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const dOf = n => new Date(2026, 11, 2 + n), mdOf = n => `${MON3[dOf(n).getMonth()]} ${dOf(n).getDate()}`;
+  const HOLN = { '11-24': 'Christmas Eve', '11-25': 'Christmas', '11-31': 'New Year’s Eve', '0-1': 'New Year’s Day', '1-14': 'Valentine’s Day', '9-31': 'Halloween', '6-4': 'Independence Day' };
+  const andList = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+  // which weekdays: every day, weekdays, weekends, or the days by name (Monday first)
+  const daysTxt = (ds, long) => { const k = ds.slice().sort().join(''); return k === '0123456' ? (long ? 'every day' : 'Every day') : k === '12345' ? (long ? 'every weekday' : 'Weekdays') : k === '06' ? (long ? 'on weekends' : 'Weekends')
+    : long ? 'every ' + andList(ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY3[d])) : ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY3[d]).join(', '); };
+  const onTxt = c => { const ns = c.on.map(d => (c.names && c.names[d]) || mdOf(d)); return ns.length > 2 ? `${ns[0]} + ${ns.length - 1} more` : andList(ns); };
+  // what the card and header say about how often: the four kinds read differently
+  const often = c => c.kind === 'every' ? (c.until != null ? `${c.days.length === 7 ? 'Daily' : daysTxt(c.days)} until ${mdOf(c.until)}` : daysTxt(c.days)) : c.kind === 'by' ? `By ${mdOf(c.by)}` : c.kind === 'on' ? `On ${onTxt(c)}` : oftenT(c);
+  const oftenT = c => (c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day` : 'Every day') : c.per === 'week' ? `${c.times} ${c.times === 1 ? 'day' : 'days'} a week`
     : c.per === 'fortnight' ? `${c.times} ${c.times === 1 ? 'day' : 'days'} every 2 weeks` : `${c.times} ${c.times === 1 ? 'time' : 'times'} a ${c.per}`);
   const money = (c = state) => '$' + c.pledge;
   const map = q('[data-pp-map]');
@@ -4498,24 +4655,42 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function mk(o, start) {
     const goal = (o.goal || 'Hit the gym').trim().slice(0, 40).replace(/^./, c => c.toUpperCase());
     const type = classify(goal);
+    // "Every...", "By..." and "On..." keep their own calendar; "# times per..." keeps the counts below
+    const kind = /^(every|by|on)$/.test(o.kind) ? o.kind : 'times', s0 = start || 0, extra = { kind };
+    if (kind === 'every') extra.days = (o.days && o.days.length ? o.days : [0, 1, 2, 3, 4, 5, 6]).slice();
+    if (kind === 'by') extra.by = Math.max(s0, o.by != null ? o.by | 0 : s0 + 29);
+    if (kind === 'on') {
+      extra.on = (o.on && o.on.length ? o.on : [s0]).filter(d => d >= s0).sort((a, b) => a - b); if (!extra.on.length) extra.on = [s0];
+      extra.names = Object.assign({}, o.names || {});
+      extra.on.forEach(d => { const x = dOf(d), h = HOLN[`${x.getMonth()}-${x.getDate()}`]; if (h && !extra.names[d]) extra.names[d] = h; });   // a holiday knows its name
+    }
+    // a "won't" with a date is every day up to it: "not eat candy until Dec 31"
+    if (kind === 'by' && NEG.test(goal)) { extra.kind = 'every'; extra.days = [0, 1, 2, 3, 4, 5, 6]; extra.until = extra.by; delete extra.by; }
+    if (kind !== 'times') {
+      const n = extra.kind === 'every' ? extra.days.length : 1;
+      return Object.assign({ goal, type, per: extra.kind === 'every' ? 'week' : extra.kind, start: s0, folder: '', quick: false, due: [], dose: 1, times: n,
+        why: o.why ? (/^(to|so)\b/i.test(o.why) ? o.why : 'to ' + o.why) : 'Just started', pledge: o.pledge != null && o.pledge !== '' ? Math.max(0, o.pledge | 0) : 5, grace: o.grace || 7, short: 0 }, extra);
+    }
     const per = PERS.test(o.per) ? o.per : type.times >= 7 ? 'day' : 'week';
     const t = parseInt(o.times, 10) > 0 ? Math.min(capMax(per), parseInt(o.times, 10)) : 0;
-    return { goal, type, per, start: start || 0, folder: '', quick: !!o.quick, due: [], dose: per === 'day' ? Math.max(1, Math.min(12, t || 1)) : 1,
+    return { kind: 'times', goal, type, per, start: start || 0, folder: '', quick: !!o.quick, due: [], dose: per === 'day' ? Math.max(1, Math.min(12, t || 1)) : 1,
       times: per === 'day' ? 7 : t || (per === 'week' ? type.times : per === 'fortnight' ? type.times * 2 : per === 'month' ? 12 : 100),
       why: o.why ? (/^(to|so)\b/i.test(o.why) ? o.why : 'to ' + o.why) : /^hit the gym$/i.test(goal) ? 'to feel good' : 'Just started',
       pledge: o.pledge != null && o.pledge !== '' ? Math.max(0, o.pledge | 0) : 5, grace: o.grace || 7, short: per === 'week' && o.short > 0 ? o.short | 0 : 0 };
   }
   // the daily question asks about exactly what you committed to: "Sleep by 10pm" -> "Did you sleep by 10pm"
   function askFor(c) {
-    const g = c.goal.trim(), low = g.replace(/^./, x => x.toLowerCase()), w = low.split(/\s+/)[0];
+    const g = c.goal.trim(), low = g.replace(/^./, x => x.toLowerCase()).replace(/\bmy\b/g, 'your').replace(/\bmyself\b/g, 'yourself'), w = low.split(/\s+/)[0];
+    // "Not eat candy": a yes means you kept away from it
+    if (/^not\b/i.test(g)) return `Did you manage to ${low}`;
     if (/^(quit|stop|no|don'?t|never|avoid|cut)\b/i.test(g)) return c.type.ask && /free$/.test(c.type.ask) ? c.type.ask : `Did you stick to “${low}”`;
     if (/^be$/.test(w)) return 'Were you ' + low.replace(/^be\s+/, '');
     if (/^(more|less|daily|better)$/.test(w) || /(ing|tion|ment|ness)$/.test(w)) return `Did you stick to ${low}`;
     return 'Did you ' + low;
   }
-  const commitText = c => `You committed to ${c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day, every day` : 'every day') : c.times + ' ' + noun(c.times, c) + (c.per === 'fortnight' ? ' every 2 weeks' : ' a ' + c.per)}`;
+  const commitText = c => c.kind !== 'times' ? `You committed to ${c.goal.replace(/^./, x => x.toLowerCase())} ${often(c).replace(/^./, x => x.toLowerCase())}` : `You committed to ${c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day, every day` : 'every day') : c.times + ' ' + noun(c.times, c) + (c.per === 'fortnight' ? ' every 2 weeks' : ' a ' + c.per)}`;
   // what the road, the Today list and the cards read
-  scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, short: c.short, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, dose: c.dose || 1, ask: askFor(c), commit: commitText(c) }));
+  scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, short: c.short, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, dose: c.dose || 1, kind: c.kind, days: c.days, by: c.by, on: c.on, until: c.until, names: c.names, ask: askFor(c), commit: commitText(c) }));
   // the short first week's number, picked on the road when it wasn't asked at sign-up
   scr.__setShort = (j, n) => { const c = commits[j]; if (c && c.per === 'week') c.short = Math.max(1, n | 0); };
   // the road's header shows whichever commitment it's open on
@@ -4541,7 +4716,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   try {
     const sp = new URLSearchParams(location.search);
-    setGoal({ goal: sp.get('goal') || '', per: sp.get('per'), times: sp.get('times'), short: sp.get('short') });
+    // the four kinds from the link too: ?kind=every&days=135, ?kind=by&by=29, ?kind=on&on=23,29
+    setGoal({ goal: sp.get('goal') || '', per: sp.get('per'), times: sp.get('times'), short: sp.get('short'), kind: sp.get('kind'),
+      days: (sp.get('days') || '').split('').filter(x => /[0-6]/.test(x)).map(Number), by: sp.get('by') != null ? +sp.get('by') : null,
+      on: (sp.get('on') || '').split(',').filter(Boolean).map(Number), pledge: sp.get('pledge') != null ? +sp.get('pledge') : undefined });
     (sp.get('also') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3).forEach(x => commits.push(mk({ goal: x.slice(0, 32), per: 'day', quick: true, pledge: state.pledge }, 0)));
   } catch (e) { setGoal({}); }
   document.title = 'Welcome';
@@ -4826,7 +5004,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
      "Up next": today, tomorrow, then your next check-in. There is always a next thing to do, and every date is tappable. ---------- */
   let stepsMode = 'intro', stepsSig = '', loggedOnce = false;
   scr.addEventListener('path:log', e => { if (e.detail.a !== 'undo') loggedOnce = true; });
-  const WD3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const WD3 = DAY3;
   const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const dayDate = n => (scr.__pathDate ? scr.__pathDate(n) : new Date(2026, 11, 2 + n));
   function stepsData() {
@@ -4839,7 +5017,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     }
     const t = scr.__pathToday && scr.__pathToday(), cs = scr.__commits(); if (!t || !cs.length) return [];
     // today: head over and check in (done once everything is in), then tomorrow's check-in. Always two, always something next.
-    const todo = cs.map((c, j) => j).filter(j => t.live[j] && !t.ans[j]);
+    const todo = cs.map((c, j) => j).filter(j => t.live[j] && t.on[j] && !t.ans[j]);
     return [todo.length ? { d: T, top: 'Today', text: `Head over to your commitments and ${loggedOnce ? 'check in' : 'get started'}`, cls: 'next', xp: `+${25 * todo.length} XP`, j: todo[0] }
         : { d: T, top: 'Today', text: 'All done for today', cls: 'next done', done: true, j: 0 },
       { d: T + 1, top: 'Tomorrow', text: 'Come back tomorrow for your daily check-in', cls: 'later', xp: '+25 XP', j: 0 }];
@@ -4975,6 +5153,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     month: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 16.5h.01M12 16.5h.01"/>'
   };
   KG.year = KG.month;
+  KG.every = '<path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 20v-4h4"/>';
+  KG.by = '<path d="M6 21V4"/><path d="M6 4h11l-2 4 2 4H6"/>';
+  KG.on = '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 12.6l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="currentColor" stroke="none"/>';
   const kindIco = per => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KG[per] || KG.week}</svg>`;
   const target = c => (c.per === 'day' ? 7 : c.per === 'week' ? Math.min(7, c.times) : c.per === 'fortnight' ? Math.min(14, c.times) : c.per === 'month' ? Math.min(30, c.times) : c.times);
   // the ring's track is cut into one notch per check-in the period asks for: 7 for a daily goal, 3 for 3x a week...
@@ -4985,9 +5166,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
-    return `<div class="card3d commit map-card k-${c.per}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-label="Open the path for ${esc(c.goal)}">
+    return `<div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-label="Open the path for ${esc(c.goal)}">
         ${ring(j, c)}
-        <span class="t"><b>${esc(c.goal)}</b><span class="kind"><i class="kd">${kindIco(c.per)}${esc(often(c))}</i></span></span>
+        <span class="t"><b>${esc(c.goal)}</b><span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
         <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
       </div>`;
   }
@@ -5104,7 +5285,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       q('[data-rl-h]').textContent = `Release $${amt}`;
       // charged the moment a miss is certain: say what made it certain
       const lft = it.ended ? 0 : it.left, dys = n => `${n} day${n === 1 ? '' : 's'}`;
-      q('[data-rl-p]').innerHTML = (c.per === 'day' ? `You pledged to ${g} every day${it.missed === 1 && !it.ended ? ` and missed ${esc(it.date)}` : ` and missed ${dys(it.missed)}`}.`
+      q('[data-rl-p]').innerHTML = (c.kind === 'every' ? `You pledged to ${g} ${daysTxt(c.days, 1)}${c.until != null ? ` until ${mdOf(c.until)}` : ''}${it.missed === 1 && !it.ended ? ` and missed ${esc(it.date)}` : ` and missed ${dys(it.missed)}`}.`
+        : c.kind === 'on' ? `You pledged to ${g} on ${esc(it.label)}, and it didn’t happen.`
+        : c.kind === 'by' ? `You pledged to ${g} by ${mdOf(c.by)}, and it didn’t get done.`
+        : c.per === 'day' ? `You pledged to ${g} every day${it.missed === 1 && !it.ended ? ` and missed ${esc(it.date)}` : ` and missed ${dys(it.missed)}`}.`
         : lft ? `You pledged to ${g} ${it.target}x this ${it.unit}. ${did(it.yes).replace(/^./, x => x.toUpperCase())}, with only ${dys(lft)} left.` : `You pledged to ${g} ${it.target}x this ${it.unit} and ${did(it.yes)}.`)
         + `<span class="rl-math">${it.missed} missed × $${it.pledge} = <b>$${amt}</b></span>`;
       q('[data-rl-later]').textContent = `Not now · you have ${c.grace} day${c.grace === 1 ? '' : 's'}`;
@@ -5164,7 +5348,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function popHTML(w) {
     const hit = w.yes >= w.target, dead = !hit && w.yes + w.left < w.target, daily = w.per === 'day';
     const head = `<div class="rp-h"><span>${esc(w.label)} <i>${esc(w.range)}</i></span><b>${w.yes}/${w.target}</b></div>`;
-    const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="Day ${x.n} · ${x.wd} ${x.date}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.n}</b></span>`).join('')}</div>`;
+    const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.off ? 'off' : x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="${x.off ? 'Not one of your days' : `${x.wd} ${x.date}`}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.off ? '' : w.kind === 'times' ? x.n : +x.date.split(' ')[1]}</b></span>`).join('')}</div>`;
     const status = hit ? `<p class="rp-s ok">${daily ? 'Perfect week' : esc(w.label) + ' hit'}. Your $${w.pledge} stays yours.</p>`
       : dead || w.failed ? `<p class="rp-s bad">${esc(w.label)} can’t reach ${w.target} · ${w.yes} of ${w.target}</p>`
       : `<p class="rp-s"><b>${w.target - w.yes} more</b> to hit ${w.target} · ${w.left} day${w.left === 1 ? '' : 's'} left</p>`;
@@ -5324,7 +5508,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // every commitment that has started by that day; quick ones (sleep, steps, counts) log their own way, the rest are yes / no
   function items(t) {
     return scr.__commits().map((c, j) => ({ j, name: c.goal, kind: c.dose > 1 ? { k: 'count', goal: c.dose, step: 1, dose: true } : c.quick ? kindOf(c.goal) : { k: 'check' }, main: j === 0 }))
-      .filter(it => !t || t.live[it.j]);
+      .filter(it => !t || (t.live[it.j] && (!t.on || t.on[it.j])));
   }
   const stateOf = (t, it) => t.ans[it.j];
   function progress(t) { const its = items(t); return { done: its.filter(it => stateOf(t, it)).length, all: its.length }; }
@@ -5343,6 +5527,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   /* ---------- The sheet ---------- */
   function noteFor(t, it) {         // a weekly goal only asks for today when the week needs it
     const i = t.info[it.j]; if (!i) return '';
+    // "Every...", "On..." and "By..." say what today is to them
+    if (i.kind === 'every') return i.target === 7 && !(scr.__commits()[it.j] || {}).until ? 'Every day counts' : `One of your days · ${i.yes}/${i.target} this week`;
+    if (i.kind === 'on') return `${i.label} · today counts`;
+    if (i.kind === 'by') { const n = i.to - t.d; return n <= 0 ? 'Due today' : `Due ${i.label.replace(/^By /, '')} · ${n} day${n === 1 ? '' : 's'} left`; }
     if (i.per === 'day') return 'Every day counts';
     const need = i.target - i.yes, u = i.unit.toLowerCase();
     if (need <= 0) return `${u.replace(/^./, c => c.toUpperCase())} done · a bonus day`;
@@ -5735,7 +5923,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   });
 
   /* ================= Screens ================= */
-  const ob = { goal: '', times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0, tracking: false, reminders: false, share: false };
+  const ob = { goal: '', base: '', neg: false, kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0, tracking: false, reminders: false, share: false };
   const screens = {}; qa('[data-ob]').forEach(s => { screens[s.dataset.ob] = s; });
   let cur = 'car', mode = 'intro';
   const hist = [];
@@ -5787,7 +5975,16 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     ['Money', ['Save $20', 'No takeout', 'Track my spending']]
   ];
   let ci = 0;
-  const goalIn = q('[data-ob-goal]'), goalBtn = q('[data-ob-next="will"]');
+  const goalIn = q('[data-ob-goal]'), kindBtns = qa('[data-ob-kind]');
+  /* I will / I won't: "I won't eat candy" is kept as "Not eat candy". Type or pick "not ..." and it flips on its own. */
+  function setPol(n) {
+    ob.neg = !!n;
+    qa('[data-pol]').forEach(b => { const on = +b.dataset.pol === +ob.neg; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    const h = q('[data-will-h]'), want = ob.neg ? 'I won’t...' : 'I will...';
+    if (screens.will.__typed && h.textContent !== want) { h.textContent = want; h.__tw = null; }
+    goalIn.placeholder = ob.neg ? 'Eat candy' : 'Sleep by 10pm';
+  }
+  const unNot = () => { const m = goalIn.value.match(/^\s*not\s+(.*)$/i); if (m) { goalIn.value = m[1]; setPol(1); } };
   const clean = v => v.trim().replace(/\s+/g, ' ');
   function paintCat() {
     q('[data-cat-name]').textContent = CATS[ci][0];
@@ -5796,11 +5993,11 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   function syncGoal() {
     const v = clean(goalIn.value).toLowerCase();
-    qa('[data-sg]', screens.will).forEach(b => b.classList.toggle('on', b.dataset.sg.toLowerCase() === v));
-    goalBtn.classList.toggle('dim', !v);
+    qa('[data-sg]', screens.will).forEach(b => b.classList.toggle('on', b.dataset.sg.toLowerCase().replace(/^not\s+/, '') === v && /^not\s/i.test(b.dataset.sg) === ob.neg));
+    kindBtns.forEach(b => b.classList.toggle('dim', !v));
   }
-  goalIn.addEventListener('input', syncGoal);
-  goalIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goalBtn.click(); } });
+  goalIn.addEventListener('input', () => { unNot(); syncGoal(); });
+  goalIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goalIn.blur(); } });
   paintCat();
   screens.will.__onTyped = () => setTimeout(() => cur === 'will' && !goalIn.value && goalIn.focus({ preventScroll: true }), 500);
 
@@ -5808,7 +6005,18 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const timesIn = q('[data-ob-times]');
   const MAX = { day: 5, week: 7, fortnight: 14, month: 30 };
   const PERW = { day: 'day', week: 'week', fortnight: '2 weeks', month: 'month' };
-  const freq = () => (ob.per === 'day' && ob.times === 1 ? 'every day' : `${ob.times} ${ob.times === 1 ? 'time' : 'times'} per ${PERW[ob.per]}`);
+  const freqT = () => (ob.per === 'day' && ob.times === 1 ? 'every day' : `${ob.times} ${ob.times === 1 ? 'time' : 'times'} per ${PERW[ob.per]}`);
+  // the calendar the road runs on (day 0 is Wed, Dec 2), and today on it
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const T0 = new Date(2026, 11, 2), dOf = n => new Date(2026, 11, 2 + n), absOf = dt => Math.round((new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - T0) / 864e5);
+  const now = () => (scr.__pathDay ? scr.__pathDay() : 0), md = n => `${MON[dOf(n).getMonth()]} ${dOf(n).getDate()}`;
+  const p2 = n => String(n).padStart(2, '0'), iso = n => { const d = dOf(n); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+  const fromIso = v => { const [y, m, d] = v.split('-').map(Number); return absOf(new Date(y, m - 1, d)); };
+  const andList = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+  const daysTxt = ds => { const k = ds.slice().sort().join(''); return k === '0123456' ? 'every day' : k === '12345' ? 'every weekday' : k === '06' ? 'on weekends' : 'every ' + andList(ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => WD[d])); };
+  const onTxt = () => { const ns = ob.on.map(d => ob.names[d] || md(d)); return ns.length > 3 ? `on ${ns.length} dates` : 'on ' + andList(ns); };
+  const freq = () => (ob.kind === 'every' ? daysTxt(ob.days) : ob.kind === 'by' ? `${ob.neg ? 'until' : 'by'} ${md(ob.by)}` : ob.kind === 'on' ? onTxt() : freqT());
+  const KSCR = { times: 'times', every: 'every', by: 'by', on: 'on' };
   const daily = g => /sleep|smok|candy|wake|phone|journal|meditat|steps|takeout|spending|sugar|alcohol|drink|vape/i.test(g);
   function setTimes(n) {
     ob.times = Math.max(1, Math.min(MAX[ob.per], n | 0 || 1));
@@ -5839,6 +6047,61 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   shortIn.addEventListener('input', () => { shortIn.value = shortIn.value.replace(/\D/g, ''); if (shortIn.value) setShort(+shortIn.value); });
   shortIn.addEventListener('blur', () => setShort(+shortIn.value));
 
+  /* ---------- Every...: day, weekdays, weekends, or any days you pick ---------- */
+  function setDays(ds) {
+    ob.days = [...new Set(ds)].sort();
+    const k = ob.days.join('');
+    qa('[data-dset]', screens.every).forEach(b => { const on = b.dataset.dset === k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    qa('[data-wd]', screens.every).forEach(b => { const on = ob.days.includes(+b.dataset.wd); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    q('[data-ob-next="every"]').classList.toggle('dim', !ob.days.length);
+    q('[data-every-hint]').textContent = !ob.days.length ? 'Pick at least one day.' : ob.days.length === 7 ? `Every day counts. Miss one and it’s charged.` : `${ob.days.length} day${ob.days.length === 1 ? '' : 's'} a week, and only those count. Miss one and it’s charged.`;
+  }
+  screens.every.__enter = () => setDays(ob.days);
+
+  /* ---------- By...: one result by a date. "I won't ... by Dec 31" means every day until then. ---------- */
+  const byIn = q('[data-ob-by]');
+  function byPicks() {
+    const t = now(), dt = dOf(t), sun = t + ((7 - dt.getDay()) % 7 || 7);
+    let eom = absOf(new Date(dt.getFullYear(), dt.getMonth() + 1, 0)); if (eom - t < 3) eom = absOf(new Date(dt.getFullYear(), dt.getMonth() + 2, 0));
+    const m3 = absOf(new Date(dt.getFullYear(), dt.getMonth() + 3, dt.getDate()));
+    return [['This Sunday', sun], ['In 2 weeks', t + 14], ['End of month', eom], ['In 3 months', m3]];
+  }
+  function setBy(n) {
+    ob.by = Math.max(now() + 1, n | 0);
+    qa('[data-byq]', screens.by).forEach(b => { const on = +b.dataset.byq === ob.by; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    byIn.value = iso(ob.by);
+    const left = ob.by - now();
+    q('[data-by-hint]').textContent = ob.neg ? `Every day until ${WD[dOf(ob.by).getDay()]}, ${md(ob.by)} (${left + 1} days). Slip once and it’s charged.` : `Done once, any day before ${WD[dOf(ob.by).getDay()]}, ${md(ob.by)}. That’s ${left} days.`;
+  }
+  screens.by.__enter = () => {
+    const h = q('[data-by-h]'), want = ob.neg ? 'Until...' : 'By...';
+    if (h.textContent !== want) { h.textContent = want; h.__tw = null; screens.by.__typed = false; }
+    const P = byPicks();
+    q('[data-by-picks]').innerHTML = P.map(([w, n]) => `<button type="button" class="ob-per" data-byq="${n}" role="radio" aria-checked="false">${w}<i>${WD[dOf(n).getDay()]}, ${md(n)}</i></button>`).join('');
+    byIn.min = iso(now() + 1);
+    setBy(ob.by != null && ob.by > now() ? ob.by : P[2][1]);
+  };
+  byIn.addEventListener('change', () => { if (byIn.value) setBy(fromIso(byIn.value)); });
+
+  /* ---------- On...: holidays (the next time each comes round) and any date you add ---------- */
+  const onIn = q('[data-ob-on]');
+  const HOL = [['Christmas Eve', 11, 24], ['Christmas', 11, 25], ['New Year’s Eve', 11, 31], ['New Year’s Day', 0, 1], ['Valentine’s Day', 1, 14], ['Halloween', 9, 31], ['Independence Day', 6, 4]];
+  const holidays = () => HOL.map(([w, m, d]) => { const t = now(); let n = absOf(new Date(dOf(t).getFullYear(), m, d)); if (n < t) n = absOf(new Date(dOf(t).getFullYear() + 1, m, d)); return [w, n]; }).sort((a, b) => a[1] - b[1]).slice(0, 6);
+  function paintOn() {
+    const H = holidays(), hn = H.map(h => h[1]), own = ob.on.filter(d => !hn.includes(d));
+    q('[data-on-chips]').innerHTML = H.map(([w, n], k) => `<button type="button" class="sg${ob.on.includes(n) ? ' on' : ''}" style="--k:${k}" data-onq="${n}" data-onw="${esc(w)}" aria-pressed="${ob.on.includes(n)}">${esc(w)}<i>${md(n)}</i></button>`).join('')
+      + own.map(n => `<button type="button" class="sg on" data-onq="${n}" aria-pressed="true">${md(n)}<i>×</i></button>`).join('');
+    q('[data-on-n]').textContent = ob.on.length ? `${ob.on.length} picked` : '';
+    q('[data-ob-next="on"]').classList.toggle('dim', !ob.on.length);
+  }
+  function toggleOn(n, w) {
+    if (ob.on.includes(n)) { ob.on = ob.on.filter(x => x !== n); delete ob.names[n]; }
+    else { ob.on = ob.on.concat(n).sort((a, b) => a - b); if (w) ob.names[n] = w; }
+    paintOn();
+  }
+  screens.on.__enter = () => { onIn.min = iso(now()); onIn.value = ''; paintOn(); };
+  onIn.addEventListener('change', () => { if (!onIn.value) return; const n = fromIso(onIn.value); if (n >= now() && !ob.on.includes(n)) toggleOn(n); onIn.value = ''; });
+
   /* ---------- in order to ---------- */
   const whyIn = q('[data-ob-why]'), whyBtn = q('[data-ob-next="why"]');
   const WHYS = [
@@ -5865,7 +6128,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   /* ---------- your commitment, in one sentence ---------- */
   screens.quote.__enter = () => {
     const p = q('[data-quote]');
-    p.innerHTML = `“I will <button type="button" class="ob-link" data-ob-go="will">${esc(lower(ob.goal))}</button> <button type="button" class="ob-link" data-ob-go="times">${freq()}</button> in order to <button type="button" class="ob-link" data-ob-go="why">${esc(ob.why)}</button>.”`;
+    p.innerHTML = `“I will <button type="button" class="ob-link" data-ob-go="will">${esc(lower(ob.goal))}</button> <button type="button" class="ob-link" data-ob-go="${KSCR[ob.kind]}">${esc(freq())}</button> in order to <button type="button" class="ob-link" data-ob-go="why">${esc(ob.why)}</button>.”`;
     p.__tw = null; screens.quote.__typed = false;
   };
 
@@ -5939,9 +6202,11 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
 
   /* ---------- done: into the seed ---------- */
+  const pack = () => ({ goal: ob.goal, kind: ob.kind, days: ob.days.slice(), by: ob.by, on: ob.on.slice(), names: Object.assign({}, ob.names),
+    times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: ob.kind === 'times' && needShort() ? ob.short : 0 });
   function finish() {
     run++;
-    scr.__startSeed && scr.__startSeed({ goal: ob.goal, times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: needShort() ? ob.short : 0 });
+    scr.__startSeed && scr.__startSeed(pack());
     setTimeout(() => { onb.hidden = true; }, reduce ? 0 : 800);
   }
 
@@ -5951,7 +6216,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (t.closest('[data-ob-back]')) { backOne(); return; }
     if (t.closest('[data-ob-close]')) { closeAdd(); return; }
     if ((el = t.closest('[data-cat]'))) { ci = (ci + +el.dataset.cat + CATS.length) % CATS.length; paintCat(); return; }
-    if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; syncGoal(); return; }
+    if ((el = t.closest('[data-pol]'))) { setPol(+el.dataset.pol); syncGoal(); return; }
+    if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; if (!/^not\s/i.test(el.dataset.sg) && ob.neg) setPol(0); unNot(); syncGoal(); return; }
+    if ((el = t.closest('[data-dset]'))) { setDays(el.dataset.dset.split('').map(Number)); return; }
+    if ((el = t.closest('[data-wd]'))) { const d = +el.dataset.wd; setDays(ob.days.includes(d) ? ob.days.filter(x => x !== d) : ob.days.concat(d)); return; }
+    if ((el = t.closest('[data-byq]'))) { setBy(+el.dataset.byq); return; }
+    if (t.closest('.ob-datef') && !t.matches('input')) { const d = t.closest('.ob-datef').querySelector('input'); try { d.showPicker(); } catch (err) { d.focus(); } return; }
+    if ((el = t.closest('[data-onq]'))) { toggleOn(+el.dataset.onq, el.dataset.onw); return; }
     if ((el = t.closest('[data-why]'))) { whyIn.value = el.dataset.why; syncWhy(); return; }
     if ((el = t.closest('[data-per]'))) { setPer(el.dataset.per); return; }
     if ((el = t.closest('[data-n]'))) { setTimes(ob.times + +el.dataset.n); return; }
@@ -5971,14 +6242,17 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       case 'will': {
         const v = clean(goalIn.value);
         if (!v) { goalIn.classList.remove('bad'); void goalIn.offsetWidth; goalIn.classList.add('bad'); goalIn.focus(); return; }
-        const changed = v !== ob.goal;
-        ob.goal = v.replace(/^./, c => c.toUpperCase());
-        if (changed) { if (daily(v)) { ob.per = 'day'; ob.times = 1; } else { ob.per = 'week'; ob.times = 3; } setPer(ob.per); setTimes(ob.times); }
-        q('[data-echo-goal]').textContent = lower(ob.goal);
-        goalIn.blur(); go('times'); break;
+        const full = (ob.neg ? 'Not ' + lower(v) : v).replace(/^./, c => c.toUpperCase()), changed = full !== ob.goal;
+        ob.goal = full; ob.kind = el.dataset.obKind || 'times';
+        if (changed) { if (daily(v) || ob.neg) { ob.per = 'day'; ob.times = 1; } else { ob.per = 'week'; ob.times = 3; } setPer(ob.per); setTimes(ob.times); ob.days = daily(v) || ob.neg ? [0, 1, 2, 3, 4, 5, 6] : [1, 3, 5]; }
+        qa('[data-echo-goal]').forEach(e => { e.textContent = lower(ob.goal); });
+        goalIn.blur(); go(KSCR[ob.kind]); break;
       }
       case 'times': setTimes(+timesIn.value); go(needShort() ? 'short' : 'why'); break;
       case 'short': setShort(+shortIn.value); go('why'); break;
+      case 'every': if (!ob.days.length) return; go('why'); break;
+      case 'by': if (byIn.value) setBy(fromIso(byIn.value)); go('why'); break;
+      case 'on': if (!ob.on.length) { app && app.toast('Pick at least one date.'); return; } go('why'); break;
       case 'why': {
         const v = clean(whyIn.value);
         if (!v) { whyIn.classList.remove('bad'); void whyIn.offsetWidth; whyIn.classList.add('bad'); whyIn.focus(); return; }
@@ -6003,14 +6277,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // nothing scrolls the frame itself (a focused field can try)
   [scr, onb].forEach(el => el.addEventListener('scroll', () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }));
   /* ================= A new commitment, later: the same steps, in a sheet that pulls up from the + button ================= */
-  const ADD = ['will', 'times', 'short', 'why', 'quote', 'pledge'];
+  const ADD = ['will', 'times', 'every', 'by', 'on', 'short', 'why', 'quote', 'pledge'];
   const scrim = scr.querySelector('[data-onb-scrim]');
   onb.insertAdjacentHTML('afterbegin', '<span class="onb-grab" aria-hidden="true"></span><button class="onb-x" type="button" data-ob-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>');
   scr.__obAdd = () => {
     if (mode === 'add') return;
     mode = 'add'; run++; typing = null; vplay++;
-    Object.assign(ob, { goal: '', times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0 });
-    goalIn.value = ''; whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
+    Object.assign(ob, { goal: '', kind: 'times', days: [0, 1, 2, 3, 4, 5, 6], by: null, on: [], names: {}, times: 3, per: 'week', why: '', pledge: 20, grace: 7, short: 0 });
+    goalIn.value = ''; setPol(0); whyIn.value = ''; ci = 0; paintCat(); setPer('week'); setTimes(3); setPledge(20); syncWhy();
     hist.length = 0;
     ADD.forEach(id => {
       const sc = screens[id]; sc.__typed = false; sc.classList.remove('typed');
@@ -6038,7 +6312,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     cur = 'car'; screens.car.classList.add('on');
   }
   function finishAdd() {
-    const o = { goal: ob.goal, times: ob.times, per: ob.per, why: ob.why, pledge: ob.pledge, grace: ob.grace, short: needShort() ? ob.short : 0 };
+    const o = pack();
     closeAdd().then(() => scr.__addCommitment && scr.__addCommitment(o));
   }
   if (scrim) scrim.addEventListener('click', closeAdd);

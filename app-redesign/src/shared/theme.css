@@ -279,3 +279,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 .scr.light .pd.on b{color:#4ADE80;background:#1D3A80;box-shadow:none}
 .scr.light .pd.miss b{color:#64748B;background:#E2E8F0;box-shadow:none}
 .scr.light .pd-l.on{background:#1D3A80}
+/* a day that isn't one of yours ("Every Mon, Wed, Fri"): there, but out of play */
+.scr .rp-d.off b{opacity:.32;box-shadow:inset 0 0 0 1px currentColor;background:none}
+.scr .rp-d.off i{opacity:.45}
+.scr.light .pnode.early .wd{color:#2F6FED}

@@ -66,8 +66,9 @@
       <!-- I will... -->
       <div class="ob-scr" data-ob="will">
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <h1 class="ob-h" data-tw>I will...</h1>
+        <h1 class="ob-h" data-tw data-will-h>I will...</h1>
         <div class="ob-late">
+          <div class="ob-pol" role="radiogroup" aria-label="Do it or keep away from it"><button type="button" class="on" data-pol="0" role="radio" aria-checked="true">I will</button><button type="button" data-pol="1" role="radio" aria-checked="false">I won’t</button></div>
           <label class="ob-field"><input type="text" data-ob-goal placeholder="Sleep by 10pm" maxlength="40" autocomplete="off" enterkeyhint="next" aria-label="I will"></label>
           <p class="ob-hint">(Don't worry, you can change it later)</p>
           <div class="card3d ob-sugg" data-tilt3d>
@@ -75,7 +76,52 @@
             <div class="sg-chips" data-cat-chips></div>
           </div>
         </div>
-        <div class="ob-foot ob-late"><button class="btn ob-cta dim" type="button" data-ob-next="will"><span class="face">Continue</span></button></div>
+        <!-- how it's kept: four kinds of commitment -->
+        <div class="ob-foot ob-late ob-kinds" role="group" aria-label="How often">
+          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="times"><span class="face"># times per…</span></button>
+          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="every"><span class="face">Every…</span></button>
+          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="by"><span class="face" data-by-lbl>By…</span></button>
+          <button class="btn ob-cta ob-kind dim" type="button" data-ob-next="will" data-ob-kind="on"><span class="face">On…</span></button>
+        </div>
+      </div>
+
+      <!-- Every... : the days of the week it's on -->
+      <div class="ob-scr" data-ob="every">
+        <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
+        <h1 class="ob-h" data-tw>Every...</h1>
+        <div class="ob-late ob-pers three" role="radiogroup" aria-label="Which days">
+          <button type="button" class="ob-per on" data-dset="0123456" role="radio" aria-checked="true">Day</button><button type="button" class="ob-per" data-dset="12345" role="radio" aria-checked="false">Weekdays</button><button type="button" class="ob-per" data-dset="06" role="radio" aria-checked="false">Weekends</button>
+        </div>
+        <div class="ob-late ob-wdays" role="group" aria-label="Or pick the days">
+          <button type="button" data-wd="1" aria-label="Monday">M</button><button type="button" data-wd="2" aria-label="Tuesday">T</button><button type="button" data-wd="3" aria-label="Wednesday">W</button><button type="button" data-wd="4" aria-label="Thursday">T</button><button type="button" data-wd="5" aria-label="Friday">F</button><button type="button" data-wd="6" aria-label="Saturday">S</button><button type="button" data-wd="0" aria-label="Sunday">S</button>
+        </div>
+        <p class="ob-hint ob-late ob-khint" data-every-hint>Every one of these days counts.</p>
+        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="every"><span class="face">Continue</span></button></div>
+      </div>
+
+      <!-- By... : one result by a date (a "won't" runs every day until it) -->
+      <div class="ob-scr" data-ob="by">
+        <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
+        <h1 class="ob-h" data-tw data-by-h>By...</h1>
+        <div class="ob-late ob-pers two" role="radiogroup" aria-label="Quick picks" data-by-picks></div>
+        <label class="ob-late ob-field ob-datef"><span>Or pick a date</span><input type="date" data-ob-by aria-label="Pick a date"></label>
+        <p class="ob-hint ob-late ob-khint" data-by-hint>Done once, any day before it.</p>
+        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="by"><span class="face">Continue</span></button></div>
+      </div>
+
+      <!-- On... : particular dates, like holidays -->
+      <div class="ob-scr" data-ob="on">
+        <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
+        <h1 class="ob-h" data-tw>On...</h1>
+        <div class="ob-late">
+          <div class="card3d ob-sugg"><div class="sg-head"><b>Holidays</b><span class="ob-on-n" data-on-n></span></div><div class="sg-chips" data-on-chips></div></div>
+          <label class="ob-field ob-datef"><span>Add another date</span><input type="date" data-ob-on aria-label="Add a date"></label>
+          <p class="ob-hint ob-khint">Pick one or more. Each date is its own check-in.</p>
+        </div>
+        <div class="ob-foot ob-late"><button class="btn ob-cta dim" type="button" data-ob-next="on"><span class="face">Continue</span></button></div>
       </div>
 
       <!-- [3] times per... -->

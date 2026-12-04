@@ -34,6 +34,7 @@
 
   /* ---------- State: nothing is remembered between visits ---------- */
   const PERS = /^(day|week|fortnight|month|year)$/;
+  const NEG = /^(not|no|never|don'?t|won'?t|quit|stop|avoid|cut)\b/i;
   const capMax = p => (p === 'week' ? 7 : p === 'fortnight' ? 14 : p === 'month' ? 30 : 365);
   const state = { goal: 'Hit the gym', type: DEFAULT, per: 'week', times: 3, why: 'to feel good', pledge: 5, grace: 7, waters: 0, phase: scr.dataset.phase || 'seed', busy: false };
   // every commitment you make: the first one is the goal you watered; more come from the + button
@@ -41,7 +42,18 @@
   let folders = [];
   const noun = (n, c = state) => c.type.noun[n === 1 ? 0 : 1];
   const PERW = { day: 'day', week: 'week', fortnight: '2 weeks', month: 'month', year: 'year' };
-  const often = c => (c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day` : 'Every day') : c.per === 'week' ? `${c.times} ${c.times === 1 ? 'day' : 'days'} a week`
+  // the calendar the road runs on: day 0 is Wed, Dec 2
+  const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const dOf = n => new Date(2026, 11, 2 + n), mdOf = n => `${MON3[dOf(n).getMonth()]} ${dOf(n).getDate()}`;
+  const HOLN = { '11-24': 'Christmas Eve', '11-25': 'Christmas', '11-31': 'New Year’s Eve', '0-1': 'New Year’s Day', '1-14': 'Valentine’s Day', '9-31': 'Halloween', '6-4': 'Independence Day' };
+  const andList = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+  // which weekdays: every day, weekdays, weekends, or the days by name (Monday first)
+  const daysTxt = (ds, long) => { const k = ds.slice().sort().join(''); return k === '0123456' ? (long ? 'every day' : 'Every day') : k === '12345' ? (long ? 'every weekday' : 'Weekdays') : k === '06' ? (long ? 'on weekends' : 'Weekends')
+    : long ? 'every ' + andList(ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY3[d])) : ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY3[d]).join(', '); };
+  const onTxt = c => { const ns = c.on.map(d => (c.names && c.names[d]) || mdOf(d)); return ns.length > 2 ? `${ns[0]} + ${ns.length - 1} more` : andList(ns); };
+  // what the card and header say about how often: the four kinds read differently
+  const often = c => c.kind === 'every' ? (c.until != null ? `${c.days.length === 7 ? 'Daily' : daysTxt(c.days)} until ${mdOf(c.until)}` : daysTxt(c.days)) : c.kind === 'by' ? `By ${mdOf(c.by)}` : c.kind === 'on' ? `On ${onTxt(c)}` : oftenT(c);
+  const oftenT = c => (c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day` : 'Every day') : c.per === 'week' ? `${c.times} ${c.times === 1 ? 'day' : 'days'} a week`
     : c.per === 'fortnight' ? `${c.times} ${c.times === 1 ? 'day' : 'days'} every 2 weeks` : `${c.times} ${c.times === 1 ? 'time' : 'times'} a ${c.per}`);
   const money = (c = state) => '$' + c.pledge;
   const map = q('[data-pp-map]');
@@ -49,24 +61,42 @@
   function mk(o, start) {
     const goal = (o.goal || 'Hit the gym').trim().slice(0, 40).replace(/^./, c => c.toUpperCase());
     const type = classify(goal);
+    // "Every...", "By..." and "On..." keep their own calendar; "# times per..." keeps the counts below
+    const kind = /^(every|by|on)$/.test(o.kind) ? o.kind : 'times', s0 = start || 0, extra = { kind };
+    if (kind === 'every') extra.days = (o.days && o.days.length ? o.days : [0, 1, 2, 3, 4, 5, 6]).slice();
+    if (kind === 'by') extra.by = Math.max(s0, o.by != null ? o.by | 0 : s0 + 29);
+    if (kind === 'on') {
+      extra.on = (o.on && o.on.length ? o.on : [s0]).filter(d => d >= s0).sort((a, b) => a - b); if (!extra.on.length) extra.on = [s0];
+      extra.names = Object.assign({}, o.names || {});
+      extra.on.forEach(d => { const x = dOf(d), h = HOLN[`${x.getMonth()}-${x.getDate()}`]; if (h && !extra.names[d]) extra.names[d] = h; });   // a holiday knows its name
+    }
+    // a "won't" with a date is every day up to it: "not eat candy until Dec 31"
+    if (kind === 'by' && NEG.test(goal)) { extra.kind = 'every'; extra.days = [0, 1, 2, 3, 4, 5, 6]; extra.until = extra.by; delete extra.by; }
+    if (kind !== 'times') {
+      const n = extra.kind === 'every' ? extra.days.length : 1;
+      return Object.assign({ goal, type, per: extra.kind === 'every' ? 'week' : extra.kind, start: s0, folder: '', quick: false, due: [], dose: 1, times: n,
+        why: o.why ? (/^(to|so)\b/i.test(o.why) ? o.why : 'to ' + o.why) : 'Just started', pledge: o.pledge != null && o.pledge !== '' ? Math.max(0, o.pledge | 0) : 5, grace: o.grace || 7, short: 0 }, extra);
+    }
     const per = PERS.test(o.per) ? o.per : type.times >= 7 ? 'day' : 'week';
     const t = parseInt(o.times, 10) > 0 ? Math.min(capMax(per), parseInt(o.times, 10)) : 0;
-    return { goal, type, per, start: start || 0, folder: '', quick: !!o.quick, due: [], dose: per === 'day' ? Math.max(1, Math.min(12, t || 1)) : 1,
+    return { kind: 'times', goal, type, per, start: start || 0, folder: '', quick: !!o.quick, due: [], dose: per === 'day' ? Math.max(1, Math.min(12, t || 1)) : 1,
       times: per === 'day' ? 7 : t || (per === 'week' ? type.times : per === 'fortnight' ? type.times * 2 : per === 'month' ? 12 : 100),
       why: o.why ? (/^(to|so)\b/i.test(o.why) ? o.why : 'to ' + o.why) : /^hit the gym$/i.test(goal) ? 'to feel good' : 'Just started',
       pledge: o.pledge != null && o.pledge !== '' ? Math.max(0, o.pledge | 0) : 5, grace: o.grace || 7, short: per === 'week' && o.short > 0 ? o.short | 0 : 0 };
   }
   // the daily question asks about exactly what you committed to: "Sleep by 10pm" -> "Did you sleep by 10pm"
   function askFor(c) {
-    const g = c.goal.trim(), low = g.replace(/^./, x => x.toLowerCase()), w = low.split(/\s+/)[0];
+    const g = c.goal.trim(), low = g.replace(/^./, x => x.toLowerCase()).replace(/\bmy\b/g, 'your').replace(/\bmyself\b/g, 'yourself'), w = low.split(/\s+/)[0];
+    // "Not eat candy": a yes means you kept away from it
+    if (/^not\b/i.test(g)) return `Did you manage to ${low}`;
     if (/^(quit|stop|no|don'?t|never|avoid|cut)\b/i.test(g)) return c.type.ask && /free$/.test(c.type.ask) ? c.type.ask : `Did you stick to “${low}”`;
     if (/^be$/.test(w)) return 'Were you ' + low.replace(/^be\s+/, '');
     if (/^(more|less|daily|better)$/.test(w) || /(ing|tion|ment|ness)$/.test(w)) return `Did you stick to ${low}`;
     return 'Did you ' + low;
   }
-  const commitText = c => `You committed to ${c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day, every day` : 'every day') : c.times + ' ' + noun(c.times, c) + (c.per === 'fortnight' ? ' every 2 weeks' : ' a ' + c.per)}`;
+  const commitText = c => c.kind !== 'times' ? `You committed to ${c.goal.replace(/^./, x => x.toLowerCase())} ${often(c).replace(/^./, x => x.toLowerCase())}` : `You committed to ${c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day, every day` : 'every day') : c.times + ' ' + noun(c.times, c) + (c.per === 'fortnight' ? ' every 2 weeks' : ' a ' + c.per)}`;
   // what the road, the Today list and the cards read
-  scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, short: c.short, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, dose: c.dose || 1, ask: askFor(c), commit: commitText(c) }));
+  scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, short: c.short, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, dose: c.dose || 1, kind: c.kind, days: c.days, by: c.by, on: c.on, until: c.until, names: c.names, ask: askFor(c), commit: commitText(c) }));
   // the short first week's number, picked on the road when it wasn't asked at sign-up
   scr.__setShort = (j, n) => { const c = commits[j]; if (c && c.per === 'week') c.short = Math.max(1, n | 0); };
   // the road's header shows whichever commitment it's open on
@@ -92,7 +122,10 @@
   }
   try {
     const sp = new URLSearchParams(location.search);
-    setGoal({ goal: sp.get('goal') || '', per: sp.get('per'), times: sp.get('times'), short: sp.get('short') });
+    // the four kinds from the link too: ?kind=every&days=135, ?kind=by&by=29, ?kind=on&on=23,29
+    setGoal({ goal: sp.get('goal') || '', per: sp.get('per'), times: sp.get('times'), short: sp.get('short'), kind: sp.get('kind'),
+      days: (sp.get('days') || '').split('').filter(x => /[0-6]/.test(x)).map(Number), by: sp.get('by') != null ? +sp.get('by') : null,
+      on: (sp.get('on') || '').split(',').filter(Boolean).map(Number), pledge: sp.get('pledge') != null ? +sp.get('pledge') : undefined });
     (sp.get('also') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3).forEach(x => commits.push(mk({ goal: x.slice(0, 32), per: 'day', quick: true, pledge: state.pledge }, 0)));
   } catch (e) { setGoal({}); }
   document.title = 'Welcome';
@@ -377,7 +410,7 @@
      "Up next": today, tomorrow, then your next check-in. There is always a next thing to do, and every date is tappable. ---------- */
   let stepsMode = 'intro', stepsSig = '', loggedOnce = false;
   scr.addEventListener('path:log', e => { if (e.detail.a !== 'undo') loggedOnce = true; });
-  const WD3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const WD3 = DAY3;
   const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const dayDate = n => (scr.__pathDate ? scr.__pathDate(n) : new Date(2026, 11, 2 + n));
   function stepsData() {
@@ -390,7 +423,7 @@
     }
     const t = scr.__pathToday && scr.__pathToday(), cs = scr.__commits(); if (!t || !cs.length) return [];
     // today: head over and check in (done once everything is in), then tomorrow's check-in. Always two, always something next.
-    const todo = cs.map((c, j) => j).filter(j => t.live[j] && !t.ans[j]);
+    const todo = cs.map((c, j) => j).filter(j => t.live[j] && t.on[j] && !t.ans[j]);
     return [todo.length ? { d: T, top: 'Today', text: `Head over to your commitments and ${loggedOnce ? 'check in' : 'get started'}`, cls: 'next', xp: `+${25 * todo.length} XP`, j: todo[0] }
         : { d: T, top: 'Today', text: 'All done for today', cls: 'next done', done: true, j: 0 },
       { d: T + 1, top: 'Tomorrow', text: 'Come back tomorrow for your daily check-in', cls: 'later', xp: '+25 XP', j: 0 }];
@@ -526,6 +559,9 @@
     month: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 16.5h.01M12 16.5h.01"/>'
   };
   KG.year = KG.month;
+  KG.every = '<path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 20v-4h4"/>';
+  KG.by = '<path d="M6 21V4"/><path d="M6 4h11l-2 4 2 4H6"/>';
+  KG.on = '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 12.6l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="currentColor" stroke="none"/>';
   const kindIco = per => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KG[per] || KG.week}</svg>`;
   const target = c => (c.per === 'day' ? 7 : c.per === 'week' ? Math.min(7, c.times) : c.per === 'fortnight' ? Math.min(14, c.times) : c.per === 'month' ? Math.min(30, c.times) : c.times);
   // the ring's track is cut into one notch per check-in the period asks for: 7 for a daily goal, 3 for 3x a week...
@@ -536,9 +572,9 @@
   }
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
-    return `<div class="card3d commit map-card k-${c.per}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-label="Open the path for ${esc(c.goal)}">
+    return `<div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-label="Open the path for ${esc(c.goal)}">
         ${ring(j, c)}
-        <span class="t"><b>${esc(c.goal)}</b><span class="kind"><i class="kd">${kindIco(c.per)}${esc(often(c))}</i></span></span>
+        <span class="t"><b>${esc(c.goal)}</b><span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
         <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
       </div>`;
   }
@@ -655,7 +691,10 @@
       q('[data-rl-h]').textContent = `Release $${amt}`;
       // charged the moment a miss is certain: say what made it certain
       const lft = it.ended ? 0 : it.left, dys = n => `${n} day${n === 1 ? '' : 's'}`;
-      q('[data-rl-p]').innerHTML = (c.per === 'day' ? `You pledged to ${g} every day${it.missed === 1 && !it.ended ? ` and missed ${esc(it.date)}` : ` and missed ${dys(it.missed)}`}.`
+      q('[data-rl-p]').innerHTML = (c.kind === 'every' ? `You pledged to ${g} ${daysTxt(c.days, 1)}${c.until != null ? ` until ${mdOf(c.until)}` : ''}${it.missed === 1 && !it.ended ? ` and missed ${esc(it.date)}` : ` and missed ${dys(it.missed)}`}.`
+        : c.kind === 'on' ? `You pledged to ${g} on ${esc(it.label)}, and it didn’t happen.`
+        : c.kind === 'by' ? `You pledged to ${g} by ${mdOf(c.by)}, and it didn’t get done.`
+        : c.per === 'day' ? `You pledged to ${g} every day${it.missed === 1 && !it.ended ? ` and missed ${esc(it.date)}` : ` and missed ${dys(it.missed)}`}.`
         : lft ? `You pledged to ${g} ${it.target}x this ${it.unit}. ${did(it.yes).replace(/^./, x => x.toUpperCase())}, with only ${dys(lft)} left.` : `You pledged to ${g} ${it.target}x this ${it.unit} and ${did(it.yes)}.`)
         + `<span class="rl-math">${it.missed} missed × $${it.pledge} = <b>$${amt}</b></span>`;
       q('[data-rl-later]').textContent = `Not now · you have ${c.grace} day${c.grace === 1 ? '' : 's'}`;
@@ -715,7 +754,7 @@
   function popHTML(w) {
     const hit = w.yes >= w.target, dead = !hit && w.yes + w.left < w.target, daily = w.per === 'day';
     const head = `<div class="rp-h"><span>${esc(w.label)} <i>${esc(w.range)}</i></span><b>${w.yes}/${w.target}</b></div>`;
-    const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="Day ${x.n} · ${x.wd} ${x.date}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.n}</b></span>`).join('')}</div>`;
+    const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.off ? 'off' : x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="${x.off ? 'Not one of your days' : `${x.wd} ${x.date}`}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.off ? '' : w.kind === 'times' ? x.n : +x.date.split(' ')[1]}</b></span>`).join('')}</div>`;
     const status = hit ? `<p class="rp-s ok">${daily ? 'Perfect week' : esc(w.label) + ' hit'}. Your $${w.pledge} stays yours.</p>`
       : dead || w.failed ? `<p class="rp-s bad">${esc(w.label)} can’t reach ${w.target} · ${w.yes} of ${w.target}</p>`
       : `<p class="rp-s"><b>${w.target - w.yes} more</b> to hit ${w.target} · ${w.left} day${w.left === 1 ? '' : 's'} left</p>`;
