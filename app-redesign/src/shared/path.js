@@ -134,8 +134,15 @@
   if (POD) document.documentElement.dataset.pod = POD;
   let podOn = false, podT = 0, typeT = 0;
   // a clear way back out of a zoomed day
-  const podBack = document.createElement('button'); podBack.type = 'button'; podBack.className = 'pod-back'; podBack.setAttribute('aria-label', 'Back');
-  podBack.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span>';
+  const podBack = document.createElement('button'); podBack.type = 'button'; podBack.className = 'pod-back'; podBack.setAttribute('aria-label', 'Exit');
+  podBack.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Exit</span>';
+  // and, top right, step to the day before or after without leaving the zoom
+  const podNav = document.createElement('div'); podNav.className = 'pod-nav';
+  podNav.innerHTML = '<button type="button" class="pod-go" data-pod-go="-1" aria-label="Previous day"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button><button type="button" class="pod-go" data-pod-go="1" aria-label="Next day"><span>Next</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
+  const podStep = dir => { for (let i = sel + dir; i >= 0 && i <= LAST; i += dir) if (STOPS[i].k === 'day' && reach(i)) return i; return -1; };
+  function podGo(dir) { const n = podStep(dir); if (n < 0) return; clearTimeout(podT); sel = n; podOn = true; render(true); }
+  // scroll the road with the wheel (or a finger): the camera pans without changing the selected stop
+  let panY = 0, panSel = -1;
   function podExit() {
     if (!podOn) return; podOn = false; clearTimeout(podT);
     scr.__popQuiet = Date.now() + 1500;          // the ring comes back under your finger: don't pop its week open
@@ -426,7 +433,7 @@
     });
   }
   // the question pill: its own layer over the map, placed beside the day on whichever side has room, never on the road
-  const askEl = document.createElement('div'); askEl.className = 'pp-ask'; askEl.hidden = true; askEl.setAttribute('role', 'group'); map.appendChild(askEl); if (POD) map.appendChild(podBack);
+  const askEl = document.createElement('div'); askEl.className = 'pp-ask'; askEl.hidden = true; askEl.setAttribute('role', 'group'); map.appendChild(askEl); if (POD) { map.appendChild(podBack); map.appendChild(podNav); }
   let askNode = null, askT = 0;
   function placeAsk() {
     if (askEl.hidden || !askNode || !askNode.isConnected) return;
@@ -568,9 +575,11 @@
     // the board pivots around the selected stop and glides so that stop sits in the map's sweet spot
     const pod = POD && podOn && !askEl.hidden && STOPS[sel].k === 'day';
     map.classList.toggle('pod', !!pod); askEl.classList.toggle('pod', !!pod);
+    if (pod) { podNav.querySelector('[data-pod-go="-1"]').disabled = podStep(-1) < 0; podNav.querySelector('[data-pod-go="1"]').disabled = podStep(1) < 0; }
+    if (sel !== panSel || pod) { panY = 0; panSel = sel; map.classList.remove('panning'); }
     if (VERT) {
       const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[sel].y, px = pos[sel].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : 1.1;
-      plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : .6) - py).toFixed(1) + 'px');
+      plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : .6) - py + panY).toFixed(1) + 'px');
       plane.style.setProperty('--z', z); const sx = mw / 2 + (px - mw / 2) * z;    // where the day lands across, once scaled about the middle
       plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : 0).toFixed(1) + 'px');
       if (pod) placeAsk();
@@ -813,7 +822,7 @@
     const t = e.target; if (!t.closest || !scr.contains(t)) return;
     if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
     const g = v.dataset.gate; let ok = null;
-    if (t.closest('.pp-ask, .pod-back')) return;                       // the question can always be answered, and a zoom always backed out of
+    if (t.closest('.pp-ask, .pod-back, .pod-nav')) return;                      // the question can always be answered, and a zoom always backed out of
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
     else if (g === 'map') ok = t.closest('[data-stop]');           // any day can be opened
     else if (g === 'card') ok = t.closest('.pp-ask, .pp-panel');
@@ -953,6 +962,7 @@
     const t = e.target; let el;
     if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
     if (t.closest('.pod-back')) { podExit(); return; }
+    if ((el = t.closest('[data-pod-go]'))) { podGo(+el.dataset.podGo); return; }
     if ((el = t.closest('[data-stop]'))) {
       const s = +el.dataset.stop;
       if (STOPS[s].k === 'start' && gateView().classList.contains('pp-intro') && !B(active).started && !introActive) { qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff(); introRun(active); return; }
@@ -984,10 +994,38 @@
     endDate = `${DAYS[dt.getDay()]}, ${MON[m - 1]} ${d}${y !== 2026 ? ', ' + y : ''}`;
     render(true); app.toast(`End date set: ${endDate}.`);
   });
-  // swipe along the path: up or left goes forward, down or right goes back
-  map.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY }; swiped = false; });
+  // pan the vertical road: kept within the first and last stop
+  function panBy(dy) {
+    if (!VERT || !pos || (POD && podOn)) return false;
+    const ys = pos.map(p => p.y), py = pos[sel].y, lo = py - Math.max(...ys), hi = py - Math.min(...ys);
+    const n = Math.max(lo, Math.min(hi, panY + dy)); if (n === panY) return false;
+    panY = n; panSel = sel; map.classList.add('panning');
+    const mh = map.clientHeight || 316; plane.style.setProperty('--cam', (mh * .6 - py + panY).toFixed(1) + 'px');
+    return true;
+  }
+  let wheelT = 0, wheelAt = 0;
+  map.addEventListener('wheel', e => {
+    if (!VERT) return;
+    e.preventDefault();
+    const dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
+    // zoomed into a day: the wheel steps to the day before or after
+    if (POD && podOn) { const now = Date.now(); if (now - wheelAt > 450 && Math.abs(dy) > 4) { wheelAt = now; podGo(dy > 0 ? -1 : 1); } return; }
+    panBy(-dy);
+    clearTimeout(wheelT); wheelT = setTimeout(() => map.classList.remove('panning'), 220);
+  }, { passive: false });
+  // swipe along the path: up or left goes forward, down or right goes back (on the vertical road a finger pans it)
+  let drag = null;
+  map.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY }; swiped = false; drag = VERT && !(POD && podOn) ? { y: e.clientY, on: false } : null; });
+  map.addEventListener('pointermove', e => {
+    if (!drag || !p0) return;
+    const dy = e.clientY - drag.y;
+    if (!drag.on && Math.abs(e.clientY - p0.y) > 8 && Math.abs(e.clientY - p0.y) > Math.abs(e.clientX - p0.x)) drag.on = true;
+    if (drag.on) { panBy(dy); drag.y = e.clientY; }
+  });
   map.addEventListener('pointerup', e => {
     if (!p0) return;
+    if (drag && drag.on) { drag = null; p0 = null; swiped = true; setTimeout(() => map.classList.remove('panning'), 60); return; }
+    drag = null;
     const dx = e.clientX - p0.x, dy = e.clientY - p0.y; p0 = null;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 36) return;
     swiped = true; move((Math.abs(dy) > Math.abs(dx) ? dy : dx) < 0 ? 1 : -1);

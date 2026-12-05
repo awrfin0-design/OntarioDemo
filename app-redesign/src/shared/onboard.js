@@ -235,7 +235,7 @@
   function catchOn() { if (!needShort()) return false; const s = startDay(); return s > perSpan(ob.per, s)[0]; }
   function paintPlan() {
     const per = ob.per, s = startDay(), [a, b] = perSpan(per, s), left = b - s + 1, len = b - a + 1, w = PW[per] || 'week', now0 = ob.start == null, g = lower(ob.goal || 'do it');
-    PLN.max = Math.max(1, Math.min(ob.times, left, per === 'week' ? 6 : 10));
+    PLN.max = Math.max(1, Math.min(ob.times, left, per === 'week' ? 6 : 30));
     if (!PLN.touched) ob.short = per === 'week' ? Math.min(ob.times, left) : Math.max(1, Math.min(PLN.max, Math.round(ob.times * left / len)));
     ob.short = Math.max(0, Math.min(PLN.max, ob.short)); shortIn.value = ob.short;
     const sS = ob.kind !== 'on' && (mode === 'add' || ob.kind === 'times' || ob.kind === 'every'), sF = ob.kind === 'times' || ob.kind === 'every';

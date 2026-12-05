@@ -521,9 +521,28 @@
 /* ---- primary buttons: the moving shine is purple, not white, so the label always reads ---- */
 .btn .face,.wtheme .btn .face{background:linear-gradient(115deg,#5E94FA 0%,#2F6FED 28%,#8B5CF6 50%,#2F6FED 72%,#5E94FA 100%);background-size:300% 100%;text-shadow:0 1px 2px rgba(10,20,70,.45)}
 .btn .face::after{background:linear-gradient(100deg,transparent,rgba(199,155,255,.45),transparent)}
-/* the four "I will…" kinds: chunkier 3D keys */
-.ob-kinds .ob-cta{border-radius:18px;background:linear-gradient(180deg,#1E3F9E,#142C78);box-shadow:0 2px 0 #0D1F5C,0 16px 22px -12px rgba(8,20,80,.9)}
-.ob-kinds .ob-cta .face{height:52px;transform:translateY(-7px);border-radius:18px;
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(20,40,130,.35),inset 0 0 0 1px rgba(160,190,255,.25),0 1px 0 rgba(60,100,210,.6)}
-.ob-kinds .ob-cta:hover .face{transform:translateY(-8px)}
-.ob-kinds .ob-cta:active .face{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(160,190,255,.25)}
+
+/* ---- real 3D keys: a lit face sitting on a thick purple body; pressing drives the face down into it, letting go springs it back ---- */
+.btn{position:relative;isolation:isolate;border-radius:18px;padding-bottom:0;
+  background:linear-gradient(180deg,#5B2BC4 0%,#3A1792 55%,#2A0E70 100%);
+  box-shadow:0 0 0 1px rgba(20,4,60,.55),0 3px 0 #1E0A55,0 20px 26px -12px rgba(10,2,40,.95),0 8px 12px -6px rgba(60,20,160,.55);
+  transition:box-shadow .32s cubic-bezier(.3,1.6,.5,1),transform .32s cubic-bezier(.3,1.6,.5,1)}
+.btn .face{transform:translateY(-9px);border-radius:18px;
+  transition:transform .38s cubic-bezier(.25,1.9,.45,1),box-shadow .3s,filter .2s;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(30,20,120,.35),inset 0 0 0 1px rgba(190,200,255,.3),0 2px 0 rgba(150,110,255,.55),0 5px 6px -2px rgba(20,4,60,.55)}
+.btn .face::before{content:"";position:absolute;left:8%;right:8%;top:3px;height:42%;border-radius:14px 14px 40% 40%/14px 14px 100% 100%;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0));pointer-events:none}
+.btn:hover .face{transform:translateY(-10px)}
+.btn:active .face,.btn.press .face{transform:translateY(-1px);transition:transform .07s cubic-bezier(.4,0,1,1),box-shadow .07s;filter:brightness(.94);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 3px 8px rgba(20,10,80,.35),inset 0 0 0 1px rgba(190,200,255,.25)}
+.btn:active,.btn.press{transform:translateY(1px);transition:box-shadow .07s,transform .07s;
+  box-shadow:0 0 0 1px rgba(20,4,60,.55),0 1px 0 #1E0A55,0 6px 10px -6px rgba(10,2,40,.95)}
+.btn.sm .face{transform:translateY(-7px)}.btn.sm:active .face,.btn.sm.press .face{transform:translateY(-1px)}
+.btn.done{background:linear-gradient(180deg,#1C9E50,#0F6B34);box-shadow:0 0 0 1px rgba(4,40,18,.5),0 3px 0 #0A4D25,0 20px 26px -12px rgba(4,40,18,.9)}
+.btn.done .face{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(10,90,40,.35),0 2px 0 rgba(120,240,170,.5)}
+.ob-cta.dim{background:linear-gradient(180deg,#3F1C8C,#26105E)}
+.ob-kinds .ob-cta .face{height:54px}
+.scr.light .btn{background:linear-gradient(180deg,#5B2BC4,#2A0E70)}
+@media (prefers-reduced-motion:reduce){.btn,.btn .face{transition:none}}
+/* catch-up counts run to 30: smaller dots once there are many */
+.pl-dots:has(.pl-dot:nth-child(11)){gap:8px}
+.pl-dots:has(.pl-dot:nth-child(11)) .pl-dot{width:38px;height:38px;font-size:15px}
