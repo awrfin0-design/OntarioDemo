@@ -19,8 +19,13 @@ def inline(html):
 def remap(r, g, b, skin):
     h, l, sat = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
     deg = h * 360
-    if sat < .12 or not (185 <= deg <= 250): return None
-    if skin == 'purple':
+    if skin != 'blackglass' and (sat < .12 or not (185 <= deg <= 250)): return None
+    if skin == 'blackglass':                                # black version: purple accents become black glass (dark) or silver (light); blues stay
+        if not (250 <= deg <= 310) or sat < .15: return None
+        if l < .8: sat, l = .14, .06 + l * .22
+        else: sat = .1
+        h = 222 / 360
+    elif skin == 'purple':
         h = (deg + 50) / 360                               # navy -> deep violet, sky blue -> lilac
     else:                                                   # black: dark blues go neutral near-black, bright blues become the purple accent
         if l < .38: sat, l = sat * .1, l * .62
@@ -66,4 +71,4 @@ for page in sorted(SRC.glob('*.html')):
                 print('built index.html (vertical road, zoom)', len(pv))
                 sv = skin(pv, 'purple'); (ROOT / 'version-a-purple.html').write_text(sv); print('built version-a-purple.html', len(sv))
                 # black: the app stays blue, only the road and its bubbles go black (see path.css, data-skin="black")
-                sv = re.sub(r'<html\b', '<html data-skin="black"', pv, count=1); (ROOT / 'version-a-black.html').write_text(sv); print('built version-a-black.html', len(sv))
+                sv = skin(pv, 'blackglass').replace('data-skin="blackglass"', 'data-skin="black"', 1); (ROOT / 'version-a-black.html').write_text(sv); print('built version-a-black.html', len(sv))

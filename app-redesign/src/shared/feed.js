@@ -1,4 +1,4 @@
-/* The feed: from day 2, or as soon as there's a second commitment, it takes the place of "Next steps" (and of the Today list).
+/* The feed: as soon as there's a second commitment, it takes the place of "Next steps" (and of the Today list).
    Three parts: Overdue (days not logged that still count), Today (critical or optional), Coming up (what's next, soonest first).
    Yes and No right in the row; tap the name to open that day on its road. */
 (() => {
@@ -57,11 +57,11 @@
     if (on) return; on = true; scr.classList.add('feed-on'); feed.hidden = false; paint();
     if (!silent) { feed.classList.add('in'); setTimeout(() => feed.classList.remove('in'), 900); scr.__app && scr.__app.toast && scr.__app.toast('Your feed is unlocked: overdue, today and coming up, in one place.'); }
   }
-  // unlocked on day 2, or once you have two commitments (and only after the welcome is over)
+  // unlocked once you have two commitments (and only after the welcome is over); with one, home has neither next steps nor a feed
   function check() {
     const T = day(); if (first == null) first = T;
     if (scr.dataset.phase !== 'home' || !steps.classList.contains('acked')) return;
-    if (T > first || scr.__commits().length >= 2) unlock(false);
+    if (scr.__commits().length >= 2) unlock(false);
   }
   ['path:day', 'path:log', 'path:start', 'lv:up'].forEach(ev => scr.addEventListener(ev, () => setTimeout(() => { check(); paint(); }, 60)));
   new MutationObserver(() => setTimeout(check, 60)).observe(steps, { attributes: true, attributeFilter: ['class'] });

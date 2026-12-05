@@ -881,11 +881,17 @@
 .pnode.day.yes.sel .coin3d,.pnode.day.no.sel .coin3d{animation:none!important}
 @media (prefers-reduced-motion:reduce){.pnode.day .coin3d{animation:none!important}}
 
-/* ---- black road: the app stays blue; only the road and its day bubbles go black (obsidian with a cool blue edge) ---- */
-:root[data-skin="black"] .trail .seg.todo{stroke:#0B0D14!important;filter:drop-shadow(0 0 1.5px rgba(191,213,255,.9)) drop-shadow(0 0 8px rgba(76,134,247,.55))!important}
-:root[data-skin="black"] .trail .seg.done,:root[data-skin="black"] .trail .seg.yes,:root[data-skin="black"] .trail .seg.skip{stroke:#000!important;filter:drop-shadow(0 0 2px rgba(220,232,255,.95)) drop-shadow(0 0 10px rgba(95,148,250,.7))!important}
-:root[data-skin="black"] .trail .fill-glow{stroke:#DCE8FF!important;opacity:.5}
-:root[data-skin="black"] .trail .comet,:root[data-skin="black"] .trail .comet-head{stroke:#DCE8FF;filter:drop-shadow(0 0 6px #8DB8FF) drop-shadow(0 0 14px #2F6FED)}
+/* ---- black road: the app stays blue; the road, its bubbles and every accent go black liquid glass ---- */
+/* one continuous road: the glow sits on the whole road, not on each piece, so the joins never show */
+:root[data-skin="black"] .trail{filter:drop-shadow(0 0 1.2px rgba(214,228,255,.95)) drop-shadow(0 0 9px rgba(76,134,247,.5))}
+:root[data-skin="black"] .trail .seg,:root[data-skin="black"] .trail .seg.todo,:root[data-skin="black"] .trail .seg.todo.charged,:root[data-skin="black"] .trail .seg.done,:root[data-skin="black"] .trail .seg.yes,:root[data-skin="black"] .trail .seg.skip{filter:none!important;opacity:1!important}
+:root[data-skin="black"] .trail .seg.todo,:root[data-skin="black"] .trail .seg.todo.charged{stroke:#151A28!important;stroke-width:6px}
+:root[data-skin="black"] .trail.ignited .seg.todo{animation:none!important;stroke-dashoffset:0}
+:root[data-skin="black"] .trail .seg.todo.later{stroke:#20273A!important}
+:root[data-skin="black"] .trail .seg.done,:root[data-skin="black"] .trail .seg.yes,:root[data-skin="black"] .trail .seg.skip{stroke:#000!important;stroke-width:7px}
+:root[data-skin="black"] .trail .fill-glow{stroke:#DCE8FF!important;opacity:.35}
+:root[data-skin="black"] .trail .comet,:root[data-skin="black"] .trail .comet-head{stroke:#DCE8FF;filter:none}
+:root[data-skin="black"] .pp-map.pod .trail{opacity:.8}
 :root[data-skin="black"] .pp-map.glass-on .pnode.day:not(.yes):not(.no) .coin3d,
 :root[data-skin="black"] .pnode.day:not(.yes):not(.no) .coin3d{color:#EAF0FF;background:radial-gradient(circle at 38% 30%,#3A4256,#11141C 55%,#000 100%)!important;box-shadow:inset 0 0 0 1.5px rgba(191,213,255,.45),0 10px 18px -6px rgba(0,0,0,.9)}
 :root[data-skin="black"] .pnode.day.today .coin3d,:root[data-skin="black"] .pnode.day.late .coin3d,:root[data-skin="black"] .pnode.day.sel:not(.yes):not(.no) .coin3d{background:radial-gradient(circle at 38% 30%,#4A5470,#161A26 55%,#05070C 100%)!important}
@@ -895,3 +901,6 @@
   0%,100%{box-shadow:inset 0 0 0 1.5px rgba(191,213,255,.55),0 0 12px rgba(95,148,250,.5),0 10px 18px -6px rgba(0,0,0,.9)}
   50%{box-shadow:inset 0 0 0 1.5px rgba(220,232,255,.8),0 0 24px rgba(120,170,255,.85),0 10px 18px -6px rgba(0,0,0,.9)}}
 :root[data-skin="black"] .pnode.day.yes.sel .coin3d,:root[data-skin="black"] .pnode.day.no.sel .coin3d{animation:none!important}
+:root[data-skin="black"] .pnode.start .pstart,:root[data-skin="black"] .pnode.start.done .pstart{filter:none!important;color:#fff;
+  background:radial-gradient(120% 120% at 30% 0%,rgba(255,255,255,.2),rgba(255,255,255,0) 50%),linear-gradient(180deg,#2A2F3D,#0C0E14 60%,#000)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(191,213,255,.25),0 5px 0 #000,0 0 18px rgba(95,148,250,.35)!important}

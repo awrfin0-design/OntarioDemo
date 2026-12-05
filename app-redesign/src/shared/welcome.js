@@ -525,7 +525,7 @@
     reward.hidden = true; reward.classList.remove('on', 'out', 'pull');
     hubNew = true;
     const card = buildMapCard(), home = q('[data-view="home"]');
-    stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); } showSteps();
+    stepsMode = 'live'; const sc = q('[data-steps-card]'); if (sc) { sc.classList.remove('acked'); sc.classList.add('acked'); sc.hidden = true; }   // next steps is done once the hub is yours; the feed comes with a second commitment
     homeView.classList.remove('bare');                                         // the rest of home arrives once you are back from the road
     drop.classList.add('pp-intro');                                         // the folder stays shut; opening it shows just the road
     setTimeout(() => { const w = q('[data-wrap="0"]'); if (!w) return; w.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); setTimeout(() => spotlight(w.querySelector('.map-card')), reduce ? 0 : 650); }, reduce ? 0 : 250);
