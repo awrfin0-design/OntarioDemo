@@ -250,13 +250,13 @@
     // one at a time: Starting… then, after a tap, Ending…
     if (!sS) PLN.ph = 'until'; else if (!sF) PLN.ph = 'start';
     const ph = PLN.ph, startDone = PLN.a.start && !PLN.pick;
-    const H = { when: ph === 'start' ? 'Starting…' : 'Ending…', freq: 'How often do you check in?' };
+    const H = { when: '', freq: 'How often do you check in?' };   // Starting… and Ending… head their own sections, one under the other
     const hh = q('[data-pl-h]'), ht = H[cs] || ''; if (hh.dataset.t !== ht) { hh.dataset.t = ht; hh.textContent = ht; hh.classList.remove('swap'); void hh.offsetWidth; hh.classList.add('swap'); } hh.hidden = !ht;
     q('[data-pl-cont]').hidden = !(cs === 'when' && ph === 'start' && sF && startDone);
     // the count waits for you: it shows only once every question above it is answered
     const answered = cs !== 'when' || ((!sS || PLN.a.start) && (!sF || (PLN.a.until && ph === 'until'))) && !PLN.pick;
     const showQ = cs === 'when' && answered && catchOn();
-    qa('[data-pl-s]', screens.short).forEach(e => { const k = e.dataset.plS; e.hidden = k === 'count' ? !showQ : k !== cs || (cs === 'when' && ((e.dataset.plP === 'start' && (!sS || ph !== 'start')) || (e.dataset.plP === 'until' && (!sF || ph !== 'until')))); });
+    qa('[data-pl-s]', screens.short).forEach(e => { const k = e.dataset.plS; e.hidden = k === 'count' ? !showQ : k !== cs || (cs === 'when' && ((e.dataset.plP === 'start' && !sS) || (e.dataset.plP === 'until' && (!sF || ph !== 'until')))); });
     // then one short fact at a time, each waiting for your tap: today, the days left, and only then the question
     const qq = q('[data-pl-q]');
     if (PLN.ackK !== s) { PLN.ackK = s; if (PLN.ack < 2 || !showQ) PLN.ack = 0; }   // the facts only change with the start day
