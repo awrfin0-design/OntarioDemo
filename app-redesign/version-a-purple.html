@@ -1628,6 +1628,21 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   0%,100%{box-shadow:inset 0 0 0 1.5px rgba(222,191,255,.55),0 0 12px rgba(171,95,250,.5),0 10px 18px -6px rgba(0,0,0,.9)}
   50%{box-shadow:inset 0 0 0 1.5px rgba(237,220,255,.8),0 0 24px rgba(182,120,255,.85),0 10px 18px -6px rgba(0,0,0,.9)}}
 :root[data-skin="black"] .pnode.day.yes.sel .coin3d,:root[data-skin="black"] .pnode.day.no.sel .coin3d{animation:none!important}
+
+/* Back / Next / Exit in a zoomed day: always lit, real 3D keys that push in */
+.pod-back,.pod-go{border:0;background:linear-gradient(180deg,#9A6BFF,#6E3BE0);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(214,186,255,.45),0 4px 0 #3F1A9E,0 10px 16px -6px rgba(8,0,36,.9);
+  transform:translateY(-2px);transition:transform .32s cubic-bezier(.25,1.9,.45,1),box-shadow .32s;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 2px rgba(30,0,80,.5)}
+.pod-go:disabled{opacity:1;pointer-events:auto}
+.pod-back:active,.pod-go:active,.pod-back.press,.pod-go.press{transform:translateY(2px);transition-duration:.07s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 2px 6px rgba(30,0,90,.35),inset 0 0 0 1px rgba(214,186,255,.35),0 0 0 #3F1A9E,0 4px 8px -6px rgba(8,0,36,.9)}
+.pod-go.nope{animation:podNope .4s}
+@keyframes podNope{20%{translate:-4px 0}40%{translate:4px 0}60%{translate:-3px 0}80%{translate:2px 0}}
+
+/* black version: the start pill (Get started / Commitment set) goes black with the road */
+:root[data-skin="black"] .pnode.start .pstart,:root[data-skin="black"] .pnode.start.done .pstart{color:#fff;
+  background:radial-gradient(120% 120% at 30% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 50%),linear-gradient(180deg,#352A3D,#110C14 60%,#000)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(222,191,255,.25),0 5px 0 #000,0 0 18px rgba(171,95,250,.35)!important}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2505,6 +2520,17 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(170,94,250,.75)}
 .fd-go{color:var(--faint);flex:none;margin-right:6px}
 .fd-none{margin:0 2px;font-size:13px;color:var(--muted)}
 .scr.light .fd-open b{color:#2C0B45}.scr.light .fd-row{background:#FAF4FF}.scr.light .fd-sec h4{color:#521D80}
+
+.fd-sec.over.clear h4{color:#86EFAC}
+.fd-yay{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;color:#BBF7D0;font-weight:700;background:rgba(34,197,94,.1);box-shadow:inset 0 0 0 1px rgba(74,222,128,.25)}
+.fd-yay::before{content:"✓";display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;font-size:12px;color:#fff;background:#22C55E}
+/* feed Yes / No: the same push keys */
+.fd-b{transform:translateY(-2px);transition:transform .32s cubic-bezier(.25,1.9,.45,1),box-shadow .32s}
+.fd-b.yes{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 0 #15803D,0 8px 12px -6px rgba(0,0,0,.6)}
+.fd-b.no{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 0 #4A1FA8,0 8px 12px -6px rgba(0,0,0,.6)}
+.fd-row.crit .fd-b.no{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 0 #991B1B,0 8px 12px -6px rgba(0,0,0,.6)}
+.fd-row.opt .fd-b.no{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 0 #B45309,0 8px 12px -6px rgba(0,0,0,.6)}
+.fd-b:active,.fd-b.press{transform:translateY(2px);transition-duration:.07s;box-shadow:inset 0 2px 5px rgba(0,0,0,.3)!important}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -5250,8 +5276,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // and, top right, step to the day before or after without leaving the zoom
   const podNav = document.createElement('div'); podNav.className = 'pod-nav';
   podNav.innerHTML = '<button type="button" class="pod-go" data-pod-go="-1" aria-label="Previous day"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button><button type="button" class="pod-go" data-pod-go="1" aria-label="Next day"><span>Next</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
-  const podStep = dir => { for (let i = sel + dir; i >= 0 && i <= LAST; i += dir) if (STOPS[i].k === 'day' && reach(i)) return i; return -1; };
-  function podGo(dir) { const n = podStep(dir); if (n < 0) return; clearTimeout(podT); sel = n; podOn = true; render(true); }
+  const podStep = dir => { for (let i = sel + dir; i >= 0 && i <= LAST; i += dir) if (STOPS[i].k === 'day') return i; return -1; };   // any day, ahead too: you can look at what's coming
+  function podGo(dir) { const n = podStep(dir); if (n < 0) { const b = podNav.querySelector(`[data-pod-go="${dir}"]`); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); app.toast(dir < 0 ? 'That’s the first day on this road.' : 'That’s the last day on this road.'); return; } clearTimeout(podT); sel = n; podOn = true; render(true); }
   // scroll the road with the wheel (or a finger): the camera pans without changing the selected stop
   let panY = 0, panSel = -1;
   function podExit() {
@@ -5577,9 +5603,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // the question types itself out, then the buttons rise
   function typeAsk() {
     const qe = askEl.querySelector('.pt-q'), bt = askEl.querySelector('.pt-b'); if (!qe) { bt && bt.classList.add('in'); return; }
-    const txt = qe.textContent; if (UI.reduce) { bt.classList.add('in'); return; }
+    const txt = qe.textContent; if (UI.reduce) { bt && bt.classList.add('in'); return; }
     qe.textContent = ''; qe.classList.add('typing'); let i = 0; const id = ++typeT;
-    const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt.classList.add('in'); } };
+    const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt && bt.classList.add('in'); } };
     setTimeout(step, 380);
   }
   function render(moved) {
@@ -5663,6 +5689,11 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         if (pk) typeAsk();
       }
       askEl.hidden = false; askNode = node; followAsk();
+    } else if (POD && podOn && STOPS[sel].k === 'day' && STOPS[sel].d > TODAY) {
+      // zoomed into a day ahead: no question yet, just when it opens
+      const d = STOPS[sel].d, n = d - TODAY, k2 = 'fut|' + sel + '|' + TODAY;
+      if (askEl.dataset.k !== k2) { askEl.dataset.k = k2; askEl.innerHTML = `<span class="pod-d">${podDay(d)}</span><span class="pt-q">${n === 1 ? 'Opens tomorrow.' : `Opens in ${n} days.`}</span>`; typeAsk(); }
+      askEl.hidden = false; askNode = node; followAsk();
     } else { askEl.hidden = true; askEl.dataset.k = ''; tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
@@ -5686,7 +5717,6 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     // the board pivots around the selected stop and glides so that stop sits in the map's sweet spot
     const pod = POD && podOn && !askEl.hidden && STOPS[sel].k === 'day';
     map.classList.toggle('pod', !!pod); askEl.classList.toggle('pod', !!pod);
-    if (pod) { podNav.querySelector('[data-pod-go="-1"]').disabled = podStep(-1) < 0; podNav.querySelector('[data-pod-go="1"]').disabled = podStep(1) < 0; }
     if (sel !== panSel || pod) { panY = 0; panSel = sel; map.classList.remove('panning'); }
     if (VERT) {
       const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[sel].y, px = pos[sel].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : 1.1;
@@ -7434,7 +7464,7 @@ void main(){
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   scr.addEventListener('pointerdown', e => {
-    const b = e.target.closest && e.target.closest('.btn'); if (!b || b.disabled) return;
+    const b = e.target.closest && e.target.closest('.btn, .pod-back, .pod-go, .fd-b'); if (!b || b.disabled) return;
     const t0 = Date.now(); b.classList.add('press');
     const up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setTimeout(() => b.classList.remove('press'), Math.max(0, 110 - (Date.now() - t0))); };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -7864,8 +7894,8 @@ void main(){
     if (!on) return;
     const D = data();
     const sec = (k, h, n, body) => `<div class="fd-sec ${k}"><h4>${h}${n ? `<i>${n}</i>` : ''}</h4>${body}</div>`;
-    const over = D.over.length ? sec('over', 'Overdue', D.over.length, D.over.map(x => `<div class="fd-row crit">
-        ${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${md(dateOf(x.d))} · not logged${' · <em>critical</em>'}</small>`)}${yn(x.j, x.d)}</div>`).join('')) : '';
+    const over = sec('over' + (D.over.length ? '' : ' clear'), 'Overdue', D.over.length, D.over.length ? D.over.map(x => `<div class="fd-row crit">
+        ${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${md(dateOf(x.d))} · not logged · <em>critical</em></small>`)}${yn(x.j, x.d)}</div>`).join('') : '<p class="fd-none fd-yay">Congrats, you have no overdue business.</p>');
     const now = sec('now', 'Today', D.now.filter(x => !x.a).length, D.now.length ? D.now.map(x => {
       if (x.a) return `<div class="fd-row done">${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${x.a === 'yes' ? 'Done' : 'Honest no'}</small>`)}<span class="fd-ck ${x.a}">${x.a === 'yes' ? CHK : RING}</span></div>`;
       const i = x.info || {}, left = i.target != null ? Math.max(0, i.target - i.yes) : 0;

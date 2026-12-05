@@ -139,8 +139,8 @@
   // and, top right, step to the day before or after without leaving the zoom
   const podNav = document.createElement('div'); podNav.className = 'pod-nav';
   podNav.innerHTML = '<button type="button" class="pod-go" data-pod-go="-1" aria-label="Previous day"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button><button type="button" class="pod-go" data-pod-go="1" aria-label="Next day"><span>Next</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
-  const podStep = dir => { for (let i = sel + dir; i >= 0 && i <= LAST; i += dir) if (STOPS[i].k === 'day' && reach(i)) return i; return -1; };
-  function podGo(dir) { const n = podStep(dir); if (n < 0) return; clearTimeout(podT); sel = n; podOn = true; render(true); }
+  const podStep = dir => { for (let i = sel + dir; i >= 0 && i <= LAST; i += dir) if (STOPS[i].k === 'day') return i; return -1; };   // any day, ahead too: you can look at what's coming
+  function podGo(dir) { const n = podStep(dir); if (n < 0) { const b = podNav.querySelector(`[data-pod-go="${dir}"]`); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); app.toast(dir < 0 ? 'That’s the first day on this road.' : 'That’s the last day on this road.'); return; } clearTimeout(podT); sel = n; podOn = true; render(true); }
   // scroll the road with the wheel (or a finger): the camera pans without changing the selected stop
   let panY = 0, panSel = -1;
   function podExit() {
@@ -466,9 +466,9 @@
   // the question types itself out, then the buttons rise
   function typeAsk() {
     const qe = askEl.querySelector('.pt-q'), bt = askEl.querySelector('.pt-b'); if (!qe) { bt && bt.classList.add('in'); return; }
-    const txt = qe.textContent; if (UI.reduce) { bt.classList.add('in'); return; }
+    const txt = qe.textContent; if (UI.reduce) { bt && bt.classList.add('in'); return; }
     qe.textContent = ''; qe.classList.add('typing'); let i = 0; const id = ++typeT;
-    const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt.classList.add('in'); } };
+    const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt && bt.classList.add('in'); } };
     setTimeout(step, 380);
   }
   function render(moved) {
@@ -552,6 +552,11 @@
         if (pk) typeAsk();
       }
       askEl.hidden = false; askNode = node; followAsk();
+    } else if (POD && podOn && STOPS[sel].k === 'day' && STOPS[sel].d > TODAY) {
+      // zoomed into a day ahead: no question yet, just when it opens
+      const d = STOPS[sel].d, n = d - TODAY, k2 = 'fut|' + sel + '|' + TODAY;
+      if (askEl.dataset.k !== k2) { askEl.dataset.k = k2; askEl.innerHTML = `<span class="pod-d">${podDay(d)}</span><span class="pt-q">${n === 1 ? 'Opens tomorrow.' : `Opens in ${n} days.`}</span>`; typeAsk(); }
+      askEl.hidden = false; askNode = node; followAsk();
     } else { askEl.hidden = true; askEl.dataset.k = ''; tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
@@ -575,7 +580,6 @@
     // the board pivots around the selected stop and glides so that stop sits in the map's sweet spot
     const pod = POD && podOn && !askEl.hidden && STOPS[sel].k === 'day';
     map.classList.toggle('pod', !!pod); askEl.classList.toggle('pod', !!pod);
-    if (pod) { podNav.querySelector('[data-pod-go="-1"]').disabled = podStep(-1) < 0; podNav.querySelector('[data-pod-go="1"]').disabled = podStep(1) < 0; }
     if (sel !== panSel || pod) { panY = 0; panSel = sel; map.classList.remove('panning'); }
     if (VERT) {
       const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[sel].y, px = pos[sel].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : 1.1;

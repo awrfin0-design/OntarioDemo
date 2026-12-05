@@ -1084,7 +1084,7 @@
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   scr.addEventListener('pointerdown', e => {
-    const b = e.target.closest && e.target.closest('.btn'); if (!b || b.disabled) return;
+    const b = e.target.closest && e.target.closest('.btn, .pod-back, .pod-go, .fd-b'); if (!b || b.disabled) return;
     const t0 = Date.now(); b.classList.add('press');
     const up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setTimeout(() => b.classList.remove('press'), Math.max(0, 110 - (Date.now() - t0))); };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);

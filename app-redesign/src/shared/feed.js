@@ -49,8 +49,8 @@
     if (!on) return;
     const D = data();
     const sec = (k, h, n, body) => `<div class="fd-sec ${k}"><h4>${h}${n ? `<i>${n}</i>` : ''}</h4>${body}</div>`;
-    const over = D.over.length ? sec('over', 'Overdue', D.over.length, D.over.map(x => `<div class="fd-row crit">
-        ${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${md(dateOf(x.d))} · not logged${' · <em>critical</em>'}</small>`)}${yn(x.j, x.d)}</div>`).join('')) : '';
+    const over = sec('over' + (D.over.length ? '' : ' clear'), 'Overdue', D.over.length, D.over.length ? D.over.map(x => `<div class="fd-row crit">
+        ${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${md(dateOf(x.d))} · not logged · <em>critical</em></small>`)}${yn(x.j, x.d)}</div>`).join('') : '<p class="fd-none fd-yay">Congrats, you have no overdue business.</p>');
     const now = sec('now', 'Today', D.now.filter(x => !x.a).length, D.now.length ? D.now.map(x => {
       if (x.a) return `<div class="fd-row done">${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${x.a === 'yes' ? 'Done' : 'Honest no'}</small>`)}<span class="fd-ck ${x.a}">${x.a === 'yes' ? CHK : RING}</span></div>`;
       const i = x.info || {}, left = i.target != null ? Math.max(0, i.target - i.yes) : 0;
