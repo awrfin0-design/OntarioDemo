@@ -495,3 +495,12 @@
 .pl-q[data-ack="0"] .pl-dots,.pl-q[data-ack="1"] .pl-dots{display:none}
 .pl-q[data-ack="2"] .pl-dots{animation:plIn .45s cubic-bezier(.2,1,.4,1) both}
 .scr.light .pl-dot{color:#0B1A45;background:rgba(47,111,237,.08);box-shadow:inset 0 0 0 1.5px rgba(47,111,237,.25)}.scr.light .pl-dot.on{color:#fff}.scr.light .pl-zero{color:#2F6FED}
+/* the count: unpicked circles stay quiet; the one you pick fills and grows; a line confirms it */
+.pl-dot{color:#B9C8E6;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
+.pl-dot.on{color:#fff;transform:scale(1.12);background:linear-gradient(160deg,#5E94FA,#2F6FED);box-shadow:0 0 0 3px rgba(141,184,255,.35),0 3px 0 #1B43A8}
+.pl-dots:has(.on) .pl-dot:not(.on){opacity:.55}
+.pl-q .ob-hint.ok{margin:14px 0 0;padding:10px 12px;border-radius:14px;font-size:14px;font-weight:700;color:#BBF7D0;background:rgba(34,197,94,.12);box-shadow:inset 0 0 0 1px rgba(74,222,128,.35);opacity:1;animation:plIn .35s cubic-bezier(.2,1,.4,1) both}
+.pl-q .ob-hint.ok b{color:#fff}
+.pl-q .ob-hint[hidden]{display:none}
+.scr.light .pl-dot{color:#475569;background:transparent}.scr.light .pl-dot.on{color:#fff}
+.scr.light .pl-q .ob-hint.ok{color:#166534;background:rgba(34,197,94,.1)}.scr.light .pl-q .ob-hint.ok b{color:#14532D}

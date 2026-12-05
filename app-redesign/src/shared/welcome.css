@@ -818,3 +818,11 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .map-card .t .why{padding:0 4px 2px}   /* italic letters lean past the box: give them room */
 .steps-card .today-sq.in-steps{top:10px;right:10px;width:36px;height:36px;border-radius:11px}
 .steps-card:has(.today-sq.in-steps:not([hidden])) .steps{padding-right:34px}
+/* the list icon sits up by the "Next steps" label, clear of the ticks */
+.steps-card .today-sq.in-steps{top:8px;right:10px;width:32px;height:32px;border-radius:10px}
+.steps-card .today-sq.in-steps svg{width:17px;height:17px}
+.steps-card:has(.today-sq.in-steps:not([hidden])) .steps{padding-right:0}
+.steps-card:has(.today-sq.in-steps:not([hidden])) .steps-lbl{margin-right:44px}
+.steps-card:has(.today-sq.in-steps:not([hidden])){padding-top:20px}
+.steps-card .s-ck{margin-right:4px}
+.steps-card .steps{row-gap:16px}

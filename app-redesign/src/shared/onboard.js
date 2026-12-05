@@ -219,7 +219,7 @@
   const calPlan = makeCal(q('[data-cal="plan"]'), {
     min: () => (PLN.pick === 'start' ? now() + 1 : startDay() + 1),
     isSel: n => (PLN.pick === 'start' ? n === ob.start : n === ob.until),
-    pick: n => { if (PLN.pick === 'start') { ob.start = n; if (ob.until != null && ob.until <= n) ob.until = null; } else ob.until = n; PLN.pick = null; PLN.touched = false; paintPlan(); } });
+    pick: n => { if (PLN.pick === 'start') { ob.start = n; PLN.touched = false; if (ob.until != null && ob.until <= n) ob.until = null; } else ob.until = n; PLN.pick = null; paintPlan(); } });
   // the steps of this goal's plan, one at a time. Each answer is its own page; what depends on an answer is worked out when you reach it.
   function planSteps() {
     const k = ob.kind, st = [];
@@ -258,18 +258,19 @@
     qq.dataset.ack = PLN.ack;
     q('[data-ln="0"]').innerHTML = now0 ? `Today is <b>${WDL[dOf(s).getDay()]}</b>.` : `You start <b>${WD[dOf(s).getDay()]}, ${md(s)}</b>.`;
     q('[data-pl-qt]').textContent = `How many times will you ${g} in ${now0 ? 'those' : 'that'} ${left === 1 ? 'day' : left + ' days'}?`;
-    const dots = q('[data-pl-dots]'), dk = PLN.max + ':' + ob.short;
-    if (dots.dataset.k !== dk) { dots.dataset.k = dk; dots.innerHTML = Array.from({ length: PLN.max }, (_, n) => `<button type="button" class="pl-dot${n + 1 === ob.short ? ' on' : ''}" data-pl-n="${n + 1}" role="radio" aria-checked="${n + 1 === ob.short}">${n + 1}</button>`).join('') + `<button type="button" class="pl-zero${ob.short === 0 ? ' on' : ''}" data-pl-n="0" role="radio" aria-checked="${ob.short === 0}">None, start next ${w === 'two-week period' ? 'period' : w}</button>`; }
+    const dots = q('[data-pl-dots]'), dk = PLN.max + ':' + ob.short + ':' + PLN.touched;
+    if (dots.dataset.k !== dk) { dots.dataset.k = dk; dots.innerHTML = Array.from({ length: PLN.max }, (_, n) => `<button type="button" class="pl-dot${PLN.touched && n + 1 === ob.short ? ' on' : ''}" data-pl-n="${n + 1}" role="radio" aria-checked="${PLN.touched && n + 1 === ob.short}">${n + 1}</button>`).join('') + `<button type="button" class="pl-zero${PLN.touched && ob.short === 0 ? ' on' : ''}" data-pl-n="0" role="radio" aria-checked="${PLN.touched && ob.short === 0}">None, start next ${w === 'two-week period' ? 'period' : w}</button>`; }
     q('[data-ln="1"]').innerHTML = `<b>${left} day${left === 1 ? '' : 's'}</b> left in ${now0 ? 'this' : 'that'} ${w}.`;
     if (showQ && !qq.classList.contains('in')) { qq.classList.add('in'); setTimeout(() => qq.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); }
     if (!showQ) qq.classList.remove('in');
     q('[data-short-of]').textContent = `0–${PLN.max}`;
-    q('[data-short-hint]').textContent = ob.short === 0 ? `You’ll start ${WDL[dOf(b + 1).getDay()]}, ${md(b + 1)}, with the next ${w}.` : `After that, ${ob.times} ${ob.times === 1 ? 'time' : 'times'} ${per === 'fortnight' ? 'every two weeks' : per === 'month' ? 'a month' : 'a week'}.`;
-    q('[data-ob-next="short"]').classList.toggle('dim', !answered || (showQ && PLN.ack < 2));
+    const hint = q('[data-short-hint]'); hint.classList.toggle('ok', PLN.touched); hint.hidden = !PLN.touched;
+    hint.innerHTML = !PLN.touched ? '' : ob.short === 0 ? `✓ Got it. You start ${WDL[dOf(b + 1).getDay()]}, ${md(b + 1)}, with the next ${w}.` : `✓ Got it: <b>${ob.short} ${ob.short === 1 ? 'time' : 'times'}</b> by ${WD[dOf(b).getDay()]}, ${md(b)}. Then ${ob.times} ${ob.times === 1 ? 'time' : 'times'} ${per === 'fortnight' ? 'every two weeks' : per === 'month' ? 'a month' : 'a week'}.`;
+    q('[data-ob-next="short"]').classList.toggle('dim', !answered || (showQ && (PLN.ack < 2 || !PLN.touched)));
   }
   screens.short.__enter = () => {
-    PLN.pick = null; PLN.touched = false;
-    const back = onb.classList.contains('rev'); PLN.a = back ? { start: true, until: true } : {}; PLN.ack = back ? 2 : 0; PLN.ackK = back ? startDay() : null;
+    const back = onb.classList.contains('rev');
+    PLN.pick = null; PLN.touched = back; PLN.a = back ? { start: true, until: true } : {}; PLN.ack = back ? 2 : 0; PLN.ackK = back ? startDay() : null;
     PLN.i = back ? Math.max(0, planSteps().length - 1) : 0; paintPlan();
   };
   const planNext = () => {   // on to the next step, or out of the plan
