@@ -31,6 +31,7 @@
     scr.dispatchEvent(new CustomEvent('theme', { detail: { light } }));
   }
   setTheme(stored || (sys.matches ? 'light' : 'dark'));
+  scr.__setTheme = t => { stored = t; setTheme(t, true); };
   sys.addEventListener && sys.addEventListener('change', e => { if (!stored) setTheme(e.matches ? 'light' : 'dark'); });
   if (tg) tg.addEventListener('click', () => { stored = scr.classList.contains('light') ? 'dark' : 'light'; setTheme(stored, true); });
 

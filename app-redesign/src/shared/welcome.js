@@ -570,6 +570,8 @@
   const TODAY_BTN = `<button class="today-btn" type="button" data-today hidden aria-label="Today: log all your commitments"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Today <b data-today-n>0/1</b></button>`;
   const ORG_BTN = `<button class="org-btn" type="button" data-org aria-label="Organize your commitments into folders"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Organize</button>`;
   scr.__lv = () => xp.lv;
+  scr.__xp = () => ({ lv: xp.lv, cur: xp.cur, need: need(xp.lv), name: nameOf(xp.lv) });
+  scr.__openLevels = () => openLevels();
   // demo build: a shortcut to level 2 (Today list), 3 (streaks) and 4 (folders), and a new day
   const demo = document.querySelector('[data-demo-xp]'), demoDay = document.querySelector('[data-demo-day]');
   const ready = () => state.phase === 'home' && !!q('.map-card');
@@ -874,7 +876,7 @@
     UI.burst && setTimeout(() => UI.burst(q('.rl-ico'), 40, 9), reduce ? 0 : 350);
     setTimeout(() => { relMode('ok'); q('[data-rl-ok]').focus({ preventScroll: true }); }, reduce ? 0 : 700);
     award(15, q('.rl-card'), 'Kept your word');
-    document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind: 'paid', amount: amt, from: q('.rl-card') } }));
+    document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind: 'paid', amount: amt, goal: c.goal, from: q('.rl-card') } }));
     buildMapCard();
   }
   function relLater() {

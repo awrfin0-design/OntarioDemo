@@ -1006,6 +1006,14 @@
     return TODAY;
   };
   scr.__pathDate = n => dateOf(n == null ? TODAY : n);
+  // every answer so far, newest first: for Leverage History, streaks and achievements
+  scr.__pathHistory = () => {
+    ensure(); const out = [];
+    commits().forEach((c, j) => { const A = B(j).ans; Object.keys(A).forEach(k => { const d = +k; if (!isNaN(d) && A[k]) out.push({ j, goal: c.goal, d, date: dateOf(d), a: A[k] }); }); });
+    return out.sort((x, y) => y.d - x.d || x.j - y.j);
+  };
+  // what is due on a day, and how it went: for the Deadlines calendar
+  scr.__pathDueOn = d => { ensure(); return commits().map((c, j) => ({ c, j })).filter(({ c }) => (c.start || 0) <= d && (isOn(c, d) || (KIND(c) === 'by' && d === c.by))).map(({ c, j }) => ({ j, goal: c.goal, a: B(j).ans[d] || '' })); };
   // the road still ahead lights up stretch by stretch, like a neon tube coming on (about 3.5 s, start to finish)
   let igniteT = 0;
   function ignite() {
