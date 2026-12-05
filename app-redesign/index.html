@@ -1414,6 +1414,12 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 /* the count ring and the Today square are there from the first moment the map shows */
 .hm-drop.pp-intro .pp-ring.in-map,.hm-drop.pp-gate .pp-ring.in-map{display:grid}
 .hm-drop.pp-intro .today-sq.in-map,.hm-drop.pp-gate .today-sq.in-map{display:grid}
+
+.ptag.ask,.ptag.ask.r{transform:translate(calc(var(--g,34px) + var(--sx,0px)),-50%)}
+.ptag.ask.l{transform:translate(calc(-100% - var(--g,34px) + var(--sx,0px)),-50%)}
+/* the selection ring belongs to day coins only; the Get started pill keeps its own outline */
+.pnode.sel:not(.day)::after{display:none}
+.pnode.start.sel::after{display:none}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -4821,6 +4827,18 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       qa(`[data-c-ring="${j}"]`).forEach(e => e.setAttribute('stroke-dasharray', `${Math.min(1, i.yes / Math.max(1, i.target)) * 100} 100`));
     });
   }
+  // the question pill stays inside the map: try its side, then the other side, then a narrower text, then nudge it in
+  function fitAsk() {
+    const qq = tag.querySelector('.pt-q'), tr = tag.style.transition;
+    tag.style.transition = 'none'; if (qq) qq.style.width = ''; tag.style.setProperty('--sx', '0px');
+    const m = map.getBoundingClientRect(), pad = 6;
+    const over = () => { const r = tag.getBoundingClientRect(); return { l: Math.max(0, m.left + pad - r.left), r: Math.max(0, r.right - (m.right - pad)), k: r.width / (tag.offsetWidth || 1) || 1 }; };
+    let o = over();
+    if (o.l + o.r > 0 && VERT) { const was = tag.classList.contains('l'); tag.classList.toggle('l', !was); tag.classList.toggle('r', was); const o2 = over(); if (o2.l + o2.r >= o.l + o.r) { tag.classList.toggle('l', was); tag.classList.toggle('r', !was); } else o = o2; }
+    if (o.l + o.r > 0 && qq) { qq.style.width = Math.max(60, qq.offsetWidth - (o.l + o.r) / o.k) + 'px'; o = over(); }
+    if (o.l + o.r > 0) tag.style.setProperty('--sx', ((o.l - o.r) / o.k) + 'px');
+    void tag.offsetWidth; tag.style.transition = tr;
+  }
   function render(moved) {
     ensure();
     const mx = maxSel();
@@ -4892,7 +4910,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       const nm = (rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d)).replace(/ (on [^ ?]+|today)\?$/, '?');
       const k2 = tag.dataset.k2 = [sel, st, nm].join('|');
       if (tag.dataset.k3 !== k2) { tag.dataset.k3 = k2; tag.innerHTML = `${dn ? '' : `<span class="pt-q">${nm}</span>`}<span class="pt-b">${actions(sel, st)}</span>`; }
-      tag.removeAttribute('aria-hidden'); tag.style.removeProperty('width');
+      tag.removeAttribute('aria-hidden'); tag.style.removeProperty('width'); fitAsk();
     } else { tag.dataset.k3 = ''; tag.setAttribute('aria-hidden', 'true'); tag.style.removeProperty('--ax'); tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
@@ -5824,7 +5842,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   fitName(); syncName();
   /* ---------- Next steps: during the welcome, today and tomorrow. Once your hub is yours, the card stays as a quiet
      "Up next": today, tomorrow, then your next check-in. There is always a next thing to do, and every date is tappable. ---------- */
-  let stepsMode = 'intro', stepsSig = '', loggedOnce = false;
+  let stepsMode = 'intro', stepsSig = '', loggedOnce = false, startedOnce = false;
+  scr.addEventListener('path:start', () => { startedOnce = true; });
   scr.addEventListener('path:log', e => { if (e.detail.a !== 'undo') loggedOnce = true; });
   const WD3 = DAY3;
   const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -5840,6 +5859,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const t = scr.__pathToday && scr.__pathToday(), cs = scr.__commits(); if (!t || !cs.length) return [];
     // today: head over and check in (done once everything is in), then tomorrow's check-in. Always two, always something next.
     const todo = cs.map((c, j) => j).filter(j => t.live[j] && t.on[j] && !t.ans[j]);
+    if (todo.length && startedOnce && !loggedOnce) return [{ d: T, top: 'Today', text: 'Get started', cls: 'done', done: true, j: todo[0] },
+      { d: T, top: 'Today', text: 'Check in for today', cls: 'next', xp: `+${25 * todo.length} XP`, j: todo[0] }];
     return [todo.length ? { d: T, top: 'Today', text: `Head over to your commitments and ${loggedOnce ? 'check in' : 'get started'}`, cls: 'next', xp: `+${25 * todo.length} XP`, j: todo[0] }
         : { d: T, top: 'Today', text: 'All done for today', cls: 'next done', done: true, j: 0 },
       { d: T + 1, top: 'Tomorrow', text: 'Come back tomorrow for your daily check-in', cls: 'later', xp: '+25 XP', j: 0 }];
@@ -5873,9 +5894,17 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   async function ack(btn) {
     if (btn.disabled) return;
-    btn.disabled = true; btn.classList.add('ok');
-    await award(20, btn, 'Next steps');
+    btn.disabled = true;
+    // the step ticks itself off in place: the button turns into its own done line, nothing blinks or comes back
+    const li = btn.closest('.step3'), body = li && li.querySelector('.s-body');
+    if (li && body) {
+      li.classList.remove('next', 'has-go'); li.classList.add('done');
+      const cal = li.querySelector('.cal'); if (cal) cal.hidden = false;
+      body.innerHTML = '<b class="s-t">Take me to the project folder</b>';
+      li.insertAdjacentHTML('beforeend', `<span class="s-ck" aria-label="Done">${TICK}</span>`);
+    }
     q('[data-steps-card]').classList.add('acked');
+    await award(20, li || btn, 'Next steps');
     await wait(500);
     openReward();
   }

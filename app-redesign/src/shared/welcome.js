@@ -412,7 +412,8 @@
   fitName(); syncName();
   /* ---------- Next steps: during the welcome, today and tomorrow. Once your hub is yours, the card stays as a quiet
      "Up next": today, tomorrow, then your next check-in. There is always a next thing to do, and every date is tappable. ---------- */
-  let stepsMode = 'intro', stepsSig = '', loggedOnce = false;
+  let stepsMode = 'intro', stepsSig = '', loggedOnce = false, startedOnce = false;
+  scr.addEventListener('path:start', () => { startedOnce = true; });
   scr.addEventListener('path:log', e => { if (e.detail.a !== 'undo') loggedOnce = true; });
   const WD3 = DAY3;
   const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -428,6 +429,8 @@
     const t = scr.__pathToday && scr.__pathToday(), cs = scr.__commits(); if (!t || !cs.length) return [];
     // today: head over and check in (done once everything is in), then tomorrow's check-in. Always two, always something next.
     const todo = cs.map((c, j) => j).filter(j => t.live[j] && t.on[j] && !t.ans[j]);
+    if (todo.length && startedOnce && !loggedOnce) return [{ d: T, top: 'Today', text: 'Get started', cls: 'done', done: true, j: todo[0] },
+      { d: T, top: 'Today', text: 'Check in for today', cls: 'next', xp: `+${25 * todo.length} XP`, j: todo[0] }];
     return [todo.length ? { d: T, top: 'Today', text: `Head over to your commitments and ${loggedOnce ? 'check in' : 'get started'}`, cls: 'next', xp: `+${25 * todo.length} XP`, j: todo[0] }
         : { d: T, top: 'Today', text: 'All done for today', cls: 'next done', done: true, j: 0 },
       { d: T + 1, top: 'Tomorrow', text: 'Come back tomorrow for your daily check-in', cls: 'later', xp: '+25 XP', j: 0 }];
@@ -461,9 +464,17 @@
   }
   async function ack(btn) {
     if (btn.disabled) return;
-    btn.disabled = true; btn.classList.add('ok');
-    await award(20, btn, 'Next steps');
+    btn.disabled = true;
+    // the step ticks itself off in place: the button turns into its own done line, nothing blinks or comes back
+    const li = btn.closest('.step3'), body = li && li.querySelector('.s-body');
+    if (li && body) {
+      li.classList.remove('next', 'has-go'); li.classList.add('done');
+      const cal = li.querySelector('.cal'); if (cal) cal.hidden = false;
+      body.innerHTML = '<b class="s-t">Take me to the project folder</b>';
+      li.insertAdjacentHTML('beforeend', `<span class="s-ck" aria-label="Done">${TICK}</span>`);
+    }
     q('[data-steps-card]').classList.add('acked');
+    await award(20, li || btn, 'Next steps');
     await wait(500);
     openReward();
   }

@@ -410,6 +410,18 @@
       qa(`[data-c-ring="${j}"]`).forEach(e => e.setAttribute('stroke-dasharray', `${Math.min(1, i.yes / Math.max(1, i.target)) * 100} 100`));
     });
   }
+  // the question pill stays inside the map: try its side, then the other side, then a narrower text, then nudge it in
+  function fitAsk() {
+    const qq = tag.querySelector('.pt-q'), tr = tag.style.transition;
+    tag.style.transition = 'none'; if (qq) qq.style.width = ''; tag.style.setProperty('--sx', '0px');
+    const m = map.getBoundingClientRect(), pad = 6;
+    const over = () => { const r = tag.getBoundingClientRect(); return { l: Math.max(0, m.left + pad - r.left), r: Math.max(0, r.right - (m.right - pad)), k: r.width / (tag.offsetWidth || 1) || 1 }; };
+    let o = over();
+    if (o.l + o.r > 0 && VERT) { const was = tag.classList.contains('l'); tag.classList.toggle('l', !was); tag.classList.toggle('r', was); const o2 = over(); if (o2.l + o2.r >= o.l + o.r) { tag.classList.toggle('l', was); tag.classList.toggle('r', !was); } else o = o2; }
+    if (o.l + o.r > 0 && qq) { qq.style.width = Math.max(60, qq.offsetWidth - (o.l + o.r) / o.k) + 'px'; o = over(); }
+    if (o.l + o.r > 0) tag.style.setProperty('--sx', ((o.l - o.r) / o.k) + 'px');
+    void tag.offsetWidth; tag.style.transition = tr;
+  }
   function render(moved) {
     ensure();
     const mx = maxSel();
@@ -481,7 +493,7 @@
       const nm = (rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d)).replace(/ (on [^ ?]+|today)\?$/, '?');
       const k2 = tag.dataset.k2 = [sel, st, nm].join('|');
       if (tag.dataset.k3 !== k2) { tag.dataset.k3 = k2; tag.innerHTML = `${dn ? '' : `<span class="pt-q">${nm}</span>`}<span class="pt-b">${actions(sel, st)}</span>`; }
-      tag.removeAttribute('aria-hidden'); tag.style.removeProperty('width');
+      tag.removeAttribute('aria-hidden'); tag.style.removeProperty('width'); fitAsk();
     } else { tag.dataset.k3 = ''; tag.setAttribute('aria-hidden', 'true'); tag.style.removeProperty('--ax'); tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
