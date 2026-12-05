@@ -71,4 +71,4 @@ for page in sorted(SRC.glob('*.html')):
                 print('built index.html (vertical road, zoom)', len(pv))
                 sv = skin(pv, 'purple'); (ROOT / 'version-a-purple.html').write_text(sv); print('built version-a-purple.html', len(sv))
                 # black: the app stays blue, only the road and its bubbles go black (see path.css, data-skin="black")
-                sv = skin(pv, 'blackglass').replace('data-skin="blackglass"', 'data-skin="black"', 1); (ROOT / 'version-a-black.html').write_text(sv); print('built version-a-black.html', len(sv))
+                sv = re.sub(r'<html\b', '<html data-skin="black"', pv, count=1); (ROOT / 'version-a-black.html').write_text(sv); print('built version-a-black.html', len(sv))

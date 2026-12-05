@@ -1,5 +1,5 @@
 /* The feed: as soon as there's a second commitment, it takes the place of "Next steps" (and of the Today list).
-   Three parts: Overdue (days not logged that still count), Today (critical or optional), Coming up (what's next, soonest first).
+   Three parts: Overdue (critical days not logged), Today (critical or optional), Coming up (what's next, soonest first).
    Yes and No right in the row; tap the name to open that day on its road. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr || !scr.__pathDueOn) return;
@@ -18,7 +18,13 @@
   steps.parentNode.insertBefore(feed, steps);
 
   // would a No on day d cost the period? Then it's critical; otherwise it's optional
-  function crit(j, d) { const i = scr.__pathInfo(j, d); if (!i) return true; return i.yes + Math.max(0, i.left - 1) < i.target; }
+  // critical: without this day the period's number can't be made any more.
+  // Count only what's still possible: today and the days ahead in that period (past days you skipped don't come back)
+  const open_ = (j, a, b) => { let n = 0; for (let x = a; x <= b; x++) { const it = scr.__pathDueOn(x).find(y => y.j === j); if (it && !it.a) n++; } return n; };
+  function crit(j, d) {
+    const i = scr.__pathInfo(j, d); if (!i) return true; const T = day();
+    return i.yes + open_(j, d < T ? T : d + 1, i.to) < i.target;
+  }
   function data() {
     const T = day(), cs = scr.__commits(), over = [], now = [], next = [];
     cs.forEach((c, j) => {
@@ -27,7 +33,7 @@
       for (let d = Math.max(s0, T - 13); d < T; d++) {
         const it = scr.__pathDueOn(d).find(x => x.j === j); if (!it || it.a) continue;
         const i = scr.__pathInfo(j, d); if (!i || i.to < T) continue;
-        over.push({ j, d, goal: c.goal, crit: crit(j, d) });
+        if (crit(j, d)) over.push({ j, d, goal: c.goal, crit: true });     // overdue only lists the misses that would cost the period
       }
       const td = scr.__pathDueOn(T).find(x => x.j === j);
       if (td) now.push({ j, d: T, goal: c.goal, a: td.a, crit: !td.a && crit(j, T), info: scr.__pathInfo(j, T) });
@@ -44,7 +50,7 @@
     const D = data();
     const sec = (k, h, n, body) => `<div class="fd-sec ${k}"><h4>${h}${n ? `<i>${n}</i>` : ''}</h4>${body}</div>`;
     const over = D.over.length ? sec('over', 'Overdue', D.over.length, D.over.map(x => `<div class="fd-row crit">
-        ${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${md(dateOf(x.d))} · not logged${x.crit ? ' · <em>critical</em>' : ''}</small>`)}${yn(x.j, x.d)}</div>`).join('')) : '';
+        ${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${md(dateOf(x.d))} · not logged${' · <em>critical</em>'}</small>`)}${yn(x.j, x.d)}</div>`).join('')) : '';
     const now = sec('now', 'Today', D.now.filter(x => !x.a).length, D.now.length ? D.now.map(x => {
       if (x.a) return `<div class="fd-row done">${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${x.a === 'yes' ? 'Done' : 'Honest no'}</small>`)}<span class="fd-ck ${x.a}">${x.a === 'yes' ? CHK : RING}</span></div>`;
       const i = x.info || {}, left = i.target != null ? Math.max(0, i.target - i.yes) : 0;
