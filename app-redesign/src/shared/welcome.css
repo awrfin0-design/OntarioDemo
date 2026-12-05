@@ -731,3 +731,90 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 
 /* the step 2 button stays put on hover: no lift, no pop */
 .steps-card .ack:hover .face,.steps-card .ack .face{transform:none!important;transition:none}
+
+/* today's list lives in the corner of Next steps, from day 2 */
+.steps-card .today-sq.in-steps{position:absolute;top:12px;right:12px;z-index:3;width:40px;height:40px}
+.steps-card .today-sq.in-steps[hidden]{display:none}
+
+/* the XP peek: drops in from the top when the plant is out of sight, then tucks away */
+.xp-peek{position:absolute;left:12px;right:12px;top:52px;z-index:56;display:flex;align-items:center;gap:12px;height:68px;padding:6px 14px 6px 6px;border-radius:20px;
+  background:linear-gradient(165deg,rgba(37,66,140,.96),rgba(17,33,79,.96));box-shadow:inset 0 0 0 1px rgba(141,184,255,.28),0 14px 30px -10px rgba(0,0,0,.7);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transform:translateY(-160%);opacity:0;pointer-events:none;transition:transform .38s cubic-bezier(.2,1.2,.4,1),opacity .25s}
+.xp-peek.on{transform:none;opacity:1}
+.xp-peek.out{transform:translateY(-160%);opacity:0;transition:transform .38s cubic-bezier(.5,0,.8,.4),opacity .3s .1s}
+.pk-plant{position:relative;flex:none;width:56px;height:56px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 60%,rgba(94,148,250,.35),transparent 70%)}
+.pk-plant .gl{position:absolute!important;inset:0;width:100%!important;height:100%!important;margin:0!important;transform:none!important}
+.pk-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.pk-mid b{font-size:14px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-mid .xp-bar{margin:0;flex:none;height:10px;width:100%}
+.pk-num{font-size:13px;font-weight:800;color:#8DB8FF;white-space:nowrap}.pk-num b{color:#fff}
+.scr.light .xp-peek{background:rgba(255,255,255,.96);box-shadow:inset 0 0 0 1px rgba(47,111,237,.2),0 14px 30px -12px rgba(11,26,69,.35)}
+.scr.light .pk-mid b,.scr.light .pk-num b{color:#0B1A45}
+
+/* ---------- Categories on Home: tinted, collapsible, with a menu ---------- */
+.fold.cat{background:linear-gradient(165deg,color-mix(in srgb,var(--fc) 26%,#182E69),color-mix(in srgb,var(--fc) 10%,#11214F));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 40%,transparent),0 7px 0 #0A1535}
+.fold.cat .fold-h{height:auto;min-height:64px;padding:10px 8px 10px 16px;gap:2px}
+.fold-tg{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;color:#fff}
+.fold-tg b{font-size:19px;font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold-tg small{font-size:13px;font-weight:600;color:#B9C8E6}
+.fold-more,.fold-chev{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#DCE8FF}
+.fold-more:hover,.fold-chev:hover{background:rgba(255,255,255,.08)}
+.fold-chev svg{transition:transform .3s var(--ease);transform:rotate(90deg)}
+.fold.open .fold-chev svg{transform:rotate(-90deg)}
+.scr.light .fold.cat{background:color-mix(in srgb,var(--fc) 14%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 30%,transparent)}
+.scr.light .fold-tg{color:#0B1A45}.scr.light .fold-tg small{color:#475569}.scr.light .fold-more,.scr.light .fold-chev{color:#1D3A80}
+
+/* ---------- Organize mode ---------- */
+.org-mode{display:flex;flex-direction:column;gap:12px}
+.o-kick{margin:4px 2px 0;font-size:15px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#B9C8E6}
+.o-bar{display:flex;gap:8px;flex-wrap:wrap}
+.o-b{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:800;color:#fff}
+.o-b.add{background:#2F6FED}.o-b.cancel{background:#DC2626}.o-b.save{background:#16A34A}
+.o-b:active{transform:scale(.96)}
+.o-stack{display:flex;flex-direction:column;gap:12px}
+.o-items{display:flex;flex-direction:column;min-height:0}
+.o-loose.empty{display:none}
+.o-stack.dragging .o-loose.empty{display:flex;min-height:48px;border-radius:16px;box-shadow:inset 0 0 0 1.5px dashed rgba(141,184,255,.35);outline:1.5px dashed rgba(141,184,255,.4);outline-offset:-2px}
+.o-cat{border-radius:20px;overflow:hidden;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 35%,transparent),0 10px 24px -16px rgba(0,0,0,.8)}
+.o-h{display:flex;align-items:center;gap:2px;padding:10px 8px 10px 14px;background:linear-gradient(100deg,color-mix(in srgb,var(--fc) 34%,#182E69),color-mix(in srgb,var(--fc) 14%,#11214F))}
+.o-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.o-t b{font-size:17px;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o-t small{font-size:12.5px;font-weight:600;color:#B9C8E6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.o-in{width:100%;height:30px;padding:0 6px;border:0;border-bottom:2px solid var(--fc);border-radius:6px 6px 0 0;background:rgba(255,255,255,.08);font:inherit;font-size:16px;font-weight:800;color:#fff;outline:none}
+.o-done{padding:0 8px;height:34px;font-size:14px;font-weight:800;color:#8DB8FF}
+.o-ic{width:32px;height:34px;display:grid;place-items:center;color:#DCE8FF;border-radius:10px}
+.o-ic:disabled{opacity:.3}
+.o-ic.del{color:#F87171}
+.o-ic svg{width:17px;height:17px}
+.o-dot{width:32px;height:34px;display:grid;place-items:center}
+.o-dot i{width:16px;height:16px;border-radius:50%;background:var(--fc);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.o-row{display:flex;align-items:center;gap:10px;padding:10px 6px 10px 22px;background:rgba(8,18,52,.55);border-top:1px solid rgba(141,184,255,.1);transition:box-shadow .15s,transform .15s}
+.o-loose .o-row{border-radius:16px;border:0;margin-bottom:8px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(141,184,255,.16);padding-left:16px}
+.o-row .o-amt{font-size:17px;font-weight:900;color:#fff;white-space:nowrap}
+.o-grip{width:36px;height:36px;display:grid;place-items:center;color:#B9C8E6;touch-action:none;cursor:grab}
+.o-row.lift{position:relative;z-index:3;transform:scale(1.02);background:#24407F;box-shadow:0 12px 26px -8px rgba(0,0,0,.7),inset 0 0 0 1.5px #8DB8FF}
+.o-row.lift .o-grip{cursor:grabbing}
+.o-modal{position:absolute;inset:0;z-index:70;display:grid;place-items:center;padding:24px;background:rgba(3,8,24,.6);opacity:0;transition:opacity .2s}
+.o-modal.on{opacity:1}
+.o-card{width:100%;max-width:300px;padding:18px 18px 16px;border-radius:20px;background:#fff;color:#0B1A45;box-shadow:0 20px 50px -10px rgba(0,0,0,.6);transform:scale(.94);transition:transform .2s}
+.o-modal.on .o-card{transform:none}
+.o-card>b{display:block;font-size:18px;font-weight:900}
+.o-card>p{margin:4px 0 14px;font-size:14px;line-height:1.4;color:#475569}
+.o-sw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.o-sw button{aspect-ratio:1;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#fff}
+.o-sw button.on{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c)}
+.o-alert{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.o-alert button{height:44px;border-radius:12px;font-size:15px;font-weight:800;color:#2F6FED;background:#EEF3FF}
+.o-alert button.bad{color:#fff;background:#DC2626}
+.scr.light .o-kick{color:#475569}
+.scr.light .o-cat{background:#fff}
+.scr.light .o-h{background:color-mix(in srgb,var(--fc) 16%,#fff)}
+.scr.light .o-t b,.scr.light .o-row .o-amt,.scr.light .o-in{color:#0B1A45}.scr.light .o-t small{color:#475569}
+.scr.light .o-ic{color:#1D3A80}.scr.light .o-ic.del{color:#DC2626}
+.scr.light .o-row{background:#fff;border-top-color:rgba(47,111,237,.1)}.scr.light .o-loose .o-row{background:#fff}
+.scr.light .o-row.lift{background:#EEF3FF}
+.scr.light .o-grip{color:#475569}
+.o-stack.dragging .o-cat .o-items:empty{min-height:48px;outline:1.5px dashed color-mix(in srgb,var(--fc) 60%,transparent);outline-offset:-6px;border-radius:14px}
+.map-card .t .why{padding:0 4px 2px}   /* italic letters lean past the box: give them room */
+.steps-card .today-sq.in-steps{top:10px;right:10px;width:36px;height:36px;border-radius:11px}
+.steps-card:has(.today-sq.in-steps:not([hidden])) .steps{padding-right:34px}

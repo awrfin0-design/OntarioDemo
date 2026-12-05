@@ -234,7 +234,7 @@
   function catchOn() { if (!needShort()) return false; const s = startDay(); return s > perSpan(ob.per, s)[0]; }
   function paintPlan() {
     const per = ob.per, s = startDay(), [a, b] = perSpan(per, s), left = b - s + 1, len = b - a + 1, w = PW[per] || 'week', now0 = ob.start == null, g = lower(ob.goal || 'do it');
-    PLN.max = Math.max(1, Math.min(ob.times, left));
+    PLN.max = Math.max(1, Math.min(ob.times, left, per === 'week' ? 6 : 10));
     if (!PLN.touched) ob.short = per === 'week' ? Math.min(ob.times, left) : Math.max(1, Math.min(PLN.max, Math.round(ob.times * left / len)));
     ob.short = Math.max(0, Math.min(PLN.max, ob.short)); shortIn.value = ob.short;
     const sS = ob.kind !== 'on' && (mode === 'add' || ob.kind === 'times' || ob.kind === 'every'), sF = ob.kind === 'times' || ob.kind === 'every';
@@ -257,6 +257,9 @@
     if (PLN.ackK !== s) { PLN.ackK = s; if (PLN.ack < 2 || !showQ) PLN.ack = 0; }   // the facts only change with the start day
     qq.dataset.ack = PLN.ack;
     q('[data-ln="0"]').innerHTML = now0 ? `Today is <b>${WDL[dOf(s).getDay()]}</b>.` : `You start <b>${WD[dOf(s).getDay()]}, ${md(s)}</b>.`;
+    q('[data-pl-qt]').textContent = `How many times will you ${g} in ${now0 ? 'those' : 'that'} ${left === 1 ? 'day' : left + ' days'}?`;
+    const dots = q('[data-pl-dots]'), dk = PLN.max + ':' + ob.short;
+    if (dots.dataset.k !== dk) { dots.dataset.k = dk; dots.innerHTML = Array.from({ length: PLN.max }, (_, n) => `<button type="button" class="pl-dot${n + 1 === ob.short ? ' on' : ''}" data-pl-n="${n + 1}" role="radio" aria-checked="${n + 1 === ob.short}">${n + 1}</button>`).join('') + `<button type="button" class="pl-zero${ob.short === 0 ? ' on' : ''}" data-pl-n="0" role="radio" aria-checked="${ob.short === 0}">None, start next ${w === 'two-week period' ? 'period' : w}</button>`; }
     q('[data-ln="1"]').innerHTML = `<b>${left} day${left === 1 ? '' : 's'}</b> left in ${now0 ? 'this' : 'that'} ${w}.`;
     if (showQ && !qq.classList.contains('in')) { qq.classList.add('in'); setTimeout(() => qq.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); }
     if (!showQ) qq.classList.remove('in');
@@ -501,6 +504,7 @@
     if ((el = t.closest('[data-why]'))) { whyIn.value = el.dataset.why; syncWhy(); return; }
     if ((el = t.closest('[data-per]'))) { setPer(el.dataset.per); return; }
     if ((el = t.closest('[data-n]'))) { setTimes(ob.times + +el.dataset.n); return; }
+    if ((el = t.closest('[data-pl-n]'))) { setShort(+el.dataset.plN, true); return; }
     if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn, true); return; }
     if ((el = t.closest('[data-pl]'))) { planPick(el); return; }
     if (cur === 'short' && PLN.ack < 2 && t.closest('.ob-scr[data-ob="short"]') && q('[data-pl-q]').classList.contains('in') && !t.closest('[data-ob-back],.ob-echo')) { PLN.ack++; paintPlan(); const l = q(`[data-ln="${PLN.ack}"]`); if (PLN.ack === 2) q('[data-pl-qt]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
@@ -595,6 +599,15 @@
   }
   if (scrim) scrim.addEventListener('click', closeAdd);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'add' && sysEl.hidden) closeAdd(); });
+
+  // airtight: while the questions are up, nothing behind them can be tapped, focused or pressed
+  const syncInert = () => {
+    const up = (scr.dataset.phase === 'onb' && !onb.classList.contains('as-sheet')) || (onb.classList.contains('as-sheet') && !onb.hidden);
+    [...scr.children].forEach(el => { if (el === onb || el === scrim || el.classList.contains('island') || el.classList.contains('aurora') || el.classList.contains('sys')) return; el.inert = up; });
+  };
+  new MutationObserver(syncInert).observe(scr, { attributes: true, attributeFilter: ['data-phase'] });
+  new MutationObserver(syncInert).observe(onb, { attributes: true, attributeFilter: ['class', 'hidden'] });
+  syncInert();
 
   // demo: skip the questions and go straight to the seed
   scr.__obSkip = () => {

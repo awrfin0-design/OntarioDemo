@@ -167,7 +167,8 @@
             <p class="pl-ln" data-ln="0"></p>
             <p class="pl-ln" data-ln="1"></p>
             <span class="pl-tap" data-pl-tap>Tap to continue</span>
-            <p class="pl-qt" data-pl-qt>How many times in those days?</p>
+            <p class="pl-qt" data-pl-qt></p>
+            <div class="pl-dots" data-pl-dots role="radiogroup" aria-label="How many times"></div>
             <div class="ob-times"><span class="ob-num"><button type="button" class="nb" data-sn="-1" aria-label="Fewer">&minus;</button><input type="text" inputmode="numeric" data-ob-short value="3" maxlength="2" aria-label="How many times in this first period"><button type="button" class="nb" data-sn="1" aria-label="More">+</button></span><span class="ob-short-of" data-short-of>0&ndash;3</span></div>
             <p class="ob-hint" data-short-hint></p>
           </div>
@@ -317,6 +318,7 @@
       </section>
       <section class="card3d steps-card" data-steps-card aria-label="Your next steps" hidden>
         <span class="steps-lbl" data-steps-lbl hidden>Next steps</span>
+        <button class="today-sq in-steps" hidden type="button" data-today-map aria-label="Today: all your commitments"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><b class="sq-n" data-today-mn>0/1</b></button>
         <ol class="steps" data-steps></ol>
       </section>
       <div data-map-slot></div>
@@ -338,7 +340,6 @@
       <div class="pp-chips enter" style="--i:2"><button class="chip gold" type="button" data-info="deadline"><span class="coin">$</span><span data-stake>$5 per miss</span></button><span class="chip" data-pp-times>3 days a week</span></div>
       <div class="hm-drop" data-hm-drop>
       <span class="ring pp-ring in-map"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-wk-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-wk-done>0/3</b></span>
-      <button class="today-sq in-map" type="button" data-today-map aria-label="Today and upcoming, all your commitments"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><b class="sq-n" data-today-mn>0/1</b></button>
       <div class="v3-map pp-map" data-pp-map data-times="3" data-commit="You committed to 3 sessions a week" tabindex="0" aria-label="Your path, one stop per day. Swipe or use the arrow keys to move between days.">
         <div class="v3-plane pp-plane">
         <div class="v3-sparks" aria-hidden="true"></div>

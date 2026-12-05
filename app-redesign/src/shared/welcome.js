@@ -195,15 +195,42 @@
   }
   let xpChain = Promise.resolve();
   function award(n, from, label) { xpChain = xpChain.then(() => grant(n, from, label)).catch(() => {}); return xpChain; }
+  /* When you earn XP far down the page (the plant out of sight), a small bar drops in from the top:
+     your plant turning, the bar filling. Then it tucks itself away again. */
+  let peekEl = null, peekBack = null;
+  const plantHidden = () => { const h = q('[data-hero-slot]'); if (!h || state.phase !== 'home') return false; const r = h.getBoundingClientRect(), o = scr.getBoundingClientRect(); return !h.offsetParent || r.bottom < o.top + 70 || r.top > o.bottom - 90; };
+  function peekOpen() {
+    if (!peekEl) {
+      peekEl = document.createElement('div'); peekEl.className = 'xp-peek'; peekEl.setAttribute('aria-hidden', 'true');
+      peekEl.innerHTML = '<span class="pk-plant"></span><div class="pk-mid"><b>Level <span data-lv>1</span> · <span data-lv-name>Sprout</span></b><div class="xp-bar"><i class="xp-fill" data-xp-fill></i></div></div><span class="pk-num"><b data-xp-now>0</b>/<span data-xp-need>100</span></span>';
+      scr.appendChild(peekEl);
+    }
+    paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });
+    const gl = sproutGl();
+    if (gl && !peekBack) { peekBack = gl.parentNode; peekEl.querySelector('.pk-plant').appendChild(gl); gl._poke && gl._poke(true); }
+    peekEl.classList.remove('out'); void peekEl.offsetWidth; peekEl.classList.add('on');
+    return wait(380);
+  }
+  async function peekClose() {
+    if (!peekEl || !peekEl.classList.contains('on')) return;
+    peekEl.classList.add('out'); await wait(380);
+    peekEl.classList.remove('on', 'out');
+    const gl = sproutGl(); if (gl && peekBack) { if (gl.parentNode === peekEl.querySelector('.pk-plant')) peekBack.appendChild(gl); } peekBack = null;
+  }
   async function grant(n, from, label) {
-    const bar = liveBar();
+    const peek = !reduce && plantHidden();
+    if (peek) await peekOpen();
+    try { await grant0(n, from, label, peek); } finally { if (peek) { await wait(900); await peekClose(); } }
+  }
+  async function grant0(n, from, label, peek) {
+    const bar = peek ? peekEl.querySelector('.xp-bar') : liveBar();
     if (bar && from && !reduce) await fly(n, label, from, bar);
     let left = n;
     while (left > 0) {
       const add = Math.min(need(xp.lv) - xp.cur, left), was = xp.cur;
       xp.cur += add; left -= add;
       paintXP(true); countUp(was, xp.cur);
-      const b = liveBar(); if (b) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
+      const b = peek ? peekEl.querySelector('.xp-bar') : liveBar(); if (b) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
       await wait(750);
       if (xp.cur >= need(xp.lv)) {
         xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0;
@@ -462,8 +489,9 @@
     openPath(j);
     setTimeout(() => scr.__pathGo && scr.__pathGo(+el.dataset.cal, el.dataset.calK), reduce ? 0 : 80);
   }
+  const obUp = () => state.phase === 'onb' || !!document.querySelector('.onb.as-sheet.up');   // the questions are showing
   async function ack(btn) {
-    if (btn.disabled) return;
+    if (btn.disabled || obUp()) return;
     btn.disabled = true;
     // the step ticks itself off in place: the button turns into its own done line, nothing blinks or comes back
     const li = btn.closest('.step3'), body = li && li.querySelector('.s-body');
@@ -519,7 +547,7 @@
     setTimeout(() => card.focus({ preventScroll: true }), reduce ? 0 : 300);
   }
   scr.addEventListener('click', e => {
-    if (!spot) return;
+    if (!spot || e.target.closest('.onb')) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     openPath(+spot.card.dataset.openPath || 0);
   }, true);
@@ -594,15 +622,16 @@
   }
   const open = new Set();                                                  // folders you've opened
   function buildMapCard() {
-    const lv4 = true, loose = commits.map((c, j) => [c, j]).filter(([c]) => !c.folder || !folders.includes(c.folder));
-    let k = 0;
     if (drop.closest('[data-map-slot]')) pathView.appendChild(drop);      // the map steps out while the list is redrawn
+    if (org) { paintOrgMode(); return q('.map-card'); }
+    const lv4 = true, byOrd = (a, b) => ord(a[1]) - ord(b[1]), loose = commits.map((c, j) => [c, j]).filter(([c]) => !c.folder || !folders.includes(c.folder)).sort(byOrd);
+    let k = 0;
     q('[data-map-slot]').innerHTML = `<div class="sec commit-sec"><h3>Commitments</h3><span data-active>${commits.length}</span>${ORG_BTN}</div>
       <div class="commit-stack">
       ${loose.map(([c, j]) => card(c, j, k++)).join('')}
       ${lv4 ? folders.map(f => {
-        const inside = commits.map((c, j) => [c, j]).filter(([c]) => c.folder === f), on = open.has(f);
-        return `<div class="fold${on ? ' open' : ''}" style="--k:${k++}"><button class="fold-h" type="button" data-fold="${esc(f)}" aria-expanded="${on}">${FOLDER}<b>${esc(f)}</b><span>${inside.length}</span>${CHEV}</button>
+        const inside = commits.map((c, j) => [c, j]).filter(([c]) => c.folder === f).sort(byOrd), on = open.has(f);
+        return `<div class="fold cat${on ? ' open' : ''}" style="--k:${k++};--fc:${fcol[f] || FCOL[0]}"><div class="fold-h"><button class="fold-tg" type="button" data-fold="${esc(f)}" aria-expanded="${on}"><b>${esc(f)}</b><small>${inside.length} commitment${inside.length === 1 ? '' : 's'}</small></button><button class="fold-more" type="button" data-org aria-label="Organize ${esc(f)}">${DOTS}</button><button class="fold-chev" type="button" data-fold="${esc(f)}" aria-label="Open or close ${esc(f)}">${CHEV}</button></div>
           <div class="fold-b">${inside.length ? inside.map(([c, j]) => card(c, j, 0)).join('') : '<p class="fold-empty">Empty. Move commitments here from Organize.</p>'}</div></div>`;
       }).join('') : ''}
       </div>`;
@@ -612,6 +641,111 @@
     if (scr.__todayPaint) scr.__todayPaint();
     return q('.map-card');
   }
+  /* ---------- Organize, in place: drag commitments between categories, colour, rename, reorder, delete ---------- */
+  const FCOL = ['#3B82F6', '#8B5CF6', '#EC4899', '#EF4444', '#F97316', '#F59E0B', '#22C55E', '#14B8A6', '#06B6D4'];
+  const fcol = {};                                                          // a category's colour
+  const ord = j => (commits[j].ord != null ? commits[j].ord : j);           // display order; the list underneath keeps its indices
+  const SV = (d, w = 18) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const DOTS = SV('<circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/>');
+  const O_PEN = SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'), O_UP = SV('<path d="M12 19V5M6 11l6-6 6 6"/>'), O_DN = SV('<path d="M12 5v14M6 13l6 6 6-6"/>');
+  const O_DEL = SV('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'), O_GRIP = SV('<path d="M5 8h14M5 12h14M5 16h14"/>'), O_ADD = SV('<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M12 9.5v6M9 12.5h6"/>', 15);
+  let org = null;
+  function enterOrg() {
+    closePath();
+    org = { f: folders.map(n => ({ id: n, n, c: fcol[n] || FCOL[0] })), items: commits.map((c, j) => ({ j, f: c.folder && folders.includes(c.folder) ? c.folder : '' })).sort((a, b) => ord(a.j) - ord(b.j)), edit: null, n: 0 };
+    buildMapCard();
+    q('[data-map-slot]').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function paintOrgMode() {
+    const row = it => { const c = commits[it.j]; return `<div class="o-row" data-o-j="${it.j}"><span class="o-t"><b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<small>to ${esc(c.why.replace(/^to\s+/i, ''))}</small>` : ''}</span><b class="o-amt">$${c.pledge}</b><button class="o-grip" type="button" data-o-grip aria-label="Drag ${esc(c.goal)}">${O_GRIP}</button></div>`; };
+    const loose = org.items.filter(it => !it.f || !org.f.some(f => f.id === it.f));
+    q('[data-map-slot]').innerHTML = `<div class="org-mode"><h3 class="o-kick">Drag items to reorder</h3>
+      <div class="o-bar"><button type="button" class="o-b add" data-o-add>${O_ADD}Add category</button><button type="button" class="o-b cancel" data-o-cancel>Cancel</button><button type="button" class="o-b save" data-o-save>Save</button></div>
+      <div class="o-stack" data-o-stack>
+        <div class="o-items o-loose${loose.length ? '' : ' empty'}" data-o-f="">${loose.map(row).join('')}</div>
+        ${org.f.map((f, i) => { const inside = org.items.filter(it => it.f === f.id), ed = org.edit === f.id;
+          return `<div class="o-cat" style="--fc:${f.c}" data-o-cat="${i}"><div class="o-h">
+            <span class="o-t">${ed ? `<input class="o-in" data-o-name value="${esc(f.n)}" maxlength="24" aria-label="Category name">` : `<b>${esc(f.n)}</b>`}<small>${inside.length} commitment${inside.length === 1 ? '' : 's'}</small></span>
+            ${ed ? `<button type="button" class="o-done" data-o-done>Done</button>` : `<button type="button" class="o-dot" data-o-col="${i}" aria-label="Colour"><i></i></button><button type="button" class="o-ic" data-o-ren="${i}" aria-label="Rename">${O_PEN}</button>`}
+            <button type="button" class="o-ic" data-o-mv="${i}" data-dir="-1"${i ? '' : ' disabled'} aria-label="Move up">${O_UP}</button><button type="button" class="o-ic" data-o-mv="${i}" data-dir="1"${i < org.f.length - 1 ? '' : ' disabled'} aria-label="Move down">${O_DN}</button>
+            <button type="button" class="o-ic del" data-o-del="${i}" aria-label="Delete">${O_DEL}</button></div>
+            <div class="o-items" data-o-f="${esc(f.id)}">${inside.map(row).join('')}</div></div>`; }).join('')}
+      </div></div>`;
+    const inp = q('[data-o-name]'); if (inp) { inp.focus(); inp.select(); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); orgDone(); } }); }
+  }
+  function orgRead() {                                                     // what the list looks like now, after any drags
+    if (!org) return; const items = [];
+    qa('[data-o-stack] .o-items').forEach(box => box.querySelectorAll('[data-o-j]').forEach(r => items.push({ j: +r.dataset.oJ, f: box.dataset.oF })));
+    if (items.length === org.items.length) org.items = items;
+  }
+  function orgDone() { const inp = q('[data-o-name]'), f = org.f.find(x => x.id === org.edit); if (f && inp) { const v = inp.value.trim().replace(/\s+/g, ' ').slice(0, 24); if (v) f.n = v; } org.edit = null; orgRead(); paintOrgMode(); }
+  function orgSave() {
+    if (org.edit) orgDone();
+    orgRead();
+    const nm = {}; org.f.forEach(f => { nm[f.id] = f.n; });
+    folders = org.f.map(f => f.n);
+    Object.keys(fcol).forEach(k => delete fcol[k]); org.f.forEach(f => { fcol[f.n] = f.c; });
+    org.items.forEach((it, i) => { const c = commits[it.j]; c.ord = i; c.folder = it.f && nm[it.f] ? nm[it.f] : ''; });
+    [...open].forEach(f => { if (!folders.includes(f)) open.delete(f); }); folders.forEach(f => open.add(f));
+    org = null; buildMapCard();
+  }
+  function orgCancel() { org = null; buildMapCard(); }
+  // a small card on top of everything: a colour, or "are you sure?"
+  function orgModal(html, onClick) {
+    const m = document.createElement('div'); m.className = 'o-modal'; m.innerHTML = `<div class="o-card" role="dialog" aria-modal="true">${html}</div>`; scr.appendChild(m);
+    requestAnimationFrame(() => m.classList.add('on'));
+    const close = () => { m.classList.remove('on'); setTimeout(() => m.remove(), 200); };
+    m.addEventListener('click', e => { e.stopPropagation(); if (e.target === m) return close(); onClick(e, close); });
+    return m;
+  }
+  function orgColor(i) {
+    const f = org.f[i];
+    orgModal(`<b>Category Color</b><p>Choose a color</p><div class="o-sw">${FCOL.map(c => `<button type="button" data-sw="${c}" style="--c:${c}" aria-label="Colour"${c === f.c ? ' class="on"' : ''}>${c === f.c ? SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16) : ''}</button>`).join('')}</div>`, (e, close) => {
+      const b = e.target.closest('[data-sw]'); if (!b) return; orgRead(); f.c = b.dataset.sw; paintOrgMode(); close();
+    });
+  }
+  function orgDelete(i) {
+    const f = org.f[i];
+    orgModal(`<b>Delete Category</b><p>Are you sure you want to delete “${esc(f.n)}”? The commitments inside will become uncategorized.</p><div class="o-alert"><button type="button" data-oa="no">Cancel</button><button type="button" class="bad" data-oa="yes">Delete</button></div>`, (e, close) => {
+      const b = e.target.closest('[data-oa]'); if (!b) return; close(); if (b.dataset.oa !== 'yes') return;
+      orgRead(); org.items.forEach(it => { if (it.f === f.id) it.f = ''; }); org.f.splice(i, 1); paintOrgMode();
+    });
+  }
+  scr.addEventListener('click', e => {
+    if (!org) return; const t = e.target; let el;
+    if (!t.closest('.org-mode')) return;
+    e.stopPropagation();
+    if (t.closest('[data-o-save]')) return orgSave();
+    if (t.closest('[data-o-cancel]')) return orgCancel();
+    if (t.closest('[data-o-done]')) return orgDone();
+    if (t.closest('[data-o-add]')) { orgRead(); if (org.edit) orgDone(); const n = folders.length + (++org.n), id = 'new:' + org.n; org.f.unshift({ id, n: `New Category ${n}`, c: FCOL[0] }); org.edit = id; paintOrgMode(); return; }
+    if ((el = t.closest('[data-o-col]'))) return orgColor(+el.dataset.oCol);
+    if ((el = t.closest('[data-o-ren]'))) { orgRead(); if (org.edit) orgDone(); org.edit = org.f[+el.dataset.oRen].id; paintOrgMode(); return; }
+    if ((el = t.closest('[data-o-del]'))) return orgDelete(+el.dataset.oDel);
+    if ((el = t.closest('[data-o-mv]'))) { orgRead(); const i = +el.dataset.oMv, k2 = i + +el.dataset.dir; if (k2 < 0 || k2 >= org.f.length) return; [org.f[i], org.f[k2]] = [org.f[k2], org.f[i]]; paintOrgMode(); return; }
+  }, true);
+  // drag a commitment by its handle: it follows your finger, and the list makes room as it passes
+  scr.addEventListener('pointerdown', e => {
+    const g = org && e.target.closest('[data-o-grip]'); if (!g) return;
+    e.preventDefault();
+    const rowEl = g.closest('.o-row'), stack = q('[data-o-stack]'); let lastY = e.clientY;
+    rowEl.classList.add('lift'); stack.classList.add('dragging');
+    const move = ev => {
+      lastY = ev.clientY;
+      rowEl.style.pointerEvents = 'none';
+      const under = document.elementFromPoint(ev.clientX, ev.clientY); rowEl.style.pointerEvents = '';
+      if (!under) return;
+      const other = under.closest('.o-row'), box = under.closest('.o-items') || (under.closest('.o-cat') && under.closest('.o-cat').querySelector('.o-items'));
+      if (other && other !== rowEl) { const r = other.getBoundingClientRect(); other.parentNode.insertBefore(rowEl, ev.clientY < r.top + r.height / 2 ? other : other.nextSibling); }
+      else if (box && !other && box !== rowEl.parentNode) box.appendChild(rowEl);
+    };
+    const up = () => {
+      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+      rowEl.classList.remove('lift'); stack.classList.remove('dragging');
+      orgRead(); paintOrgMode();
+    };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  });
   const FOLDER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   // a new commitment from the + flow
   scr.__addCommitment = async o => {
@@ -882,7 +1016,7 @@
     }
     if ((el = t.closest('[data-name-next]'))) { submitName(); return; }
     if ((el = t.closest('[data-ack]'))) { ack(el); return; }
-    if ((el = t.closest('[data-org]'))) { el.classList.remove('new'); paintOrg(); showSheet(orgSheet); return; }
+    if ((el = t.closest('[data-org]'))) { el.classList.remove('new'); enterOrg(); return; }
     if ((el = t.closest('[data-cal][data-cal-j]'))) { calOpen(el); return; }
     if ((el = t.closest('[data-fold]'))) { const f = el.dataset.fold; if (open.has(f)) open.delete(f); else open.add(f); const box = el.closest('.fold'); box.classList.toggle('open', open.has(f)); el.setAttribute('aria-expanded', open.has(f)); return; }
     if ((el = t.closest('[data-edit-pledge]'))) { openStake(+el.dataset.editPledge); return; }

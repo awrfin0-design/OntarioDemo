@@ -483,3 +483,15 @@
 @keyframes plPulse{50%{transform:scale(1.6);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.pl-q *{animation:none!important;opacity:1}}
 .scr.light .pl-ln{color:#2B3A66}.scr.light .pl-ln b,.scr.light .pl-qt{color:#0B1A45}.scr.light .pl-tap{color:#2F6FED}
+
+/* the count: small circles, one per possible time, then 'none' */
+.pl-q .ob-times{display:none}
+.pl-dots{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pl-dot{width:44px;height:44px;border-radius:50%;font-size:17px;font-weight:900;color:#fff;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2);transition:background .2s,transform .12s}
+.pl-dot:active{transform:scale(.92)}
+.pl-dot.on{background:linear-gradient(160deg,#5E94FA,#2F6FED);box-shadow:0 3px 0 #1B43A8}
+.pl-zero{flex-basis:100%;text-align:left;padding:6px 2px;font-size:14px;font-weight:700;color:#8DB8FF;background:none}
+.pl-zero.on{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.pl-q[data-ack="0"] .pl-dots,.pl-q[data-ack="1"] .pl-dots{display:none}
+.pl-q[data-ack="2"] .pl-dots{animation:plIn .45s cubic-bezier(.2,1,.4,1) both}
+.scr.light .pl-dot{color:#0B1A45;background:rgba(47,111,237,.08);box-shadow:inset 0 0 0 1.5px rgba(47,111,237,.25)}.scr.light .pl-dot.on{color:#fff}.scr.light .pl-zero{color:#2F6FED}

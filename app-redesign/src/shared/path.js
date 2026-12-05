@@ -422,7 +422,7 @@
     const fits = side => (side === 'l' ? cx - gap - w >= pad : cx + gap + w <= W - pad);
     let side = cx > W / 2 ? 'l' : 'r';
     if (!fits(side)) side = side === 'l' ? 'r' : 'l';
-    if (!fits(side)) { side = cx > W / 2 ? 'l' : 'r'; const room = side === 'l' ? cx - gap - pad : W - pad - cx - gap; if (qq) { qq.style.width = Math.max(56, qq.offsetWidth - (w - room)) + 'px'; w = askEl.offsetWidth; } }
+    if (!fits(side)) { side = cx > W / 2 ? 'l' : 'r'; const room = side === 'l' ? cx - gap - pad : W - pad - cx - gap; if (qq) { qq.style.width = Math.max(96, qq.offsetWidth - (w - room)) + 'px'; w = askEl.offsetWidth; } }
     let left = side === 'l' ? cx - gap - w : cx + gap; left = Math.max(pad, Math.min(W - pad - w, left));
     askEl.classList.toggle('l', side === 'l'); askEl.classList.toggle('r', side === 'r');
     askEl.style.left = left + 'px'; askEl.style.top = (cy - askEl.offsetHeight / 2) + 'px';

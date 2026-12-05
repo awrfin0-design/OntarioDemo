@@ -50,7 +50,7 @@
     qa('[data-today]').forEach(b => { b.hidden = !on.today; b.classList.toggle('all', all); b.setAttribute('aria-label', all ? 'Today: all set' : `Today: ${p.done} of ${p.all} logged`); });
     qa('[data-today-n]').forEach(e => { e.textContent = all ? '' : `${p.done}/${p.all}`; e.hidden = all; });
     qa('[data-today-mn]').forEach(e => { e.textContent = all ? '✓' : `${p.done}/${p.all}`; });
-    qa('[data-today-map]').forEach(b => b.classList.toggle('all', all));
+    qa('[data-today-map]').forEach(b => { b.hidden = !on.today; b.classList.toggle('all', all); });
     const ic = q('.view-path [data-open]'); if (ic) ic.classList.toggle('td-dot', on.today && !!t && !all);
   }
   scr.__todayPaint = paint;
@@ -325,7 +325,11 @@
 
   /* ---------- Wiring ---------- */
   scr.addEventListener('path:day', () => { if (!sheet.hidden) { cur = scr.__pathDay(); render(); } paint(); });
-  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 2) unlockToday(); if (e.detail.lv >= 3) unlockStreak(); });
+  // the list of today's commitments arrives on your second day, in the corner of Next steps
+  let firstD = null;
+  const dayCheck = () => { const d = scr.__pathDay ? scr.__pathDay() : 0; if (firstD == null) firstD = d; if (d > firstD) unlockToday(); };
+  setTimeout(dayCheck, 0); scr.addEventListener('path:day', dayCheck);
+  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 3) unlockStreak(); });
   scr.addEventListener('path:log', e => {
     const { j, a, streak, was } = e.detail;
     if (on.streak && j === 0) {

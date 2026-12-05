@@ -1451,6 +1451,21 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 /* before you start: the days wait in a pale purple, then light up */
 .pp-intro .pnode.day .coin3d{color:#F3ECFF!important;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.5),rgba(255,255,255,0) 42%),linear-gradient(160deg,rgba(206,186,255,.55),rgba(150,118,230,.5))!important;
   box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5),0 8px 14px -6px rgba(8,0,36,.6),0 0 0 1.5px rgba(226,210,255,.45)!important;opacity:1!important}
+
+/* open: the commitment and its road are one card. No gap; the map sits inside the card's frame. */
+.mc-wrap.open .mc-drop{margin:0 0 10px}
+.mc-wrap.open .map-card{border-radius:24px 24px 0 0;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 1px 0 0 rgba(141,184,255,.2),inset -1px 0 0 rgba(141,184,255,.2),inset 0 1px 0 rgba(141,184,255,.2)}
+.mc-wrap.open .mc-drop>.hm-drop{border-radius:0 0 24px 24px;padding:0 8px 8px;background:#11214F;box-shadow:inset 1px 0 0 rgba(141,184,255,.2),inset -1px 0 0 rgba(141,184,255,.2),inset 0 -1px 0 rgba(141,184,255,.2),0 7px 0 #0A1535,0 28px 34px -14px rgba(0,0,0,.85);animation:none}
+.mc-wrap.open .mc-drop>.hm-drop .pp-map{border-radius:16px}
+.scr.light .mc-wrap.open .mc-drop>.hm-drop{background:#fff;box-shadow:inset 0 0 0 1px rgba(47,111,237,.18),0 7px 0 rgba(47,111,237,.18)}
+
+/* the question, stacked: one or two lines on top, two small round buttons below with a little air between */
+.pp-ask{flex-direction:column;align-items:stretch;gap:8px;padding:9px 10px 10px 12px}
+.pp-ask .pt-q{width:116px;font-size:13px;line-height:1.25}
+.pp-ask .pt-b{justify-content:flex-start;gap:14px}
+.pp-ask .act{width:36px;height:36px}
+.pp-ask .act .face{width:34px;height:34px}
+.pp-ask .act .face svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -3001,7 +3016,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const fits = side => (side === 'l' ? cx - gap - w >= pad : cx + gap + w <= W - pad);
     let side = cx > W / 2 ? 'l' : 'r';
     if (!fits(side)) side = side === 'l' ? 'r' : 'l';
-    if (!fits(side)) { side = cx > W / 2 ? 'l' : 'r'; const room = side === 'l' ? cx - gap - pad : W - pad - cx - gap; if (qq) { qq.style.width = Math.max(56, qq.offsetWidth - (w - room)) + 'px'; w = askEl.offsetWidth; } }
+    if (!fits(side)) { side = cx > W / 2 ? 'l' : 'r'; const room = side === 'l' ? cx - gap - pad : W - pad - cx - gap; if (qq) { qq.style.width = Math.max(96, qq.offsetWidth - (w - room)) + 'px'; w = askEl.offsetWidth; } }
     let left = side === 'l' ? cx - gap - w : cx + gap; left = Math.max(pad, Math.min(W - pad - w, left));
     askEl.classList.toggle('l', side === 'l'); askEl.classList.toggle('r', side === 'r');
     askEl.style.left = left + 'px'; askEl.style.top = (cy - askEl.offsetHeight / 2) + 'px';
