@@ -834,8 +834,11 @@
 .pp-ask.pod{animation-delay:.45s}
 :root[data-pod] .pp-ask:not(.pod){display:none!important}
 /* first time on the road: everything greys out but today, which pulses purple until it's tapped */
-:root[data-pod] .pp-gate[data-gate="map"] .pp-map .pnode:not(.nudge){opacity:.22;filter:grayscale(1);transition:opacity .6s,filter .6s}
-:root[data-pod] .pp-gate[data-gate="map"] .pp-map .trail{filter:grayscale(1) brightness(.6);transition:filter .6s}
+:root[data-pod] .pp-gate[data-gate="map"] .pp-map .pnode:not(.nudge):not(.start){opacity:.22;filter:grayscale(1);transition:opacity .6s,filter .6s}
+/* the start pill stays solid (dimmed, never see-through) so the road doesn't show through it */
+:root[data-pod] .pp-gate[data-gate="map"] .pp-map .pnode.start{opacity:1;filter:saturate(.55) brightness(.72);transition:filter .6s}
+/* what's ahead dims; the stretch you've walked stays purple */
+:root[data-pod] .pp-gate[data-gate="map"] .pp-map .trail .seg.todo,:root[data-pod] .pp-gate[data-gate="map"] .pp-map .trail .base{opacity:.3;transition:opacity .6s}
 :root[data-pod] .pp-gate[data-gate="map"] .pp-map .pp-man{opacity:.5}
 :root[data-pod] .pnode.day.nudge .coin3d,:root[data-pod] .pp-map:not(.pod) .pnode.day.today .coin3d{animation:podPulse 1.6s ease-in-out infinite!important}
 @keyframes podPulse{0%,100%{box-shadow:0 0 0 0 rgba(199,155,255,.75),0 0 18px rgba(170,110,255,.6)}50%{box-shadow:0 0 0 12px rgba(199,155,255,0),0 0 34px rgba(190,130,255,.95)}}
@@ -845,3 +848,9 @@
 .mc-wrap.open .mc-drop>.hm-drop{padding:0;overflow:hidden}
 .mc-wrap.open .mc-drop>.hm-drop .pp-map{border-radius:0 0 24px 24px;margin:0}
 .hm-drop:has(.pp-map.pod) .pp-ring.in-map,.hm-drop:has(.pp-map.pod) .today-sq.in-map{opacity:0;pointer-events:none}
+
+/* the walked road is purple everywhere, never near-black */
+.trail .seg.done,.trail .seg.yes,.trail .seg.skip{stroke:#7C4DDB;stroke-dashoffset:0;filter:drop-shadow(0 0 5px rgba(170,110,255,.9)) drop-shadow(0 0 12px rgba(124,77,219,.6))}
+/* the start pill is solid: the road ends at its edge, not inside it */
+.pnode.start .pstart{isolation:isolate}
+.pnode.start .pstart,.pnode.start.done .pstart{background-color:#5B2DC2}

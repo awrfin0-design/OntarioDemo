@@ -134,10 +134,11 @@
   if (POD) document.documentElement.dataset.pod = POD;
   let podOn = false, podT = 0, typeT = 0;
   // a clear way back out of a zoomed day
-  const podBack = document.createElement('button'); podBack.type = 'button'; podBack.className = 'pod-back'; podBack.setAttribute('aria-label', 'Back to the map');
-  podBack.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Map</span>';
+  const podBack = document.createElement('button'); podBack.type = 'button'; podBack.className = 'pod-back'; podBack.setAttribute('aria-label', 'Back');
+  podBack.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span>';
   function podExit() {
     if (!podOn) return; podOn = false; clearTimeout(podT);
+    scr.__popQuiet = Date.now() + 1500;          // the ring comes back under your finger: don't pop its week open
     const v = gateView(); if (v && v.classList.contains('pp-gate') && v.dataset.gate === 'card') { v.dataset.gate = 'map'; const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge'); }
     render(false);
   }

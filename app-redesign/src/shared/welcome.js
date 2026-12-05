@@ -960,7 +960,7 @@
   }
   function popHide(now) { clearTimeout(popT); popT = setTimeout(() => { pop.hidden = true; if (popFor) popFor.removeAttribute('aria-describedby'); popFor = null; }, now ? 0 : 120); }
   const ringEl = t => t && t.closest && t.closest('.pp-ring, .map-card .ring.kr');
-  scr.addEventListener('pointerover', e => { const el = ringEl(e.target); if (el && e.pointerType !== 'touch' && el !== popFor) popShow(el); });
+  scr.addEventListener('pointerover', e => { const el = ringEl(e.target); if (el && e.pointerType !== 'touch' && el !== popFor && !(scr.__popQuiet > Date.now())) popShow(el); });
   scr.addEventListener('pointerout', e => { const el = ringEl(e.target); if (el && !el.contains(e.relatedTarget)) popHide(); });
   scr.addEventListener('focusin', e => { const el = ringEl(e.target); if (el) popShow(el); });
   scr.addEventListener('focusout', e => { if (ringEl(e.target)) popHide(); });
