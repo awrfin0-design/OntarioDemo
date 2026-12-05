@@ -64,6 +64,6 @@ for page in sorted(SRC.glob('*.html')):
             if pod == 'zoom':
                 (ROOT / 'index.html').write_text(pv)   # the preferred prototype opens first
                 print('built index.html (vertical road, zoom)', len(pv))
-                for sk in ('purple', 'black'):
-                    sv = skin(pv, sk); (ROOT / f'version-a-{sk}.html').write_text(sv)
-                    print('built', f'version-a-{sk}.html', len(sv))
+                sv = skin(pv, 'purple'); (ROOT / 'version-a-purple.html').write_text(sv); print('built version-a-purple.html', len(sv))
+                # black: the app stays blue, only the road and its bubbles go black (see path.css, data-skin="black")
+                sv = re.sub(r'<html\b', '<html data-skin="black"', pv, count=1); (ROOT / 'version-a-black.html').write_text(sv); print('built version-a-black.html', len(sv))

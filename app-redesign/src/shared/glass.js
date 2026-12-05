@@ -12,7 +12,7 @@
   if (!gl) return;
   map.appendChild(cv); map.classList.add('glass-on');
 
-  const N = 24;
+  const N = 24, BLACK = document.documentElement.dataset.skin === 'black';
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const FS = `precision highp float;
 uniform vec2 R;uniform float T;uniform int n;uniform vec4 C[${N}];uniform vec3 RP;
@@ -22,8 +22,8 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+vec2(
 // curl of a noise field: a divergence-free velocity, so the colour swirls like a liquid instead of smearing
 vec2 curl(vec2 p){float e=.08;float a=fbm(p+vec2(0,e)),b=fbm(p-vec2(0,e)),c=fbm(p+vec2(e,0)),d=fbm(p-vec2(e,0));return vec2(a-b,d-c)/(2.*e);}
 vec3 tint(float s){
-  if(s<.5)return vec3(.62,.42,1.);      // a day ahead: violet glass
-  if(s<1.5)return vec3(.80,.58,1.);     // today: bright lilac
+  if(s<.5)return ${BLACK ? 'vec3(.05,.06,.09)' : 'vec3(.62,.42,1.)'};      // a day ahead: violet glass (or obsidian)
+  if(s<1.5)return ${BLACK ? 'vec3(.14,.17,.26)' : 'vec3(.80,.58,1.)'};     // today: bright lilac (or smoked glass)
   if(s<2.5)return vec3(.35,.95,.60);    // done: green
   if(s<3.5)return vec3(1.,.80,.30);     // an honest no: amber
   return vec3(1.,.42,.42);              // lost: red
