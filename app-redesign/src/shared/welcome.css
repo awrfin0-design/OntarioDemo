@@ -728,3 +728,6 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .td-b.x.ny,.td-b.x.req{color:#fff;background:#DC2626;box-shadow:none}
 .td-state.ny{color:#FBBF24}
 .map-card .t .why{line-height:1.4;padding-bottom:1px}
+
+/* the step 2 button stays put on hover: no lift, no pop */
+.steps-card .ack:hover .face,.steps-card .ack .face{transform:none!important;transition:none}

@@ -228,7 +228,7 @@
     if (k === 'by' && ob.neg) st.push('freq');
     if (needShort()) {
       const s = startDay(), [a] = perSpan(ob.per, s);
-      if (s > a) st.push('i1', 'i2', 'i3', 'count');
+      if (s > a) st.push('catch');
     }
     return st;
   }
@@ -250,10 +250,12 @@
     const lines = { i1: per === 'week' ? 'The week is <b>Mon–Sun</b>.' : per === 'fortnight' ? `This two-week period runs <b>${WD[dOf(a).getDay()]} ${md(a)} – ${WD[dOf(b).getDay()]} ${md(b)}</b>.` : `This month runs <b>${md(a)} – ${md(b)}</b>.`,
       i2: now0 ? `Today is <b>${WDL[dOf(s).getDay()]}</b>.` : `You start <b>${WDL[dOf(s).getDay()]}, ${md(s)}</b>.`,
       i3: `<b>${left}</b> more day${left === 1 ? '' : 's'} left this ${w}${now0 ? '' : ' from then'}.` };
-    const H = { when: sS && sF ? 'When does it run?' : sS ? 'When do you start?' : 'When do you finish?', freq: 'How often do you check in?', count: `How many times will you ${g} ${now0 ? 'this' : 'this first'} ${w}?` };
+    const H = { catch: '', when: sS && sF ? 'When does it run?' : sS ? 'When do you start?' : 'When do you finish?', freq: 'How often do you check in?', count: `How many times will you ${g} ${now0 ? 'this' : 'this first'} ${w}?` };
     const hh = q('[data-pl-h]'); hh.innerHTML = H[cs] || ''; hh.hidden = !H[cs];
-    qa('[data-pl-s]', screens.short).forEach(e => { e.hidden = e.dataset.plS !== (/^i\d$/.test(cs) ? 'info' : cs) || (cs === 'when' && ((e.dataset.plP === 'start' && !sS) || (e.dataset.plP === 'until' && !sF))); });
-    q('[data-pl-info]').innerHTML = lines[cs] ? `<p>${lines[cs]}</p>` : '';
+    qa('[data-pl-s]', screens.short).forEach(e => { e.hidden = !(e.dataset.plS === cs || (cs === 'catch' && (e.dataset.plS === 'info' || e.dataset.plS === 'count'))) || (cs === 'when' && ((e.dataset.plP === 'start' && !sS) || (e.dataset.plP === 'until' && !sF))); });
+    // the catch-up: the week, today, the days left, then the question, one after another on the same page
+    const info = q('[data-pl-info]'), ck = cs === 'catch' ? ['i1', 'i2', 'i3'].map(x => lines[x]).join('|') : '';
+    if (info.dataset.k !== ck) { info.dataset.k = ck; info.innerHTML = ck ? ['i1', 'i2', 'i3'].map((x, n) => `<p style="--n:${n}">${lines[x]}</p>`).join('') : ''; if (ck) { const qq = q('[data-pl-q]'); qq.classList.remove('late'); void qq.offsetWidth; qq.classList.add('late'); } }
     q('[data-short-of]').textContent = `0–${PLN.max}`;
     q('[data-short-hint]').textContent = ob.short === 0 ? `You’ll start ${WDL[dOf(b + 1).getDay()]}, ${md(b + 1)}, with the next ${w}.` : `After that, ${ob.times} ${ob.times === 1 ? 'time' : 'times'} ${per === 'fortnight' ? 'every two weeks' : per === 'month' ? 'a month' : 'a week'}.`;
     q('[data-ob-next="short"]').classList.toggle('dim', !!PLN.pick);
