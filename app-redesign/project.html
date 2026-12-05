@@ -2951,7 +2951,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   // when the day's check-ins are all in: a message in the middle of the screen
   let eodDay = -1, eodT = 0;
   function eodModal() {
-    if (q('.eod')) { setTimeout(eodModal, 1200); return; }               // one at a time
+    if (q('.eod') || document.querySelector('.kin-sheet')) { setTimeout(eodModal, 1200); return; }   // after the honesty unlock, if it's up               // one at a time
     const no = commits().some((c, j) => B(j).ans[TODAY] === 'no' && !B(j).paid.has('nn:' + TODAY)), m = document.createElement('div');
     m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'That’s it for today');
     m.innerHTML = `<div class="eod-card"><span class="eod-ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg></span>
@@ -3339,8 +3339,9 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if (!gateOn) return;
     const v = gateView();
     if (!v || !scr.contains(v) || !(v.classList.contains('pp-intro') || v.classList.contains('pp-gate'))) { gateOn = false; return; }
+    if (!v.closest('.mc-wrap.open')) return;                          // the lesson only holds taps while its folder is open
     const t = e.target; if (!t.closest || !scr.contains(t)) return;
-    if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake')) return;
+    if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
     const g = v.dataset.gate; let ok = null;
     if (t.closest('.pp-ask')) return;                                  // the question can always be answered
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }

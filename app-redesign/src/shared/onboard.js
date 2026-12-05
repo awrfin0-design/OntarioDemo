@@ -203,7 +203,7 @@
   /* ---------- When it runs: Starting, Until, and how many times in the first (maybe short) week, two weeks or month ---------- */
   const shortIn = q('[data-ob-short]');
   const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], PW = { week: 'week', fortnight: 'two-week period', month: 'month' };
-  const PLN = { pick: null, touched: false, max: 1, i: 0 };
+  const PLN = { pick: null, touched: false, max: 1, i: 0, a: {}, ack: 0 };   // a: which questions on this page you've answered
   const needShort = () => ob.kind === 'times' && /^(week|fortnight|month)$/.test(ob.per);
   const startDay = () => (ob.start == null ? now() : Math.max(now(), ob.start));
   // the period that holds a day: weeks run Mon-Sun; two-week periods count from one fixed Monday so everyone shares them; months are calendar months
@@ -224,45 +224,50 @@
   function planSteps() {
     const k = ob.kind, st = [];
     if (k === 'on') return st;
-    if ((mode === 'add' && k !== 'on') || k === 'times' || k === 'every') st.push('when');
+    if (mode === 'add' || k === 'times' || k === 'every') st.push('when');   // starts and finishes, on one page
     if (k === 'by' && ob.neg) st.push('freq');
-    if (needShort()) {
-      const s = startDay(), [a] = perSpan(ob.per, s);
-      if (s > a) st.push('catch');
-    }
+    if (!st.length && catchOn()) st.push('when');
     return st;
   }
   const hasPlan = () => planSteps().length > 0;
+  // joining part-way through a period: the first one gets its own count, asked on the same page once you've answered
+  function catchOn() { if (!needShort()) return false; const s = startDay(); return s > perSpan(ob.per, s)[0]; }
   function paintPlan() {
     const per = ob.per, s = startDay(), [a, b] = perSpan(per, s), left = b - s + 1, len = b - a + 1, w = PW[per] || 'week', now0 = ob.start == null, g = lower(ob.goal || 'do it');
     PLN.max = Math.max(1, Math.min(ob.times, left));
     if (!PLN.touched) ob.short = per === 'week' ? Math.min(ob.times, left) : Math.max(1, Math.min(PLN.max, Math.round(ob.times * left / len)));
     ob.short = Math.max(0, Math.min(PLN.max, ob.short)); shortIn.value = ob.short;
-    const sS = mode === 'add' && ob.kind !== 'on', sF = ob.kind === 'times' || ob.kind === 'every';
+    const sS = ob.kind !== 'on' && (mode === 'add' || ob.kind === 'times' || ob.kind === 'every'), sF = ob.kind === 'times' || ob.kind === 'every';
     const steps = planSteps(); PLN.i = Math.max(0, Math.min(steps.length - 1, PLN.i)); const cs = steps[PLN.i] || 'count';
     qa('[data-pl]', screens.short).forEach(btn => {
-      const k = btn.dataset.pl, on = k === 'start' ? (btn.dataset.v === 'now') === (ob.start == null) : k === 'until' ? (btn.dataset.v === 'end') === (ob.until == null) : btn.dataset.v === (ob.nfreq || 'day');
-      btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', on);
+      const k = btn.dataset.pl, on = k === 'start' ? PLN.a.start && (btn.dataset.v === 'now') === (ob.start == null) : k === 'until' ? PLN.a.until && (btn.dataset.v === 'end') === (ob.until == null) : btn.dataset.v === (ob.nfreq || 'day');
+      btn.classList.toggle('on', !!on); btn.setAttribute('aria-pressed', !!on);
     });
     q('[data-pl-sd]').textContent = ob.start == null ? 'On date' : `${WD[dOf(ob.start).getDay()]}, ${md(ob.start)}`;
     q('[data-pl-ud]').textContent = ob.until == null ? 'Date' : `${WD[dOf(ob.until).getDay()]}, ${md(ob.until)}`;
     const cal = q('[data-cal="plan"]'); cal.hidden = !PLN.pick || cs !== 'when'; if (!cal.hidden) calPlan.render();
-    const lines = { i1: per === 'week' ? 'The week is <b>Mon–Sun</b>.' : per === 'fortnight' ? `This two-week period runs <b>${WD[dOf(a).getDay()]} ${md(a)} – ${WD[dOf(b).getDay()]} ${md(b)}</b>.` : `This month runs <b>${md(a)} – ${md(b)}</b>.`,
-      i2: now0 ? `Today is <b>${WDL[dOf(s).getDay()]}</b>.` : `You start <b>${WDL[dOf(s).getDay()]}, ${md(s)}</b>.`,
-      i3: `<b>${left}</b> more day${left === 1 ? '' : 's'} left this ${w}${now0 ? '' : ' from then'}.` };
-    const H = { catch: '', when: sS && sF ? 'When does it run?' : sS ? 'When do you start?' : 'When do you finish?', freq: 'How often do you check in?', count: `How many times will you ${g} ${now0 ? 'this' : 'this first'} ${w}?` };
+    const H = { when: sS && sF ? 'When does it run?' : sS ? 'When do you start?' : sF ? 'When do you finish?' : '', freq: 'How often do you check in?' };
     const hh = q('[data-pl-h]'); hh.innerHTML = H[cs] || ''; hh.hidden = !H[cs];
-    qa('[data-pl-s]', screens.short).forEach(e => { e.hidden = !(e.dataset.plS === cs || (cs === 'catch' && (e.dataset.plS === 'info' || e.dataset.plS === 'count'))) || (cs === 'when' && ((e.dataset.plP === 'start' && !sS) || (e.dataset.plP === 'until' && !sF))); });
-    // the catch-up: the week, today, the days left, then the question, one after another on the same page
-    const info = q('[data-pl-info]'), ck = cs === 'catch' ? ['i1', 'i2', 'i3'].map(x => lines[x]).join('|') : '';
-    if (info.dataset.k !== ck) { info.dataset.k = ck; info.innerHTML = ck ? ['i1', 'i2', 'i3'].map((x, n) => `<p style="--n:${n}">${lines[x]}</p>`).join('') : ''; if (ck) { const qq = q('[data-pl-q]'); qq.classList.remove('late'); void qq.offsetWidth; qq.classList.add('late'); } }
+    // the count waits for you: it shows only once every question above it is answered
+    const answered = cs !== 'when' || ((!sS || PLN.a.start) && (!sF || PLN.a.until)) && !PLN.pick;
+    const showQ = cs === 'when' && answered && catchOn();
+    qa('[data-pl-s]', screens.short).forEach(e => { const k = e.dataset.plS; e.hidden = k === 'count' ? !showQ : k !== cs || (cs === 'when' && ((e.dataset.plP === 'start' && !sS) || (e.dataset.plP === 'until' && !sF))); });
+    // then one short fact at a time, each waiting for your tap: today, the days left, and only then the question
+    const qq = q('[data-pl-q]');
+    if (PLN.ackK !== s) { PLN.ackK = s; if (PLN.ack < 2 || !showQ) PLN.ack = 0; }   // the facts only change with the start day
+    qq.dataset.ack = PLN.ack;
+    q('[data-ln="0"]').innerHTML = now0 ? `Today is <b>${WDL[dOf(s).getDay()]}</b>.` : `You start <b>${WD[dOf(s).getDay()]}, ${md(s)}</b>.`;
+    q('[data-ln="1"]').innerHTML = `<b>${left} day${left === 1 ? '' : 's'}</b> left in ${now0 ? 'this' : 'that'} ${w}.`;
+    if (showQ && !qq.classList.contains('in')) { qq.classList.add('in'); setTimeout(() => qq.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); }
+    if (!showQ) qq.classList.remove('in');
     q('[data-short-of]').textContent = `0–${PLN.max}`;
     q('[data-short-hint]').textContent = ob.short === 0 ? `You’ll start ${WDL[dOf(b + 1).getDay()]}, ${md(b + 1)}, with the next ${w}.` : `After that, ${ob.times} ${ob.times === 1 ? 'time' : 'times'} ${per === 'fortnight' ? 'every two weeks' : per === 'month' ? 'a month' : 'a week'}.`;
-    q('[data-ob-next="short"]').classList.toggle('dim', !!PLN.pick);
+    q('[data-ob-next="short"]').classList.toggle('dim', !answered || (showQ && PLN.ack < 2));
   }
   screens.short.__enter = () => {
-    PLN.pick = null; PLN.touched = false; if (mode !== 'add') ob.start = null;
-    PLN.i = onb.classList.contains('rev') ? Math.max(0, planSteps().length - 1) : 0; paintPlan();
+    PLN.pick = null; PLN.touched = false;
+    const back = onb.classList.contains('rev'); PLN.a = back ? { start: true, until: true } : {}; PLN.ack = back ? 2 : 0; PLN.ackK = back ? startDay() : null;
+    PLN.i = back ? Math.max(0, planSteps().length - 1) : 0; paintPlan();
   };
   const planNext = () => {   // on to the next step, or out of the plan
     const n = planSteps().length;
@@ -273,6 +278,7 @@
   function planPick(el) {
     const w = el.dataset.pl, v = el.dataset.v;
     if (w === 'freq') { ob.nfreq = v; paintPlan(); setTimeout(planNext, 260); return; }
+    if (w === 'start' || w === 'until') PLN.a[w] = true;
     if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; paintPlan(); return; } PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); }
     else if (v === 'end') { ob.until = null; PLN.pick = null; paintPlan(); return; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
     paintPlan();
@@ -497,6 +503,7 @@
     if ((el = t.closest('[data-n]'))) { setTimes(ob.times + +el.dataset.n); return; }
     if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn, true); return; }
     if ((el = t.closest('[data-pl]'))) { planPick(el); return; }
+    if (cur === 'short' && PLN.ack < 2 && t.closest('.ob-scr[data-ob="short"]') && q('[data-pl-q]').classList.contains('in') && !t.closest('[data-ob-back],.ob-echo')) { PLN.ack++; paintPlan(); const l = q(`[data-ln="${PLN.ack}"]`); if (PLN.ack === 2) q('[data-pl-qt]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if ((el = t.closest('[data-g]'))) { setGrace(ob.grace + +el.dataset.g); return; }
     if ((el = t.closest('[data-coin]'))) {
       if (el.dataset.coin === 'other') { setPledge(+amtIn.value || 0, 'other'); amtIn.focus(); amtIn.select(); }
@@ -520,7 +527,7 @@
         goalIn.blur(); go(KSCR[ob.kind]); break;
       }
       case 'times': setTimes(+timesIn.value); go(hasPlan() ? 'short' : 'why'); break;
-      case 'short': if (!PLN.pick) planNext(); break;
+      case 'short': if (!q('[data-ob-next="short"]').classList.contains('dim')) planNext(); break;
       case 'every': if (!ob.days.length) return; go(hasPlan() ? 'short' : 'why'); break;
       case 'by': if (byIn.value) setBy(fromIso(byIn.value)); go(hasPlan() ? 'short' : 'why'); break;
       case 'on': if (!ob.on.length) { app && app.toast('Pick at least one date.'); return; } go('why'); break;

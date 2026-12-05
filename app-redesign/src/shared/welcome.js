@@ -116,7 +116,7 @@
   }
   // the goal comes from onboarding (or the link: ?goal=Quit%20smoking&per=day|week|month|year&times=N&also=A,B)
   function setGoal(o) {
-    const keep = commits[0], c = mk(Object.assign({ pledge: keep ? keep.pledge : 5 }, o), 0);   // the first goal always starts today
+    const keep = commits[0], t0 = scr.__pathDay ? scr.__pathDay() : 0, c = mk(Object.assign({ pledge: keep ? keep.pledge : 5 }, o), o.start != null ? Math.max(t0, o.start) : 0);   // today, unless you picked a later start
     commits[0] = c;
     Object.assign(state, { goal: c.goal, type: c.type, per: c.per, times: c.times, why: c.why, pledge: c.pledge, grace: c.grace });
     q('[data-intro-goal]').textContent = state.goal;

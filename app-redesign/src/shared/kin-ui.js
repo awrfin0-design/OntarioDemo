@@ -36,6 +36,8 @@
 .kin-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#5F94FA,#DCE8FF);box-shadow:0 0 12px rgba(191,213,255,.8);transition:width .7s cubic-bezier(.3,.8,.3,1)}
 .kin-num{display:flex;justify-content:space-between;margin-top:7px;font-size:12px;font-weight:700;color:#8DB8FF}.kin-num b{color:#fff}
 .kin-how{padding:4px 24px 26px;font-size:12px;line-height:1.5;color:#8DB8FF;text-align:center}
+.kin-go{display:block;margin:0 24px 28px;height:54px;border:0;border-radius:18px;font:inherit;font-size:17px;font-weight:900;color:#0A1638;background:linear-gradient(160deg,#FFFFFF,#BFD5FF);box-shadow:0 5px 0 #6E8BC4;cursor:pointer}
+.kin-sheet.unl .kin-how{display:none}
 .kin-demo{margin-left:6px;border:0;border-radius:99px;padding:3px 9px;font:inherit;font-size:11px;font-weight:800;color:#DCE8FF;background:rgba(141,184,255,.16);cursor:pointer}`;
   document.head.appendChild(css);
   const COPY = { Shard: 'One honest answer is where it starts.', Fragments: 'Every time you own up, a piece comes back.', Mending: 'Silver fills every crack you own up to.', Whole: 'Whole again, and stronger where it broke.', 'Silver-veined': 'The mended places are now the strongest part.', Unbreakable: 'Honesty this steady does not break.' };
@@ -118,11 +120,27 @@
     }
     if (up) await levelUp(from0);
   }
+  // the first honest no is the moment the bowl appears: a no isn't a break, it's where the mending starts
+  async function unlock(n, from) {
+    unlocked = true; hx.cur = Math.min(need(hx.lv) - 1, hx.cur + n); paint();   // you begin at level 1, most of the way to 2
+    while (busy()) await wait(300);
+    await wait(900);                                         // let the No land on the road first
+    await open(); if (!sheet) return;
+    const me = sheet; me.classList.add('unl', 'up');
+    me.querySelector('.kin-up').textContent = 'UNLOCKED';
+    me.querySelector('[data-kc-l]').textContent = 'Kintsugi';
+    me.querySelector('[data-kc-n]').textContent = 'Level 1';
+    me.querySelector('[data-kc-p]').textContent = 'You said no, and meant it. That isn’t a break. It’s where the mending starts.';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kin-go'; b.textContent = 'Keep going';
+    b.onclick = close; me.appendChild(b); b.focus({ preventScroll: true });
+    window.LeverageUI && LeverageUI.burst && LeverageUI.burst(me.querySelector('.kin-cap b'), 40, 9);
+  }
   function gain(n, from, label) { chain = chain.then(() => grant(n, from, label)).catch(() => {}); return chain; }
   chips.forEach(c => c.addEventListener('click', () => { chip = c; open(); }));
   scr.addEventListener('lv:up', e => { if (e.detail.lv >= 5 && !unlocked) { unlocked = true; paint(); } });
   document.addEventListener('leverage:honest', e => {
     const d = e.detail || {};
+    if (d.kind === 'no' && !unlocked) { chain = chain.then(() => unlock(15, d.from)).catch(() => {}); return; }
     if (d.kind === 'no') gain(15, d.from, 'Honest no');
     else if (d.kind === 'paid') gain(25, d.from, 'Paid up');
   });

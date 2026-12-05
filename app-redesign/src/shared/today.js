@@ -145,7 +145,7 @@
   function unlockToday() {
     if (on.today) return;
     on.today = true; paint();
-    qa('[data-today]').forEach(b => { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new'); });
+    qa('[data-today],[data-today-map]').forEach(b => { b.classList.remove('new'); void b.offsetWidth; b.classList.add('new'); });
   }
 
   /* ================= Streaks: a real fire, in 3D ================= */
