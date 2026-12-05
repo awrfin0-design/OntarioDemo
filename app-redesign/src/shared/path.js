@@ -355,7 +355,7 @@
     }
     const opt = optDay(active, S.d);
     const nyd = paid.has('ny:' + TODAY);
-    if (round(S, st)) return `<button class="act x r rd${opt ? '' : ' hot'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(22)}</span><em class="cap">No</em></button>` +
+    if (round(S, st)) return `<button class="act x r rd hot" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(22)}</span><em class="cap">No</em></button>` +
       `<button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span><em class="cap">Yes</em></button>`;
     const yn = `<button class="act x rd${opt ? '' : ' hot'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
@@ -410,18 +410,27 @@
       qa(`[data-c-ring="${j}"]`).forEach(e => e.setAttribute('stroke-dasharray', `${Math.min(1, i.yes / Math.max(1, i.target)) * 100} 100`));
     });
   }
-  // the question pill stays inside the map: try its side, then the other side, then a narrower text, then nudge it in
-  function fitAsk() {
-    const qq = tag.querySelector('.pt-q'), tr = tag.style.transition;
-    tag.style.transition = 'none'; if (qq) qq.style.width = ''; tag.style.setProperty('--sx', '0px');
-    const m = map.getBoundingClientRect(), pad = 6;
-    const over = () => { const r = tag.getBoundingClientRect(); return { l: Math.max(0, m.left + pad - r.left), r: Math.max(0, r.right - (m.right - pad)), k: r.width / (tag.offsetWidth || 1) || 1 }; };
-    let o = over();
-    if (o.l + o.r > 0 && VERT) { const was = tag.classList.contains('l'); tag.classList.toggle('l', !was); tag.classList.toggle('r', was); const o2 = over(); if (o2.l + o2.r >= o.l + o.r) { tag.classList.toggle('l', was); tag.classList.toggle('r', !was); } else o = o2; }
-    if (o.l + o.r > 0 && qq) { qq.style.width = Math.max(60, qq.offsetWidth - (o.l + o.r) / o.k) + 'px'; o = over(); }
-    if (o.l + o.r > 0) tag.style.setProperty('--sx', ((o.l - o.r) / o.k) + 'px');
-    void tag.offsetWidth; tag.style.transition = tr;
+  // the question pill: its own layer over the map, placed beside the day on whichever side has room, never on the road
+  const askEl = document.createElement('div'); askEl.className = 'pp-ask'; askEl.hidden = true; askEl.setAttribute('role', 'group'); map.appendChild(askEl);
+  let askNode = null, askT = 0;
+  function placeAsk() {
+    if (askEl.hidden || !askNode || !askNode.isConnected) return;
+    const coin = askNode.querySelector('.coin3d') || askNode, m = map.getBoundingClientRect(), k = m.width / (map.offsetWidth || 1) || 1, r = coin.getBoundingClientRect();
+    const cx = (r.left + r.width / 2 - m.left) / k, cy = (r.top + r.height / 2 - m.top) / k, gap = r.width / 2 / k + 14, W = map.clientWidth, pad = 8;
+    const qq = askEl.querySelector('.pt-q'); if (qq) qq.style.width = '';
+    let w = askEl.offsetWidth;
+    const fits = side => (side === 'l' ? cx - gap - w >= pad : cx + gap + w <= W - pad);
+    let side = cx > W / 2 ? 'l' : 'r';
+    if (!fits(side)) side = side === 'l' ? 'r' : 'l';
+    if (!fits(side)) { side = cx > W / 2 ? 'l' : 'r'; const room = side === 'l' ? cx - gap - pad : W - pad - cx - gap; if (qq) { qq.style.width = Math.max(56, qq.offsetWidth - (w - room)) + 'px'; w = askEl.offsetWidth; } }
+    let left = side === 'l' ? cx - gap - w : cx + gap; left = Math.max(pad, Math.min(W - pad - w, left));
+    askEl.classList.toggle('l', side === 'l'); askEl.classList.toggle('r', side === 'r');
+    askEl.style.left = left + 'px'; askEl.style.top = (cy - askEl.offsetHeight / 2) + 'px';
+    askEl.style.visibility = cy < -20 || cy > map.clientHeight + 20 ? 'hidden' : '';
   }
+  // follow the day while the camera glides to it
+  function followAsk() { const t0 = performance.now(), id = ++askT; const f = () => { if (id !== askT) return; placeAsk(); if (performance.now() - t0 < 1000) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  window.addEventListener('resize', placeAsk);
   function render(moved) {
     ensure();
     const mx = maxSel();
@@ -488,13 +497,14 @@
     else { tag.classList.add('up'); tag.classList.remove('dn', 'l', 'r'); }
     tag.style.setProperty('--g', Math.round((node.offsetWidth || 46) / 2 + 12) + 'px');
     const rq = round(STOPS[sel], st), dn = STOPS[sel].k === 'day' && (st === 'yes' || st === 'no') && doseOf(active) <= 1 && per !== 'year' || false;
-    tag.classList.toggle('ask', rq || dn);
+    // the question floats over the map itself (not on the tilted road), beside the day, so every tap lands
+    tag.classList.toggle('hid-ask', rq || dn);
     if (rq || dn) {
       const nm = (rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d)).replace(/ (on [^ ?]+|today)\?$/, '?');
-      const k2 = tag.dataset.k2 = [sel, st, nm].join('|');
-      if (tag.dataset.k3 !== k2) { tag.dataset.k3 = k2; tag.innerHTML = `${dn ? '' : `<span class="pt-q">${nm}</span>`}<span class="pt-b">${actions(sel, st)}</span>`; }
-      tag.removeAttribute('aria-hidden'); tag.style.removeProperty('width'); fitAsk();
-    } else { tag.dataset.k3 = ''; tag.setAttribute('aria-hidden', 'true'); tag.style.removeProperty('--ax'); tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
+      const k2 = [sel, st, nm, active].join('|');
+      if (askEl.dataset.k !== k2) { askEl.dataset.k = k2; askEl.innerHTML = `${dn ? '' : `<span class="pt-q">${nm}</span>`}<span class="pt-b">${actions(sel, st)}</span>`; }
+      askEl.hidden = false; askNode = node; followAsk();
+    } else { askEl.hidden = true; askEl.dataset.k = ''; tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
     tg.className = 'tag ' + tagCls(sel, st); tg.textContent = tagWord(sel, st);
@@ -755,7 +765,7 @@
     const g = v.dataset.gate; let ok = null;
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
     else if (g === 'map') ok = t.closest(`[data-stop="${sel}"]`);
-    else if (g === 'card') ok = t.closest('.ptag.ask, .pp-panel');
+    else if (g === 'card') ok = t.closest('.pp-ask, .pp-panel');
     if (!ok) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
   function gateTo(s) {

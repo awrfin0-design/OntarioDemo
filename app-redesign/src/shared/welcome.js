@@ -588,7 +588,7 @@
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
     return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        <span class="t"><b>${esc(c.goal)}</b><span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
+        <span class="t"><b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
         <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
   }

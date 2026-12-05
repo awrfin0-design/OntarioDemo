@@ -1420,6 +1420,33 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 /* the selection ring belongs to day coins only; the Get started pill keeps its own outline */
 .pnode.sel:not(.day)::after{display:none}
 .pnode.start.sel::after{display:none}
+/* ---- the question pill, its own layer over the map ---- */
+.ptag.hid-ask{opacity:0!important;pointer-events:none!important}
+.pp-ask{position:absolute;z-index:9;display:flex;align-items:center;gap:8px;max-width:calc(100% - 16px);padding:6px 8px 6px 12px;border-radius:16px;
+  background:rgba(13,23,52,.95);box-shadow:inset 0 0 0 1px rgba(141,184,255,.45),0 12px 22px -8px rgba(0,0,0,.7);animation:tagPop .35s var(--spring)}
+.pp-ask[hidden]{display:none}
+.pp-ask::after{content:"";position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;transform:rotate(45deg);background:inherit}
+.pp-ask.r::after{left:-6px;box-shadow:inset 1px -1px 0 rgba(141,184,255,.45)}
+.pp-ask.l::after{right:-6px;box-shadow:inset -1px 1px 0 rgba(141,184,255,.45)}
+.pp-ask .pt-q{width:94px;font-size:12.5px;font-weight:800;line-height:1.2;color:#fff}
+.pp-ask .pt-b{display:flex;align-items:center;gap:8px}
+.pp-ask .act{flex:none;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center}
+.pp-ask .act .face{width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;color:#fff}
+.pp-ask .act .face svg{width:18px;height:18px}
+.pp-ask .act em.cap{display:none}
+.pp-ask .act.x .face{color:#fff;background:linear-gradient(180deg,#F87171,#DC2626);box-shadow:0 3px 0 #991B1B}
+.pp-ask .act:not(.x) .face{background:linear-gradient(180deg,#4ADE80,#16A34A);box-shadow:0 3px 0 #15803D}
+.pp-ask .pp-done{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pp-ask .pp-done .pill{font-size:12px;padding:0 9px;min-height:30px}
+.pp-ask .pp-done .undo{background:none;box-shadow:none;color:#8DB8FF;min-height:32px;padding:0 6px;font-size:12.5px;text-decoration:underline}
+.pp-intro .pp-ask{display:none}
+/* the day's colour after an answer: green done, yellow a no with time left, red once the week can't be made */
+.pnode.day.no .coin3d{color:#7A4A00;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.7),rgba(255,255,255,0) 42%),linear-gradient(160deg,#FFE27A,#F5B50F 62%,#C98A04);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.7),inset 0 -7px 10px rgba(120,70,0,.4),0 10px 18px -6px rgba(40,20,0,.8),0 0 0 2px rgba(255,226,122,.55)}
+.pnode.no.landed::after{border-color:#FDE68A;box-shadow:0 0 16px rgba(251,191,36,.8)}
+.pnode.no.lost.landed::after{border-color:#FECACA;box-shadow:0 0 18px #EF4444}
+.pp-ask .act.x .face,.pp-ask .act.x.r.rd .face{color:#fff!important;background:linear-gradient(180deg,#F87171,#DC2626)!important;box-shadow:0 3px 0 #991B1B!important}
+.pp-ask .act:not(.x) .face{background:linear-gradient(180deg,#4ADE80,#16A34A)!important;box-shadow:0 3px 0 #15803D!important;color:#fff!important}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2145,6 +2172,13 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .home-head .h-xl[data-hello]{font-size:30px}
 .td-b.x.ny{color:#5B2FB8;background:#fff;box-shadow:none}
 .td-state.ny{color:#fff}
+/* the card: name centred, the why beneath it so it stays personal */
+.map-card .t{align-items:center;text-align:center}
+.map-card .t .kind{justify-content:center}
+.map-card .t .why{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-style:italic;font-size:13px;font-weight:600;line-height:1.25;color:#BFD5FF;opacity:.9}
+.td-b.x.ny,.td-b.x.req{color:#fff;background:#DC2626;box-shadow:none}
+.td-state.ny{color:#FBBF24}
+.map-card .t .why{line-height:1.4;padding-bottom:1px}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -3202,7 +3236,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="&hellip;" autocomplete="given-name" maxlength="20" enterkeyhint="done" aria-label="Your first name"></span></label>
         <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue</span></button>
       </section>
-      <section class="card3d steps-card" data-steps-card data-tilt3d aria-label="Your next steps" hidden>
+      <section class="card3d steps-card" data-steps-card aria-label="Your next steps" hidden>
         <span class="steps-lbl" data-steps-lbl hidden>Next steps</span>
         <ol class="steps" data-steps></ol>
       </section>
@@ -4772,7 +4806,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     }
     const opt = optDay(active, S.d);
     const nyd = paid.has('ny:' + TODAY);
-    if (round(S, st)) return `<button class="act x r rd${opt ? '' : ' hot'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(22)}</span><em class="cap">No</em></button>` +
+    if (round(S, st)) return `<button class="act x r rd hot" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(22)}</span><em class="cap">No</em></button>` +
       `<button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span><em class="cap">Yes</em></button>`;
     const yn = `<button class="act x rd${opt ? '' : ' hot'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
@@ -4827,18 +4861,27 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       qa(`[data-c-ring="${j}"]`).forEach(e => e.setAttribute('stroke-dasharray', `${Math.min(1, i.yes / Math.max(1, i.target)) * 100} 100`));
     });
   }
-  // the question pill stays inside the map: try its side, then the other side, then a narrower text, then nudge it in
-  function fitAsk() {
-    const qq = tag.querySelector('.pt-q'), tr = tag.style.transition;
-    tag.style.transition = 'none'; if (qq) qq.style.width = ''; tag.style.setProperty('--sx', '0px');
-    const m = map.getBoundingClientRect(), pad = 6;
-    const over = () => { const r = tag.getBoundingClientRect(); return { l: Math.max(0, m.left + pad - r.left), r: Math.max(0, r.right - (m.right - pad)), k: r.width / (tag.offsetWidth || 1) || 1 }; };
-    let o = over();
-    if (o.l + o.r > 0 && VERT) { const was = tag.classList.contains('l'); tag.classList.toggle('l', !was); tag.classList.toggle('r', was); const o2 = over(); if (o2.l + o2.r >= o.l + o.r) { tag.classList.toggle('l', was); tag.classList.toggle('r', !was); } else o = o2; }
-    if (o.l + o.r > 0 && qq) { qq.style.width = Math.max(60, qq.offsetWidth - (o.l + o.r) / o.k) + 'px'; o = over(); }
-    if (o.l + o.r > 0) tag.style.setProperty('--sx', ((o.l - o.r) / o.k) + 'px');
-    void tag.offsetWidth; tag.style.transition = tr;
+  // the question pill: its own layer over the map, placed beside the day on whichever side has room, never on the road
+  const askEl = document.createElement('div'); askEl.className = 'pp-ask'; askEl.hidden = true; askEl.setAttribute('role', 'group'); map.appendChild(askEl);
+  let askNode = null, askT = 0;
+  function placeAsk() {
+    if (askEl.hidden || !askNode || !askNode.isConnected) return;
+    const coin = askNode.querySelector('.coin3d') || askNode, m = map.getBoundingClientRect(), k = m.width / (map.offsetWidth || 1) || 1, r = coin.getBoundingClientRect();
+    const cx = (r.left + r.width / 2 - m.left) / k, cy = (r.top + r.height / 2 - m.top) / k, gap = r.width / 2 / k + 14, W = map.clientWidth, pad = 8;
+    const qq = askEl.querySelector('.pt-q'); if (qq) qq.style.width = '';
+    let w = askEl.offsetWidth;
+    const fits = side => (side === 'l' ? cx - gap - w >= pad : cx + gap + w <= W - pad);
+    let side = cx > W / 2 ? 'l' : 'r';
+    if (!fits(side)) side = side === 'l' ? 'r' : 'l';
+    if (!fits(side)) { side = cx > W / 2 ? 'l' : 'r'; const room = side === 'l' ? cx - gap - pad : W - pad - cx - gap; if (qq) { qq.style.width = Math.max(56, qq.offsetWidth - (w - room)) + 'px'; w = askEl.offsetWidth; } }
+    let left = side === 'l' ? cx - gap - w : cx + gap; left = Math.max(pad, Math.min(W - pad - w, left));
+    askEl.classList.toggle('l', side === 'l'); askEl.classList.toggle('r', side === 'r');
+    askEl.style.left = left + 'px'; askEl.style.top = (cy - askEl.offsetHeight / 2) + 'px';
+    askEl.style.visibility = cy < -20 || cy > map.clientHeight + 20 ? 'hidden' : '';
   }
+  // follow the day while the camera glides to it
+  function followAsk() { const t0 = performance.now(), id = ++askT; const f = () => { if (id !== askT) return; placeAsk(); if (performance.now() - t0 < 1000) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  window.addEventListener('resize', placeAsk);
   function render(moved) {
     ensure();
     const mx = maxSel();
@@ -4905,13 +4948,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     else { tag.classList.add('up'); tag.classList.remove('dn', 'l', 'r'); }
     tag.style.setProperty('--g', Math.round((node.offsetWidth || 46) / 2 + 12) + 'px');
     const rq = round(STOPS[sel], st), dn = STOPS[sel].k === 'day' && (st === 'yes' || st === 'no') && doseOf(active) <= 1 && per !== 'year' || false;
-    tag.classList.toggle('ask', rq || dn);
+    // the question floats over the map itself (not on the tilted road), beside the day, so every tap lands
+    tag.classList.toggle('hid-ask', rq || dn);
     if (rq || dn) {
       const nm = (rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d)).replace(/ (on [^ ?]+|today)\?$/, '?');
-      const k2 = tag.dataset.k2 = [sel, st, nm].join('|');
-      if (tag.dataset.k3 !== k2) { tag.dataset.k3 = k2; tag.innerHTML = `${dn ? '' : `<span class="pt-q">${nm}</span>`}<span class="pt-b">${actions(sel, st)}</span>`; }
-      tag.removeAttribute('aria-hidden'); tag.style.removeProperty('width'); fitAsk();
-    } else { tag.dataset.k3 = ''; tag.setAttribute('aria-hidden', 'true'); tag.style.removeProperty('--ax'); tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
+      const k2 = [sel, st, nm, active].join('|');
+      if (askEl.dataset.k !== k2) { askEl.dataset.k = k2; askEl.innerHTML = `${dn ? '' : `<span class="pt-q">${nm}</span>`}<span class="pt-b">${actions(sel, st)}</span>`; }
+      askEl.hidden = false; askNode = node; followAsk();
+    } else { askEl.hidden = true; askEl.dataset.k = ''; tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
     const tg = q('[data-sel-tag]'), lostSel = STOPS[sel].k === 'day' && st !== 'yes' && st !== 'future' && per !== 'year' && lostIn(STOPS[sel].pi);
     tg.className = 'tag ' + tagCls(sel, st); tg.textContent = tagWord(sel, st);
@@ -5172,7 +5216,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const g = v.dataset.gate; let ok = null;
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
     else if (g === 'map') ok = t.closest(`[data-stop="${sel}"]`);
-    else if (g === 'card') ok = t.closest('.ptag.ask, .pp-panel');
+    else if (g === 'card') ok = t.closest('.pp-ask, .pp-panel');
     if (!ok) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
   function gateTo(s) {
@@ -6018,7 +6062,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
     return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        <span class="t"><b>${esc(c.goal)}</b><span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
+        <span class="t"><b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
         <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
   }

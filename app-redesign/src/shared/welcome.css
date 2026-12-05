@@ -721,3 +721,10 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .home-head .h-xl[data-hello]{font-size:30px}
 .td-b.x.ny{color:#5B2FB8;background:#fff;box-shadow:none}
 .td-state.ny{color:#fff}
+/* the card: name centred, the why beneath it so it stays personal */
+.map-card .t{align-items:center;text-align:center}
+.map-card .t .kind{justify-content:center}
+.map-card .t .why{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-style:italic;font-size:13px;font-weight:600;line-height:1.25;color:#BFD5FF;opacity:.9}
+.td-b.x.ny,.td-b.x.req{color:#fff;background:#DC2626;box-shadow:none}
+.td-state.ny{color:#FBBF24}
+.map-card .t .why{line-height:1.4;padding-bottom:1px}
