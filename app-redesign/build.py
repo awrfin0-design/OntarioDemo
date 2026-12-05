@@ -24,5 +24,12 @@ for page in sorted(SRC.glob('*.html')):
         assert v != html
         (ROOT / 'welcome-vertical.html').write_text(v)
         print('built welcome-vertical.html', len(v))
-        (ROOT / 'index.html').write_text(v)          # the preferred prototype opens first
-        print('built index.html (vertical road)', len(v))
+        # two ways to open a day on the road: A zooms in on it, B slides it left beside a card
+        for name, pod in (('version-a-zoom.html', 'zoom'), ('version-b-side.html', 'side')):
+            pv = re.sub(r'<html data-road="v"', f'<html data-road="v" data-pod="{pod}"', v, count=1)
+            assert pv != v
+            (ROOT / name).write_text(pv)
+            print('built', name, len(pv))
+            if pod == 'zoom':
+                (ROOT / 'index.html').write_text(pv)   # the preferred prototype opens first
+                print('built index.html (vertical road, zoom)', len(pv))

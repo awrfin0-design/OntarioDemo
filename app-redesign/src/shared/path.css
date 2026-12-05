@@ -739,3 +739,88 @@
 .pp-ask .act{width:36px;height:36px}
 .pp-ask .act .face{width:34px;height:34px}
 .pp-ask .act .face svg{width:16px;height:16px}
+
+/* No: yellow while the period can still be won, red once a No would cost it */
+.act.x.warn .face,.pp-ask .act.x.warn .face,.pp-ask .act.x.r.rd.warn .face{color:#3B2A00!important;background:linear-gradient(180deg,#FCD34D,#F59E0B)!important;box-shadow:0 3px 0 #B45309!important}
+.act.x.fatal .face,.pp-ask .act.x.fatal .face{color:#fff!important;background:linear-gradient(180deg,#F87171,#DC2626)!important;box-shadow:0 3px 0 #991B1B!important}
+
+/* ---- glass buttons take the road's purple instead of white ---- */
+:root{--pur-hi:#C79BFF;--pur:#7B3FE0;--pur-lo:#4A1FA8;--pur-edge:#341478}
+.pnode.start .pstart,.pnode.start.done .pstart{color:#fff;opacity:1;
+  background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.45),rgba(255,255,255,0) 46%),linear-gradient(160deg,var(--pur-hi),var(--pur) 58%,var(--pur-lo));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -6px 10px rgba(40,10,110,.45),0 5px 0 var(--pur-edge),0 0 18px rgba(170,110,255,.45)}
+.pp-actions .act.ghost .face,.pp-row .act.ghost .face,.act.ghost .face{color:#fff;background:linear-gradient(180deg,rgba(150,96,240,.55),rgba(90,44,190,.6));box-shadow:inset 0 0 0 1.5px rgba(214,186,255,.55),0 3px 0 var(--pur-edge)}
+.org-btn,.pp-chips .chip:not(.gold){color:#F1E8FF;background:linear-gradient(180deg,rgba(150,96,240,.42),rgba(96,48,190,.45));box-shadow:inset 0 0 0 1px rgba(214,186,255,.5)}
+.org-btn:hover{background:linear-gradient(180deg,rgba(170,116,255,.55),rgba(110,58,210,.55))}
+.ptag .pt-b .act.rd.x .face{color:#fff;background:linear-gradient(180deg,var(--pur-hi),var(--pur));box-shadow:0 3px 0 var(--pur-edge)}
+
+/* ---- the road goes purple ---- */
+.trail .seg.todo{filter:drop-shadow(0 0 5px rgba(180,120,255,.85))}
+.trail .seg.todo.charged{stroke:#F3E8FF;filter:drop-shadow(0 0 9px rgba(190,130,255,1))}
+@keyframes charged{50%{stroke:#C79BFF;filter:drop-shadow(0 0 4px rgba(170,110,255,.7))}}
+.trail .seg.done,.trail .seg.yes{stroke:#4B2A9C;filter:drop-shadow(0 0 5px rgba(150,96,240,.9)) drop-shadow(0 0 14px rgba(110,58,210,.6))}
+.trail .base{filter:drop-shadow(0 0 8px rgba(130,80,230,.4))}
+.trail .comet{stroke:#EBD9FF;filter:drop-shadow(0 0 6px #C79BFF) drop-shadow(0 0 14px #8B5CF6)}
+.trail .comet-head{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 18px #C79BFF)}
+
+/* ---- the question pill, cleaned up: no pointer, one tidy glass card ---- */
+.pp-ask{border-radius:18px;padding:10px 12px 11px;gap:9px;background:linear-gradient(180deg,rgba(40,22,92,.94),rgba(22,12,58,.96));
+  box-shadow:inset 0 0 0 1px rgba(214,186,255,.38),inset 0 1px 0 rgba(255,255,255,.12),0 16px 30px -12px rgba(8,0,36,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pp-ask::after{display:none}
+.pp-ask .pt-q{font-size:13px;line-height:1.25;letter-spacing:-.005em}
+.pp-ask .pt-b{justify-content:flex-start;gap:10px}
+.pp-ask .act{width:44px;height:44px}
+.pp-ask .act .face{width:42px;height:42px}
+
+/* ---- opening a day: shared ---- */
+:root[data-road="v"] .pp-plane{transform:translate(var(--camx,0px),var(--cam,0px)) scale(var(--z,1.1)) rotateX(var(--px,22deg)) rotateY(var(--py,0deg));
+  transition:--cam .8s var(--ease),--oy .8s var(--ease),--camx .8s var(--ease),--z .8s var(--ease)}
+@property --camx{syntax:'<length>';inherits:true;initial-value:0px}
+@property --z{syntax:'<number>';inherits:true;initial-value:1.1}
+.pp-map .pnode{transition:opacity .5s,filter .5s}
+.pp-map.pod .pnode:not(.sel){opacity:.28;filter:saturate(.6)}
+.pp-map.pod .trail{opacity:.55;transition:opacity .5s}
+.pp-ask.pod{flex-direction:column;align-items:stretch;gap:12px;padding:16px 16px 16px;border-radius:24px;animation:podIn .55s var(--ease) both}
+@keyframes podIn{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.pp-ask.pod .pod-d{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C79BFF}
+.pp-ask.pod .pt-q{width:auto!important;font-size:19px;line-height:1.25;font-weight:800;color:#fff;min-height:1.25em}
+.pp-ask.pod .pt-q.typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:#C79BFF;animation:caret .8s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.pp-ask.pod .pt-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .45s var(--spring)}
+.pp-ask.pod .pt-b.in{opacity:1;transform:none}
+.pp-ask.pod .pt-b .act{width:auto;height:54px;border-radius:16px}
+.pp-ask.pod .pt-b .act .face{width:100%;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:800}
+.pp-ask.pod .pt-b .act em.cap{display:none}
+.pp-ask.pod .pt-b .act.r[data-pp="no"] .face::after{content:"No"}
+.pp-ask.pod .pt-b .act.r[data-pp="yes"] .face::after{content:"Yes"}
+.pp-ask.pod .pt-b .act.r .face svg{width:20px;height:20px}
+.pp-ask.pod .pt-b .act[data-pp="no"]{order:1}
+.pp-ask.pod .pt-b .act[data-pp="yes"]{order:2}
+.pp-ask.pod .pt-b .pp-done{grid-column:1/-1;justify-content:center}
+.pp-ask.pod .pt-b>*:only-child{grid-column:1/-1}
+/* zoom: the day near the top third, the question centred beneath it */
+:root[data-pod="zoom"] .pp-ask.pod{text-align:center}
+:root[data-pod="zoom"] .pp-ask.pod .pt-q{text-align:center}
+/* side: the day on the left, the card fills the right */
+:root[data-pod="side"] .pp-ask.pod{animation-name:podSide}
+@keyframes podSide{from{opacity:0;transform:translateX(30px)}}
+:root[data-pod="side"] .pp-ask.pod .pt-q{font-size:17px}
+:root[data-pod="side"] .pp-ask.pod .pt-b{grid-template-columns:1fr}
+:root[data-pod="side"] .pp-ask.pod .pt-b .act{height:48px}
+:root[data-pod="side"] .pp-ask.pod .pt-b .act .face{height:44px}
+@media (prefers-reduced-motion:reduce){.pp-ask.pod,.pp-ask.pod .pt-b{animation:none;transition:none}}
+.pp-ask.pod .pod-d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- liquid glass: the shader draws the lens, the coin underneath goes clear so it reads through ---- */
+.pp-glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+.pp-map.glass-on .pnode.day .coin3d{-webkit-backdrop-filter:none;backdrop-filter:none}
+.pp-map.pod .pband,.pp-map.pod .pgrid{opacity:0;transition:opacity .5s}
+.pp-map.glass-on .pnode.day:not(.yes):not(.no) .coin3d{background:radial-gradient(circle at 50% 60%,rgba(150,96,240,.55),rgba(70,30,160,.55) 70%,rgba(40,14,110,.6));
+  box-shadow:0 10px 18px -6px rgba(8,0,36,.85)}
+.pp-map.glass-on .pnode.day.today .coin3d,.pp-map.glass-on .pnode.day.late .coin3d{background:radial-gradient(circle at 50% 60%,rgba(190,140,255,.7),rgba(110,60,220,.7) 70%,rgba(70,30,170,.75));box-shadow:0 0 22px rgba(170,110,255,.6),0 10px 18px -6px rgba(8,0,36,.85)}
+.pp-map.glass-on .pnode.day.yes .coin3d{background:radial-gradient(circle at 50% 60%,rgba(60,220,120,.75),rgba(20,150,70,.8) 70%);box-shadow:0 10px 18px -6px rgba(0,30,10,.8)}
+.pp-map.glass-on .pnode.day.no:not(.lost) .coin3d{color:#5A3A00;background:radial-gradient(circle at 50% 60%,rgba(255,215,90,.8),rgba(230,160,20,.8) 70%);box-shadow:0 10px 18px -6px rgba(40,20,0,.8)}
+.pp-map.glass-on .pnode.day.no.lost .coin3d{background:radial-gradient(circle at 50% 60%,rgba(255,120,120,.8),rgba(200,40,40,.8) 70%);box-shadow:0 10px 18px -6px rgba(40,0,0,.8)}
+.pp-map.glass-on .pnode.day .coin3d b,.pp-map.glass-on .pnode.day .coin3d svg{position:relative;z-index:1;text-shadow:0 1px 6px rgba(20,0,60,.6)}
+/* the map never scrolls on its own (a focused button or a wide card used to nudge it sideways) */
+.pp-map{overflow:clip}

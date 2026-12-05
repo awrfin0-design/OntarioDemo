@@ -1466,6 +1466,91 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-ask .act{width:36px;height:36px}
 .pp-ask .act .face{width:34px;height:34px}
 .pp-ask .act .face svg{width:16px;height:16px}
+
+/* No: yellow while the period can still be won, red once a No would cost it */
+.act.x.warn .face,.pp-ask .act.x.warn .face,.pp-ask .act.x.r.rd.warn .face{color:#3B2A00!important;background:linear-gradient(180deg,#FCD34D,#F59E0B)!important;box-shadow:0 3px 0 #B45309!important}
+.act.x.fatal .face,.pp-ask .act.x.fatal .face{color:#fff!important;background:linear-gradient(180deg,#F87171,#DC2626)!important;box-shadow:0 3px 0 #991B1B!important}
+
+/* ---- glass buttons take the road's purple instead of white ---- */
+:root{--pur-hi:#C79BFF;--pur:#7B3FE0;--pur-lo:#4A1FA8;--pur-edge:#341478}
+.pnode.start .pstart,.pnode.start.done .pstart{color:#fff;opacity:1;
+  background:radial-gradient(circle at 30% 18%,rgba(255,255,255,.45),rgba(255,255,255,0) 46%),linear-gradient(160deg,var(--pur-hi),var(--pur) 58%,var(--pur-lo));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -6px 10px rgba(40,10,110,.45),0 5px 0 var(--pur-edge),0 0 18px rgba(170,110,255,.45)}
+.pp-actions .act.ghost .face,.pp-row .act.ghost .face,.act.ghost .face{color:#fff;background:linear-gradient(180deg,rgba(150,96,240,.55),rgba(90,44,190,.6));box-shadow:inset 0 0 0 1.5px rgba(214,186,255,.55),0 3px 0 var(--pur-edge)}
+.org-btn,.pp-chips .chip:not(.gold){color:#F1E8FF;background:linear-gradient(180deg,rgba(150,96,240,.42),rgba(96,48,190,.45));box-shadow:inset 0 0 0 1px rgba(214,186,255,.5)}
+.org-btn:hover{background:linear-gradient(180deg,rgba(170,116,255,.55),rgba(110,58,210,.55))}
+.ptag .pt-b .act.rd.x .face{color:#fff;background:linear-gradient(180deg,var(--pur-hi),var(--pur));box-shadow:0 3px 0 var(--pur-edge)}
+
+/* ---- the road goes purple ---- */
+.trail .seg.todo{filter:drop-shadow(0 0 5px rgba(180,120,255,.85))}
+.trail .seg.todo.charged{stroke:#F3E8FF;filter:drop-shadow(0 0 9px rgba(190,130,255,1))}
+@keyframes charged{50%{stroke:#C79BFF;filter:drop-shadow(0 0 4px rgba(170,110,255,.7))}}
+.trail .seg.done,.trail .seg.yes{stroke:#4B2A9C;filter:drop-shadow(0 0 5px rgba(150,96,240,.9)) drop-shadow(0 0 14px rgba(110,58,210,.6))}
+.trail .base{filter:drop-shadow(0 0 8px rgba(130,80,230,.4))}
+.trail .comet{stroke:#EBD9FF;filter:drop-shadow(0 0 6px #C79BFF) drop-shadow(0 0 14px #8B5CF6)}
+.trail .comet-head{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 18px #C79BFF)}
+
+/* ---- the question pill, cleaned up: no pointer, one tidy glass card ---- */
+.pp-ask{border-radius:18px;padding:10px 12px 11px;gap:9px;background:linear-gradient(180deg,rgba(40,22,92,.94),rgba(22,12,58,.96));
+  box-shadow:inset 0 0 0 1px rgba(214,186,255,.38),inset 0 1px 0 rgba(255,255,255,.12),0 16px 30px -12px rgba(8,0,36,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pp-ask::after{display:none}
+.pp-ask .pt-q{font-size:13px;line-height:1.25;letter-spacing:-.005em}
+.pp-ask .pt-b{justify-content:flex-start;gap:10px}
+.pp-ask .act{width:44px;height:44px}
+.pp-ask .act .face{width:42px;height:42px}
+
+/* ---- opening a day: shared ---- */
+:root[data-road="v"] .pp-plane{transform:translate(var(--camx,0px),var(--cam,0px)) scale(var(--z,1.1)) rotateX(var(--px,22deg)) rotateY(var(--py,0deg));
+  transition:--cam .8s var(--ease),--oy .8s var(--ease),--camx .8s var(--ease),--z .8s var(--ease)}
+@property --camx{syntax:'<length>';inherits:true;initial-value:0px}
+@property --z{syntax:'<number>';inherits:true;initial-value:1.1}
+.pp-map .pnode{transition:opacity .5s,filter .5s}
+.pp-map.pod .pnode:not(.sel){opacity:.28;filter:saturate(.6)}
+.pp-map.pod .trail{opacity:.55;transition:opacity .5s}
+.pp-ask.pod{flex-direction:column;align-items:stretch;gap:12px;padding:16px 16px 16px;border-radius:24px;animation:podIn .55s var(--ease) both}
+@keyframes podIn{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.pp-ask.pod .pod-d{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C79BFF}
+.pp-ask.pod .pt-q{width:auto!important;font-size:19px;line-height:1.25;font-weight:800;color:#fff;min-height:1.25em}
+.pp-ask.pod .pt-q.typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:#C79BFF;animation:caret .8s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.pp-ask.pod .pt-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .45s var(--spring)}
+.pp-ask.pod .pt-b.in{opacity:1;transform:none}
+.pp-ask.pod .pt-b .act{width:auto;height:54px;border-radius:16px}
+.pp-ask.pod .pt-b .act .face{width:100%;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:800}
+.pp-ask.pod .pt-b .act em.cap{display:none}
+.pp-ask.pod .pt-b .act.r[data-pp="no"] .face::after{content:"No"}
+.pp-ask.pod .pt-b .act.r[data-pp="yes"] .face::after{content:"Yes"}
+.pp-ask.pod .pt-b .act.r .face svg{width:20px;height:20px}
+.pp-ask.pod .pt-b .act[data-pp="no"]{order:1}
+.pp-ask.pod .pt-b .act[data-pp="yes"]{order:2}
+.pp-ask.pod .pt-b .pp-done{grid-column:1/-1;justify-content:center}
+.pp-ask.pod .pt-b>*:only-child{grid-column:1/-1}
+/* zoom: the day near the top third, the question centred beneath it */
+:root[data-pod="zoom"] .pp-ask.pod{text-align:center}
+:root[data-pod="zoom"] .pp-ask.pod .pt-q{text-align:center}
+/* side: the day on the left, the card fills the right */
+:root[data-pod="side"] .pp-ask.pod{animation-name:podSide}
+@keyframes podSide{from{opacity:0;transform:translateX(30px)}}
+:root[data-pod="side"] .pp-ask.pod .pt-q{font-size:17px}
+:root[data-pod="side"] .pp-ask.pod .pt-b{grid-template-columns:1fr}
+:root[data-pod="side"] .pp-ask.pod .pt-b .act{height:48px}
+:root[data-pod="side"] .pp-ask.pod .pt-b .act .face{height:44px}
+@media (prefers-reduced-motion:reduce){.pp-ask.pod,.pp-ask.pod .pt-b{animation:none;transition:none}}
+.pp-ask.pod .pod-d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- liquid glass: the shader draws the lens, the coin underneath goes clear so it reads through ---- */
+.pp-glass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+.pp-map.glass-on .pnode.day .coin3d{-webkit-backdrop-filter:none;backdrop-filter:none}
+.pp-map.pod .pband,.pp-map.pod .pgrid{opacity:0;transition:opacity .5s}
+.pp-map.glass-on .pnode.day:not(.yes):not(.no) .coin3d{background:radial-gradient(circle at 50% 60%,rgba(150,96,240,.55),rgba(70,30,160,.55) 70%,rgba(40,14,110,.6));
+  box-shadow:0 10px 18px -6px rgba(8,0,36,.85)}
+.pp-map.glass-on .pnode.day.today .coin3d,.pp-map.glass-on .pnode.day.late .coin3d{background:radial-gradient(circle at 50% 60%,rgba(190,140,255,.7),rgba(110,60,220,.7) 70%,rgba(70,30,170,.75));box-shadow:0 0 22px rgba(170,110,255,.6),0 10px 18px -6px rgba(8,0,36,.85)}
+.pp-map.glass-on .pnode.day.yes .coin3d{background:radial-gradient(circle at 50% 60%,rgba(60,220,120,.75),rgba(20,150,70,.8) 70%);box-shadow:0 10px 18px -6px rgba(0,30,10,.8)}
+.pp-map.glass-on .pnode.day.no:not(.lost) .coin3d{color:#5A3A00;background:radial-gradient(circle at 50% 60%,rgba(255,215,90,.8),rgba(230,160,20,.8) 70%);box-shadow:0 10px 18px -6px rgba(40,20,0,.8)}
+.pp-map.glass-on .pnode.day.no.lost .coin3d{background:radial-gradient(circle at 50% 60%,rgba(255,120,120,.8),rgba(200,40,40,.8) 70%);box-shadow:0 10px 18px -6px rgba(40,0,0,.8)}
+.pp-map.glass-on .pnode.day .coin3d b,.pp-map.glass-on .pnode.day .coin3d svg{position:relative;z-index:1;text-shadow:0 1px 6px rgba(20,0,60,.6)}
+/* the map never scrolls on its own (a focused button or a wide card used to nudge it sideways) */
+.pp-map{overflow:clip}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2804,6 +2889,17 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .pl-q .ob-hint[hidden]{display:none}
 .scr.light .pl-dot{color:#475569;background:transparent}.scr.light .pl-dot.on{color:#fff}
 .scr.light .pl-q .ob-hint.ok{color:#166534;background:rgba(34,197,94,.1)}.scr.light .pl-q .ob-hint.ok b{color:#14532D}
+
+/* Starting… then Ending… */
+.pl-h.swap{animation:plSwap .45s var(--ease) both}
+@keyframes plSwap{from{opacity:0;transform:translateY(10px)}}
+.pl-sec[data-pl-p]>b{display:none}
+.pl-sec[data-pl-p]:not([hidden]){animation:plSwap .45s .08s var(--ease) both}
+.pl-cont{margin:14px 4px 0}
+/* a button that's waiting is soft purple glass, not grey-white */
+.ob-cta.dim{filter:none;background:#341478;box-shadow:0 14px 22px -14px rgba(90,44,190,.7)}
+.ob-cta.dim .face{color:rgba(243,232,255,.72);background:linear-gradient(180deg,rgba(150,96,240,.55),rgba(90,44,190,.6));box-shadow:inset 0 0 0 1px rgba(214,186,255,.35)}
+.ob-cta.dim .face::after{display:none}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -3431,7 +3527,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
         <h1 class="ob-h" data-tw>Every...</h1>
-        <div class="ob-late ob-pers ob-evgrid" role="group" aria-label="Every"><button type="button" class="ob-per" data-ev="day">Day</button><button type="button" class="ob-per" data-ev="fortnight">2 Weeks</button><button type="button" class="ob-per" data-ev="month">Month</button><button type="button" class="ob-per" data-ev="1">Monday</button><button type="button" class="ob-per" data-ev="2">Tuesday</button><button type="button" class="ob-per" data-ev="3">Wednesday</button><button type="button" class="ob-per" data-ev="4">Thursday</button><button type="button" class="ob-per" data-ev="5">Friday</button><button type="button" class="ob-per" data-ev="6">Saturday</button><button type="button" class="ob-per" data-ev="0">Sunday</button></div>
+        <div class="ob-late ob-pers ob-evgrid" role="group" aria-label="Every"><button type="button" class="ob-per" data-ev="day">Day</button><button type="button" class="ob-per" data-ev="week">Week</button><button type="button" class="ob-per" data-ev="fortnight">2 Weeks</button><button type="button" class="ob-per" data-ev="month">Month</button><button type="button" class="ob-per" data-ev="year">Year</button><button type="button" class="ob-per" data-ev="1">Monday</button><button type="button" class="ob-per" data-ev="2">Tuesday</button><button type="button" class="ob-per" data-ev="3">Wednesday</button><button type="button" class="ob-per" data-ev="4">Thursday</button><button type="button" class="ob-per" data-ev="5">Friday</button><button type="button" class="ob-per" data-ev="6">Saturday</button><button type="button" class="ob-per" data-ev="0">Sunday</button></div>
         <div hidden><div class="ob-late ob-pers three" role="radiogroup" aria-label="Which days">
           <button type="button" class="ob-per on" data-dset="0123456" role="radio" aria-checked="true">Day</button><button type="button" class="ob-per" data-dset="12345" role="radio" aria-checked="false">Weekdays</button><button type="button" class="ob-per" data-dset="06" role="radio" aria-checked="false">Weekends</button>
         </div>
@@ -3488,6 +3584,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <div class="ob-late pl">
           <h1 class="pl-h" data-pl-h aria-live="polite"></h1>
           <div class="pl-sec" data-pl-s="when" data-pl-p="start"><b>Starts</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="start" data-v="now">Now</button><button type="button" class="pl-b" data-pl="start" data-v="date"><span data-pl-sd>On date</span></button></div></div>
+          <span class="pl-tap pl-cont" data-pl-cont hidden>Tap to continue</span>
           <div class="pl-sec" data-pl-s="when" data-pl-p="until"><b>Finishes</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="until" data-v="end">I end it</button><button type="button" class="pl-b" data-pl="until" data-v="date"><span data-pl-ud>Date</span></button></div></div>
           <div class="pl-sec" data-pl-s="freq"><div class="pl-col"><button type="button" class="pl-b on" data-pl="freq" data-v="day">Every day</button><button type="button" class="pl-b" data-pl="freq" data-v="week">Once a week</button><button type="button" class="pl-b" data-pl="freq" data-v="end">Just at the end</button></div></div>
           <div class="ob-cal pl-cal" data-cal="plan" hidden></div>
@@ -4988,6 +5085,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // two prototypes of the road: left to right (default), or bottom to top (<html data-road="v"> or ?road=v)
   const VERT = document.documentElement.dataset.road === 'v' || /[?&]road=v/.test(location.search);
   if (VERT) document.documentElement.dataset.road = 'v';
+  // two ways to open a day: 'zoom' (the camera flies in, the question types out beneath it) or 'side' (the day slides left, a card fills the right)
+  const POD = VERT ? ((/[?&]pod=(zoom|side)/.exec(location.search) || [])[1] || document.documentElement.dataset.pod || '') : '';
+  if (POD) document.documentElement.dataset.pod = POD;
+  let podOn = false, podT = 0, typeT = 0;
   const ROUNDS = 2, GAP = VERT ? 74 : 86, PAD = VERT ? 50 : 60, W = 366, PH = 300;
   let per = '', P, STOPS, LAST, H, pos, PCOUNT, S0 = 0, FIN = 0, tag, sel = 1, endDate = '';
   const xpOut = (n, from, label) => { const r = from.getBoundingClientRect(); scr.dispatchEvent(new CustomEvent('lv:xp', { detail: { xp: n, from: { getBoundingClientRect: () => r }, label } })); };
@@ -5042,6 +5143,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const paceOf = S => { const [a, b] = span(per, S0, S.pi, C()), y = daysIn(S.pi).filter(d => d <= S.end && ans[d] === 'yes').length; return { y, exp: Math.round(target(S.pi) * (S.end - a + 1) / (b - a + 1)), end: b }; };
   const yesAll = () => Object.values(ans).filter(v => v === 'yes').length;
   // a period that can't reach its number anymore, or ended short: the only time the road turns red
+  // would a No on this day cost the period? Yellow if there's still room to make the number, red if not
+  const noFatal = S => { if (!S || S.k !== 'day') return true; const t = target(S.pi), y = yesIn(S.pi), l = daysLeft(S.pi) - (ans[S.d] ? 0 : 1); return y + Math.max(0, l) < t; };
   const lostIn = pi => { const t = target(pi), y = yesIn(pi), ds = daysIn(pi); return y < t && (y + daysLeft(pi) < t || ds[ds.length - 1] < TODAY); };
   // a weekly goal that starts mid-week gets a short first week; if its number wasn't picked at sign-up, the road asks first
   let shortPick = 0;
@@ -5076,7 +5179,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the stop it leaves (see render). The neon is on from the start: a rebuilt road never comes up dark.
     const svg = `<svg class="trail ignited" viewBox="${VERT ? `0 0 ${W} ${H}` : `0 0 ${H} ${PH}`}" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" ${VERT ? `x1="0" y1="${H}" x2="0" y2="0"` : `x1="0" y1="0" x2="${H}" y2="0"`}><stop offset="0" stop-color="#BFF3FF"/><stop offset=".35" stop-color="#5FD7F6"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
+      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" ${VERT ? `x1="0" y1="${H}" x2="0" y2="0"` : `x1="0" y1="0" x2="${H}" y2="0"`}><stop offset="0" stop-color="#F3E8FF"/><stop offset=".35" stop-color="#C79BFF"/><stop offset=".7" stop-color="#8B5CF6"/><stop offset="1" stop-color="#B794FF"/></linearGradient></defs>
       <path class="base" d="${segs.join(' ')}"/>
       ${segs.map((d, i) => `<path class="seg todo" data-seg="${i + 1}" pathLength="100" d="${d}"/>`).join('')}</svg>`;
     const K = KIND(C());
@@ -5214,9 +5317,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     }
     const opt = optDay(active, S.d);
     const nyd = paid.has('ny:' + TODAY);
-    if (round(S, st)) return `<button class="act x r rd hot" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(22)}</span><em class="cap">No</em></button>` +
+    if (round(S, st)) return `<button class="act x r rd hot ${noFatal(S) ? 'fatal' : 'warn'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(22)}</span><em class="cap">No</em></button>` +
       `<button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span><em class="cap">Yes</em></button>`;
-    const yn = `<button class="act x rd${opt ? '' : ' hot'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(16)} No</span></button>
+    const yn = `<button class="act x rd${opt ? '' : ' hot'} ${noFatal(S) ? 'fatal' : 'warn'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
     return lostN ? `${lostN}<div class="pp-row">${yn}</div>` : yn;
   }
@@ -5277,6 +5380,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const coin = askNode.querySelector('.coin3d') || askNode, m = map.getBoundingClientRect(), k = m.width / (map.offsetWidth || 1) || 1, r = coin.getBoundingClientRect();
     const cx = (r.left + r.width / 2 - m.left) / k, cy = (r.top + r.height / 2 - m.top) / k, gap = r.width / 2 / k + 14, W = map.clientWidth, pad = 8;
     const qq = askEl.querySelector('.pt-q'); if (qq) qq.style.width = '';
+    if (askEl.classList.contains('pod')) {
+      askEl.classList.remove('l', 'r'); const ph = r.height / 2 / k;
+      if (POD === 'zoom') { const w2 = Math.min(W - 32, 300); askEl.style.width = w2 + 'px'; askEl.style.left = (W - w2) / 2 + 'px'; askEl.style.top = (cy + Math.max(ph, 30) + 26) + 'px'; }
+      else { const l2 = cx + ph + 16, w2 = Math.max(150, W - 12 - l2); askEl.style.width = w2 + 'px'; askEl.style.left = (W - 12 - w2) + 'px'; askEl.style.top = Math.max(8, Math.min(map.clientHeight - askEl.offsetHeight - 8, cy - askEl.offsetHeight / 2)) + 'px'; }
+      askEl.style.visibility = ''; if (map.scrollLeft || map.scrollTop) { map.scrollLeft = 0; map.scrollTop = 0; } return;
+    }
+    askEl.style.width = '';
     let w = askEl.offsetWidth;
     const fits = side => (side === 'l' ? cx - gap - w >= pad : cx + gap + w <= W - pad);
     let side = cx > W / 2 ? 'l' : 'r';
@@ -5290,6 +5400,15 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // follow the day while the camera glides to it
   function followAsk() { const t0 = performance.now(), id = ++askT; const f = () => { if (id !== askT) return; placeAsk(); if (performance.now() - t0 < 1000) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   window.addEventListener('resize', placeAsk);
+  const podDay = d => { const x = dateOf(d); return (d === TODAY ? 'Today · ' : '') + `${(POD === 'side' ? DAYS : LONG)[x.getDay()]}, ${md(x)}`; };
+  // the question types itself out, then the buttons rise
+  function typeAsk() {
+    const qe = askEl.querySelector('.pt-q'), bt = askEl.querySelector('.pt-b'); if (!qe) { bt && bt.classList.add('in'); return; }
+    const txt = qe.textContent; if (UI.reduce) { bt.classList.add('in'); return; }
+    qe.textContent = ''; qe.classList.add('typing'); let i = 0; const id = ++typeT;
+    const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt.classList.add('in'); } };
+    setTimeout(step, 380);
+  }
   function render(moved) {
     ensure();
     const mx = maxSel();
@@ -5361,7 +5480,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (rq || dn) {
       const nm = (rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d)).replace(/ (on [^ ?]+|today)\?$/, '?');
       const k2 = [sel, st, nm, active].join('|');
-      if (askEl.dataset.k !== k2) { askEl.dataset.k = k2; askEl.innerHTML = `${dn ? '' : `<span class="pt-q">${nm}</span>`}<span class="pt-b">${actions(sel, st)}</span>`; }
+      const pk = POD && podOn ? 'pod' : '';
+      if (askEl.dataset.k !== k2 + pk) {
+        askEl.dataset.k = k2 + pk;
+        const full = pk ? ask(dateOf(STOPS[sel].d), STOPS[sel].d).replace(/ on ([A-Z][a-z]+)\?$/, (m0, d0) => STOPS[sel].d === TODAY ? ' today?' : ` on ${d0}?`) : nm;
+        askEl.innerHTML = `${pk ? `<span class="pod-d">${podDay(STOPS[sel].d)}</span>` : ''}${dn ? '' : `<span class="pt-q">${full}</span>`}<span class="pt-b">${actions(sel, st)}</span>`;
+        if (pk) typeAsk();
+      }
       askEl.hidden = false; askNode = node; followAsk();
     } else { askEl.hidden = true; askEl.dataset.k = ''; tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
@@ -5384,7 +5509,15 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     syncMan(false);
     if (moved) reveal();
     // the board pivots around the selected stop and glides so that stop sits in the map's sweet spot
-    if (VERT) { const mh = map.clientHeight || 316, py = pos[sel].y; plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * .6 - py).toFixed(1) + 'px'); }
+    const pod = POD && podOn && !askEl.hidden && STOPS[sel].k === 'day';
+    map.classList.toggle('pod', !!pod); askEl.classList.toggle('pod', !!pod);
+    if (VERT) {
+      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[sel].y, px = pos[sel].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : 1.1;
+      plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : .6) - py).toFixed(1) + 'px');
+      plane.style.setProperty('--z', z); const sx = mw / 2 + (px - mw / 2) * z;    // where the day lands across, once scaled about the middle
+      plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : 0).toFixed(1) + 'px');
+      if (pod) followAsk();
+    }
     else { const mw = map.clientWidth || 366, pxs = pos[sel].x; plane.style.setProperty('--oy', pxs + 'px'); plane.style.setProperty('--cam', (mw * .45 - pxs).toFixed(1) + 'px'); }
   }
   // the thing to do is always on screen: if the panel's buttons sit under the tab bar, the view slides up just enough
@@ -5767,8 +5900,10 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       if (STOPS[s].k === 'start' && gateView().classList.contains('pp-intro') && !B(active).started && !introActive) { qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff(); introRun(active); return; }
       const gated = gateView().classList.contains('pp-gate'); gateTo('card');
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
+      if (POD && STOPS[s].k === 'day' && reach(s)) { const was = podOn && s === sel; podOn = !was; clearTimeout(podT); if (s === sel) render(false); }
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
+      if (POD) return;
       if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s]) && !gated) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
       return;
     }
@@ -5776,7 +5911,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if ((el = t.closest('[data-also]'))) { alsoAct(+el.dataset.also, el.dataset.alsoA, el); return; }
     if ((el = t.closest('[data-also-undo]'))) { alsoAct(+el.dataset.alsoUndo, 'undo', el); return; }
     if ((el = t.closest('[data-pp-sn]'))) { const [a, b] = shortSpan(); shortPick = Math.max(1, Math.min(b - a + 1, shortPick + +el.dataset.ppSn)); render(false); q(`[data-pp-sn="${el.dataset.ppSn}"]`)?.focus({ preventScroll: true }); return; }
-    if ((el = t.closest('[data-pp]'))) { act(el.dataset.pp, el); }
+    if ((el = t.closest('[data-pp]'))) {
+      act(el.dataset.pp, el);
+      // once it's answered, the camera eases back out
+      if (POD && podOn && /^(yes|no|slot-yes|slot-no)$/.test(el.dataset.pp)) { clearTimeout(podT); podT = setTimeout(() => { podOn = false; render(false); }, UI.reduce ? 300 : 1700); }
+      return;
+    }
+    // a tap on the open map lets the day go
+    if (POD && podOn && t.closest('.pp-map') && !t.closest('.pp-ask, .pp-ring, .today-sq, button')) { podOn = false; render(false); }
   });
   scr.addEventListener('change', e => {
     if (!e.target.matches('[data-pp-end]') || !e.target.value) return;
@@ -5890,6 +6032,115 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 })();
 </script>
 <script>
+/* Liquid glass for the day bubbles on the road.
+   One WebGL canvas lies over the map; every frame it finds each day's coin on screen and draws a lens on it:
+   a bright refracting rim, a specular glint, and a slow swirl of colour inside (curl-noise advection, a cheap stand-in
+   for a Navier-Stokes fluid). The coin's number shows through the clear middle. A tap sends a ripple through it.
+   No WebGL, or reduced motion: the CSS bubbles stay as they are. */
+(() => {
+  const scr = document.getElementById('wscr'); if (!scr) return;
+  const map = scr.querySelector('[data-pp-map]'); if (!map) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.createElement('canvas'); cv.className = 'pp-glass'; cv.setAttribute('aria-hidden', 'true');
+  const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
+  if (!gl) return;
+  map.appendChild(cv); map.classList.add('glass-on');
+
+  const N = 24;
+  const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const FS = `precision highp float;
+uniform vec2 R;uniform float T;uniform int n;uniform vec4 C[${N}];uniform vec3 RP;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+// curl of a noise field: a divergence-free velocity, so the colour swirls like a liquid instead of smearing
+vec2 curl(vec2 p){float e=.08;float a=fbm(p+vec2(0,e)),b=fbm(p-vec2(0,e)),c=fbm(p+vec2(e,0)),d=fbm(p-vec2(e,0));return vec2(a-b,d-c)/(2.*e);}
+vec3 tint(float s){
+  if(s<.5)return vec3(.62,.42,1.);      // a day ahead: violet glass
+  if(s<1.5)return vec3(.80,.58,1.);     // today: bright lilac
+  if(s<2.5)return vec3(.35,.95,.60);    // done: green
+  if(s<3.5)return vec3(1.,.80,.30);     // an honest no: amber
+  return vec3(1.,.42,.42);              // lost: red
+}
+void main(){
+  vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);
+  vec4 o=vec4(0.);
+  for(int i=0;i<${N};i++){
+    if(i>=n)break;
+    vec4 c=C[i];float r=c.z;vec2 q=(f-c.xy)/r;float l=length(q);
+    if(l>1.6)continue;
+    float st=mod(c.w,10.),dim=c.w>=10.?.3:1.;vec3 tc=tint(st);
+    // a ripple from the last tap
+    float rp=0.;if(float(i)==RP.x){float age=T-RP.y;rp=sin(l*18.-age*14.)*exp(-age*2.6)*exp(-abs(l-age*1.4)*3.);}
+    if(l<1.){
+      float z=sqrt(1.-l*l);                                  // the lens's height: a dome
+      vec2 nq=q*(1.+.12*rp);
+      // liquid inside: advect the coordinates along the curl field for a few steps
+      vec2 u=nq*1.3+vec2(float(i)*3.1,0.);float t=T*.22;
+      for(int k=0;k<3;k++){u+=curl(u+t)*.18;}
+      float fl=fbm(u*1.4+t*.6);
+      float swirl=smoothstep(.35,.85,fl);
+      // the rim bends the light: fresnel plus a split of colour at the very edge
+      float fr=pow(1.-z,2.2);
+      float rimR=smoothstep(.80,.99,l+.012),rimB=smoothstep(.80,.99,l-.012);
+      vec3 edge=vec3(rimR,(rimR+rimB)*.5,rimB);
+      // a glint up and to the left, and a softer one opposite
+      float g1=exp(-dot(q-vec2(-.36,-.42),q-vec2(-.36,-.42))*22.);
+      float g2=exp(-dot(q-vec2(.34,.46),q-vec2(.34,.46))*30.)*.35;
+      float caust=pow(max(0.,1.-abs(fl-.5)*6.),3.)*.35*(1.-l);
+      vec3 col=tc*(.10+swirl*.45)+edge*mix(vec3(1.),tc,.35)*.85+vec3(1.)*(g1*.95+g2)+tc*fr*.55+vec3(caust);
+      float a=clamp(.10+swirl*.28+fr*.55+max(rimR,rimB)*.75+g1*.9+g2+caust,0.,.96);
+      a*=smoothstep(1.,.985,l);
+      o=vec4(col*a,a)*dim+o*(1.-a*dim);
+    } else {
+      // a soft glow just outside the glass
+      float gw=exp(-(l-1.)*7.)*.35*dim;
+      o+=vec4(tc*gw,gw)*(1.-o.a);
+    }
+  }
+  gl_FragColor=o;
+}`;
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(x)); return null; } return x; };
+  const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS); if (!vs || !fs) { cv.remove(); map.classList.remove('glass-on'); return; }
+  const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); gl.useProgram(pr);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+  const U = k => gl.getUniformLocation(pr, k), uR = U('R'), uT = U('T'), uN = U('n'), uC = U('C'), uRP = U('RP');
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const data = new Float32Array(N * 4); let rip = [-1, 0], t0 = performance.now(), live = false, raf = 0, nodes = [];
+
+  const stOf = b => b.classList.contains('yes') ? 2 : b.classList.contains('no') ? (b.classList.contains('lost') ? 4 : 3) : (b.classList.contains('today') || b.classList.contains('late') || b.classList.contains('sel')) ? 1 : 0;
+  function frame() {
+    raf = 0; if (!live) return;
+    const W = map.clientWidth, H = map.clientHeight; if (!W || !H) { raf = requestAnimationFrame(frame); return; }
+    const dpr = Math.min(2, devicePixelRatio || 1), m = map.getBoundingClientRect(), k = m.width / W || 1;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const pod = map.classList.contains('pod');
+    let n = 0; nodes = [];
+    for (const b of map.querySelectorAll('.pnode.day')) {
+      if (n >= N) break;
+      const c = b.querySelector('.coin3d'); if (!c) continue;
+      const r = c.getBoundingClientRect(); if (!r.width) continue;
+      const x = (r.left + r.width / 2 - m.left) / k, y = (r.top + r.height / 2 - m.top) / k, rr = Math.min(r.width, r.height) / 2 / k;
+      if (x < -rr * 2 || y < -rr * 2 || x > W + rr * 2 || y > H + rr * 2) continue;
+      const o = +getComputedStyle(b).opacity;
+      data.set([x * dpr, y * dpr, rr * dpr * 1.04, stOf(b) + (pod && !b.classList.contains('sel') || o < .5 ? 10 : 0)], n * 4); nodes.push(b); n++;
+    }
+    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, (performance.now() - t0) / 1000); gl.uniform1i(uN, n); gl.uniform4fv(uC, data); gl.uniform3f(uRP, rip[0], rip[1], 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    raf = requestAnimationFrame(frame);
+  }
+  const go = on => { live = on && !document.hidden; if (live && !raf) raf = requestAnimationFrame(frame); };
+  // only runs while the map is on screen
+  new IntersectionObserver(es => go(es[0].isIntersecting), { threshold: 0 }).observe(map);
+  document.addEventListener('visibilitychange', () => go(!document.hidden && map.offsetParent !== null));
+  if (reduce) { const once = () => { live = true; frame(); live = false; }; new MutationObserver(once).observe(map, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
+  // a tap sends a ripple through that bubble
+  map.addEventListener('pointerdown', e => { const b = e.target.closest('.pnode.day'); if (!b) return; requestAnimationFrame(() => { const i = nodes.indexOf(b); if (i >= 0) rip = [i, (performance.now() - t0) / 1000]; }); });
+})();
+</script>
+<script>
 /* Welcome, as one journey:
    1. Full screen: a seed. Tap it 3 times, the can sprays it each time, and it germinates into a sprout.
    2. The screen settles into the home: the sprout stands on its own above the cards, then "Congratulations, you have a sprout! My name is ..."
@@ -5942,7 +6193,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // which weekdays: every day, weekdays, weekends, or the days by name (Monday first)
   const daysTxt = (ds, long) => { const k = ds.slice().sort().join(''); return k === '0123456' ? (long ? 'every day' : 'Every day') : k === '12345' ? (long ? 'every weekday' : 'Weekdays') : k === '06' ? (long ? 'on weekends' : 'Weekends')
     : long ? 'every ' + andList(ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY3[d])) : ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY3[d]).join(', '); };
-  const onTxt = c => { const ns = c.on.map(d => (c.names && c.names[d]) || mdOf(d)); return ns.length > 2 ? `${ns[0]} + ${ns.length - 1} more` : andList(ns); };
+  const yearly = c => c.on && c.on.length > 1 && c.on.every((d, i) => !i || d - c.on[i - 1] === 365);
+  const onTxt = c => { if (yearly(c)) return `${mdOf(c.on[0])}, every year`; const ns = c.on.map(d => (c.names && c.names[d]) || mdOf(d)); return ns.length > 2 ? `${ns[0]} + ${ns.length - 1} more` : andList(ns); };
   // what the card and header say about how often: the four kinds read differently
   const often = c => c.kind === 'every' ? (c.until != null ? `${c.days.length === 7 ? 'Daily' : daysTxt(c.days)} until ${mdOf(c.until)}` : daysTxt(c.days)) : c.kind === 'by' ? `By ${mdOf(c.by)}` : c.kind === 'on' ? `On ${onTxt(c)}` : oftenT(c);
   const oftenT = c => (c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day` : 'Every day') : c.per === 'week' ? `${c.times} ${c.times === 1 ? 'day' : 'days'} a week`
@@ -6404,7 +6656,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   const reward = q('[data-reward]');
   let hubNew = false;
   function openReward() {
-    q('[data-reward-body]').textContent = `Your whole path for “${state.goal}”, one day at a time.`;
+    { const rb = q('[data-reward-body]'); rb.textContent = 'Your whole path for '; const gb = document.createElement('b'); gb.textContent = state.goal; rb.append(gb, ', one day at a time.'); }
     reward.hidden = false; reward.classList.remove('on', 'out', 'pull'); void reward.offsetWidth; reward.classList.add('on');
     setTimeout(() => { UI.burst && UI.burst(q('.rw-box'), 70, 10); }, reduce ? 0 : 1000);
     setTimeout(() => q('[data-reward-go]').focus({ preventScroll: true }), reduce ? 0 : 600);
@@ -7519,7 +7771,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   /* ---------- When it runs: Starting, Until, and how many times in the first (maybe short) week, two weeks or month ---------- */
   const shortIn = q('[data-ob-short]');
   const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], PW = { week: 'week', fortnight: 'two-week period', month: 'month' };
-  const PLN = { pick: null, touched: false, max: 1, i: 0, a: {}, ack: 0 };   // a: which questions on this page you've answered
+  const PLN = { pick: null, touched: false, max: 1, i: 0, a: {}, ack: 0, ph: 'start' };   // ph: starting first, then ending   // a: which questions on this page you've answered
   const needShort = () => ob.kind === 'times' && /^(week|fortnight|month)$/.test(ob.per);
   const startDay = () => (ob.start == null ? now() : Math.max(now(), ob.start));
   // the period that holds a day: weeks run Mon-Sun; two-week periods count from one fixed Monday so everyone shares them; months are calendar months
@@ -7562,12 +7814,16 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     q('[data-pl-sd]').textContent = ob.start == null ? 'On date' : `${WD[dOf(ob.start).getDay()]}, ${md(ob.start)}`;
     q('[data-pl-ud]').textContent = ob.until == null ? 'Date' : `${WD[dOf(ob.until).getDay()]}, ${md(ob.until)}`;
     const cal = q('[data-cal="plan"]'); cal.hidden = !PLN.pick || cs !== 'when'; if (!cal.hidden) calPlan.render();
-    const H = { when: sS && sF ? 'When does it run?' : sS ? 'When do you start?' : sF ? 'When do you finish?' : '', freq: 'How often do you check in?' };
-    const hh = q('[data-pl-h]'); hh.innerHTML = H[cs] || ''; hh.hidden = !H[cs];
+    // one at a time: Starting… then, after a tap, Ending…
+    if (!sS) PLN.ph = 'until'; else if (!sF) PLN.ph = 'start';
+    const ph = PLN.ph, startDone = PLN.a.start && !PLN.pick;
+    const H = { when: ph === 'start' ? 'Starting…' : 'Ending…', freq: 'How often do you check in?' };
+    const hh = q('[data-pl-h]'), ht = H[cs] || ''; if (hh.dataset.t !== ht) { hh.dataset.t = ht; hh.textContent = ht; hh.classList.remove('swap'); void hh.offsetWidth; hh.classList.add('swap'); } hh.hidden = !ht;
+    q('[data-pl-cont]').hidden = !(cs === 'when' && ph === 'start' && sF && startDone);
     // the count waits for you: it shows only once every question above it is answered
-    const answered = cs !== 'when' || ((!sS || PLN.a.start) && (!sF || PLN.a.until)) && !PLN.pick;
+    const answered = cs !== 'when' || ((!sS || PLN.a.start) && (!sF || (PLN.a.until && ph === 'until'))) && !PLN.pick;
     const showQ = cs === 'when' && answered && catchOn();
-    qa('[data-pl-s]', screens.short).forEach(e => { const k = e.dataset.plS; e.hidden = k === 'count' ? !showQ : k !== cs || (cs === 'when' && ((e.dataset.plP === 'start' && !sS) || (e.dataset.plP === 'until' && !sF))); });
+    qa('[data-pl-s]', screens.short).forEach(e => { const k = e.dataset.plS; e.hidden = k === 'count' ? !showQ : k !== cs || (cs === 'when' && ((e.dataset.plP === 'start' && (!sS || ph !== 'start')) || (e.dataset.plP === 'until' && (!sF || ph !== 'until')))); });
     // then one short fact at a time, each waiting for your tap: today, the days left, and only then the question
     const qq = q('[data-pl-q]');
     if (PLN.ackK !== s) { PLN.ackK = s; if (PLN.ack < 2 || !showQ) PLN.ack = 0; }   // the facts only change with the start day
@@ -7586,11 +7842,19 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }
   screens.short.__enter = () => {
     const back = onb.classList.contains('rev');
-    PLN.pick = null; PLN.touched = back; PLN.a = back ? { start: true, until: true } : {}; PLN.ack = back ? 2 : 0; PLN.ackK = back ? startDay() : null;
+    PLN.pick = null; PLN.touched = back; PLN.ph = back ? 'until' : 'start'; PLN.a = back ? { start: true, until: true } : {}; PLN.ack = back ? 2 : 0; PLN.ackK = back ? startDay() : null;
     PLN.i = back ? Math.max(0, planSteps().length - 1) : 0; paintPlan();
   };
+  const planHasStart = () => ob.kind !== 'on' && (mode === 'add' || ob.kind === 'times' || ob.kind === 'every');
+  const planHasEnd = () => ob.kind === 'times' || ob.kind === 'every';
+  // after Starting… is answered, a tap moves on to Ending…
+  function contPlan() {
+    if (planSteps()[PLN.i] !== 'when' || PLN.ph !== 'start' || !planHasStart() || !planHasEnd() || !PLN.a.start || PLN.pick) return false;
+    PLN.ph = 'until'; onb.classList.remove('rev'); paintPlan(); return true;
+  }
   const planNext = () => {   // on to the next step, or out of the plan
     const n = planSteps().length;
+    if (contPlan()) return;
     if (PLN.i < n - 1) { PLN.i++; PLN.pick = null; paintPlan(); return; }
     if (needShort()) { const s = startDay(), [, pe] = perSpan(ob.per, s), full = s <= perSpan(ob.per, s)[0]; if (full) ob.short = 0; else if (ob.short === 0) ob.start = pe + 1; }
     go('why');
@@ -7619,7 +7883,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   function pickEvery(el) {
     const v = el.dataset.ev;
     qa('[data-ev]', screens.every).forEach(b => b.classList.toggle('on', b === el));
-    if (v === 'fortnight' || v === 'month') { ob.kind = 'times'; setPer(v); ob.per = v; setTimes(1); }
+    if (v === 'week' || v === 'fortnight' || v === 'month') { ob.kind = 'times'; setPer(v); ob.per = v; setTimes(1); }
+    else if (v === 'year') { ob.kind = 'on'; const t = now(); ob.on = [t, t + 365, t + 730]; ob.names = {}; }   // once a year: the same date, each year
     else { ob.kind = 'every'; setDays(v === 'day' ? [0, 1, 2, 3, 4, 5, 6] : [+v]); }
     setTimeout(() => { if (cur === 'every') go(hasPlan() ? 'short' : 'why'); }, 320);
   }
@@ -7808,7 +8073,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   /* ---------- clicks ---------- */
   onb.addEventListener('click', async e => {
     const t = e.target; let el;
-    if (t.closest('[data-ob-back]')) { if (cur === 'short' && PLN.i > 0) { PLN.i--; PLN.pick = null; onb.classList.add('rev'); paintPlan(); return; } backOne(); return; }
+    if (t.closest('[data-ob-back]')) { if (cur === 'short' && planSteps()[PLN.i] === 'when' && PLN.ph === 'until' && planHasStart() && planHasEnd()) { PLN.ph = 'start'; PLN.pick = null; onb.classList.add('rev'); paintPlan(); return; } if (cur === 'short' && PLN.i > 0) { PLN.i--; PLN.pick = null; onb.classList.add('rev'); paintPlan(); return; } backOne(); return; }
     if (t.closest('[data-ob-close]')) { closeAdd(); return; }
     if ((el = t.closest('[data-cat]'))) { ci = (ci + +el.dataset.cat + CATS.length) % CATS.length; paintCat(); return; }
     if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; syncGoal(); return; }
@@ -7824,6 +8089,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if ((el = t.closest('[data-pl-n]'))) { setShort(+el.dataset.plN, true); return; }
     if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn, true); return; }
     if ((el = t.closest('[data-pl]'))) { planPick(el); return; }
+    if (cur === 'short' && t.closest('.ob-scr[data-ob="short"]') && !t.closest('[data-ob-back],.ob-echo,.ob-cal,[data-ob-next]') && contPlan()) return;
     if (cur === 'short' && PLN.ack < 2 && t.closest('.ob-scr[data-ob="short"]') && q('[data-pl-q]').classList.contains('in') && !t.closest('[data-ob-back],.ob-echo')) { PLN.ack++; paintPlan(); const l = q(`[data-ln="${PLN.ack}"]`); if (PLN.ack === 2) q('[data-pl-qt]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if ((el = t.closest('[data-g]'))) { setGrace(ob.grace + +el.dataset.g); return; }
     if ((el = t.closest('[data-coin]'))) {

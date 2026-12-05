@@ -104,7 +104,7 @@
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
         <h1 class="ob-h" data-tw>Every...</h1>
-        <div class="ob-late ob-pers ob-evgrid" role="group" aria-label="Every"><button type="button" class="ob-per" data-ev="day">Day</button><button type="button" class="ob-per" data-ev="fortnight">2 Weeks</button><button type="button" class="ob-per" data-ev="month">Month</button><button type="button" class="ob-per" data-ev="1">Monday</button><button type="button" class="ob-per" data-ev="2">Tuesday</button><button type="button" class="ob-per" data-ev="3">Wednesday</button><button type="button" class="ob-per" data-ev="4">Thursday</button><button type="button" class="ob-per" data-ev="5">Friday</button><button type="button" class="ob-per" data-ev="6">Saturday</button><button type="button" class="ob-per" data-ev="0">Sunday</button></div>
+        <div class="ob-late ob-pers ob-evgrid" role="group" aria-label="Every"><button type="button" class="ob-per" data-ev="day">Day</button><button type="button" class="ob-per" data-ev="week">Week</button><button type="button" class="ob-per" data-ev="fortnight">2 Weeks</button><button type="button" class="ob-per" data-ev="month">Month</button><button type="button" class="ob-per" data-ev="year">Year</button><button type="button" class="ob-per" data-ev="1">Monday</button><button type="button" class="ob-per" data-ev="2">Tuesday</button><button type="button" class="ob-per" data-ev="3">Wednesday</button><button type="button" class="ob-per" data-ev="4">Thursday</button><button type="button" class="ob-per" data-ev="5">Friday</button><button type="button" class="ob-per" data-ev="6">Saturday</button><button type="button" class="ob-per" data-ev="0">Sunday</button></div>
         <div hidden><div class="ob-late ob-pers three" role="radiogroup" aria-label="Which days">
           <button type="button" class="ob-per on" data-dset="0123456" role="radio" aria-checked="true">Day</button><button type="button" class="ob-per" data-dset="12345" role="radio" aria-checked="false">Weekdays</button><button type="button" class="ob-per" data-dset="06" role="radio" aria-checked="false">Weekends</button>
         </div>
@@ -161,6 +161,7 @@
         <div class="ob-late pl">
           <h1 class="pl-h" data-pl-h aria-live="polite"></h1>
           <div class="pl-sec" data-pl-s="when" data-pl-p="start"><b>Starts</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="start" data-v="now">Now</button><button type="button" class="pl-b" data-pl="start" data-v="date"><span data-pl-sd>On date</span></button></div></div>
+          <span class="pl-tap pl-cont" data-pl-cont hidden>Tap to continue</span>
           <div class="pl-sec" data-pl-s="when" data-pl-p="until"><b>Finishes</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="until" data-v="end">I end it</button><button type="button" class="pl-b" data-pl="until" data-v="date"><span data-pl-ud>Date</span></button></div></div>
           <div class="pl-sec" data-pl-s="freq"><div class="pl-col"><button type="button" class="pl-b on" data-pl="freq" data-v="day">Every day</button><button type="button" class="pl-b" data-pl="freq" data-v="week">Once a week</button><button type="button" class="pl-b" data-pl="freq" data-v="end">Just at the end</button></div></div>
           <div class="ob-cal pl-cal" data-cal="plan" hidden></div>
@@ -453,6 +454,7 @@
 <script src="shared/fire.js"></script>
 <script src="shared/screens.js"></script>
 <script src="shared/path.js"></script>
+<script src="shared/glass.js"></script>
 <script src="shared/welcome.js"></script>
 <script src="shared/today.js"></script>
 <script src="shared/onboard.js"></script>

@@ -204,7 +204,7 @@
   /* ---------- When it runs: Starting, Until, and how many times in the first (maybe short) week, two weeks or month ---------- */
   const shortIn = q('[data-ob-short]');
   const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], PW = { week: 'week', fortnight: 'two-week period', month: 'month' };
-  const PLN = { pick: null, touched: false, max: 1, i: 0, a: {}, ack: 0 };   // a: which questions on this page you've answered
+  const PLN = { pick: null, touched: false, max: 1, i: 0, a: {}, ack: 0, ph: 'start' };   // ph: starting first, then ending   // a: which questions on this page you've answered
   const needShort = () => ob.kind === 'times' && /^(week|fortnight|month)$/.test(ob.per);
   const startDay = () => (ob.start == null ? now() : Math.max(now(), ob.start));
   // the period that holds a day: weeks run Mon-Sun; two-week periods count from one fixed Monday so everyone shares them; months are calendar months
@@ -247,12 +247,16 @@
     q('[data-pl-sd]').textContent = ob.start == null ? 'On date' : `${WD[dOf(ob.start).getDay()]}, ${md(ob.start)}`;
     q('[data-pl-ud]').textContent = ob.until == null ? 'Date' : `${WD[dOf(ob.until).getDay()]}, ${md(ob.until)}`;
     const cal = q('[data-cal="plan"]'); cal.hidden = !PLN.pick || cs !== 'when'; if (!cal.hidden) calPlan.render();
-    const H = { when: sS && sF ? 'When does it run?' : sS ? 'When do you start?' : sF ? 'When do you finish?' : '', freq: 'How often do you check in?' };
-    const hh = q('[data-pl-h]'); hh.innerHTML = H[cs] || ''; hh.hidden = !H[cs];
+    // one at a time: Starting… then, after a tap, Ending…
+    if (!sS) PLN.ph = 'until'; else if (!sF) PLN.ph = 'start';
+    const ph = PLN.ph, startDone = PLN.a.start && !PLN.pick;
+    const H = { when: ph === 'start' ? 'Starting…' : 'Ending…', freq: 'How often do you check in?' };
+    const hh = q('[data-pl-h]'), ht = H[cs] || ''; if (hh.dataset.t !== ht) { hh.dataset.t = ht; hh.textContent = ht; hh.classList.remove('swap'); void hh.offsetWidth; hh.classList.add('swap'); } hh.hidden = !ht;
+    q('[data-pl-cont]').hidden = !(cs === 'when' && ph === 'start' && sF && startDone);
     // the count waits for you: it shows only once every question above it is answered
-    const answered = cs !== 'when' || ((!sS || PLN.a.start) && (!sF || PLN.a.until)) && !PLN.pick;
+    const answered = cs !== 'when' || ((!sS || PLN.a.start) && (!sF || (PLN.a.until && ph === 'until'))) && !PLN.pick;
     const showQ = cs === 'when' && answered && catchOn();
-    qa('[data-pl-s]', screens.short).forEach(e => { const k = e.dataset.plS; e.hidden = k === 'count' ? !showQ : k !== cs || (cs === 'when' && ((e.dataset.plP === 'start' && !sS) || (e.dataset.plP === 'until' && !sF))); });
+    qa('[data-pl-s]', screens.short).forEach(e => { const k = e.dataset.plS; e.hidden = k === 'count' ? !showQ : k !== cs || (cs === 'when' && ((e.dataset.plP === 'start' && (!sS || ph !== 'start')) || (e.dataset.plP === 'until' && (!sF || ph !== 'until')))); });
     // then one short fact at a time, each waiting for your tap: today, the days left, and only then the question
     const qq = q('[data-pl-q]');
     if (PLN.ackK !== s) { PLN.ackK = s; if (PLN.ack < 2 || !showQ) PLN.ack = 0; }   // the facts only change with the start day
@@ -271,11 +275,19 @@
   }
   screens.short.__enter = () => {
     const back = onb.classList.contains('rev');
-    PLN.pick = null; PLN.touched = back; PLN.a = back ? { start: true, until: true } : {}; PLN.ack = back ? 2 : 0; PLN.ackK = back ? startDay() : null;
+    PLN.pick = null; PLN.touched = back; PLN.ph = back ? 'until' : 'start'; PLN.a = back ? { start: true, until: true } : {}; PLN.ack = back ? 2 : 0; PLN.ackK = back ? startDay() : null;
     PLN.i = back ? Math.max(0, planSteps().length - 1) : 0; paintPlan();
   };
+  const planHasStart = () => ob.kind !== 'on' && (mode === 'add' || ob.kind === 'times' || ob.kind === 'every');
+  const planHasEnd = () => ob.kind === 'times' || ob.kind === 'every';
+  // after Starting… is answered, a tap moves on to Ending…
+  function contPlan() {
+    if (planSteps()[PLN.i] !== 'when' || PLN.ph !== 'start' || !planHasStart() || !planHasEnd() || !PLN.a.start || PLN.pick) return false;
+    PLN.ph = 'until'; onb.classList.remove('rev'); paintPlan(); return true;
+  }
   const planNext = () => {   // on to the next step, or out of the plan
     const n = planSteps().length;
+    if (contPlan()) return;
     if (PLN.i < n - 1) { PLN.i++; PLN.pick = null; paintPlan(); return; }
     if (needShort()) { const s = startDay(), [, pe] = perSpan(ob.per, s), full = s <= perSpan(ob.per, s)[0]; if (full) ob.short = 0; else if (ob.short === 0) ob.start = pe + 1; }
     go('why');
@@ -304,7 +316,8 @@
   function pickEvery(el) {
     const v = el.dataset.ev;
     qa('[data-ev]', screens.every).forEach(b => b.classList.toggle('on', b === el));
-    if (v === 'fortnight' || v === 'month') { ob.kind = 'times'; setPer(v); ob.per = v; setTimes(1); }
+    if (v === 'week' || v === 'fortnight' || v === 'month') { ob.kind = 'times'; setPer(v); ob.per = v; setTimes(1); }
+    else if (v === 'year') { ob.kind = 'on'; const t = now(); ob.on = [t, t + 365, t + 730]; ob.names = {}; }   // once a year: the same date, each year
     else { ob.kind = 'every'; setDays(v === 'day' ? [0, 1, 2, 3, 4, 5, 6] : [+v]); }
     setTimeout(() => { if (cur === 'every') go(hasPlan() ? 'short' : 'why'); }, 320);
   }
@@ -493,7 +506,7 @@
   /* ---------- clicks ---------- */
   onb.addEventListener('click', async e => {
     const t = e.target; let el;
-    if (t.closest('[data-ob-back]')) { if (cur === 'short' && PLN.i > 0) { PLN.i--; PLN.pick = null; onb.classList.add('rev'); paintPlan(); return; } backOne(); return; }
+    if (t.closest('[data-ob-back]')) { if (cur === 'short' && planSteps()[PLN.i] === 'when' && PLN.ph === 'until' && planHasStart() && planHasEnd()) { PLN.ph = 'start'; PLN.pick = null; onb.classList.add('rev'); paintPlan(); return; } if (cur === 'short' && PLN.i > 0) { PLN.i--; PLN.pick = null; onb.classList.add('rev'); paintPlan(); return; } backOne(); return; }
     if (t.closest('[data-ob-close]')) { closeAdd(); return; }
     if ((el = t.closest('[data-cat]'))) { ci = (ci + +el.dataset.cat + CATS.length) % CATS.length; paintCat(); return; }
     if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; syncGoal(); return; }
@@ -509,6 +522,7 @@
     if ((el = t.closest('[data-pl-n]'))) { setShort(+el.dataset.plN, true); return; }
     if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn, true); return; }
     if ((el = t.closest('[data-pl]'))) { planPick(el); return; }
+    if (cur === 'short' && t.closest('.ob-scr[data-ob="short"]') && !t.closest('[data-ob-back],.ob-echo,.ob-cal,[data-ob-next]') && contPlan()) return;
     if (cur === 'short' && PLN.ack < 2 && t.closest('.ob-scr[data-ob="short"]') && q('[data-pl-q]').classList.contains('in') && !t.closest('[data-ob-back],.ob-echo')) { PLN.ack++; paintPlan(); const l = q(`[data-ln="${PLN.ack}"]`); if (PLN.ack === 2) q('[data-pl-qt]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if ((el = t.closest('[data-g]'))) { setGrace(ob.grace + +el.dataset.g); return; }
     if ((el = t.closest('[data-coin]'))) {

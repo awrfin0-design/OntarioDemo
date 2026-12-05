@@ -50,7 +50,8 @@
   // which weekdays: every day, weekdays, weekends, or the days by name (Monday first)
   const daysTxt = (ds, long) => { const k = ds.slice().sort().join(''); return k === '0123456' ? (long ? 'every day' : 'Every day') : k === '12345' ? (long ? 'every weekday' : 'Weekdays') : k === '06' ? (long ? 'on weekends' : 'Weekends')
     : long ? 'every ' + andList(ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY3[d])) : ds.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => DAY3[d]).join(', '); };
-  const onTxt = c => { const ns = c.on.map(d => (c.names && c.names[d]) || mdOf(d)); return ns.length > 2 ? `${ns[0]} + ${ns.length - 1} more` : andList(ns); };
+  const yearly = c => c.on && c.on.length > 1 && c.on.every((d, i) => !i || d - c.on[i - 1] === 365);
+  const onTxt = c => { if (yearly(c)) return `${mdOf(c.on[0])}, every year`; const ns = c.on.map(d => (c.names && c.names[d]) || mdOf(d)); return ns.length > 2 ? `${ns[0]} + ${ns.length - 1} more` : andList(ns); };
   // what the card and header say about how often: the four kinds read differently
   const often = c => c.kind === 'every' ? (c.until != null ? `${c.days.length === 7 ? 'Daily' : daysTxt(c.days)} until ${mdOf(c.until)}` : daysTxt(c.days)) : c.kind === 'by' ? `By ${mdOf(c.by)}` : c.kind === 'on' ? `On ${onTxt(c)}` : oftenT(c);
   const oftenT = c => (c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day` : 'Every day') : c.per === 'week' ? `${c.times} ${c.times === 1 ? 'day' : 'days'} a week`
@@ -512,7 +513,7 @@
   const reward = q('[data-reward]');
   let hubNew = false;
   function openReward() {
-    q('[data-reward-body]').textContent = `Your whole path for “${state.goal}”, one day at a time.`;
+    { const rb = q('[data-reward-body]'); rb.textContent = 'Your whole path for '; const gb = document.createElement('b'); gb.textContent = state.goal; rb.append(gb, ', one day at a time.'); }
     reward.hidden = false; reward.classList.remove('on', 'out', 'pull'); void reward.offsetWidth; reward.classList.add('on');
     setTimeout(() => { UI.burst && UI.burst(q('.rw-box'), 70, 10); }, reduce ? 0 : 1000);
     setTimeout(() => q('[data-reward-go]').focus({ preventScroll: true }), reduce ? 0 : 600);

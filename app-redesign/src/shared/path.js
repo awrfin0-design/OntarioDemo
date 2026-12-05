@@ -129,6 +129,10 @@
   // two prototypes of the road: left to right (default), or bottom to top (<html data-road="v"> or ?road=v)
   const VERT = document.documentElement.dataset.road === 'v' || /[?&]road=v/.test(location.search);
   if (VERT) document.documentElement.dataset.road = 'v';
+  // two ways to open a day: 'zoom' (the camera flies in, the question types out beneath it) or 'side' (the day slides left, a card fills the right)
+  const POD = VERT ? ((/[?&]pod=(zoom|side)/.exec(location.search) || [])[1] || document.documentElement.dataset.pod || '') : '';
+  if (POD) document.documentElement.dataset.pod = POD;
+  let podOn = false, podT = 0, typeT = 0;
   const ROUNDS = 2, GAP = VERT ? 74 : 86, PAD = VERT ? 50 : 60, W = 366, PH = 300;
   let per = '', P, STOPS, LAST, H, pos, PCOUNT, S0 = 0, FIN = 0, tag, sel = 1, endDate = '';
   const xpOut = (n, from, label) => { const r = from.getBoundingClientRect(); scr.dispatchEvent(new CustomEvent('lv:xp', { detail: { xp: n, from: { getBoundingClientRect: () => r }, label } })); };
@@ -183,6 +187,8 @@
   const paceOf = S => { const [a, b] = span(per, S0, S.pi, C()), y = daysIn(S.pi).filter(d => d <= S.end && ans[d] === 'yes').length; return { y, exp: Math.round(target(S.pi) * (S.end - a + 1) / (b - a + 1)), end: b }; };
   const yesAll = () => Object.values(ans).filter(v => v === 'yes').length;
   // a period that can't reach its number anymore, or ended short: the only time the road turns red
+  // would a No on this day cost the period? Yellow if there's still room to make the number, red if not
+  const noFatal = S => { if (!S || S.k !== 'day') return true; const t = target(S.pi), y = yesIn(S.pi), l = daysLeft(S.pi) - (ans[S.d] ? 0 : 1); return y + Math.max(0, l) < t; };
   const lostIn = pi => { const t = target(pi), y = yesIn(pi), ds = daysIn(pi); return y < t && (y + daysLeft(pi) < t || ds[ds.length - 1] < TODAY); };
   // a weekly goal that starts mid-week gets a short first week; if its number wasn't picked at sign-up, the road asks first
   let shortPick = 0;
@@ -217,7 +223,7 @@
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the stop it leaves (see render). The neon is on from the start: a rebuilt road never comes up dark.
     const svg = `<svg class="trail ignited" viewBox="${VERT ? `0 0 ${W} ${H}` : `0 0 ${H} ${PH}`}" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" ${VERT ? `x1="0" y1="${H}" x2="0" y2="0"` : `x1="0" y1="0" x2="${H}" y2="0"`}><stop offset="0" stop-color="#BFF3FF"/><stop offset=".35" stop-color="#5FD7F6"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
+      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" ${VERT ? `x1="0" y1="${H}" x2="0" y2="0"` : `x1="0" y1="0" x2="${H}" y2="0"`}><stop offset="0" stop-color="#F3E8FF"/><stop offset=".35" stop-color="#C79BFF"/><stop offset=".7" stop-color="#8B5CF6"/><stop offset="1" stop-color="#B794FF"/></linearGradient></defs>
       <path class="base" d="${segs.join(' ')}"/>
       ${segs.map((d, i) => `<path class="seg todo" data-seg="${i + 1}" pathLength="100" d="${d}"/>`).join('')}</svg>`;
     const K = KIND(C());
@@ -355,9 +361,9 @@
     }
     const opt = optDay(active, S.d);
     const nyd = paid.has('ny:' + TODAY);
-    if (round(S, st)) return `<button class="act x r rd hot" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(22)}</span><em class="cap">No</em></button>` +
+    if (round(S, st)) return `<button class="act x r rd hot ${noFatal(S) ? 'fatal' : 'warn'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(22)}</span><em class="cap">No</em></button>` +
       `<button class="act r" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(30)}</span><em class="cap">Yes</em></button>`;
-    const yn = `<button class="act x rd${opt ? '' : ' hot'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(16)} No</span></button>
+    const yn = `<button class="act x rd${opt ? '' : ' hot'} ${noFatal(S) ? 'fatal' : 'warn'}" type="button" data-pp="no" aria-label="No, not on ${day}"><span class="face">${RING(16)} No</span></button>
       <button class="act" type="button" data-pp="yes" aria-label="Yes, on ${day}"><span class="face">${CHK(18)} Yes</span></button>`;
     return lostN ? `${lostN}<div class="pp-row">${yn}</div>` : yn;
   }
@@ -418,6 +424,13 @@
     const coin = askNode.querySelector('.coin3d') || askNode, m = map.getBoundingClientRect(), k = m.width / (map.offsetWidth || 1) || 1, r = coin.getBoundingClientRect();
     const cx = (r.left + r.width / 2 - m.left) / k, cy = (r.top + r.height / 2 - m.top) / k, gap = r.width / 2 / k + 14, W = map.clientWidth, pad = 8;
     const qq = askEl.querySelector('.pt-q'); if (qq) qq.style.width = '';
+    if (askEl.classList.contains('pod')) {
+      askEl.classList.remove('l', 'r'); const ph = r.height / 2 / k;
+      if (POD === 'zoom') { const w2 = Math.min(W - 32, 300); askEl.style.width = w2 + 'px'; askEl.style.left = (W - w2) / 2 + 'px'; askEl.style.top = (cy + Math.max(ph, 30) + 26) + 'px'; }
+      else { const l2 = cx + ph + 16, w2 = Math.max(150, W - 12 - l2); askEl.style.width = w2 + 'px'; askEl.style.left = (W - 12 - w2) + 'px'; askEl.style.top = Math.max(8, Math.min(map.clientHeight - askEl.offsetHeight - 8, cy - askEl.offsetHeight / 2)) + 'px'; }
+      askEl.style.visibility = ''; if (map.scrollLeft || map.scrollTop) { map.scrollLeft = 0; map.scrollTop = 0; } return;
+    }
+    askEl.style.width = '';
     let w = askEl.offsetWidth;
     const fits = side => (side === 'l' ? cx - gap - w >= pad : cx + gap + w <= W - pad);
     let side = cx > W / 2 ? 'l' : 'r';
@@ -431,6 +444,15 @@
   // follow the day while the camera glides to it
   function followAsk() { const t0 = performance.now(), id = ++askT; const f = () => { if (id !== askT) return; placeAsk(); if (performance.now() - t0 < 1000) requestAnimationFrame(f); }; requestAnimationFrame(f); }
   window.addEventListener('resize', placeAsk);
+  const podDay = d => { const x = dateOf(d); return (d === TODAY ? 'Today · ' : '') + `${(POD === 'side' ? DAYS : LONG)[x.getDay()]}, ${md(x)}`; };
+  // the question types itself out, then the buttons rise
+  function typeAsk() {
+    const qe = askEl.querySelector('.pt-q'), bt = askEl.querySelector('.pt-b'); if (!qe) { bt && bt.classList.add('in'); return; }
+    const txt = qe.textContent; if (UI.reduce) { bt.classList.add('in'); return; }
+    qe.textContent = ''; qe.classList.add('typing'); let i = 0; const id = ++typeT;
+    const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt.classList.add('in'); } };
+    setTimeout(step, 380);
+  }
   function render(moved) {
     ensure();
     const mx = maxSel();
@@ -502,7 +524,13 @@
     if (rq || dn) {
       const nm = (rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d)).replace(/ (on [^ ?]+|today)\?$/, '?');
       const k2 = [sel, st, nm, active].join('|');
-      if (askEl.dataset.k !== k2) { askEl.dataset.k = k2; askEl.innerHTML = `${dn ? '' : `<span class="pt-q">${nm}</span>`}<span class="pt-b">${actions(sel, st)}</span>`; }
+      const pk = POD && podOn ? 'pod' : '';
+      if (askEl.dataset.k !== k2 + pk) {
+        askEl.dataset.k = k2 + pk;
+        const full = pk ? ask(dateOf(STOPS[sel].d), STOPS[sel].d).replace(/ on ([A-Z][a-z]+)\?$/, (m0, d0) => STOPS[sel].d === TODAY ? ' today?' : ` on ${d0}?`) : nm;
+        askEl.innerHTML = `${pk ? `<span class="pod-d">${podDay(STOPS[sel].d)}</span>` : ''}${dn ? '' : `<span class="pt-q">${full}</span>`}<span class="pt-b">${actions(sel, st)}</span>`;
+        if (pk) typeAsk();
+      }
       askEl.hidden = false; askNode = node; followAsk();
     } else { askEl.hidden = true; askEl.dataset.k = ''; tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
@@ -525,7 +553,15 @@
     syncMan(false);
     if (moved) reveal();
     // the board pivots around the selected stop and glides so that stop sits in the map's sweet spot
-    if (VERT) { const mh = map.clientHeight || 316, py = pos[sel].y; plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * .6 - py).toFixed(1) + 'px'); }
+    const pod = POD && podOn && !askEl.hidden && STOPS[sel].k === 'day';
+    map.classList.toggle('pod', !!pod); askEl.classList.toggle('pod', !!pod);
+    if (VERT) {
+      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[sel].y, px = pos[sel].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : 1.1;
+      plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : .6) - py).toFixed(1) + 'px');
+      plane.style.setProperty('--z', z); const sx = mw / 2 + (px - mw / 2) * z;    // where the day lands across, once scaled about the middle
+      plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : 0).toFixed(1) + 'px');
+      if (pod) followAsk();
+    }
     else { const mw = map.clientWidth || 366, pxs = pos[sel].x; plane.style.setProperty('--oy', pxs + 'px'); plane.style.setProperty('--cam', (mw * .45 - pxs).toFixed(1) + 'px'); }
   }
   // the thing to do is always on screen: if the panel's buttons sit under the tab bar, the view slides up just enough
@@ -908,8 +944,10 @@
       if (STOPS[s].k === 'start' && gateView().classList.contains('pp-intro') && !B(active).started && !introActive) { qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff(); introRun(active); return; }
       const gated = gateView().classList.contains('pp-gate'); gateTo('card');
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
+      if (POD && STOPS[s].k === 'day' && reach(s)) { const was = podOn && s === sel; podOn = !was; clearTimeout(podT); if (s === sel) render(false); }
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
+      if (POD) return;
       if (STOPS[s].k === 'day' && (st === 'today' || st === 'late' || st === 'early') && !askShort(STOPS[s]) && !gated) { reveal(0); setTimeout(focusPanel, UI.reduce ? 0 : 380); }
       return;
     }
@@ -917,7 +955,14 @@
     if ((el = t.closest('[data-also]'))) { alsoAct(+el.dataset.also, el.dataset.alsoA, el); return; }
     if ((el = t.closest('[data-also-undo]'))) { alsoAct(+el.dataset.alsoUndo, 'undo', el); return; }
     if ((el = t.closest('[data-pp-sn]'))) { const [a, b] = shortSpan(); shortPick = Math.max(1, Math.min(b - a + 1, shortPick + +el.dataset.ppSn)); render(false); q(`[data-pp-sn="${el.dataset.ppSn}"]`)?.focus({ preventScroll: true }); return; }
-    if ((el = t.closest('[data-pp]'))) { act(el.dataset.pp, el); }
+    if ((el = t.closest('[data-pp]'))) {
+      act(el.dataset.pp, el);
+      // once it's answered, the camera eases back out
+      if (POD && podOn && /^(yes|no|slot-yes|slot-no)$/.test(el.dataset.pp)) { clearTimeout(podT); podT = setTimeout(() => { podOn = false; render(false); }, UI.reduce ? 300 : 1700); }
+      return;
+    }
+    // a tap on the open map lets the day go
+    if (POD && podOn && t.closest('.pp-map') && !t.closest('.pp-ask, .pp-ring, .today-sq, button')) { podOn = false; render(false); }
   });
   scr.addEventListener('change', e => {
     if (!e.target.matches('[data-pp-end]') || !e.target.value) return;
