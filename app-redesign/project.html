@@ -1551,6 +1551,27 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-map.glass-on .pnode.day .coin3d b,.pp-map.glass-on .pnode.day .coin3d svg{position:relative;z-index:1;text-shadow:0 1px 6px rgba(20,0,60,.6)}
 /* the map never scrolls on its own (a focused button or a wide card used to nudge it sideways) */
 .pp-map{overflow:clip}
+
+/* ---- pod versions: a clean map until a day is tapped ---- */
+.pod-back{display:none;position:absolute;top:10px;left:10px;z-index:10;align-items:center;gap:4px;height:36px;padding:0 14px 0 8px;border-radius:99px;font:inherit;font-size:13.5px;font-weight:800;color:#fff;
+  background:linear-gradient(180deg,rgba(150,96,240,.6),rgba(90,44,190,.7));box-shadow:inset 0 0 0 1px rgba(214,186,255,.5),0 8px 16px -8px rgba(8,0,36,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pp-map.pod .pod-back{display:inline-flex;animation:podIn .45s var(--ease) .25s both}
+.pp-map.pod .pp-ring.in-map,.pp-map.pod .today-sq.in-map{opacity:0;pointer-events:none;transition:opacity .3s}
+/* the card waits for the camera, then the question types out */
+.pp-ask.pod{animation-delay:.45s}
+:root[data-pod] .pp-ask:not(.pod){display:none!important}
+/* first time on the road: everything greys out but today, which pulses purple until it's tapped */
+:root[data-pod] .pp-gate[data-gate="map"] .pp-map .pnode:not(.nudge){opacity:.22;filter:grayscale(1);transition:opacity .6s,filter .6s}
+:root[data-pod] .pp-gate[data-gate="map"] .pp-map .trail{filter:grayscale(1) brightness(.6);transition:filter .6s}
+:root[data-pod] .pp-gate[data-gate="map"] .pp-map .pp-man{opacity:.5}
+:root[data-pod] .pnode.day.nudge .coin3d,:root[data-pod] .pp-map:not(.pod) .pnode.day.today .coin3d{animation:podPulse 1.6s ease-in-out infinite!important}
+@keyframes podPulse{0%,100%{box-shadow:0 0 0 0 rgba(199,155,255,.75),0 0 18px rgba(170,110,255,.6)}50%{box-shadow:0 0 0 12px rgba(199,155,255,0),0 0 34px rgba(190,130,255,.95)}}
+:root[data-pod] .pnode.day.nudge::before,:root[data-pod] .pp-map:not(.pod) .pnode.day.today::before{border-color:rgba(214,186,255,.8)}
+
+/* ---- the map fills its card: no inner frame, no cut corners ---- */
+.mc-wrap.open .mc-drop>.hm-drop{padding:0;overflow:hidden}
+.mc-wrap.open .mc-drop>.hm-drop .pp-map{border-radius:0 0 24px 24px;margin:0}
+.hm-drop:has(.pp-map.pod) .pp-ring.in-map,.hm-drop:has(.pp-map.pod) .today-sq.in-map{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -2812,6 +2833,14 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   const POD = VERT ? ((/[?&]pod=(zoom|side)/.exec(location.search) || [])[1] || document.documentElement.dataset.pod || '') : '';
   if (POD) document.documentElement.dataset.pod = POD;
   let podOn = false, podT = 0, typeT = 0;
+  // a clear way back out of a zoomed day
+  const podBack = document.createElement('button'); podBack.type = 'button'; podBack.className = 'pod-back'; podBack.setAttribute('aria-label', 'Back to the map');
+  podBack.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Map</span>';
+  function podExit() {
+    if (!podOn) return; podOn = false; clearTimeout(podT);
+    const v = gateView(); if (v && v.classList.contains('pp-gate') && v.dataset.gate === 'card') { v.dataset.gate = 'map'; const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge'); }
+    render(false);
+  }
   const ROUNDS = 2, GAP = VERT ? 74 : 86, PAD = VERT ? 50 : 60, W = 366, PH = 300;
   let per = '', P, STOPS, LAST, H, pos, PCOUNT, S0 = 0, FIN = 0, tag, sel = 1, endDate = '';
   const xpOut = (n, from, label) => { const r = from.getBoundingClientRect(); scr.dispatchEvent(new CustomEvent('lv:xp', { detail: { xp: n, from: { getBoundingClientRect: () => r }, label } })); };
@@ -3096,7 +3125,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     });
   }
   // the question pill: its own layer over the map, placed beside the day on whichever side has room, never on the road
-  const askEl = document.createElement('div'); askEl.className = 'pp-ask'; askEl.hidden = true; askEl.setAttribute('role', 'group'); map.appendChild(askEl);
+  const askEl = document.createElement('div'); askEl.className = 'pp-ask'; askEl.hidden = true; askEl.setAttribute('role', 'group'); map.appendChild(askEl); if (POD) map.appendChild(podBack);
   let askNode = null, askT = 0;
   function placeAsk() {
     if (askEl.hidden || !askNode || !askNode.isConnected) return;
@@ -3105,8 +3134,10 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const qq = askEl.querySelector('.pt-q'); if (qq) qq.style.width = '';
     if (askEl.classList.contains('pod')) {
       askEl.classList.remove('l', 'r'); const ph = r.height / 2 / k;
-      if (POD === 'zoom') { const w2 = Math.min(W - 32, 300); askEl.style.width = w2 + 'px'; askEl.style.left = (W - w2) / 2 + 'px'; askEl.style.top = (cy + Math.max(ph, 30) + 26) + 'px'; }
-      else { const l2 = cx + ph + 16, w2 = Math.max(150, W - 12 - l2); askEl.style.width = w2 + 'px'; askEl.style.left = (W - 12 - w2) + 'px'; askEl.style.top = Math.max(8, Math.min(map.clientHeight - askEl.offsetHeight - 8, cy - askEl.offsetHeight / 2)) + 'px'; }
+      // placed where the day will land once the camera settles, so the card never chases it mid-flight
+      const Hm = map.clientHeight, R0 = 23 * (POD === 'zoom' ? 1.6 : 1.25);
+      if (POD === 'zoom') { const w2 = Math.min(W - 32, 300); askEl.style.width = w2 + 'px'; askEl.style.left = (W - w2) / 2 + 'px'; askEl.style.top = (Hm * .3 + R0 + 30) + 'px'; }
+      else { const l2 = W * .2 + R0 + 18, w2 = Math.max(150, W - 12 - l2); askEl.style.width = w2 + 'px'; askEl.style.left = (W - 12 - w2) + 'px'; askEl.style.top = Math.max(52, Math.min(Hm - askEl.offsetHeight - 8, Hm * .48 - askEl.offsetHeight / 2)) + 'px'; }
       askEl.style.visibility = ''; if (map.scrollLeft || map.scrollTop) { map.scrollLeft = 0; map.scrollTop = 0; } return;
     }
     askEl.style.width = '';
@@ -3199,8 +3230,10 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     tag.style.setProperty('--g', Math.round((node.offsetWidth || 46) / 2 + 12) + 'px');
     const rq = round(STOPS[sel], st), dn = STOPS[sel].k === 'day' && (st === 'yes' || st === 'no') && doseOf(active) <= 1 && per !== 'year' || false;
     // the question floats over the map itself (not on the tilted road), beside the day, so every tap lands
-    tag.classList.toggle('hid-ask', rq || dn);
-    if (rq || dn) {
+    // in the pod versions the map stays clean: the question only appears once a day is tapped and the camera is in
+    const podWait = POD && !podOn;
+    tag.classList.toggle('hid-ask', rq || dn || !!POD);
+    if ((rq || dn) && !podWait) {
       const nm = (rq ? qtext(STOPS[sel]) : ask(dateOf(STOPS[sel].d), STOPS[sel].d)).replace(/ (on [^ ?]+|today)\?$/, '?');
       const k2 = [sel, st, nm, active].join('|');
       const pk = POD && podOn ? 'pod' : '';
@@ -3239,7 +3272,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : .6) - py).toFixed(1) + 'px');
       plane.style.setProperty('--z', z); const sx = mw / 2 + (px - mw / 2) * z;    // where the day lands across, once scaled about the middle
       plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : 0).toFixed(1) + 'px');
-      if (pod) followAsk();
+      if (pod) placeAsk();
     }
     else { const mw = map.clientWidth || 366, pxs = pos[sel].x; plane.style.setProperty('--oy', pxs + 'px'); plane.style.setProperty('--cam', (mw * .45 - pxs).toFixed(1) + 'px'); }
   }
@@ -3479,7 +3512,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const t = e.target; if (!t.closest || !scr.contains(t)) return;
     if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
     const g = v.dataset.gate; let ok = null;
-    if (t.closest('.pp-ask')) return;                                  // the question can always be answered
+    if (t.closest('.pp-ask, .pod-back')) return;                       // the question can always be answered, and a zoom always backed out of
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
     else if (g === 'map') ok = t.closest('[data-stop]');           // any day can be opened
     else if (g === 'card') ok = t.closest('.pp-ask, .pp-panel');
@@ -3618,6 +3651,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if (swiped) { swiped = false; return; }
     const t = e.target; let el;
     if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
+    if (t.closest('.pod-back')) { podExit(); return; }
     if ((el = t.closest('[data-stop]'))) {
       const s = +el.dataset.stop;
       if (STOPS[s].k === 'start' && gateView().classList.contains('pp-intro') && !B(active).started && !introActive) { qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff(); introRun(active); return; }
@@ -3637,11 +3671,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if ((el = t.closest('[data-pp]'))) {
       act(el.dataset.pp, el);
       // once it's answered, the camera eases back out
-      if (POD && podOn && /^(yes|no|slot-yes|slot-no)$/.test(el.dataset.pp)) { clearTimeout(podT); podT = setTimeout(() => { podOn = false; render(false); }, UI.reduce ? 300 : 1700); }
+      if (POD && podOn && /^(yes|no|slot-yes|slot-no)$/.test(el.dataset.pp)) { clearTimeout(podT); podT = setTimeout(() => { podOn = false; render(false); }, UI.reduce ? 300 : 1900); }
       return;
     }
     // a tap on the open map lets the day go
-    if (POD && podOn && t.closest('.pp-map') && !t.closest('.pp-ask, .pp-ring, .today-sq, button')) { podOn = false; render(false); }
+    if (POD && podOn && t.closest('.pp-map') && !t.closest('.pp-ask, .pp-ring, .today-sq, button')) podExit();
   });
   scr.addEventListener('change', e => {
     if (!e.target.matches('[data-pp-end]') || !e.target.value) return;

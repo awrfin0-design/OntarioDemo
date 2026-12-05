@@ -826,3 +826,14 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .steps-card:has(.today-sq.in-steps:not([hidden])){padding-top:20px}
 .steps-card .s-ck{margin-right:4px}
 .steps-card .steps{row-gap:16px}
+/* step numbers are plain numerals: no leftover ring around a later step */
+.steps-card .step3 .cal,.steps-card .step3.later .cal,.steps-card .step3.next .cal{background:none!important;box-shadow:none!important;animation:none!important;border:0}
+
+/* dragging into categories */
+.org-mode .o-row{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.o-stack.dragging .o-row:not(.lift){transition:transform .2s var(--ease)}
+.o-cat.over{box-shadow:inset 0 0 0 2px var(--fc),0 0 22px -4px color-mix(in srgb,var(--fc) 70%,transparent)}
+.o-loose.over{outline:1.5px dashed rgba(141,184,255,.7)}
+.o-stack.dragging .o-cat .o-items:empty::before{content:"Drop here";display:grid;place-items:center;height:48px;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--fc) 80%,#fff)}
+.o-row.dropped{animation:oDrop .6s var(--spring)}
+@keyframes oDrop{0%{transform:scale(1.04)}100%{transform:none}}

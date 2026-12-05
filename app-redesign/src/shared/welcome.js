@@ -727,27 +727,57 @@
     if ((el = t.closest('[data-o-del]'))) return orgDelete(+el.dataset.oDel);
     if ((el = t.closest('[data-o-mv]'))) { orgRead(); const i = +el.dataset.oMv, k2 = i + +el.dataset.dir; if (k2 < 0 || k2 >= org.f.length) return; [org.f[i], org.f[k2]] = [org.f[k2], org.f[i]]; paintOrgMode(); return; }
   }, true);
-  // drag a commitment by its handle: it follows your finger, and the list makes room as it passes
-  scr.addEventListener('pointerdown', e => {
-    const g = org && e.target.closest('[data-o-grip]'); if (!g) return;
-    e.preventDefault();
-    const rowEl = g.closest('.o-row'), stack = q('[data-o-stack]'); let lastY = e.clientY;
+  // drag a commitment into a category: by its handle straight away, or anywhere on the row (a short drag with a mouse,
+  // a press-and-hold on touch). It follows your finger, the list makes room, and the category it's over lights up.
+  let drag = null;
+  function dragStart(rowEl, x, y) {
+    if (org.edit) { const inp = q('[data-o-name]'), f = org.f.find(z => z.id === org.edit); if (f && inp && inp.value.trim()) f.n = inp.value.trim().replace(/\s+/g, ' ').slice(0, 24); org.edit = null; }
+    const stack = q('[data-o-stack]'), r = rowEl.getBoundingClientRect();
+    drag = { rowEl, stack, dy: y - r.top, view: rowEl.closest('.content'), raf: 0, y };
     rowEl.classList.add('lift'); stack.classList.add('dragging');
+    navigator.vibrate && navigator.vibrate(8);
+  }
+  function dragMove(x, y) {
+    const d = drag; if (!d) return; d.y = y;
+    const rowEl = d.rowEl; rowEl.style.pointerEvents = 'none';
+    const under = document.elementFromPoint(x, y); rowEl.style.pointerEvents = '';
+    qa('.o-cat.over, .o-loose.over').forEach(c => c.classList.remove('over'));
+    if (!under || !d.stack.contains(under)) return;
+    const other = under.closest('.o-row'), cat = under.closest('.o-cat'), box = under.closest('.o-items') || (cat && cat.querySelector('.o-items'));
+    (cat || under.closest('.o-loose'))?.classList.add('over');
+    if (other && other !== rowEl) { const r = other.getBoundingClientRect(); other.parentNode.insertBefore(rowEl, y < r.top + r.height / 2 ? other : other.nextSibling); }
+    else if (box && !other && box !== rowEl.parentNode) box.appendChild(rowEl);
+    // near the top or bottom of the screen, the page scrolls along
+    if (d.view && !d.raf) { const tick = () => { if (drag !== d) return; const v = d.view.getBoundingClientRect(), e2 = 70; const sp = d.y < v.top + e2 ? -(v.top + e2 - d.y) / 5 : d.y > v.bottom - 120 ? (d.y - (v.bottom - 120)) / 5 : 0; if (sp) { d.view.scrollTop += sp; d.raf = requestAnimationFrame(tick); } else d.raf = 0; }; d.raf = requestAnimationFrame(tick); }
+  }
+  function dragEnd() {
+    const d = drag; if (!d) return; drag = null; cancelAnimationFrame(d.raf);
+    d.rowEl.classList.remove('lift'); d.stack.classList.remove('dragging'); qa('.o-cat.over, .o-loose.over').forEach(c => c.classList.remove('over'));
+    orgRead(); paintOrgMode();
+    const moved = q(`[data-o-j="${d.rowEl.dataset.oJ}"]`); if (moved) { moved.classList.add('dropped'); setTimeout(() => moved.classList.remove('dropped'), 600); }
+  }
+  // while a drag is on, the page doesn't scroll under your finger
+  document.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+  scr.addEventListener('pointerdown', e => {
+    if (!org) return;
+    const rowEl = e.target.closest('.org-mode .o-row'); if (!rowEl || (e.target.closest('button, input') && !e.target.closest('[data-o-grip]'))) return;
+    const grip = !!e.target.closest('[data-o-grip]'), touch = e.pointerType === 'touch', x0 = e.clientX, y0 = e.clientY;
+    if (grip) e.preventDefault();
+    let hold = 0, started = false;
+    const begin = (x, y) => { if (started) return; started = true; clearTimeout(hold); dragStart(rowEl, x, y); };
+    if (grip) begin(x0, y0);
+    else if (touch) hold = setTimeout(() => begin(x0, y0), 280);              // press and hold to pick it up
     const move = ev => {
-      lastY = ev.clientY;
-      rowEl.style.pointerEvents = 'none';
-      const under = document.elementFromPoint(ev.clientX, ev.clientY); rowEl.style.pointerEvents = '';
-      if (!under) return;
-      const other = under.closest('.o-row'), box = under.closest('.o-items') || (under.closest('.o-cat') && under.closest('.o-cat').querySelector('.o-items'));
-      if (other && other !== rowEl) { const r = other.getBoundingClientRect(); other.parentNode.insertBefore(rowEl, ev.clientY < r.top + r.height / 2 ? other : other.nextSibling); }
-      else if (box && !other && box !== rowEl.parentNode) box.appendChild(rowEl);
+      if (!started) {
+        const far = Math.hypot(ev.clientX - x0, ev.clientY - y0);
+        if (touch) { if (far > 10) cleanup(); return; }                      // a swipe is a scroll, not a drag
+        if (far > 5) begin(ev.clientX, ev.clientY); else return;
+      }
+      ev.preventDefault(); dragMove(ev.clientX, ev.clientY);
     };
-    const up = () => {
-      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
-      rowEl.classList.remove('lift'); stack.classList.remove('dragging');
-      orgRead(); paintOrgMode();
-    };
-    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+    const cleanup = () => { clearTimeout(hold); document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); };
+    const up = () => { cleanup(); if (started) dragEnd(); };
+    document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
   });
   const FOLDER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   // a new commitment from the + flow
