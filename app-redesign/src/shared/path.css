@@ -1018,3 +1018,8 @@
 .pnode.start:active .pstart{transform:translateY(3px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 2px 0 #1B43A8}
 .pdl{opacity:0;pointer-events:none;transition:opacity .5s}.pdl.in,.pdl.nudge,.pdl.read{opacity:1;pointer-events:auto}
 .warn-sheet .ws-card p{margin:0 0 8px}.warn-sheet .ws-adj{margin:4px 0 10px}
+/* after the walk: the whole screen dims except today's bubble */
+.day-spot{position:absolute;inset:0;z-index:58;background:rgba(3,8,24,.72);animation:ppfIn .45s ease both}
+.day-spot-ring{position:absolute;z-index:58;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 28px rgba(141,184,255,.7);animation:ppfIn .45s ease both,ppfRing 1.8s ease-in-out .45s infinite}
+.day-spot.out,.day-spot-ring.out{animation:ppfOut .25s ease forwards}
+@media (prefers-reduced-motion:reduce){.day-spot-ring{animation:none}}

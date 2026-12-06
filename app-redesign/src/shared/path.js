@@ -694,7 +694,6 @@
     if (a === 'yes' && UI.burst && btn) UI.burst(btn, 14, 6);
     if (!bk.paid.has(key)) { bk.paid.add(key); xpOut(a === 'yes' ? 25 : optNo ? 1 : 10, btn || map, a === 'yes' ? commits()[j].goal : optNo ? 'Checked in' : 'Honest check-in'); if (!optNo) document.dispatchEvent(new CustomEvent('leverage:honest', { detail: { kind: a, from: btn || map } })); }
     if (optNo) nyTip();
-    if (a === 'no' && !optNo) honest(btn);
     settle(j, d);
     return true;
   }
@@ -787,8 +786,33 @@
   const land = () => {
     const v = gateView(); v.classList.remove('pp-intro', 'pp-reveal', 'pp-set'); v.classList.add('pp-gate'); v.dataset.gate = 'map';
     const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge'); gateBar(true);
+    if (n && STOPS[sel] && STOPS[sel].k === 'day') spotOn(n);
     scr.dispatchEvent(new CustomEvent('path:landed'));
   };
+  /* once he's on the day: everything else dims, only that bubble stays lit until it's tapped */
+  let spot = null;
+  function spotOn(node) {
+    spotOff(true);
+    const dim = document.createElement('div'); dim.className = 'day-spot'; dim.setAttribute('aria-hidden', 'true');
+    const ring = document.createElement('div'); ring.className = 'day-spot-ring'; ring.setAttribute('aria-hidden', 'true');
+    scr.appendChild(dim); scr.appendChild(ring);
+    dim.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); pop(node, 'peek', 900); });
+    spot = { dim, ring, node, raf: 0 };
+    const place = () => {
+      if (!spot) return;
+      const o = scr.getBoundingClientRect(), k = o.width / scr.offsetWidth || 1, rr = node.querySelector('.coin3d') || node, b = rr.getBoundingClientRect();
+      const cx = (b.left - o.left + b.width / 2) / k, cy = (b.top - o.top + b.height / 2) / k, R = Math.max(b.width, b.height) / k / 2 + 12;
+      dim.style.clipPath = `path(evenodd, "M0 0H${scr.offsetWidth}V${scr.offsetHeight}H0Z M${cx - R} ${cy}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0Z")`;
+      Object.assign(ring.style, { left: cx - R + 'px', top: cy - R + 'px', width: 2 * R + 'px', height: 2 * R + 'px' });
+      spot.raf = requestAnimationFrame(place);
+    };
+    place();
+  }
+  function spotOff(now) {
+    if (!spot) return; const s0 = spot; spot = null; cancelAnimationFrame(s0.raf);
+    if (now) { s0.dim.remove(); s0.ring.remove(); return; }
+    s0.dim.classList.add('out'); s0.ring.classList.add('out'); setTimeout(() => { s0.dim.remove(); s0.ring.remove(); }, 260);
+  }
   // a quiet guide: one short line at a time, pointing at what to look at
   let coachEl = null, coachT = [];
   const coachOff = () => { coachT.forEach(clearTimeout); coachT = []; if (coachEl) { const e = coachEl; coachEl = null; e.classList.add('out'); setTimeout(() => e.remove(), 350); } };
@@ -836,6 +860,7 @@
     if (!ok) { e.stopImmediatePropagation(); e.preventDefault(); const hint = v.classList.contains('pp-intro') ? q('[data-stop="0"]') : q('.pnode.day.today'); if (hint && !introActive) pop(hint, 'peek', 900); }   // a tap elsewhere points you back at the one thing to do
   }, true);
   function gateTo(s) {
+    spotOff();
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
     if (s === 'card' && v.dataset.gate === 'map' && POD) { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); gateBar(false); qa('.nudge').forEach(n => n.classList.remove('nudge')); return true; }   // no card under the road any more: opening a day ends the lesson
     if (s === 'card' && v.dataset.gate === 'map') {                      // 2nd: the question, right under the map
@@ -848,7 +873,7 @@
     return false;
   }
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
-    coachOff();
+    coachOff(); spotOff();
     const gv = gateView();                                                // any answer ends the tutorial, whichever way it was given
     if (gv && (gv.classList.contains('pp-gate') || gv.classList.contains('pp-intro')) && !introActive) whenIdle(() => { gv.classList.remove('pp-gate', 'pp-intro'); gv.classList.add('pp-set'); gv.dataset.gate = 'full'; coachOff(); gateBar(false); });
   }));
@@ -1018,7 +1043,6 @@
     const node = q(`[data-stop="${at}"]`);
     pop(node, 'landed', 1300);
     if (kind === 'yes' && UI.burst && node) UI.burst(node, 24, 8);
-    if (kind === 'no' && !optNo) honest(node || btn);
     flow(at + 1, kind === 'yes' ? 'yes' : 'skip').then(() => {
       if (waiting || sel !== at || STOPS !== stopsNow) return;
       const n = nextOpen(at); if (n !== sel) { sel = n; render(true); }
