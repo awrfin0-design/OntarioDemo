@@ -1891,6 +1891,26 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 /* the bubble alone: no disc behind it */
 :root[data-roadfx="spatial"] .pp-map .pnode.day,:root[data-roadfx="spatial"] .pp-map .pnode.day:is(.today,.sel,.nudge,.next,.late,.yes,.no,.future){background:none!important;box-shadow:none!important;border:0!important}
 :root[data-roadfx="spatial"] .pp-map .rf-lily{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* lily pads on the road's own plane: they float, turn a little, and rock when the water is touched */
+:root[data-roadfx="spatial"] .rf-pads{position:absolute;inset:0;pointer-events:none;z-index:0;transition:opacity .45s}
+:root[data-roadfx="spatial"] .rf-pad{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;display:block;opacity:.82;filter:saturate(.8) brightness(.85);animation:padFloat var(--t,40s) ease-in-out var(--d) infinite}
+:root[data-roadfx="spatial"] .rf-pad::before{content:"";position:absolute;inset:14% 8% 2% 14%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,77,0,.55),transparent);filter:blur(3px);transform:translate(6%,9%)}
+:root[data-roadfx="spatial"] .rf-pad img{position:relative;width:100%;height:100%;display:block;transform:rotate(var(--r))}
+:root[data-roadfx="spatial"] .rf-pad.rock img{animation:padRock 1.4s cubic-bezier(.3,.6,.3,1)}
+@keyframes padFloat{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) * .4)) rotate(8deg)}50%{transform:translate(calc(-50% + var(--dx) * .3),calc(-50% + var(--dy))) rotate(14deg)}75%{transform:translate(calc(-50% - var(--dx) * .5),calc(-50% + var(--dy) * .3)) rotate(5deg)}}
+@keyframes padRock{0%{transform:rotate(var(--r)) scale(1)}20%{transform:rotate(calc(var(--r) + 7deg)) scale(.95)}45%{transform:rotate(calc(var(--r) - 5deg)) scale(1.04)}70%{transform:rotate(calc(var(--r) + 2deg)) scale(.99)}100%{transform:rotate(var(--r)) scale(1)}}
+@media (prefers-reduced-motion:reduce){:root[data-roadfx="spatial"] .rf-pad{animation:none}}
+:root[data-roadfx="spatial"] .rf-lily{display:none!important}
+/* one thing at a time: while a button waits for its tap (Get started, Next steps, a zoomed day), nothing else crowds it */
+:root[data-roadfx="spatial"] .hm-drop.pp-intro .rf-pads,:root[data-roadfx="spatial"] .pp-map:has(.pdl.nudge) .rf-pads,:root[data-roadfx="spatial"] .pp-map.pod .rf-pads{opacity:0}
+.pdl.nudge::before{display:none!important}
+.pp-map:has(.pdl.nudge) .rf-bub,.pp-map.pod .rf-bub{display:none}
+:root[data-roadfx="spatial"] .rf-fly{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:0;pointer-events:none;opacity:0;filter:saturate(.8)}
+:root[data-roadfx="spatial"] .rf-fly .wg{fill:rgba(237,232,228,.42);stroke:rgba(245,242,240,.5);stroke-width:.6;transform-origin:30px 27px;animation:flyWing .06s linear infinite alternate}
+@keyframes flyWing{to{transform:scaleX(.82)}}
+:root[data-roadfx="spatial"] .rf-koi{position:absolute;left:0;top:0;width:26px;height:72px;margin:-36px 0 0 -13px;z-index:0;pointer-events:none;opacity:0;filter:blur(1.1px) saturate(.8) brightness(.85)}
+:root[data-roadfx="spatial"] .rf-koi .kt{transform-origin:20px 80px;animation:koiTail 1.1s ease-in-out infinite alternate}
+@keyframes koiTail{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -10024,83 +10044,150 @@ void main(){
       draw();
       lilies(m);
     })();
-    // 3D lily pads resting on the water, a few with a flower; they drift and bob, and rock when the water is touched
+    // lily pads: real 3D (a curled, wavy leaf with veins and a wet gloss, lotus flowers, buds, water beads) rendered
+    // once into pictures, then laid on the road's own plane so they drift with the map and keep clear of the road
     function lilies(m) {
       const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
       if (!window.THREE && ![...document.scripts].some(x => x.src === SRC)) { const sc = document.createElement('script'); sc.src = SRC; document.head.appendChild(sc); }
-      const wait = () => window.THREE ? build() : setTimeout(wait, 250); wait();
-      function build() {
-        const T3 = window.THREE, cv = document.createElement('canvas'); cv.className = 'rf-lily'; cv.setAttribute('aria-hidden', 'true');
-        const wc = m.querySelector('.rf-water'); wc ? wc.after(cv) : m.insertBefore(cv, m.firstChild);
-        let rr; try { rr = new T3.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (e) { cv.remove(); return; }
-        rr.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-        const sc = new T3.Scene(), cam = new T3.OrthographicCamera(-1, 1, 1, -1, -5000, 5000);
-        sc.add(new T3.HemisphereLight(0xECE7E2, 0xFF4D00, .9)); const sun = new T3.DirectionalLight(0xffffff, .8); sun.position.set(-2, 5, 3); sc.add(sun);
-        // the leaf: a disc with a notch, a little thickness, veins painted on
-        const tx = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-          const gr = g.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, '#6FCB6A'); gr.addColorStop(.7, '#3E9B4F'); gr.addColorStop(1, '#2C7A3D'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-          g.strokeStyle = 'rgba(190,240,170,.35)'; g.lineWidth = 2; for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; g.beginPath(); g.moveTo(128, 128); g.quadraticCurveTo(128 + Math.cos(a + .2) * 60, 128 + Math.sin(a + .2) * 60, 128 + Math.cos(a) * 128, 128 + Math.sin(a) * 128); g.stroke(); }
-          return new T3.CanvasTexture(c); })();
-        const leafGeo = (() => { const sh = new T3.Shape(); sh.moveTo(0, 0); sh.absarc(0, 0, 1, .32, Math.PI * 2 - .02, false); sh.lineTo(0, 0);
-          const g = new T3.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 2, curveSegments: 40 });
-          const uv = g.attributes.uv, ps = g.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, ps.getX(k) * .5 + .5, ps.getY(k) * .5 + .5);
-          g.rotateX(-Math.PI / 2); return g; })();
-        const leafMat = new T3.MeshStandardMaterial({ map: tx, color: 0xa8b8a8, roughness: .5, metalness: 0 });
-        const shTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(255,77,0,.55)'); gr.addColorStop(1, 'rgba(255,77,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new T3.CanvasTexture(c); })();
-        const flower = () => { const f = new T3.Group(), pm = new T3.MeshStandardMaterial({ color: 0xffc2d9, roughness: .5, emissive: 0x552033, emissiveIntensity: .2 });
-          for (let r = 0; r < 2; r++) for (let k = 0; k < 7; k++) { const pe = new T3.Mesh(new T3.SphereGeometry(.16, 10, 8), pm); pe.scale.set(.55, .35, 1.25); const a = k / 7 * Math.PI * 2 + r * .45;
-            pe.position.set(Math.cos(a) * (.16 - r * .07), .1 + r * .08, Math.sin(a) * (.16 - r * .07)); pe.rotation.y = -a + Math.PI / 2; pe.rotation.x = -.6 - r * .4; f.add(pe); }
-          const c = new T3.Mesh(new T3.SphereGeometry(.07, 10, 8), new T3.MeshStandardMaterial({ color: 0xffd34d, emissive: 0x664400, emissiveIntensity: .3 })); c.position.y = .2; f.add(c); return f; };
-        const SPOTS = [[.1, .14, .62, 1], [.9, .3, .5, 0], [.08, .56, .45, 0], [.92, .7, .66, 1], [.18, .9, .4, 0], [.86, .95, .5, 0]];
-        const pads = SPOTS.map(([x, y, sz, fl], k) => {
-          const g = new T3.Group(), lf = new T3.Mesh(leafGeo, leafMat); g.add(lf); if (fl) { const f = flower(); f.scale.setScalar(1.7); f.position.set(-.15, 0, .1); g.add(f); }
-          const sd = new T3.Mesh(new T3.PlaneGeometry(2.6, 2.6), new T3.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false })); sd.rotation.x = -Math.PI / 2; sd.position.set(.15, -.12, .2); g.add(sd);
-          g.rotation.y = k * 1.7; sc.add(g); return { g, x, y, sz, ph: k * 1.3, rock: 0 };
+      const wait = () => window.THREE ? go() : setTimeout(wait, 250); wait();
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      function sprites() {
+        const T3 = window.THREE, S = 300, cv = document.createElement('canvas'); cv.width = cv.height = S;
+        let rr; try { rr = new T3.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); } catch (e) { return []; }
+        rr.setClearColor(0, 0);
+        const cam = new T3.PerspectiveCamera(28, 1, .1, 50); cam.position.set(0, 4.6, 1.5); cam.lookAt(0, 0, .05);
+        const C = (h, s2, l) => new T3.Color().setHSL(h, s2, l);
+        function leaf(o) {
+          const RN = 26, SN = 200, notch = o.notch, a0 = notch / 2, a1 = Math.PI * 2 - notch / 2, pos = [], col = [], idx = [];
+          const VE = Array.from({ length: 17 }, (_, k) => a0 + (k + .5) / 17 * (a1 - a0));
+          for (let r = 0; r <= RN; r++) for (let sI = 0; sI <= SN; sI++) {
+            const u = r / RN, th = a0 + sI / SN * (a1 - a0), rad = u * (1 + .04 * Math.sin(th * 5 + o.ph) + .02 * Math.sin(th * 13));
+            const curl = Math.pow(Math.max(0, (u - .72) / .28), 2) * o.curl * (.7 + .3 * Math.sin(th * 3 + o.ph));
+            const y = .05 * u * u + curl + Math.sin(th * o.k + o.ph) * .035 * Math.pow(u, 3) - .03 * (1 - u);
+            pos.push(Math.cos(th) * rad, y, Math.sin(th) * rad);
+            // colour: a pale heart, rich green, darker towards the rim, a light lip; veins darker and a touch yellow
+            let c = C(o.h, .62, .13 + .1 * (1 - u)).lerp(C(o.h - .03, .6, .3), Math.max(0, 1 - u * 3) * .6);
+            let dv = 1e9; VE.forEach(a => dv = Math.min(dv, Math.abs(th - a - .08 * u)));
+            if (dv * u < .01 && u > .08) c.lerp(C(o.h + .02, .5, .36), .5);
+            if (u > .96) c.lerp(C(o.h - .08, .5, .28), .6);
+            col.push(c.r, c.g, c.b);
+          }
+          for (let r = 0; r < RN; r++) for (let sI = 0; sI < SN; sI++) { const A = r * (SN + 1) + sI, B = A + SN + 1; idx.push(A, B, A + 1, B, B + 1, A + 1); }
+          const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+          return new T3.Mesh(g, new T3.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, clearcoat: .7, clearcoatRoughness: .25, side: T3.DoubleSide }));
+        }
+        function petal(len, wid, lift, c1, c2) {
+          const g = new T3.PlaneGeometry(1, 1, 6, 10), p = g.attributes.position, col = [];
+          for (let k = 0; k < p.count; k++) { const x = p.getX(k), v = p.getY(k) + .5, w = Math.sin(Math.PI * Math.pow(v, .8)) * wid * (1 - v * .25);
+            p.setXYZ(k, x * w, Math.pow(v, 1.6) * lift * len, -v * len); const c = c1.clone().lerp(c2, v); col.push(c.r, c.g, c.b); }
+          g.setAttribute('color', new T3.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+          return new T3.Mesh(g, new T3.MeshPhysicalMaterial({ vertexColors: true, roughness: .5, side: T3.DoubleSide }));
+        }
+        function lotus(open, white) {
+          const f = new T3.Group(), wh = new T3.Color(1, .97, .98), pk = white ? new T3.Color(.86, .9, .8) : new T3.Color(.95, .32, .58);
+          [[8, .62, .3, .55, 0], [8, .5, .26, .9, .4], [6, .36, .2, 1.4, .2]].forEach(([n, l, w, lift, off], ri) => {
+            for (let k = 0; k < n; k++) { const pe = petal(l * (open ? 1 : .8), w, open ? lift : lift * 2.2, ri === 2 ? wh : pk.clone().lerp(wh, ri ? .45 : .2), pk); pe.rotation.y = k / n * Math.PI * 2 + off; f.add(pe); } });
+          const st = new T3.Mesh(new T3.CylinderGeometry(.09, .11, .1, 16), new T3.MeshStandardMaterial({ color: 0xffd24a, emissive: 0x553300, emissiveIntensity: .3 })); st.position.y = .12; f.add(st);
+          return f;
+        }
+        function toad() {
+          const g = new T3.Group(), skin = new T3.MeshPhysicalMaterial({ color: 0x4d6326, roughness: .5, clearcoat: .4 }), belly = new T3.MeshStandardMaterial({ color: 0xc9c78a, roughness: .7 });
+          const body = new T3.Mesh(new T3.SphereGeometry(.3, 24, 18), skin); body.scale.set(1, .62, 1.2); body.position.y = .17; g.add(body);
+          const bl = new T3.Mesh(new T3.SphereGeometry(.26, 18, 12), belly); bl.scale.set(1, .4, 1.1); bl.position.set(0, .1, .04); g.add(bl);
+          [-1, 1].forEach(sd => { const e = new T3.Mesh(new T3.SphereGeometry(.085, 14, 10), skin); e.position.set(sd * .14, .33, .22); g.add(e);
+            const pu = new T3.Mesh(new T3.SphereGeometry(.045, 10, 8), new T3.MeshPhysicalMaterial({ color: 0x111111, roughness: .05, clearcoat: 1 })); pu.position.set(sd * .15, .37, .28); g.add(pu);
+            const lg = new T3.Mesh(new T3.SphereGeometry(.13, 12, 10), skin); lg.scale.set(.7, .45, 1.3); lg.position.set(sd * .28, .1, -.12); g.add(lg);
+            const ft = new T3.Mesh(new T3.SphereGeometry(.07, 10, 8), skin); ft.scale.set(1, .4, 1.4); ft.position.set(sd * .2, .05, .3); g.add(ft); });
+          for (let k = 0; k < 9; k++) { const w = new T3.Mesh(new T3.SphereGeometry(.025, 8, 6), new T3.MeshStandardMaterial({ color: 0x4f6a28 })); const a = k * 2.4; w.position.set(Math.cos(a) * .17, .32, Math.sin(a) * .2 - .05); g.add(w); }
+          return g;
+        }
+        function bead(x, z, r) { const b = new T3.Mesh(new T3.SphereGeometry(r, 18, 12), new T3.MeshPhysicalMaterial({ color: 0xF2EFEC, roughness: .02, transmission: .6, transparent: true, opacity: .75, clearcoat: 1 })); b.scale.y = .6; b.position.set(x, .12, z); return b; }
+        const V = [
+          { h: .29, curl: .2, k: 6, ph: .8, notch: .3, flower: 'pink' }, { h: .3, curl: .16, k: 5, ph: .3, notch: .28, beads: 1 },
+          { h: .31, curl: .18, k: 5, ph: 2.7, notch: .26, flower: 'white' }, { h: .27, curl: .22, k: 7, ph: 1.2, notch: .32, toad: 1 },
+          { h: .32, curl: .12, k: 4, ph: 2.1, notch: .24, bud: 1 }];
+        const out = V.map(o => {
+          const sc = new T3.Scene(); sc.add(new T3.HemisphereLight(0xE4DED7, 0x061818, .55)); const sun = new T3.DirectionalLight(0xfff2da, 1); sun.position.set(-2.5, 4, 2); sc.add(sun);
+          const rim = new T3.DirectionalLight(0xD7CEC4, .5); rim.position.set(2, 1, -3); sc.add(rim);
+          const lf = leaf(o); lf.rotation.y = o.ph; sc.add(lf);
+          if (o.flower) { const f = lotus(true, o.flower === 'white'); f.position.set(.12, .06, .1); f.scale.setScalar(.95); sc.add(f); }
+          if (o.toad) { const t = toad(); t.position.set(-.05, .05, .05); t.rotation.y = .5; t.scale.setScalar(1.05); sc.add(t); }
+          if (o.bud) { const f = lotus(false); f.position.set(-.1, .06, .15); f.scale.setScalar(.75); sc.add(f); }
+          if (o.beads) [[.35, -.2, .05], [.42, -.1, .03], [-.3, .3, .04]].forEach(b => sc.add(bead(...b)));
+          rr.render(sc, cam); return cv.toDataURL('image/png');
         });
-        m.addEventListener('pointerdown', e => { const r = m.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-          pads.forEach(p => { const d = Math.hypot(p.x - px, (p.y - py) * r.height / r.width); if (d < .45) p.rock = Math.max(p.rock, 1 - d * 1.8); }); }, true);
-        const t0 = performance.now();
-        const loop = () => {
-          requestAnimationFrame(loop); if (document.hidden || !m.offsetParent) return;
-          const r = m.getBoundingClientRect(), w = r.width, h = r.height; if (!w || !h) return;
-          if (cv._w !== w || cv._h !== h) { cv._w = w; cv._h = h; rr.setSize(w, h, false); cam.left = -w / 2; cam.right = w / 2; cam.top = h / 2; cam.bottom = -h / 2; cam.updateProjectionMatrix(); }
-          cam.position.set(0, 10, 7); cam.lookAt(0, 0, 0);
-          const t = reduce ? 0 : (performance.now() - t0) / 1000, k = w / 7;
-          pads.forEach(p => { p.rock *= .97; const s = p.sz * k;
-            // map a screen spot onto the tilted water plane
-            const sx = (p.x - .5) * w + Math.sin(t * .09 + p.ph) * 5, sy = (p.y - .5) * h + Math.cos(t * .07 + p.ph) * 4;
-            p.g.position.set(sx, Math.sin(t * .8 + p.ph) * .8 * k * .02, sy / Math.sin(Math.atan2(10, 7)));
-            p.g.scale.setScalar(s); p.g.rotation.y = p.ph * 1.7 + t * .03;
-            p.g.rotation.x = Math.sin(t * 1.1 + p.ph) * .03 + Math.sin(t * 9) * .12 * p.rock; p.g.rotation.z = Math.cos(t * .9 + p.ph) * .03 + Math.cos(t * 8) * .1 * p.rock; });
-          rr.render(sc, cam);
+        rr.dispose(); return out;
+      }
+      function go() {
+        const SP = sprites(); if (!SP.length) return;
+        const plane = m.querySelector('.pp-plane'); if (!plane) return;
+        const pt = el => { const st = el.style, W = plane.clientWidth; const x = st.left.endsWith('%') ? parseFloat(st.left) / 100 * W : parseFloat(st.left), y = parseFloat(st.top); return isNaN(x) || isNaN(y) ? null : { x, y, big: el.matches('.pdl') }; };
+        let sig = '';
+        const place = () => {
+          const pts = [...plane.querySelectorAll('.pnode,.pdl')].map(pt).filter(Boolean).sort((a, b) => a.y - b.y), W = plane.clientWidth;
+          if (!pts.length || !W) return; const s2 = pts.length + ':' + W + ':' + pts[0].y + ':' + pts[pts.length - 1].y;
+          let box = plane.querySelector('.rf-pads'); if (box && s2 === sig) return; sig = s2;
+          if (!box) { box = document.createElement('div'); box.className = 'rf-pads'; box.setAttribute('aria-hidden', 'true'); plane.insertBefore(box, plane.firstChild); }
+          // the road: each stop and points along the stretches between them
+          const road = []; pts.forEach((p, k) => { road.push(p); const q = pts[k + 1]; if (q) for (let t = .2; t < 1; t += .2) road.push({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }); });
+          const clear = (x, y, r) => road.every(p => Math.hypot(p.x - x, p.y - y) > r + (p.big ? 120 : 58));
+          seed = 11; const html = [], y0 = pts[0].y - 260, y1 = pts[pts.length - 1].y + 260, placed = [];
+          for (let y = y0, k = 0; y < y1; y += 200 + rnd() * 110, k++) {
+            const sz = 54 + rnd() * 26;
+            for (let tries = 0; tries < 8; tries++) {
+              const x = W * (.05 + rnd() * .9), yy = y + (rnd() - .5) * 30;
+              if (!clear(x, yy, sz / 2) || placed.some(p => Math.hypot(p.x - x, p.y - yy) < (p.s + sz) / 2 + 14)) continue;
+              placed.push({ x, y: yy, s: sz }); const v = (placed.length - 1) % SP.length;
+              html.push(`<i class="rf-pad" style="left:${x.toFixed(0)}px;top:${yy.toFixed(0)}px;width:${sz.toFixed(0)}px;--d:${(-rnd() * 100).toFixed(2)}s;--dx:${((rnd() - .5) * 140).toFixed(0)}px;--dy:${((rnd() - .5) * 110).toFixed(0)}px;--t:${(70 + rnd() * 40).toFixed(0)}s;--r:${(rnd() * 360).toFixed(0)}deg"><img src="${SP[v]}" alt=""></i>`);
+              break;
+            }
+          }
+          box.innerHTML = html.join('');
         };
-        loop();
+        place(); new MutationObserver(() => requestAnimationFrame(place)).observe(plane, { childList: true });
+        addEventListener('resize', () => { sig = ''; place(); });
+        // a dragonfly now and then: it flies under the road, never over a button
+        const df = document.createElement('i'); df.className = 'rf-fly'; df.setAttribute('aria-hidden', 'true');
+        df.innerHTML = '<svg viewBox="0 0 60 60" width="34" height="34"><g class="wg"><ellipse cx="19" cy="24" rx="15" ry="4.2" transform="rotate(-18 30 26)"/><ellipse cx="41" cy="24" rx="15" ry="4.2" transform="rotate(18 30 26)"/><ellipse cx="19" cy="32" rx="13" ry="3.6" transform="rotate(14 30 30)"/><ellipse cx="41" cy="32" rx="13" ry="3.6" transform="rotate(-14 30 30)"/></g><rect x="28.6" y="22" width="2.8" height="30" rx="1.4" fill="#121212"/><circle cx="30" cy="21" r="3.2" fill="#161616"/></svg>';
+        const wc = m.querySelector('.rf-water'); wc ? wc.after(df) : m.prepend(df);
+        const flyBy = () => {
+          if (!reduce && m.offsetParent && !m.classList.contains('pod') && !m.querySelector('.pdl.nudge') && !m.closest('.pp-intro')) {
+            const W = m.clientWidth, H = m.clientHeight, fromL = Math.random() < .5, y0 = H * (.15 + Math.random() * .7), y1 = H * (.15 + Math.random() * .7);
+            const a = [fromL ? -40 : W + 40, y0], b = [W * (.3 + Math.random() * .4), (y0 + y1) / 2 + (Math.random() - .5) * 80], c = [fromL ? W + 40 : -40, y1];
+            const ang = Math.atan2(c[1] - a[1], c[0] - a[0]) * 180 / Math.PI + 90;
+            df.animate([{ transform: `translate(${a[0]}px,${a[1]}px) rotate(${ang}deg)`, opacity: 0 }, { opacity: .8, offset: .15 },
+              { transform: `translate(${b[0]}px,${b[1]}px) rotate(${ang + 20}deg)`, offset: .45 }, { transform: `translate(${b[0] + 6}px,${b[1] - 4}px) rotate(${ang + 20}deg)`, offset: .6 },
+              { opacity: .8, offset: .85 }, { transform: `translate(${c[0]}px,${c[1]}px) rotate(${ang}deg)`, opacity: 0 }], { duration: 7000, easing: 'ease-in-out' });
+          }
+          setTimeout(flyBy, 14000 + Math.random() * 12000);
+        };
+        setTimeout(flyBy, 5000);
+        // koi glide beneath the water now and then: an orange one, and a white one with orange patches
+        const KOI = (body, spots) => `<svg viewBox="0 0 40 110" width="26" height="72"><g class="kt"><path d="M20 78 C10 86 6 98 9 108 C14 100 18 96 20 92 C22 96 26 100 31 108 C34 98 30 86 20 78Z" fill="${body}" opacity=".8"/></g>
+          <path d="M8 34 C0 38 -1 46 2 50 C6 46 9 42 11 40Z M32 34 C40 38 41 46 38 50 C34 46 31 42 29 40Z" fill="${body}" opacity=".75"/>
+          <path d="M20 4 C30 6 33 20 32 36 C31 54 26 70 20 82 C14 70 9 54 8 36 C7 20 10 6 20 4Z" fill="${body}"/>${spots}
+          <circle cx="15" cy="14" r="1.8" fill="#1a1a1a"/><circle cx="25" cy="14" r="1.8" fill="#1a1a1a"/></svg>`;
+        const fish = [KOI('#F2772E', '<path d="M14 30 C20 26 27 30 26 38 C22 42 15 40 14 30Z" fill="#FFD9B0" opacity=".7"/>'),
+          KOI('#F4F1EA', '<path d="M12 22 C18 18 27 22 28 30 C22 34 14 32 12 22Z M16 46 C22 42 27 48 24 56 C19 58 15 54 16 46Z" fill="#E8612A"/>')].map(h => {
+          const f = document.createElement('i'); f.className = 'rf-koi'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = h; (wc || m.firstChild).after ? (wc ? wc.after(f) : m.prepend(f)) : m.prepend(f); return f; });
+        const swim = k => {
+          const f = fish[k];
+          if (!reduce && m.offsetParent && !m.classList.contains('pod') && !m.querySelector('.pdl.nudge') && !m.closest('.pp-intro')) {
+            const W = m.clientWidth, H = m.clientHeight, down = Math.random() < .5, x0 = W * (.15 + Math.random() * .7), x1 = W * (.15 + Math.random() * .7);
+            const a = [x0, down ? -60 : H + 60], c = [x1, down ? H + 60 : -60], b = [(x0 + x1) / 2 + (Math.random() - .5) * W * .5, H / 2];
+            const ang = p => Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]) * 180 / Math.PI + 90;
+            const A1 = ang([a, b]), A2 = ang([b, c]);
+            f.animate([{ transform: `translate(${a[0]}px,${a[1]}px) rotate(${A1}deg)`, opacity: 0 }, { opacity: .42, offset: .12 },
+              { transform: `translate(${b[0]}px,${b[1]}px) rotate(${(A1 + A2) / 2}deg)`, offset: .5 }, { opacity: .42, offset: .88 },
+              { transform: `translate(${c[0]}px,${c[1]}px) rotate(${A2}deg)`, opacity: 0 }], { duration: 15000 + Math.random() * 6000, easing: 'ease-in-out' });
+          }
+          setTimeout(() => swim(k), 22000 + Math.random() * 20000);
+        };
+        setTimeout(() => swim(0), 3000); setTimeout(() => swim(1), 16000);
+        // touch the water near a pad and it rocks
+        m.addEventListener('pointerdown', e => { plane.querySelectorAll('.rf-pad').forEach(p => { const r = p.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) < 110) { p.classList.remove('rock'); void p.offsetWidth; p.classList.add('rock'); } }); }, true);
       }
     }
-    // level up: no beam, a rush of bubbles fills the screen instead
-    { const lb = scr.querySelector('.lu-bubbles'); if (lb) for (let i = 0; i < 40; i++) { const b = document.createElement('i'); b.className = 'rf-lb'; const z = 6 + Math.random() * 26; b.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;--d:${(Math.random() * 1.1).toFixed(2)}s;--t:${(1.3 + Math.random() * 1.4).toFixed(2)}s;--w:${(Math.random() * 40 - 20).toFixed(0)}px`; lb.appendChild(b); } }
-    // past big buttons go grey once you're under way
-    const tick = () => { const m = map(); if (m) { const s = m.querySelector('.pnode.day.yes,.pnode.day.no,.pdl.read'); m.classList.toggle('begun', !!s); } };
-    // today steams: small bubbles rise off it
-    setInterval(() => {
-      tick(); if (reduce || document.hidden) return;
-      const m = map(); if (!m || !m.offsetParent || m.classList.contains('pod')) return;
-      const t = m.querySelector('.pnode.day.today'); if (!t) return;
-      for (let i = 0; i < 2; i++) {
-        const b = document.createElement('i'); b.className = 'rf-bub'; const s = 4 + Math.random() * 7;
-        b.style.cssText = `--x:${(Math.random() * 44 - 22).toFixed(1)}px;--dx:${(Math.random() * 24 - 12).toFixed(1)}px;width:${s}px;height:${s}px;animation-delay:${(i * .35).toFixed(2)}s`;
-        t.appendChild(b); setTimeout(() => b.remove(), 2600);
-      }
-    }, 700);
-    // tap today: a splash first, then the zoom
-    scr.addEventListener('click', e => {
-      const n = e.target.closest && e.target.closest('.pnode.day.today'); if (!n || n.dataset.splashed || reduce) return;
-      const m = map(); if (!m || m.classList.contains('pod')) return;
-      e.stopPropagation(); e.preventDefault();
-      n.classList.remove('rf-splash'); void n.offsetWidth; n.classList.add('rf-splash');
-      for (let i = 0; i < 10; i++) { const d = document.createElement('i'); d.className = 'rf-drop'; const a = i / 10 * Math.PI * 2; d.style.cssText = `--tx:${(Math.cos(a) * 46).toFixed(1)}px;--ty:${(Math.sin(a) * 46 - 10).toFixed(1)}px`; n.appendChild(d); setTimeout(() => d.remove(), 700); }
-      setTimeout(() => { n.dataset.splashed = '1'; n.click(); delete n.dataset.splashed; n.classList.remove('rf-splash'); }, 420);
-    }, true);
   }
   if (fx === 'ground') {
     const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';

@@ -1146,3 +1146,23 @@
 /* the bubble alone: no disc behind it */
 :root[data-roadfx="spatial"] .pp-map .pnode.day,:root[data-roadfx="spatial"] .pp-map .pnode.day:is(.today,.sel,.nudge,.next,.late,.yes,.no,.future){background:none!important;box-shadow:none!important;border:0!important}
 :root[data-roadfx="spatial"] .pp-map .rf-lily{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* lily pads on the road's own plane: they float, turn a little, and rock when the water is touched */
+:root[data-roadfx="spatial"] .rf-pads{position:absolute;inset:0;pointer-events:none;z-index:0;transition:opacity .45s}
+:root[data-roadfx="spatial"] .rf-pad{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;display:block;opacity:.82;filter:saturate(.8) brightness(.85);animation:padFloat var(--t,40s) ease-in-out var(--d) infinite}
+:root[data-roadfx="spatial"] .rf-pad::before{content:"";position:absolute;inset:14% 8% 2% 14%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,6,24,.55),transparent);filter:blur(3px);transform:translate(6%,9%)}
+:root[data-roadfx="spatial"] .rf-pad img{position:relative;width:100%;height:100%;display:block;transform:rotate(var(--r))}
+:root[data-roadfx="spatial"] .rf-pad.rock img{animation:padRock 1.4s cubic-bezier(.3,.6,.3,1)}
+@keyframes padFloat{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) * .4)) rotate(8deg)}50%{transform:translate(calc(-50% + var(--dx) * .3),calc(-50% + var(--dy))) rotate(14deg)}75%{transform:translate(calc(-50% - var(--dx) * .5),calc(-50% + var(--dy) * .3)) rotate(5deg)}}
+@keyframes padRock{0%{transform:rotate(var(--r)) scale(1)}20%{transform:rotate(calc(var(--r) + 7deg)) scale(.95)}45%{transform:rotate(calc(var(--r) - 5deg)) scale(1.04)}70%{transform:rotate(calc(var(--r) + 2deg)) scale(.99)}100%{transform:rotate(var(--r)) scale(1)}}
+@media (prefers-reduced-motion:reduce){:root[data-roadfx="spatial"] .rf-pad{animation:none}}
+:root[data-roadfx="spatial"] .rf-lily{display:none!important}
+/* one thing at a time: while a button waits for its tap (Get started, Next steps, a zoomed day), nothing else crowds it */
+:root[data-roadfx="spatial"] .hm-drop.pp-intro .rf-pads,:root[data-roadfx="spatial"] .pp-map:has(.pdl.nudge) .rf-pads,:root[data-roadfx="spatial"] .pp-map.pod .rf-pads{opacity:0}
+.pdl.nudge::before{display:none!important}
+.pp-map:has(.pdl.nudge) .rf-bub,.pp-map.pod .rf-bub{display:none}
+:root[data-roadfx="spatial"] .rf-fly{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:0;pointer-events:none;opacity:0;filter:saturate(.8)}
+:root[data-roadfx="spatial"] .rf-fly .wg{fill:rgba(210,235,255,.42);stroke:rgba(230,245,255,.5);stroke-width:.6;transform-origin:30px 27px;animation:flyWing .06s linear infinite alternate}
+@keyframes flyWing{to{transform:scaleX(.82)}}
+:root[data-roadfx="spatial"] .rf-koi{position:absolute;left:0;top:0;width:26px;height:72px;margin:-36px 0 0 -13px;z-index:0;pointer-events:none;opacity:0;filter:blur(1.1px) saturate(.8) brightness(.85)}
+:root[data-roadfx="spatial"] .rf-koi .kt{transform-origin:20px 80px;animation:koiTail 1.1s ease-in-out infinite alternate}
+@keyframes koiTail{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
