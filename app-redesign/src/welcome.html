@@ -106,6 +106,8 @@
         <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
         <h1 class="ob-h" data-tw>Every...</h1>
         <div class="ob-late ob-pers ob-evgrid" role="group" aria-label="Every"><button type="button" class="ob-per" data-ev="day">Day</button><button type="button" class="ob-per" data-ev="week">Week</button><button type="button" class="ob-per" data-ev="fortnight">2 Weeks</button><button type="button" class="ob-per" data-ev="month">Month</button><button type="button" class="ob-per" data-ev="year">Year</button><button type="button" class="ob-per" data-ev="1">Monday</button><button type="button" class="ob-per" data-ev="2">Tuesday</button><button type="button" class="ob-per" data-ev="3">Wednesday</button><button type="button" class="ob-per" data-ev="4">Thursday</button><button type="button" class="ob-per" data-ev="5">Friday</button><button type="button" class="ob-per" data-ev="6">Saturday</button><button type="button" class="ob-per" data-ev="0">Sunday</button></div>
+        <p class="ob-hint ob-evhint" data-ev-hint hidden>Tap more days to add them.</p>
+        <div class="ob-foot ob-evfoot" data-ev-foot hidden><button class="btn ob-cta" type="button" data-ev-go><span class="face">Continue</span></button></div>
         <div hidden><div class="ob-late ob-pers three" role="radiogroup" aria-label="Which days">
           <button type="button" class="ob-per on" data-dset="0123456" role="radio" aria-checked="true">Day</button><button type="button" class="ob-per" data-dset="12345" role="radio" aria-checked="false">Weekdays</button><button type="button" class="ob-per" data-dset="06" role="radio" aria-checked="false">Weekends</button>
         </div>
@@ -207,11 +209,11 @@
       <!-- reminders -->
       <div class="ob-scr center" data-ob="remind">
         <div class="ob-art"><span class="art-star with-arms" aria-hidden="true"><svg class="st-arms" viewBox="0 0 170 170" width="170" height="170" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<g class="arm-l"><path d="M46 96Q30 90 22 70" stroke="#B86E00" stroke-width="9"/><path d="M46 96Q30 90 22 70" stroke="#FFC926" stroke-width="6"/><g transform="translate(-126 -62)"><g class="bell"><path d="M138 124q9-14 18 0l2 8h-22z" fill="#8DB8FF" stroke="#1B48B3" stroke-width="2.5"/><circle cx="147" cy="135" r="3" fill="#1B48B3"/><circle cx="147" cy="128" r="6" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></g></g>
+<g class="arm-l"><path d="M46 96Q30 90 22 70" stroke="#B86E00" stroke-width="9"/><path d="M46 96Q30 90 22 70" stroke="#FFC926" stroke-width="6"/><g transform="translate(-126 -62)"><g class="bell"><g transform="rotate(-18 147 128)"><path d="M147 131c-8.5 0-12.5 7-12.5 15v5.5l-4.5 5.2h34l-4.5-5.2V146c0-8-4-15-12.5-15z" fill="#8DB8FF" stroke="#173E9E" stroke-width="2.6" stroke-linejoin="round"/><path d="M141 140c.6-3 2.4-5 4.6-5.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><rect x="129" y="155.5" width="36" height="4" rx="2" fill="#5E94FA" stroke="#173E9E" stroke-width="2.2"/><circle cx="147" cy="162.5" r="3.6" fill="#173E9E"/><path d="M168 138q4 5 0 11M173 134q7 9 0 19M126 138q-4 5 0 11M121 134q-7 9 0 19" stroke="#BFD5FF" stroke-width="2.4" stroke-linecap="round" class="bell-ring"/></g><circle cx="147" cy="128" r="6.5" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></g></g>
 <g class="arm-r"><path d="M124 96Q140 104 146 120" stroke="#B86E00" stroke-width="9"/><path d="M124 96Q140 104 146 120" stroke="#FFC926" stroke-width="6"/>
 <circle cx="146" cy="122" r="7" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></svg><span class="s3d"><i class="sl" style="--z:-24.0px;--b:0.18"></i><i class="sl" style="--z:-22.5px;--b:0.22"></i><i class="sl" style="--z:-21.0px;--b:0.27"></i><i class="sl" style="--z:-19.5px;--b:0.31"></i><i class="sl" style="--z:-18.0px;--b:0.35"></i><i class="sl" style="--z:-16.5px;--b:0.40"></i><i class="sl" style="--z:-15.0px;--b:0.44"></i><i class="sl" style="--z:-13.5px;--b:0.49"></i><i class="sl" style="--z:-12.0px;--b:0.53"></i><i class="sl" style="--z:-10.5px;--b:0.57"></i><i class="sl" style="--z:-9.0px;--b:0.62"></i><i class="sl" style="--z:-7.5px;--b:0.66"></i><i class="sl" style="--z:-6.0px;--b:0.70"></i><i class="sl" style="--z:-4.5px;--b:0.75"></i><i class="sl" style="--z:-3.0px;--b:0.79"></i><i class="sl" style="--z:-1.5px;--b:0.84"></i><i class="sl front"><svg viewBox="0 0 120 120" width="120" height="120"><ellipse cx="48" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><ellipse cx="72" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><circle cx="49.5" cy="61.4" r="1.8" fill="#fff"/><circle cx="73.5" cy="61.4" r="1.8" fill="#fff"/><path d="M54 76q6 6 12 0" fill="none" stroke="#2B1A05" stroke-width="2.6" stroke-linecap="round"/><circle cx="39" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/><circle cx="81" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/></svg></i></span></span></div>
         <h1 class="ob-h big"><span data-tw>I will</span><br><span data-tw><em>remind you</em></span></h1>
-        <p class="ob-p" data-tw>Allow us to help you stay consistent.</p>
+        <p class="ob-p" data-tw>Allow me to help you stay consistent.</p>
         <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="remind"><span class="face">Turn on notifications</span></button><button type="button" class="ob-text" data-ob-skip="remind">Maybe later</button></div>
       </div>
 
@@ -236,7 +238,9 @@
       <!-- the science -->
       <div class="ob-scr" data-ob="science">
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <h1 class="ob-h" data-tw>The science behind Leverage</h1>
+        <p class="ob-kick" data-tw>We'll use...</p>
+        <h1 class="ob-h mega sci-h" data-tw><em>LEVERAGE</em></h1>
+        <p class="ob-p sci-p" data-tw>It's simple. When <b>pain &gt; pleasure</b>, we change our actions.</p>
         <button type="button" class="card3d ob-video ob-late" data-ob-video aria-label="Play: the science behind Leverage">
           <span class="vd-scene" aria-hidden="true"><span class="art-saw vd"><i class="plank"><b class="ball a"><s>pleasure</s></b><b class="ball b"><s>pain</s></b></i><i class="pivot"></i></span></span>
           <span class="vd-cap" data-vd-cap aria-live="polite">Loss aversion: losing $20 feels about twice as strong as gaining $20.</span>
@@ -251,17 +255,19 @@
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h1 class="ob-h" data-tw>I pledge...</h1>
         <div class="ob-amt"><span>$</span><b data-amt>20</b></div>
-        <p class="ob-p left" data-tw>to pay each time if I miss my goal.</p>
-        <div class="ob-late">
-          <button type="button" class="ob-link sm" data-ob-howmuch>How much should I pledge?</button>
-          <div class="ob-coins" role="radiogroup" aria-label="Pledge amount" data-coins></div>
+        <p class="ob-p left" data-tw-html>to pay each time if I miss <u class="ob-mygoal">my goal</u>.</p>
+        <div class="ob-late pl-steps">
+          <p class="ob-goalq" data-pst="1" data-mygoal-q></p>
+          <div data-pst="2"><button type="button" class="ob-link sm" data-ob-howmuch>How much should I pledge?</button>
+          <div class="ob-coins" role="radiogroup" aria-label="Pledge amount" data-coins></div></div>
           <ul class="ob-bul">
-            <li><b>NOT</b> a fee</li>
-            <li>You are <b>NOT</b> paying anything right now</li>
-            <li><b>HONOR SYSTEM.</b> You'll only pay if you miss your goal and authorize release of funds at that time.</li>
-            <li>The Leverage app is <b>100% FREE.</b> No upsells or forced fees anywhere.</li>
+            <li data-pst="3"><b>NOT</b> a fee</li>
+            <li data-pst="4">You are <b>NOT</b> paying anything right now</li>
+            <li data-pst="5"><b>HONOR SYSTEM.</b> You'll only pay if you miss your goal and authorize release of funds at that time.</li>
+            <li data-pst="6">The Leverage app is <b>100% FREE.</b> No upsells or forced fees anywhere.</li>
           </ul>
-          <div class="ob-slide" data-slide-agree><span class="sl-track"><i class="sl-fill"></i></span><span class="sl-lbl">Slide to Agree</span><button type="button" class="sl-knob" aria-label="Slide to agree"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+          <p class="ob-taphint" data-pl-tap aria-hidden="true">Tap to continue</p>
+          <div class="ob-slide" data-pst="7" data-slide-agree><span class="sl-track"><i class="sl-fill"></i></span><span class="sl-lbl">Slide to Agree</span><button type="button" class="sl-knob" aria-label="Slide to agree"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
         </div>
       </div>
 
@@ -277,14 +283,14 @@
 
       <!-- share -->
       <div class="ob-scr center" data-ob="share">
-        <div class="ob-art"><span class="art-ios" aria-hidden="true"><svg viewBox="0 0 160 170" width="160" height="170" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <div class="ob-art"><span class="art-ios" data-ob-shareicon role="button" tabindex="0" aria-label="Share your commitment"><svg viewBox="0 0 160 170" width="160" height="170" fill="none" stroke-linecap="round" stroke-linejoin="round">
 <defs><linearGradient id="shF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFD5FF"/></linearGradient></defs>
 <g class="ios-box"><path d="M54 66H40a10 10 0 0 0-10 10v66a10 10 0 0 0 10 10h80a10 10 0 0 0 10-10V76a10 10 0 0 0-10-10h-14" stroke="#0E2A78" stroke-width="15" transform="translate(5 7)"/>
 <path d="M54 66H40a10 10 0 0 0-10 10v66a10 10 0 0 0 10 10h80a10 10 0 0 0 10-10V76a10 10 0 0 0-10-10h-14" stroke="url(#shF)" stroke-width="13"/></g>
 <g class="ios-arrow"><path d="M80 104V20M56 42l24-24 24 24" stroke="#0E2A78" stroke-width="15" transform="translate(5 7)"/><path d="M80 104V20M56 42l24-24 24 24" stroke="url(#shF)" stroke-width="13"/></g></svg></span></div>
         <h1 class="ob-h big"><span data-tw>Share your</span><br><span data-tw><em>commitment</em></span></h1>
-        <p class="ob-p" data-tw>Sharing is fun and you will be more likely to keep it.</p>
-        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="share"><span class="face"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>Yes, share!</span></button><button type="button" class="ob-text" data-ob-skip="share">Skip</button></div>
+        <p class="ob-p" data-tw>Sharing is fun and you will be more likely to keep your commitment.</p>
+        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="share"><span class="face"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>Share</span></button><button type="button" class="ob-text" data-ob-skip="share">Skip</button></div>
       </div>
 
       <!-- the phone's own permission prompts -->

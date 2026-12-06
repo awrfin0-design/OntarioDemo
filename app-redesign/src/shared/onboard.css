@@ -428,7 +428,7 @@
 @keyframes stRock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 @keyframes stTw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
 /* the celebrating person */
-.art-party{display:block;filter:drop-shadow(0 0 12px rgba(150,190,255,.7))}
+.art-party{display:block;filter:none}
 .art-party .pt-man{animation:ptJump 1.1s ease-in-out infinite;transform-origin:90px 144px}
 .art-party .pt-cf>*{transform-box:fill-box;transform-origin:center;animation:ptCf 1.6s ease-in-out infinite}
 .art-party .pt-cf>*:nth-child(2n){animation-delay:.4s}.art-party .pt-cf>*:nth-child(3n){animation-delay:.9s}
@@ -577,3 +577,18 @@
 @keyframes iosUp{0%,100%{transform:translateY(4px)}45%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.art-ios .ios-arrow{animation:none}}
 .pl-q.nq[data-ack="1"] .pl-tap{display:none}.pl-q.nq[data-ack="1"]{cursor:auto}
+.art-star .st-arms{overflow:visible}
+.art-star .bell-ring{animation:bellRing 1.2s ease-in-out infinite}
+@keyframes bellRing{0%,100%{opacity:.2}50%{opacity:1}}
+.art-party,.art-party *{filter:none!important}
+.art-ios[data-ob-shareicon]{cursor:pointer;display:inline-block}.art-ios[data-ob-shareicon]:active{transform:scale(.94)}
+[data-ob="science"]{text-align:center}[data-ob="science"] .sci-h{margin:2px 0 6px}[data-ob="science"] .sci-p{margin:0 auto 14px;max-width:300px}
+/* pledge choreography */
+.ob-mygoal{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#8DB8FF}
+.ob-goalq{margin:-4px 0 14px;font-size:16px;font-weight:700;font-style:italic;color:#BFD5FF}
+.pl-steps [data-pst]{opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .45s,transform .55s var(--ease)}
+.pl-steps [data-pst].in{opacity:1;transform:none;pointer-events:auto}
+.ob-taphint{display:none;margin:10px 0;text-align:center;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8DB8FF;animation:nsTapOb 1.4s ease-in-out infinite}
+.ob-scr.typed.pl-more .ob-taphint{display:block}
+@keyframes nsTapOb{50%{opacity:.4}}
+.ob-evhint{margin-top:10px;text-align:center}.ob-evgrid .ob-per.on{outline:none}

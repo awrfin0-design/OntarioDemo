@@ -3210,7 +3210,7 @@ div:has(>[data-hello]){min-width:0;flex:1 1 auto}
 @keyframes stRock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 @keyframes stTw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
 /* the celebrating person */
-.art-party{display:block;filter:drop-shadow(0 0 12px rgba(150,190,255,.7))}
+.art-party{display:block;filter:none}
 .art-party .pt-man{animation:ptJump 1.1s ease-in-out infinite;transform-origin:90px 144px}
 .art-party .pt-cf>*{transform-box:fill-box;transform-origin:center;animation:ptCf 1.6s ease-in-out infinite}
 .art-party .pt-cf>*:nth-child(2n){animation-delay:.4s}.art-party .pt-cf>*:nth-child(3n){animation-delay:.9s}
@@ -3359,6 +3359,21 @@ div:has(>[data-hello]){min-width:0;flex:1 1 auto}
 @keyframes iosUp{0%,100%{transform:translateY(4px)}45%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.art-ios .ios-arrow{animation:none}}
 .pl-q.nq[data-ack="1"] .pl-tap{display:none}.pl-q.nq[data-ack="1"]{cursor:auto}
+.art-star .st-arms{overflow:visible}
+.art-star .bell-ring{animation:bellRing 1.2s ease-in-out infinite}
+@keyframes bellRing{0%,100%{opacity:.2}50%{opacity:1}}
+.art-party,.art-party *{filter:none!important}
+.art-ios[data-ob-shareicon]{cursor:pointer;display:inline-block}.art-ios[data-ob-shareicon]:active{transform:scale(.94)}
+[data-ob="science"]{text-align:center}[data-ob="science"] .sci-h{margin:2px 0 6px}[data-ob="science"] .sci-p{margin:0 auto 14px;max-width:300px}
+/* pledge choreography */
+.ob-mygoal{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#8DB8FF}
+.ob-goalq{margin:-4px 0 14px;font-size:16px;font-weight:700;font-style:italic;color:#BFD5FF}
+.pl-steps [data-pst]{opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .45s,transform .55s var(--ease)}
+.pl-steps [data-pst].in{opacity:1;transform:none;pointer-events:auto}
+.ob-taphint{display:none;margin:10px 0;text-align:center;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8DB8FF;animation:nsTapOb 1.4s ease-in-out infinite}
+.ob-scr.typed.pl-more .ob-taphint{display:block}
+@keyframes nsTapOb{50%{opacity:.4}}
+.ob-evhint{margin-top:10px;text-align:center}.ob-evgrid .ob-per.on{outline:none}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -4088,6 +4103,8 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
         <p class="ob-echo">I will <b data-echo-goal>hit the gym</b></p>
         <h1 class="ob-h" data-tw>Every...</h1>
         <div class="ob-late ob-pers ob-evgrid" role="group" aria-label="Every"><button type="button" class="ob-per" data-ev="day">Day</button><button type="button" class="ob-per" data-ev="week">Week</button><button type="button" class="ob-per" data-ev="fortnight">2 Weeks</button><button type="button" class="ob-per" data-ev="month">Month</button><button type="button" class="ob-per" data-ev="year">Year</button><button type="button" class="ob-per" data-ev="1">Monday</button><button type="button" class="ob-per" data-ev="2">Tuesday</button><button type="button" class="ob-per" data-ev="3">Wednesday</button><button type="button" class="ob-per" data-ev="4">Thursday</button><button type="button" class="ob-per" data-ev="5">Friday</button><button type="button" class="ob-per" data-ev="6">Saturday</button><button type="button" class="ob-per" data-ev="0">Sunday</button></div>
+        <p class="ob-hint ob-evhint" data-ev-hint hidden>Tap more days to add them.</p>
+        <div class="ob-foot ob-evfoot" data-ev-foot hidden><button class="btn ob-cta" type="button" data-ev-go><span class="face">Continue</span></button></div>
         <div hidden><div class="ob-late ob-pers three" role="radiogroup" aria-label="Which days">
           <button type="button" class="ob-per on" data-dset="0123456" role="radio" aria-checked="true">Day</button><button type="button" class="ob-per" data-dset="12345" role="radio" aria-checked="false">Weekdays</button><button type="button" class="ob-per" data-dset="06" role="radio" aria-checked="false">Weekends</button>
         </div>
@@ -4189,11 +4206,11 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
       <!-- reminders -->
       <div class="ob-scr center" data-ob="remind">
         <div class="ob-art"><span class="art-star with-arms" aria-hidden="true"><svg class="st-arms" viewBox="0 0 170 170" width="170" height="170" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<g class="arm-l"><path d="M46 96Q30 90 22 70" stroke="#B86E00" stroke-width="9"/><path d="M46 96Q30 90 22 70" stroke="#FFC926" stroke-width="6"/><g transform="translate(-126 -62)"><g class="bell"><path d="M138 124q9-14 18 0l2 8h-22z" fill="#8DB8FF" stroke="#1B48B3" stroke-width="2.5"/><circle cx="147" cy="135" r="3" fill="#1B48B3"/><circle cx="147" cy="128" r="6" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></g></g>
+<g class="arm-l"><path d="M46 96Q30 90 22 70" stroke="#B86E00" stroke-width="9"/><path d="M46 96Q30 90 22 70" stroke="#FFC926" stroke-width="6"/><g transform="translate(-126 -62)"><g class="bell"><g transform="rotate(-18 147 128)"><path d="M147 131c-8.5 0-12.5 7-12.5 15v5.5l-4.5 5.2h34l-4.5-5.2V146c0-8-4-15-12.5-15z" fill="#8DB8FF" stroke="#1A66A0" stroke-width="2.6" stroke-linejoin="round"/><path d="M141 140c.6-3 2.4-5 4.6-5.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><rect x="129" y="155.5" width="36" height="4" rx="2" fill="#5E94FA" stroke="#1A66A0" stroke-width="2.2"/><circle cx="147" cy="162.5" r="3.6" fill="#1A66A0"/><path d="M168 138q4 5 0 11M173 134q7 9 0 19M126 138q-4 5 0 11M121 134q-7 9 0 19" stroke="#BFD5FF" stroke-width="2.4" stroke-linecap="round" class="bell-ring"/></g><circle cx="147" cy="128" r="6.5" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></g></g>
 <g class="arm-r"><path d="M124 96Q140 104 146 120" stroke="#B86E00" stroke-width="9"/><path d="M124 96Q140 104 146 120" stroke="#FFC926" stroke-width="6"/>
 <circle cx="146" cy="122" r="7" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></svg><span class="s3d"><i class="sl" style="--z:-24.0px;--b:0.18"></i><i class="sl" style="--z:-22.5px;--b:0.22"></i><i class="sl" style="--z:-21.0px;--b:0.27"></i><i class="sl" style="--z:-19.5px;--b:0.31"></i><i class="sl" style="--z:-18.0px;--b:0.35"></i><i class="sl" style="--z:-16.5px;--b:0.40"></i><i class="sl" style="--z:-15.0px;--b:0.44"></i><i class="sl" style="--z:-13.5px;--b:0.49"></i><i class="sl" style="--z:-12.0px;--b:0.53"></i><i class="sl" style="--z:-10.5px;--b:0.57"></i><i class="sl" style="--z:-9.0px;--b:0.62"></i><i class="sl" style="--z:-7.5px;--b:0.66"></i><i class="sl" style="--z:-6.0px;--b:0.70"></i><i class="sl" style="--z:-4.5px;--b:0.75"></i><i class="sl" style="--z:-3.0px;--b:0.79"></i><i class="sl" style="--z:-1.5px;--b:0.84"></i><i class="sl front"><svg viewBox="0 0 120 120" width="120" height="120"><ellipse cx="48" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><ellipse cx="72" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><circle cx="49.5" cy="61.4" r="1.8" fill="#fff"/><circle cx="73.5" cy="61.4" r="1.8" fill="#fff"/><path d="M54 76q6 6 12 0" fill="none" stroke="#2B1A05" stroke-width="2.6" stroke-linecap="round"/><circle cx="39" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/><circle cx="81" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/></svg></i></span></span></div>
         <h1 class="ob-h big"><span data-tw>I will</span><br><span data-tw><em>remind you</em></span></h1>
-        <p class="ob-p" data-tw>Allow us to help you stay consistent.</p>
+        <p class="ob-p" data-tw>Allow me to help you stay consistent.</p>
         <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="remind"><span class="face">Turn on notifications</span></button><button type="button" class="ob-text" data-ob-skip="remind">Maybe later</button></div>
       </div>
 
@@ -4218,7 +4235,9 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
       <!-- the science -->
       <div class="ob-scr" data-ob="science">
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <h1 class="ob-h" data-tw>The science behind Leverage</h1>
+        <p class="ob-kick" data-tw>We'll use...</p>
+        <h1 class="ob-h mega sci-h" data-tw><em>LEVERAGE</em></h1>
+        <p class="ob-p sci-p" data-tw>It's simple. When <b>pain &gt; pleasure</b>, we change our actions.</p>
         <button type="button" class="card3d ob-video ob-late" data-ob-video aria-label="Play: the science behind Leverage">
           <span class="vd-scene" aria-hidden="true"><span class="art-saw vd"><i class="plank"><b class="ball a"><s>pleasure</s></b><b class="ball b"><s>pain</s></b></i><i class="pivot"></i></span></span>
           <span class="vd-cap" data-vd-cap aria-live="polite">Loss aversion: losing $20 feels about twice as strong as gaining $20.</span>
@@ -4233,17 +4252,19 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h1 class="ob-h" data-tw>I pledge...</h1>
         <div class="ob-amt"><span>$</span><b data-amt>20</b></div>
-        <p class="ob-p left" data-tw>to pay each time if I miss my goal.</p>
-        <div class="ob-late">
-          <button type="button" class="ob-link sm" data-ob-howmuch>How much should I pledge?</button>
-          <div class="ob-coins" role="radiogroup" aria-label="Pledge amount" data-coins></div>
+        <p class="ob-p left" data-tw-html>to pay each time if I miss <u class="ob-mygoal">my goal</u>.</p>
+        <div class="ob-late pl-steps">
+          <p class="ob-goalq" data-pst="1" data-mygoal-q></p>
+          <div data-pst="2"><button type="button" class="ob-link sm" data-ob-howmuch>How much should I pledge?</button>
+          <div class="ob-coins" role="radiogroup" aria-label="Pledge amount" data-coins></div></div>
           <ul class="ob-bul">
-            <li><b>NOT</b> a fee</li>
-            <li>You are <b>NOT</b> paying anything right now</li>
-            <li><b>HONOR SYSTEM.</b> You'll only pay if you miss your goal and authorize release of funds at that time.</li>
-            <li>The Leverage app is <b>100% FREE.</b> No upsells or forced fees anywhere.</li>
+            <li data-pst="3"><b>NOT</b> a fee</li>
+            <li data-pst="4">You are <b>NOT</b> paying anything right now</li>
+            <li data-pst="5"><b>HONOR SYSTEM.</b> You'll only pay if you miss your goal and authorize release of funds at that time.</li>
+            <li data-pst="6">The Leverage app is <b>100% FREE.</b> No upsells or forced fees anywhere.</li>
           </ul>
-          <div class="ob-slide" data-slide-agree><span class="sl-track"><i class="sl-fill"></i></span><span class="sl-lbl">Slide to Agree</span><button type="button" class="sl-knob" aria-label="Slide to agree"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+          <p class="ob-taphint" data-pl-tap aria-hidden="true">Tap to continue</p>
+          <div class="ob-slide" data-pst="7" data-slide-agree><span class="sl-track"><i class="sl-fill"></i></span><span class="sl-lbl">Slide to Agree</span><button type="button" class="sl-knob" aria-label="Slide to agree"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
         </div>
       </div>
 
@@ -4259,14 +4280,14 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
 
       <!-- share -->
       <div class="ob-scr center" data-ob="share">
-        <div class="ob-art"><span class="art-ios" aria-hidden="true"><svg viewBox="0 0 160 170" width="160" height="170" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <div class="ob-art"><span class="art-ios" data-ob-shareicon role="button" tabindex="0" aria-label="Share your commitment"><svg viewBox="0 0 160 170" width="160" height="170" fill="none" stroke-linecap="round" stroke-linejoin="round">
 <defs><linearGradient id="shF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFD5FF"/></linearGradient></defs>
 <g class="ios-box"><path d="M54 66H40a10 10 0 0 0-10 10v66a10 10 0 0 0 10 10h80a10 10 0 0 0 10-10V76a10 10 0 0 0-10-10h-14" stroke="#1C6FAE" stroke-width="15" transform="translate(5 7)"/>
 <path d="M54 66H40a10 10 0 0 0-10 10v66a10 10 0 0 0 10 10h80a10 10 0 0 0 10-10V76a10 10 0 0 0-10-10h-14" stroke="url(#shF)" stroke-width="13"/></g>
 <g class="ios-arrow"><path d="M80 104V20M56 42l24-24 24 24" stroke="#1C6FAE" stroke-width="15" transform="translate(5 7)"/><path d="M80 104V20M56 42l24-24 24 24" stroke="url(#shF)" stroke-width="13"/></g></svg></span></div>
         <h1 class="ob-h big"><span data-tw>Share your</span><br><span data-tw><em>commitment</em></span></h1>
-        <p class="ob-p" data-tw>Sharing is fun and you will be more likely to keep it.</p>
-        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="share"><span class="face"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>Yes, share!</span></button><button type="button" class="ob-text" data-ob-skip="share">Skip</button></div>
+        <p class="ob-p" data-tw>Sharing is fun and you will be more likely to keep your commitment.</p>
+        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="share"><span class="face"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>Share</span></button><button type="button" class="ob-text" data-ob-skip="share">Skip</button></div>
       </div>
 
       <!-- the phone's own permission prompts -->
@@ -8798,7 +8819,7 @@ void main(){
   const calPlan = makeCal(q('[data-cal="plan"]'), {
     min: () => (PLN.pick === 'start' ? now() + 1 : startDay() + 1),
     isSel: n => (PLN.pick === 'start' ? n === ob.start : n === ob.until),
-    pick: n => { if (PLN.pick === 'start') { ob.start = n; PLN.touched = false; if (ob.until != null && ob.until <= n) ob.until = null; } else { ob.until = n; setTimeout(planAuto, 360); } PLN.pick = null; paintPlan(); } });
+    pick: n => { if (PLN.pick === 'start') { ob.start = n; PLN.touched = false; if (ob.until != null && ob.until <= n) ob.until = null; setTimeout(() => contPlan(), 360); } else { ob.until = n; setTimeout(planAuto, 360); } PLN.pick = null; paintPlan(); } });
   // the steps of this goal's plan, one at a time. Each answer is its own page; what depends on an answer is worked out when you reach it.
   function planSteps() {
     const k = ob.kind, st = [];
@@ -8899,10 +8920,16 @@ void main(){
     q('[data-ob-next="every"]').classList.toggle('dim', !ob.days.length);
     q('[data-every-hint]').textContent = !ob.days.length ? 'Pick at least one day.' : ob.days.length === 7 ? `Every day counts. Miss one and it’s charged.` : `${ob.days.length} day${ob.days.length === 1 ? '' : 's'} a week, and only those count. Miss one and it’s charged.`;
   }
-  screens.every.__enter = () => { setDays(ob.days); qa('[data-ev]', screens.every).forEach(b => b.classList.remove('on')); };
+  screens.every.__enter = () => { setDays(ob.days); qa('[data-ev]', screens.every).forEach(b => b.classList.remove('on')); evFoot(); };
+  const evDays = () => qa('[data-ev].on', screens.every).map(b => b.dataset.ev).filter(v => /^\d$/.test(v)).map(Number);
+  const evFoot = () => { const n = evDays().length; q('[data-ev-foot]').hidden = !n; q('[data-ev-hint]').hidden = !n; };
   function pickEvery(el) {
     const v = el.dataset.ev;
-    qa('[data-ev]', screens.every).forEach(b => b.classList.toggle('on', b === el));
+    if (/^\d$/.test(v)) {                                   // a weekday: pick as many as you like (Monday and Tuesday...), then Continue
+      qa('[data-ev]', screens.every).forEach(b => { if (!/^\d$/.test(b.dataset.ev)) b.classList.remove('on'); });
+      el.classList.toggle('on'); ob.kind = 'every'; const ds = evDays(); if (ds.length) setDays(ds); evFoot(); return;
+    }
+    qa('[data-ev]', screens.every).forEach(b => b.classList.toggle('on', b === el)); evFoot();
     if (v === 'week' || v === 'fortnight' || v === 'month') { ob.kind = 'times'; setPer(v); ob.per = v; setTimes(1); }
     else if (v === 'year') { ob.kind = 'on'; const t = now(); ob.on = [t, t + 365, t + 730]; ob.names = {}; }   // once a year: the same date, each year
     else { ob.kind = 'every'; setDays(v === 'day' ? [0, 1, 2, 3, 4, 5, 6] : [+v]); }
@@ -9063,7 +9090,19 @@ void main(){
   };
   knob.addEventListener('pointerup', release); knob.addEventListener('pointercancel', release);
   knob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); agreed(); } });
-  screens.pledge.__enter = () => { sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0); };
+  // the pledge, one thing at a time: a sentence, tap to continue, the next thing, tap to continue...
+  let plStep = 0; const PL_MAX = 7;
+  const plPaint = () => { qa('[data-pst]', screens.pledge).forEach(el => el.classList.toggle('in', +el.dataset.pst <= plStep)); screens.pledge.classList.toggle('pl-more', plStep < PL_MAX); const sh = q('[data-pst="' + plStep + '"]', screens.pledge); if (sh && plStep > 1 && screens.pledge.classList.contains('scroll')) setTimeout(() => sh.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }), 60); };
+  screens.pledge.addEventListener('click', e => {
+    if (!screens.pledge.classList.contains('typed') || plStep >= PL_MAX) return;
+    if (e.target.closest('button,input,[data-coin],.ob-slide,a')) return;
+    plStep++; plPaint(); window.SFX && SFX('next');
+  });
+  screens.pledge.__enter = () => {
+    sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0);
+    const gq = q('[data-mygoal-q]'); if (gq) gq.textContent = `“${lower(ob.goal || 'my goal')} ${freq()}”`;
+    plStep = mode === 'add' ? PL_MAX : 1; plPaint();
+  };
 
   /* ---------- the rule: how long you have to report ---------- */
   const graceIn = q('[data-ob-grace]');
@@ -9098,6 +9137,7 @@ void main(){
     if ((el = t.closest('[data-cat]'))) { ci = (ci + +el.dataset.cat + CATS.length) % CATS.length; paintCat(); return; }
     if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; syncGoal(); return; }
     if ((el = t.closest('[data-ev]'))) { pickEvery(el); return; }
+    if (t.closest('[data-ev-go]')) { if (evDays().length) { setDays(evDays()); go(hasPlan() ? 'short' : 'why'); } return; }
     if ((el = t.closest('[data-dset]'))) { setDays(el.dataset.dset.split('').map(Number)); return; }
     if ((el = t.closest('[data-wd]'))) { const d = +el.dataset.wd; setDays(ob.days.includes(d) ? ob.days.filter(x => x !== d) : ob.days.concat(d)); return; }
     if ((el = t.closest('[data-byq]'))) { setBy(+el.dataset.byq); return; }
@@ -9119,8 +9159,9 @@ void main(){
     }
     if (t.closest('[data-ob-howmuch]')) { app && app.toast('Pick an amount that would sting a little to lose, but that you could afford.'); return; }
     if (t.closest('[data-ob-privacy]')) { app && app.toast('We never sell your data. Analytics are anonymized.'); return; }
+    if (t.closest('[data-ob-shareicon]')) { ob.share = true; doShare(); return; }   // the icon shares too
     if ((el = t.closest('[data-ob-go]'))) { go(el.dataset.obGo, true); return; }
-    if ((el = t.closest('[data-ob-skip]'))) { if (el.dataset.obSkip === 'share') finish(); else go('quote'); return; }
+    if ((el = t.closest('[data-ob-skip]'))) { if (el.dataset.obSkip === 'share') go('cookies'); else go('quote'); return; }
     if (!(el = t.closest('[data-ob-next]'))) return;
     switch (el.dataset.obNext) {
       case 'will': {
@@ -9142,25 +9183,30 @@ void main(){
         const v = clean(whyIn.value);
         if (!v) { whyIn.classList.remove('bad'); void whyIn.offsetWidth; whyIn.classList.add('bad'); whyIn.focus(); return; }
         ob.why = lower(v); whyIn.blur();
-        go(mode === 'add' || hist.includes('quote') ? 'quote' : 'cookies'); break;
+        go(mode === 'add' || hist.includes('quote') ? 'quote' : 'remind'); break;
       }
       case 'cookies':
         ob.tracking = (await ask('Allow “Leverage” to track your activity across other companies’ apps and websites?', 'Your data will be used to suggest commitments that fit you and to improve the app.', ['Ask App Not to Track', 'Allow'])) === 1;
-        go('remind'); break;
+        finish(); break;                                                     // cookies is the last page now
       case 'remind':
         ob.reminders = (await ask('“Leverage” Would Like to Send You Notifications', 'Notifications may include alerts, sounds and icon badges. These can be configured in Settings.', ['Don’t Allow', 'Allow'])) === 1;
         go('quote'); break;
-      case 'quote': go(mode === 'add' ? 'pledge' : 'lever'); break;
+      case 'quote': go(mode === 'add' ? 'pledge' : 'science'); break;   // "We'll use Leverage" and the video are one page now
       case 'lever': go('science'); break;
       case 'science': vplay++; go('pledge'); break;
       case 'warn': go('share'); break;
-      case 'share': ob.share = true; finish(); break;
+      case 'share': ob.share = true; doShare(); go('cookies'); break;
     }
   });
   onb.addEventListener('keydown', e => { if (e.key === 'Escape' && !sysEl.hidden) { const b = qa('[data-sys-b]')[0]; b && b.click(); } });
 
   // nothing scrolls the frame itself (a focused field can try)
   [scr, onb].forEach(el => el.addEventListener('scroll', () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }));
+  function doShare() {
+    const txt = `I just committed to ${lower(ob.goal || 'a new goal')} with Leverage. Hold me to it!`;
+    if (navigator.share) navigator.share({ title: 'My commitment', text: txt }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => app && app.toast('Copied. Paste it anywhere to share.'), () => {});
+  }
   /* ================= A new commitment, later: the same steps, in a sheet that pulls up from the + button ================= */
   const ADD = ['will', 'times', 'every', 'by', 'on', 'short', 'why', 'quote', 'pledge'];
   const scrim = scr.querySelector('[data-onb-scrim]');
@@ -9289,12 +9335,11 @@ void main(){
     const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, 0, 5.4); camera.lookAt(0, 0, 0);
     // a tapered star: thick in the middle, thinning to soft rounded points (not a flat pancake)
     const ol = starShape(T3).getSpacedPoints(200); ol.pop();
-    const N = ol.length, RG = 16, KR = 8, Hc = .36, E = .045;
-    const prof = t => E + (Hc - E) * Math.pow(Math.max(0, 1 - Math.pow(t, 2.4)), .5);
+    // one seamless pillow: the outline swells from the tips to a soft dome, no seam between the face and the rim
+    const N = ol.length, M = 44, Hc = .34, EX = .5;
+    const prof = t => Hc * Math.sqrt(Math.max(0, 1 - Math.pow(Math.min(1, t), 2 / EX)));
     const rows = [];
-    for (let i = 1; i <= RG; i++) { const t = i / RG; rows.push(ol.map(p => [p.x * t, p.y * t, prof(t)])); }
-    for (let k = 1; k < KR; k++) { const f = k / KR * Math.PI, b = 1 + .045 * Math.sin(f); rows.push(ol.map(p => [p.x * b, p.y * b, E * Math.cos(f)])); }
-    for (let i = RG; i >= 1; i--) { const t = i / RG; rows.push(ol.map(p => [p.x * t, p.y * t, -prof(t)])); }
+    for (let i = 1; i < M; i++) { const th = i / M * Math.PI, sc = Math.pow(Math.sin(th), EX), z = Hc * Math.cos(th); rows.push(ol.map(p => [p.x * sc, p.y * sc, z])); }
     const P = [0, 0, Hc]; rows.forEach(r => r.forEach(v => P.push(...v))); P.push(0, 0, -Hc);
     const idx = [], last = 1 + rows.length * N, at = (r, k) => 1 + r * N + (k % N);
     for (let k = 0; k < N; k++) idx.push(0, at(0, k), at(0, k + 1));

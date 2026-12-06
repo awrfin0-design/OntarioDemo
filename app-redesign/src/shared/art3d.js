@@ -57,12 +57,11 @@
     const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, 0, 5.4); camera.lookAt(0, 0, 0);
     // a tapered star: thick in the middle, thinning to soft rounded points (not a flat pancake)
     const ol = starShape(T3).getSpacedPoints(200); ol.pop();
-    const N = ol.length, RG = 16, KR = 8, Hc = .36, E = .045;
-    const prof = t => E + (Hc - E) * Math.pow(Math.max(0, 1 - Math.pow(t, 2.4)), .5);
+    // one seamless pillow: the outline swells from the tips to a soft dome, no seam between the face and the rim
+    const N = ol.length, M = 44, Hc = .34, EX = .5;
+    const prof = t => Hc * Math.sqrt(Math.max(0, 1 - Math.pow(Math.min(1, t), 2 / EX)));
     const rows = [];
-    for (let i = 1; i <= RG; i++) { const t = i / RG; rows.push(ol.map(p => [p.x * t, p.y * t, prof(t)])); }
-    for (let k = 1; k < KR; k++) { const f = k / KR * Math.PI, b = 1 + .045 * Math.sin(f); rows.push(ol.map(p => [p.x * b, p.y * b, E * Math.cos(f)])); }
-    for (let i = RG; i >= 1; i--) { const t = i / RG; rows.push(ol.map(p => [p.x * t, p.y * t, -prof(t)])); }
+    for (let i = 1; i < M; i++) { const th = i / M * Math.PI, sc = Math.pow(Math.sin(th), EX), z = Hc * Math.cos(th); rows.push(ol.map(p => [p.x * sc, p.y * sc, z])); }
     const P = [0, 0, Hc]; rows.forEach(r => r.forEach(v => P.push(...v))); P.push(0, 0, -Hc);
     const idx = [], last = 1 + rows.length * N, at = (r, k) => 1 + r * N + (k % N);
     for (let k = 0; k < N; k++) idx.push(0, at(0, k), at(0, k + 1));

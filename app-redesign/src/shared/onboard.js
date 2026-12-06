@@ -221,7 +221,7 @@
   const calPlan = makeCal(q('[data-cal="plan"]'), {
     min: () => (PLN.pick === 'start' ? now() + 1 : startDay() + 1),
     isSel: n => (PLN.pick === 'start' ? n === ob.start : n === ob.until),
-    pick: n => { if (PLN.pick === 'start') { ob.start = n; PLN.touched = false; if (ob.until != null && ob.until <= n) ob.until = null; } else { ob.until = n; setTimeout(planAuto, 360); } PLN.pick = null; paintPlan(); } });
+    pick: n => { if (PLN.pick === 'start') { ob.start = n; PLN.touched = false; if (ob.until != null && ob.until <= n) ob.until = null; setTimeout(() => contPlan(), 360); } else { ob.until = n; setTimeout(planAuto, 360); } PLN.pick = null; paintPlan(); } });
   // the steps of this goal's plan, one at a time. Each answer is its own page; what depends on an answer is worked out when you reach it.
   function planSteps() {
     const k = ob.kind, st = [];
@@ -322,10 +322,16 @@
     q('[data-ob-next="every"]').classList.toggle('dim', !ob.days.length);
     q('[data-every-hint]').textContent = !ob.days.length ? 'Pick at least one day.' : ob.days.length === 7 ? `Every day counts. Miss one and it’s charged.` : `${ob.days.length} day${ob.days.length === 1 ? '' : 's'} a week, and only those count. Miss one and it’s charged.`;
   }
-  screens.every.__enter = () => { setDays(ob.days); qa('[data-ev]', screens.every).forEach(b => b.classList.remove('on')); };
+  screens.every.__enter = () => { setDays(ob.days); qa('[data-ev]', screens.every).forEach(b => b.classList.remove('on')); evFoot(); };
+  const evDays = () => qa('[data-ev].on', screens.every).map(b => b.dataset.ev).filter(v => /^\d$/.test(v)).map(Number);
+  const evFoot = () => { const n = evDays().length; q('[data-ev-foot]').hidden = !n; q('[data-ev-hint]').hidden = !n; };
   function pickEvery(el) {
     const v = el.dataset.ev;
-    qa('[data-ev]', screens.every).forEach(b => b.classList.toggle('on', b === el));
+    if (/^\d$/.test(v)) {                                   // a weekday: pick as many as you like (Monday and Tuesday...), then Continue
+      qa('[data-ev]', screens.every).forEach(b => { if (!/^\d$/.test(b.dataset.ev)) b.classList.remove('on'); });
+      el.classList.toggle('on'); ob.kind = 'every'; const ds = evDays(); if (ds.length) setDays(ds); evFoot(); return;
+    }
+    qa('[data-ev]', screens.every).forEach(b => b.classList.toggle('on', b === el)); evFoot();
     if (v === 'week' || v === 'fortnight' || v === 'month') { ob.kind = 'times'; setPer(v); ob.per = v; setTimes(1); }
     else if (v === 'year') { ob.kind = 'on'; const t = now(); ob.on = [t, t + 365, t + 730]; ob.names = {}; }   // once a year: the same date, each year
     else { ob.kind = 'every'; setDays(v === 'day' ? [0, 1, 2, 3, 4, 5, 6] : [+v]); }
@@ -486,7 +492,19 @@
   };
   knob.addEventListener('pointerup', release); knob.addEventListener('pointercancel', release);
   knob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); agreed(); } });
-  screens.pledge.__enter = () => { sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0); };
+  // the pledge, one thing at a time: a sentence, tap to continue, the next thing, tap to continue...
+  let plStep = 0; const PL_MAX = 7;
+  const plPaint = () => { qa('[data-pst]', screens.pledge).forEach(el => el.classList.toggle('in', +el.dataset.pst <= plStep)); screens.pledge.classList.toggle('pl-more', plStep < PL_MAX); const sh = q('[data-pst="' + plStep + '"]', screens.pledge); if (sh && plStep > 1 && screens.pledge.classList.contains('scroll')) setTimeout(() => sh.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }), 60); };
+  screens.pledge.addEventListener('click', e => {
+    if (!screens.pledge.classList.contains('typed') || plStep >= PL_MAX) return;
+    if (e.target.closest('button,input,[data-coin],.ob-slide,a')) return;
+    plStep++; plPaint(); window.SFX && SFX('next');
+  });
+  screens.pledge.__enter = () => {
+    sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0);
+    const gq = q('[data-mygoal-q]'); if (gq) gq.textContent = `“${lower(ob.goal || 'my goal')} ${freq()}”`;
+    plStep = mode === 'add' ? PL_MAX : 1; plPaint();
+  };
 
   /* ---------- the rule: how long you have to report ---------- */
   const graceIn = q('[data-ob-grace]');
@@ -521,6 +539,7 @@
     if ((el = t.closest('[data-cat]'))) { ci = (ci + +el.dataset.cat + CATS.length) % CATS.length; paintCat(); return; }
     if ((el = t.closest('[data-sg]'))) { goalIn.value = el.dataset.sg; syncGoal(); return; }
     if ((el = t.closest('[data-ev]'))) { pickEvery(el); return; }
+    if (t.closest('[data-ev-go]')) { if (evDays().length) { setDays(evDays()); go(hasPlan() ? 'short' : 'why'); } return; }
     if ((el = t.closest('[data-dset]'))) { setDays(el.dataset.dset.split('').map(Number)); return; }
     if ((el = t.closest('[data-wd]'))) { const d = +el.dataset.wd; setDays(ob.days.includes(d) ? ob.days.filter(x => x !== d) : ob.days.concat(d)); return; }
     if ((el = t.closest('[data-byq]'))) { setBy(+el.dataset.byq); return; }
@@ -542,8 +561,9 @@
     }
     if (t.closest('[data-ob-howmuch]')) { app && app.toast('Pick an amount that would sting a little to lose, but that you could afford.'); return; }
     if (t.closest('[data-ob-privacy]')) { app && app.toast('We never sell your data. Analytics are anonymized.'); return; }
+    if (t.closest('[data-ob-shareicon]')) { ob.share = true; doShare(); return; }   // the icon shares too
     if ((el = t.closest('[data-ob-go]'))) { go(el.dataset.obGo, true); return; }
-    if ((el = t.closest('[data-ob-skip]'))) { if (el.dataset.obSkip === 'share') finish(); else go('quote'); return; }
+    if ((el = t.closest('[data-ob-skip]'))) { if (el.dataset.obSkip === 'share') go('cookies'); else go('quote'); return; }
     if (!(el = t.closest('[data-ob-next]'))) return;
     switch (el.dataset.obNext) {
       case 'will': {
@@ -565,25 +585,30 @@
         const v = clean(whyIn.value);
         if (!v) { whyIn.classList.remove('bad'); void whyIn.offsetWidth; whyIn.classList.add('bad'); whyIn.focus(); return; }
         ob.why = lower(v); whyIn.blur();
-        go(mode === 'add' || hist.includes('quote') ? 'quote' : 'cookies'); break;
+        go(mode === 'add' || hist.includes('quote') ? 'quote' : 'remind'); break;
       }
       case 'cookies':
         ob.tracking = (await ask('Allow “Leverage” to track your activity across other companies’ apps and websites?', 'Your data will be used to suggest commitments that fit you and to improve the app.', ['Ask App Not to Track', 'Allow'])) === 1;
-        go('remind'); break;
+        finish(); break;                                                     // cookies is the last page now
       case 'remind':
         ob.reminders = (await ask('“Leverage” Would Like to Send You Notifications', 'Notifications may include alerts, sounds and icon badges. These can be configured in Settings.', ['Don’t Allow', 'Allow'])) === 1;
         go('quote'); break;
-      case 'quote': go(mode === 'add' ? 'pledge' : 'lever'); break;
+      case 'quote': go(mode === 'add' ? 'pledge' : 'science'); break;   // "We'll use Leverage" and the video are one page now
       case 'lever': go('science'); break;
       case 'science': vplay++; go('pledge'); break;
       case 'warn': go('share'); break;
-      case 'share': ob.share = true; finish(); break;
+      case 'share': ob.share = true; doShare(); go('cookies'); break;
     }
   });
   onb.addEventListener('keydown', e => { if (e.key === 'Escape' && !sysEl.hidden) { const b = qa('[data-sys-b]')[0]; b && b.click(); } });
 
   // nothing scrolls the frame itself (a focused field can try)
   [scr, onb].forEach(el => el.addEventListener('scroll', () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }));
+  function doShare() {
+    const txt = `I just committed to ${lower(ob.goal || 'a new goal')} with Leverage. Hold me to it!`;
+    if (navigator.share) navigator.share({ title: 'My commitment', text: txt }).catch(() => {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => app && app.toast('Copied. Paste it anywhere to share.'), () => {});
+  }
   /* ================= A new commitment, later: the same steps, in a sheet that pulls up from the + button ================= */
   const ADD = ['will', 'times', 'every', 'by', 'on', 'short', 'why', 'quote', 'pledge'];
   const scrim = scr.querySelector('[data-onb-scrim]');
