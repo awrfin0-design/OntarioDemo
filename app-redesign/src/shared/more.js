@@ -300,7 +300,7 @@
     if ((el = t.closest('[data-mo-share]'))) {
       const x = history()[+el.dataset.moShare]; if (!x) return;
       const txt = `${x.goal}: ${x.a === 'yes' ? 'done' : 'an honest no'} on ${fmt(x.date)}. Built with Leverage.`;
-      if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else { try { navigator.clipboard.writeText(txt); } catch (err) {} toast('Copied to share.'); }
+      if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else { try { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); } catch (err) {} toast('Copied to share.'); }
       return;
     }
     if ((el = t.closest('[data-mo-mode]'))) { calMode = el.dataset.moMode; paintSub(); return; }

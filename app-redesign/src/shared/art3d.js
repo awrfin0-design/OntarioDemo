@@ -2,7 +2,7 @@
    The flat CSS/SVG art stays underneath as the fallback and is hidden once a 3D scene is drawing. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hosts = [...document.querySelectorAll('.art-star, .art-party')];
+  const hosts = [...document.querySelectorAll('.art-star')];
   if (!hosts.length) return;
   const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   const load = () => new Promise((res, rej) => {

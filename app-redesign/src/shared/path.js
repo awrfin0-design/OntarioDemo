@@ -149,7 +149,7 @@
     const v = gateView(); if (v && v.classList.contains('pp-gate') && v.dataset.gate === 'card') { v.dataset.gate = 'map'; const n = q(`[data-stop="${sel}"]`); n && n.classList.add('nudge'); }
     render(false);
   }
-  const ROUNDS = 2, GAP = VERT ? 74 : 86, PAD = VERT ? 50 : 60, W = 366, PH = 300;
+  const ROUNDS = 2, DLG = VERT ? 84 : 0, GAP = VERT ? 74 : 86, PAD = VERT ? 50 : 60, W = 366, PH = 300;
   let per = '', P, STOPS, LAST, H, pos, PCOUNT, S0 = 0, FIN = 0, tag, sel = 1, endDate = '';
   const xpOut = (n, from, label) => { const r = from.getBoundingClientRect(); scr.dispatchEvent(new CustomEvent('lv:xp', { detail: { xp: n, from: { getBoundingClientRect: () => r }, label } })); };
   const perOf = () => PKC(C());
@@ -185,8 +185,8 @@
       FIN = span(per, S0, PCOUNT - 1, c)[1];
     }
     STOPS.push({ k: 'finish' });
-    LAST = STOPS.length - 1; H = PAD * 2 + LAST * GAP;
-    pos = VERT ? STOPS.map((s, i) => ({ x: i === 0 || i === LAST ? 50 : 50 + Math.sin(i * .9) * 30, y: H - PAD - i * GAP }))
+    LAST = STOPS.length - 1; H = PAD * 2 + LAST * GAP + DLG;   // room for the Deadlines stop after Commitment set
+    pos = VERT ? STOPS.map((s, i) => ({ x: i === 0 || i === LAST ? 50 : 50 + Math.sin(i * .9) * 30, y: H - PAD - i * GAP - (i ? DLG : 0) }))
       : STOPS.map((s, i) => ({ x: PAD + i * GAP, y: Math.round(PH / 2 + (i === 0 || i === LAST ? 0 : Math.sin(i * .9) * 52)) }));
   }
   const px = p => (p.x / 100 * W).toFixed(1);
@@ -239,7 +239,7 @@
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the stop it leaves (see render). The neon is on from the start: a rebuilt road never comes up dark.
     const svg = `<svg class="trail ignited" viewBox="${VERT ? `0 0 ${W} ${H}` : `0 0 ${H} ${PH}`}" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" ${VERT ? `x1="0" y1="${H}" x2="0" y2="0"` : `x1="0" y1="0" x2="${H}" y2="0"`}><stop offset="0" stop-color="#F3E8FF"/><stop offset=".35" stop-color="#C79BFF"/><stop offset=".7" stop-color="#8B5CF6"/><stop offset="1" stop-color="#B794FF"/></linearGradient></defs>
+      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" ${VERT ? `x1="0" y1="${H}" x2="0" y2="0"` : `x1="0" y1="0" x2="${H}" y2="0"`}><stop offset="0" stop-color="#BFF3FF"/><stop offset=".35" stop-color="#8DB8FF"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
       <path class="base" d="${segs.join(' ')}"/>
       ${segs.map((d, i) => `<path class="seg todo" data-seg="${i + 1}" pathLength="100" d="${d}"/>`).join('')}</svg>`;
     const K = KIND(C());
@@ -252,7 +252,7 @@
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} starts, ${fmt(s.from)}"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
-    }).join('');
+    }).join('') + (VERT && pos[1] ? `<button class="pdl${B(active).started ? ' in' : ''}" type="button" data-dl style="left:${((pos[0].x + pos[1].x) / 2).toFixed(1)}%;top:${((pos[0].y + pos[1].y) / 2).toFixed(0)}px" aria-label="Deadlines: read the rules"><span class="dls"><i class="dl-i" aria-hidden="true">i</i>Deadlines</span></button>` : '');
     // each week is its own clean slate: a slightly different tint, and a line where the new one begins
     let bands = '';
     if (VERT) {
@@ -471,7 +471,7 @@
     const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt && bt.classList.add('in'); } };
     setTimeout(step, 380);
   }
-  function render(moved) {
+  function render(moved) { { const dl = q('[data-dl]'); if (dl) dl.classList.toggle('in', !!B(active).started); }
     ensure();
     const mx = maxSel();
     qa('[data-stop]').forEach(b => {
@@ -827,13 +827,13 @@
     if (!v || !scr.contains(v) || !(v.classList.contains('pp-intro') || v.classList.contains('pp-gate'))) { gateOn = false; return; }
     if (!v.closest('.mc-wrap.open')) return;                          // the lesson only holds taps while its folder is open
     const t = e.target; if (!t.closest || !scr.contains(t)) return;
-    if (t.closest('.pp-info,.warn-sheet,.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
+    if (t.closest('.pdl,.pp-calbtn,.pp-cal,.warn-sheet,.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
     const g = v.dataset.gate; let ok = null;
     if (t.closest('.pp-ask, .pod-back, .pod-nav')) return;                      // the question can always be answered, and a zoom always backed out of
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
     else if (g === 'map') ok = t.closest('[data-stop]');           // any day can be opened
     else if (g === 'card') ok = t.closest('.pp-ask, .pp-panel');
-    if (!ok) { e.stopImmediatePropagation(); e.preventDefault(); }
+    if (!ok) { e.stopImmediatePropagation(); e.preventDefault(); const hint = v.classList.contains('pp-intro') ? q('[data-stop="0"]') : q('.pnode.day.today'); if (hint && !introActive) pop(hint, 'peek', 900); }   // a tap elsewhere points you back at the one thing to do
   }, true);
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
@@ -884,23 +884,31 @@
     plane.style.transition = ''; camHold = false; map.classList.remove('previewing');
   }
   // before the first step: an i bubble (like the info signs on a fly-over). Tap it for the rules; Acknowledge sends him off.
-  function infoGate(j) {
-    return new Promise(res => {
-      const bub = document.createElement('div'); bub.className = 'pp-info';
-      bub.innerHTML = '<button type="button" class="ib" data-info-open aria-label="Read this before you start"><i>i</i></button><span class="ib-t"><b>Before you start</b><small>Tap the i</small></span>';
-      map.appendChild(bub); requestAnimationFrame(() => bub.classList.add('on'));
-      bub.addEventListener('click', e => { e.stopPropagation(); openWarn(j, () => { bub.classList.remove('on'); bub.classList.add('out'); setTimeout(() => bub.remove(), 450); setTimeout(res, 300); }); });
-    });
+  // the Deadlines stop: the camera closes in on it (as it did on Commitment set); tap it, read, Acknowledge, and he sets off
+  let dlWait = null;
+  async function infoGate(j) {
+    const dl = q('[data-dl]'); if (!dl) return;
+    camHold = true; plane.style.transition = '';
+    camAt((pos[0].y + pos[1].y) / 2, (pos[0].x + pos[1].x) / 2, 1.75, .52, UI.reduce ? 0 : 1000);
+    await sleep(UI.reduce ? 0 : 1050);
+    dl.classList.add('nudge');
+    await new Promise(res => { dlWait = res; });
+    dl.classList.remove('nudge'); dl.classList.add('read');
+    plane.style.transition = ''; camHold = false;
   }
+  function dlOpen() { const w = dlWait; openWarn(active, () => { if (w) { dlWait = null; setTimeout(w, 300); } }); }
   function openWarn(j, done) {
     const c = (scr.__commits && scr.__commits()[j]) || {}; let g = c.grace || 7;
     const sh = document.createElement('div'); sh.className = 'warn-sheet';
-    sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-labelledby="ws-h"><span class="ws-i" aria-hidden="true"><i>i</i></span><h2 id="ws-h">Warning</h2>
-      <p>You must tap <b>"Success"</b> or <b>"Missed"</b> no later than <b class="u" data-ws-g>${g}</b> days after <b>EACH</b> deadline. If not, the commitment is considered missed and you'll be requested to release funds.</p>
-      <div class="ws-adj"><b>Adjust to...</b><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><span>days</span></div>
+    sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-labelledby="ws-h"><span class="ws-i" aria-hidden="true"><i>i</i></span><h2 id="ws-h">Deadlines</h2>
+      <p>Deadlines are mandatory.</p>
+      <p>If you miss a deadline, you’ll have</p>
+      <div class="ws-adj"><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
+      <p>to tap <b>“Success”</b> or <b>“Missed.”</b></p>
+      <p>After that, the commitment is considered <b>“Missed”</b> and you’ll be requested to release your pledge amount.</p>
       <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Acknowledge</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
-    const paint = () => { sh.querySelector('[data-ws-g]').textContent = g; sh.querySelector('[data-ws-n]').textContent = g; };
+    const paint = () => { sh.querySelector('[data-ws-n]').textContent = g; };
     sh.addEventListener('click', e => {
       e.stopPropagation(); const b = e.target.closest('[data-wsg]');
       if (b) { g = Math.max(1, Math.min(14, g + +b.dataset.wsg)); paint(); return; }
@@ -1031,6 +1039,7 @@
     if ((el = t.closest('[data-sel]'))) { move(+el.dataset.sel); return; }
     if (t.closest('.pod-back')) { podExit(); return; }
     if ((el = t.closest('[data-pod-go]'))) { podGo(+el.dataset.podGo); return; }
+    if (t.closest('[data-dl]')) { if (!introActive || dlWait) dlOpen(); return; }
     if ((el = t.closest('[data-stop]'))) {
       const s = +el.dataset.stop;
       if (STOPS[s].k === 'start' && gateView().classList.contains('pp-intro') && !B(active).started && !introActive) { qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff(); introRun(active); return; }

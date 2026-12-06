@@ -22,8 +22,8 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+vec2(
 // curl of a noise field: a divergence-free velocity, so the colour swirls like a liquid instead of smearing
 vec2 curl(vec2 p){float e=.08;float a=fbm(p+vec2(0,e)),b=fbm(p-vec2(0,e)),c=fbm(p+vec2(e,0)),d=fbm(p-vec2(e,0));return vec2(a-b,d-c)/(2.*e);}
 vec3 tint(float s){
-  if(s<.5)return ${BLACK ? 'vec3(.05,.06,.09)' : 'vec3(.62,.42,1.)'};      // a day ahead: violet glass (or obsidian)
-  if(s<1.5)return ${BLACK ? 'vec3(.14,.17,.26)' : 'vec3(.80,.58,1.)'};     // today: bright lilac (or smoked glass)
+  if(s<.5)return ${BLACK ? 'vec3(.05,.06,.09)' : 'vec3(.40,.62,1.)'};      // a day ahead: blue glass (or obsidian)
+  if(s<1.5)return ${BLACK ? 'vec3(.14,.17,.26)' : 'vec3(.60,.80,1.)'};     // today: bright blue (or smoked glass)
   if(s<2.5)return vec3(.35,.95,.60);    // done: green
   if(s<3.5)return vec3(1.,.80,.30);     // an honest no: amber
   return vec3(1.,.42,.42);              // lost: red

@@ -428,7 +428,7 @@
 @keyframes stRock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 @keyframes stTw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
 /* the celebrating person */
-.art-party{display:block;filter:drop-shadow(0 0 10px rgba(110,160,255,.45))}
+.art-party{display:block;filter:drop-shadow(0 0 12px rgba(150,190,255,.7))}
 .art-party .pt-man{animation:ptJump 1.1s ease-in-out infinite;transform-origin:90px 144px}
 .art-party .pt-cf>*{transform-box:fill-box;transform-origin:center;animation:ptCf 1.6s ease-in-out infinite}
 .art-party .pt-cf>*:nth-child(2n){animation-delay:.4s}.art-party .pt-cf>*:nth-child(3n){animation-delay:.9s}
@@ -513,35 +513,35 @@
 .scr.light .pl-sec[data-pl-p]>b{color:#0B1A45}
 .pl-sec[data-pl-p]:not([hidden]){animation:plSwap .45s .08s var(--ease) both}
 .pl-cont{margin:14px 4px 0}
-/* a button that's waiting is soft purple glass, not grey-white */
-.ob-cta.dim{filter:none;background:#341478;box-shadow:0 14px 22px -14px rgba(90,44,190,.7)}
-.ob-cta.dim .face{color:rgba(243,232,255,.72);background:linear-gradient(180deg,rgba(150,96,240,.55),rgba(90,44,190,.6));box-shadow:inset 0 0 0 1px rgba(214,186,255,.35)}
+/* a button that's waiting is soft blue glass, not grey-white */
+.ob-cta.dim{filter:none;background:#143578;box-shadow:0 14px 22px -14px rgba(44,92,190,.7)}
+.ob-cta.dim .face{color:rgba(232,240,255,.72);background:linear-gradient(180deg,rgba(96,143,240,.55),rgba(44,92,190,.6));box-shadow:inset 0 0 0 1px rgba(186,209,255,.35)}
 .ob-cta.dim .face::after{display:none}
 
-/* ---- primary buttons: the moving shine is purple, not white, so the label always reads ---- */
-.btn .face,.wtheme .btn .face{background:linear-gradient(115deg,#5E94FA 0%,#2F6FED 28%,#8B5CF6 50%,#2F6FED 72%,#5E94FA 100%);background-size:300% 100%;text-shadow:0 1px 2px rgba(10,20,70,.45)}
-.btn .face::after{background:linear-gradient(100deg,transparent,rgba(199,155,255,.45),transparent)}
+/* ---- primary buttons: the moving shine is blue, not white, so the label always reads ---- */
+.btn .face,.wtheme .btn .face{background:linear-gradient(115deg,#5E94FA 0%,#2F6FED 28%,#5C8FF6 50%,#2F6FED 72%,#5E94FA 100%);background-size:300% 100%;text-shadow:0 1px 2px rgba(10,20,70,.45)}
+.btn .face::after{background:linear-gradient(100deg,transparent,rgba(155,188,255,.45),transparent)}
 
-/* ---- real 3D keys: a lit face sitting on a thick purple body; pressing drives the face down into it, letting go springs it back ---- */
+/* ---- real 3D keys: a lit face sitting on a thick blue body; pressing drives the face down into it, letting go springs it back ---- */
 .btn{position:relative;isolation:isolate;border-radius:18px;padding-bottom:0;
-  background:linear-gradient(180deg,#5B2BC4 0%,#3A1792 55%,#2A0E70 100%);
-  box-shadow:0 0 0 1px rgba(20,4,60,.55),0 3px 0 #1E0A55,0 20px 26px -12px rgba(10,2,40,.95),0 8px 12px -6px rgba(60,20,160,.55);
+  background:linear-gradient(180deg,#2B5DC4 0%,#173F92 55%,#0E2E70 100%);
+  box-shadow:0 0 0 1px rgba(4,22,60,.55),0 3px 0 #0A2355,0 20px 26px -12px rgba(2,14,40,.95),0 8px 12px -6px rgba(20,66,160,.55);
   transition:box-shadow .32s cubic-bezier(.3,1.6,.5,1),transform .32s cubic-bezier(.3,1.6,.5,1)}
 .btn .face{transform:translateY(-9px);border-radius:18px;
   transition:transform .38s cubic-bezier(.25,1.9,.45,1),box-shadow .3s,filter .2s;
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(30,20,120,.35),inset 0 0 0 1px rgba(190,200,255,.3),0 2px 0 rgba(150,110,255,.55),0 5px 6px -2px rgba(20,4,60,.55)}
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(30,20,120,.35),inset 0 0 0 1px rgba(190,200,255,.3),0 2px 0 rgba(110,158,255,.55),0 5px 6px -2px rgba(4,22,60,.55)}
 .btn .face::before{content:"";position:absolute;left:8%;right:8%;top:3px;height:42%;border-radius:14px 14px 40% 40%/14px 14px 100% 100%;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0));pointer-events:none}
 .btn:hover .face{transform:translateY(-10px)}
 .btn:active .face,.btn.press .face{transform:translateY(-1px);transition:transform .07s cubic-bezier(.4,0,1,1),box-shadow .07s;filter:brightness(.94);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 3px 8px rgba(20,10,80,.35),inset 0 0 0 1px rgba(190,200,255,.25)}
 .btn:active,.btn.press{transform:translateY(1px);transition:box-shadow .07s,transform .07s;
-  box-shadow:0 0 0 1px rgba(20,4,60,.55),0 1px 0 #1E0A55,0 6px 10px -6px rgba(10,2,40,.95)}
+  box-shadow:0 0 0 1px rgba(4,22,60,.55),0 1px 0 #0A2355,0 6px 10px -6px rgba(2,14,40,.95)}
 .btn.sm .face{transform:translateY(-7px)}.btn.sm:active .face,.btn.sm.press .face{transform:translateY(-1px)}
 .btn.done{background:linear-gradient(180deg,#1C9E50,#0F6B34);box-shadow:0 0 0 1px rgba(4,40,18,.5),0 3px 0 #0A4D25,0 20px 26px -12px rgba(4,40,18,.9)}
 .btn.done .face{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(10,90,40,.35),0 2px 0 rgba(120,240,170,.5)}
-.ob-cta.dim{background:linear-gradient(180deg,#3F1C8C,#26105E)}
+.ob-cta.dim{background:linear-gradient(180deg,#1C418C,#102A5E)}
 .ob-kinds .ob-cta .face{height:54px}
-.scr.light .btn{background:linear-gradient(180deg,#5B2BC4,#2A0E70)}
+.scr.light .btn{background:linear-gradient(180deg,#2B5DC4,#0E2E70)}
 @media (prefers-reduced-motion:reduce){.btn,.btn .face{transition:none}}
 /* catch-up counts run to 30: smaller dots once there are many */
 .pl-dots:has(.pl-dot:nth-child(11)){gap:8px}
