@@ -1018,7 +1018,7 @@
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
     if (!seg || !st) { B(j).started = true; render(false); land(); return; }
-    introActive = true; const fig = document.createElement('div'); fig.className = 'pp-man drop'; fig.innerHTML = MAN; plane.appendChild(fig); man = fig;
+    introActive = true; map.classList.add('going'); const fig = document.createElement('div'); fig.className = 'pp-man drop'; fig.innerHTML = MAN; plane.appendChild(fig); man = fig;
     const at = (x, y) => { fig.style.left = VERT ? (x / W * 100).toFixed(2) + '%' : x + 'px'; fig.style.top = y + 'px'; };
     const L = seg.getTotalLength(); let p = seg.getPointAtLength(0); at(p.x, p.y);
     (async () => {

@@ -1104,7 +1104,7 @@
 @keyframes rfBreathe{0%,100%{scale:.9}50%{scale:1.1}}
 :root[data-roadfx="spatial"] .pnode.rf-splash .coin3d{animation:rfSplash .42s cubic-bezier(.3,1.6,.5,1) both!important}
 /* Get started: only the button, nothing else on the road */
-.pp-intro .pp-map .trail,.pp-intro .pp-map .pgrid,.pp-intro .pp-map .pnode:not(.start),.pp-intro .pp-map .ptag,.pp-intro .pp-map .pdl,.pp-intro .pp-map .pband,.pp-intro .pp-map .pp-calbtn,.pp-intro .pp-map::before{opacity:0!important;transition:opacity .4s}
+.pp-intro .pp-map:not(.going) .trail,.pp-intro .pp-map:not(.going) .pgrid,.pp-intro .pp-map:not(.going) .pnode:not(.start),.pp-intro .pp-map:not(.going) .ptag,.pp-intro .pp-map:not(.going) .pdl,.pp-intro .pp-map:not(.going) .pband,.pp-intro .pp-map:not(.going) .pp-calbtn,.pp-intro .pp-map:not(.going)::before{opacity:0!important;transition:opacity .4s}
 /* spatial level up: water, not a beam */
 :root[data-roadfx="spatial"] .lu-stream,:root[data-roadfx="spatial"] .lu-halo{display:none!important}
 :root[data-roadfx="spatial"] .lu-bubbles i.rf-lb{position:absolute;bottom:-40px;border-radius:50%;opacity:0;background:radial-gradient(circle at 32% 28%,#fff 0 12%,rgba(191,225,255,.55) 30%,rgba(120,180,255,.15) 70%);box-shadow:inset 0 0 0 1.5px rgba(220,240,255,.7),0 0 10px rgba(140,200,255,.4)}
@@ -1113,4 +1113,3 @@
 :root[data-roadfx="spatial"] .lvlup.on .lu-fill{transition-delay:.15s}
 /* zoomed in: only the thing you're on, nothing else (every variation) */
 .pp-map.pod .pnode:not(.sel),.pp-map.pod .pdl,.pp-map.pod .ptag,.pp-map.pod .pp-calbtn,.pp-map.pod .pp-man,.pp-map.pod .wd,.pp-map.pod .pnode.sel .st-l{opacity:0!important;pointer-events:none!important;transition:opacity .35s}
-.pp-map:has(.pdl.nudge:not(.read)) .pnode,.pp-map:has(.pdl.nudge:not(.read)) .ptag,.pp-map:has(.pdl.nudge:not(.read)) .pp-calbtn,.pp-map:has(.pdl.nudge:not(.read)) .wd{opacity:0!important;pointer-events:none!important;transition:opacity .35s}
