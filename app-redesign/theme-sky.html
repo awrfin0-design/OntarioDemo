@@ -1888,6 +1888,9 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     radial-gradient(circle,rgba(160,210,255,.12) 55%,rgba(170,220,255,.3) 72%,rgba(255,255,255,.6) 79%,rgba(200,170,255,.4) 83%,transparent 86%)!important;
   box-shadow:inset 0 0 6px rgba(255,190,240,.35),inset -3px -5px 10px rgba(120,255,230,.22)!important;outline:0!important}
 :root[data-roadfx="spatial"] .pp-map .pnode.day::before,:root[data-roadfx="spatial"] .pp-map .pnode.day::after{display:none!important}
+/* the bubble alone: no disc behind it */
+:root[data-roadfx="spatial"] .pp-map .pnode.day,:root[data-roadfx="spatial"] .pp-map .pnode.day:is(.today,.sel,.nudge,.next,.late,.yes,.no,.future){background:none!important;box-shadow:none!important;border:0!important}
+:root[data-roadfx="spatial"] .pp-map .rf-lily{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -3415,6 +3418,12 @@ div:has(>[data-hello]){min-width:0;flex:1 1 auto}
 .ob-scr.typed.pl-more .ob-taphint{display:block}
 @keyframes nsTapOb{50%{opacity:.4}}
 .ob-evhint{margin-top:10px;text-align:center}.ob-evgrid .ob-per.on{outline:none}
+/* sound on / off, top right through the onboarding */
+.snd-mute{position:absolute;top:55px;right:14px;z-index:9000;width:38px;height:38px;border-radius:50%;display:none;place-items:center;color:#BFD5FF;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(141,184,255,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
+.snd-mute.on{display:grid}
+.snd-mute.off{color:#7D8DB3}
+.snd-mute:active{transform:scale(.92)}
+.scr.light .snd-mute{color:#1D4ED8;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(47,111,237,.25)}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -7531,6 +7540,7 @@ void main(){
     placeCan();
     can.classList.remove('in'); void can.offsetWidth; can.classList.add('in');      // the can swings in and tips
     await wait(320);
+    window.SFX && SFX('pour');
     spray(620);
     await wait(420);
     gl && gl._water && gl._water();
@@ -7543,7 +7553,7 @@ void main(){
     state.busy = false;
     if (n < 3) return;
     q('[data-water-title]').textContent = MSG[2];
-    intro.classList.add('sprouted');
+    intro.classList.add('sprouted'); window.SFX && SFX('sprouted');
     setTimeout(() => UI.burst && UI.burst(q('.intro-stage'), 90, 11), reduce ? 0 : 150);
     await wait(1700);
     toHome();
@@ -9206,6 +9216,7 @@ void main(){
   const slMax = () => sl.clientWidth - knob.offsetWidth - 12;
   const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 6) + 'px'; };
   function agreed() {
+    window.SFX && SFX('stamp');
     if (sl.classList.contains('ok')) return;
     slAt(slMax()); sl.classList.add('ok'); q('.sl-lbl', sl).textContent = 'Agreed';
     UI.burst && UI.burst(sl, 26, 7);
@@ -9979,14 +9990,18 @@ void main(){
       const cv = document.createElement('canvas'); cv.className = 'rf-water'; cv.setAttribute('aria-hidden', 'true');
       const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true }); if (!gl) return;
       m.insertBefore(cv, m.firstChild);
+      // still water: deep blue, a slow sheen of sky on it, and rings where you touch
       const FS = `precision mediump float;uniform vec2 R;uniform float T;uniform vec4 P[6];
-      float c(vec2 p,float t){vec2 i=p;float k=1.,s=0.;for(int n=0;n<4;n++){float tt=t*(1.-3.5/float(n+1));i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));s+=1./length(vec2(p.x/(sin(i.x+tt)/.005),p.y/(cos(i.y+tt)/.005)));}
-      s/=4.;s=1.17-pow(s,1.4);return pow(abs(s),8.);}
-      void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.)*3.2;float rip=0.;
-      for(int k=0;k<6;k++){vec4 q=P[k];if(q.w<=0.)continue;float a=T-q.z;if(a<0.||a>2.4)continue;float d=distance(gl_FragCoord.xy,q.xy)/R.y;float r=a*.42;
-      rip+=sin((d-r)*70.)*exp(-pow((d-r)*14.,2.))*(1.-a/2.4);}
-      p+=rip*.18;float v=c(mod(p,6.2831)-250.,T*.35+23.);
-      vec3 deep=mix(vec3(0.188,0.616,0.898),vec3(0.118,0.455,0.710),uv.y);vec3 col=deep+vec3(.25,.55,.95)*clamp(v,0.,1.)*.32+vec3(.6,.85,1.)*max(rip,0.)*.5;
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
+      void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.);float rip=0.;
+      for(int k=0;k<6;k++){vec4 q=P[k];if(q.w<=0.)continue;float a=T-q.z;if(a<0.||a>3.)continue;float d=distance(gl_FragCoord.xy,q.xy)/R.y;float r=a*.22;
+      rip+=sin((d-r)*90.)*exp(-pow((d-r)*18.,2.))*(1.-a/3.)*(1.-a/3.);}
+      vec2 w=p*1.6+vec2(T*.012,T*.007)+rip*.05;float s=fb(w+fb(w*1.3+T*.02));
+      vec3 deep=mix(vec3(0.165,0.604,0.898),vec3(0.122,0.475,0.745),uv.y*.9+.05);
+      vec3 col=deep+vec3(0.110,0.427,0.671)*smoothstep(.45,.85,s)*.55+vec3(.75,.88,1.)*pow(smoothstep(.62,.95,s),3.)*.18;
+      col+=vec3(.7,.85,1.)*max(rip,0.)*.35-vec3(0.173,0.608,0.898)*max(-rip,0.)*.6;
       gl_FragColor=vec4(col,1.);}`;
       const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
       const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
@@ -9999,7 +10014,6 @@ void main(){
       m.addEventListener('pointerdown', e => {
         const r = cv.getBoundingClientRect(), dpr = cv.width / Math.max(1, r.width);
         rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now(), 1], (ri++ % 6) * 4);
-        window.SFX && SFX('drip');
       }, true);
       const draw = () => {
         requestAnimationFrame(draw); if (document.hidden || !m.offsetParent) return;
@@ -10008,7 +10022,61 @@ void main(){
         gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, reduce ? 4 : now()); gl.uniform4fv(uP, rip); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       };
       draw();
+      lilies(m);
     })();
+    // 3D lily pads resting on the water, a few with a flower; they drift and bob, and rock when the water is touched
+    function lilies(m) {
+      const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+      if (!window.THREE && ![...document.scripts].some(x => x.src === SRC)) { const sc = document.createElement('script'); sc.src = SRC; document.head.appendChild(sc); }
+      const wait = () => window.THREE ? build() : setTimeout(wait, 250); wait();
+      function build() {
+        const T3 = window.THREE, cv = document.createElement('canvas'); cv.className = 'rf-lily'; cv.setAttribute('aria-hidden', 'true');
+        const wc = m.querySelector('.rf-water'); wc ? wc.after(cv) : m.insertBefore(cv, m.firstChild);
+        let rr; try { rr = new T3.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (e) { cv.remove(); return; }
+        rr.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+        const sc = new T3.Scene(), cam = new T3.OrthographicCamera(-1, 1, 1, -1, -5000, 5000);
+        sc.add(new T3.HemisphereLight(0xcfe6ff, 0x349FE6, .9)); const sun = new T3.DirectionalLight(0xffffff, .8); sun.position.set(-2, 5, 3); sc.add(sun);
+        // the leaf: a disc with a notch, a little thickness, veins painted on
+        const tx = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+          const gr = g.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, '#6FCB6A'); gr.addColorStop(.7, '#3E9B4F'); gr.addColorStop(1, '#2C7A3D'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+          g.strokeStyle = 'rgba(190,240,170,.35)'; g.lineWidth = 2; for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; g.beginPath(); g.moveTo(128, 128); g.quadraticCurveTo(128 + Math.cos(a + .2) * 60, 128 + Math.sin(a + .2) * 60, 128 + Math.cos(a) * 128, 128 + Math.sin(a) * 128); g.stroke(); }
+          return new T3.CanvasTexture(c); })();
+        const leafGeo = (() => { const sh = new T3.Shape(); sh.moveTo(0, 0); sh.absarc(0, 0, 1, .32, Math.PI * 2 - .02, false); sh.lineTo(0, 0);
+          const g = new T3.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 2, curveSegments: 40 });
+          const uv = g.attributes.uv, ps = g.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, ps.getX(k) * .5 + .5, ps.getY(k) * .5 + .5);
+          g.rotateX(-Math.PI / 2); return g; })();
+        const leafMat = new T3.MeshStandardMaterial({ map: tx, color: 0xa8b8a8, roughness: .5, metalness: 0 });
+        const shTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(39,152,228,.55)'); gr.addColorStop(1, 'rgba(39,152,228,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new T3.CanvasTexture(c); })();
+        const flower = () => { const f = new T3.Group(), pm = new T3.MeshStandardMaterial({ color: 0xffc2d9, roughness: .5, emissive: 0x552033, emissiveIntensity: .2 });
+          for (let r = 0; r < 2; r++) for (let k = 0; k < 7; k++) { const pe = new T3.Mesh(new T3.SphereGeometry(.16, 10, 8), pm); pe.scale.set(.55, .35, 1.25); const a = k / 7 * Math.PI * 2 + r * .45;
+            pe.position.set(Math.cos(a) * (.16 - r * .07), .1 + r * .08, Math.sin(a) * (.16 - r * .07)); pe.rotation.y = -a + Math.PI / 2; pe.rotation.x = -.6 - r * .4; f.add(pe); }
+          const c = new T3.Mesh(new T3.SphereGeometry(.07, 10, 8), new T3.MeshStandardMaterial({ color: 0xffd34d, emissive: 0x664400, emissiveIntensity: .3 })); c.position.y = .2; f.add(c); return f; };
+        const SPOTS = [[.1, .14, .62, 1], [.9, .3, .5, 0], [.08, .56, .45, 0], [.92, .7, .66, 1], [.18, .9, .4, 0], [.86, .95, .5, 0]];
+        const pads = SPOTS.map(([x, y, sz, fl], k) => {
+          const g = new T3.Group(), lf = new T3.Mesh(leafGeo, leafMat); g.add(lf); if (fl) { const f = flower(); f.scale.setScalar(1.7); f.position.set(-.15, 0, .1); g.add(f); }
+          const sd = new T3.Mesh(new T3.PlaneGeometry(2.6, 2.6), new T3.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false })); sd.rotation.x = -Math.PI / 2; sd.position.set(.15, -.12, .2); g.add(sd);
+          g.rotation.y = k * 1.7; sc.add(g); return { g, x, y, sz, ph: k * 1.3, rock: 0 };
+        });
+        m.addEventListener('pointerdown', e => { const r = m.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+          pads.forEach(p => { const d = Math.hypot(p.x - px, (p.y - py) * r.height / r.width); if (d < .45) p.rock = Math.max(p.rock, 1 - d * 1.8); }); }, true);
+        const t0 = performance.now();
+        const loop = () => {
+          requestAnimationFrame(loop); if (document.hidden || !m.offsetParent) return;
+          const r = m.getBoundingClientRect(), w = r.width, h = r.height; if (!w || !h) return;
+          if (cv._w !== w || cv._h !== h) { cv._w = w; cv._h = h; rr.setSize(w, h, false); cam.left = -w / 2; cam.right = w / 2; cam.top = h / 2; cam.bottom = -h / 2; cam.updateProjectionMatrix(); }
+          cam.position.set(0, 10, 7); cam.lookAt(0, 0, 0);
+          const t = reduce ? 0 : (performance.now() - t0) / 1000, k = w / 7;
+          pads.forEach(p => { p.rock *= .97; const s = p.sz * k;
+            // map a screen spot onto the tilted water plane
+            const sx = (p.x - .5) * w + Math.sin(t * .09 + p.ph) * 5, sy = (p.y - .5) * h + Math.cos(t * .07 + p.ph) * 4;
+            p.g.position.set(sx, Math.sin(t * .8 + p.ph) * .8 * k * .02, sy / Math.sin(Math.atan2(10, 7)));
+            p.g.scale.setScalar(s); p.g.rotation.y = p.ph * 1.7 + t * .03;
+            p.g.rotation.x = Math.sin(t * 1.1 + p.ph) * .03 + Math.sin(t * 9) * .12 * p.rock; p.g.rotation.z = Math.cos(t * .9 + p.ph) * .03 + Math.cos(t * 8) * .1 * p.rock; });
+          rr.render(sc, cam);
+        };
+        loop();
+      }
+    }
     // level up: no beam, a rush of bubbles fills the screen instead
     { const lb = scr.querySelector('.lu-bubbles'); if (lb) for (let i = 0; i < 40; i++) { const b = document.createElement('i'); b.className = 'rf-lb'; const z = 6 + Math.random() * 26; b.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;--d:${(Math.random() * 1.1).toFixed(2)}s;--t:${(1.3 + Math.random() * 1.4).toFixed(2)}s;--w:${(Math.random() * 40 - 20).toFixed(0)}px`; lb.appendChild(b); } }
     // past big buttons go grey once you're under way
@@ -10105,136 +10173,232 @@ void main(){
 })();
 </script>
 <script>
-/* Sound effects, all synthesised with Web Audio (no files): taps, the road intro, every kind of object on the road,
-   the cards, level up and the trophy. Sound starts on the first tap (browsers need a gesture). */
+/* Sound and haptics, all made here with Web Audio (no files, no licences): every moment has its own sound, built for
+   what it shows. A twinkling star, an arrow thudding into a target, a bell that rings, water that splashes, a can that
+   pours. Buttons only "tok" when nothing more specific plays. The Leverage sting (da-da-da-DAAA) opens the app and comes
+   back, bigger, for level ups and the trophy. Music is a soft generative ambient bed, never loud, mutable anywhere. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   const fx = document.documentElement.dataset.roadfx || '';
-  let ac = null, master = null, mbus = null, muted = false, vol = .7, mvol = .35;
   const ls = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const lw = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-  muted = ls('lev-mute', '0') === '1'; vol = +ls('lev-sfxv', .7); mvol = +ls('lev-musv', .35);
-  const ctx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A();
-      const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
-      master = ac.createGain(); master.gain.value = muted ? 0 : vol * .8; master.connect(comp);
-      mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .22; mbus.connect(comp); }
-    if (ac.state === 'suspended') ac.resume(); return ac; };
-  const apply = () => { if (!ac) return; const t = ac.currentTime; master.gain.setTargetAtTime(muted ? 0 : vol * .8, t, .05); mbus.gain.setTargetAtTime(muted ? 0 : mvol * .22, t, .2); };
-  // one voice: an oscillator with a quick envelope and an optional pitch glide
-  function tone(f, d = .15, { type = 'sine', vol = .3, at = 0, to = 0, att = .005, bus = null } = {}) {
-    const a = ctx(); if (!a || (muted && !bus)) return; const t = a.currentTime + at;
-    const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(g); g.connect(bus || master); o.start(t); o.stop(t + d + .02);
+  let muted = ls('lev-mute', '0') === '1', vol = +ls('lev-sfxv', .7), mvol = +ls('lev-musv', .3);
+  let ac = null, out = null, mbus = null, verb = null;
+
+  // ---------- the graph: sounds -> out (dry) + a little room; music -> its own quiet bus, wetter ----------
+  function impulse(a, sec, decay) {
+    const n = Math.floor(a.sampleRate * sec), b = a.createBuffer(2, n, a.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay); }
+    return b;
   }
-  function noise(d = .1, { vol = .2, at = 0, f = 1200, q = 1, type = 'bandpass' } = {}) {
-    const a = ctx(); if (!a || muted) return; const t = a.currentTime + at, n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0);
-    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
-    const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = vol;
-    s.connect(fl); fl.connect(g); g.connect(master); s.start(t);
-  }
-  const arp = (fs, step = .07, o = {}) => fs.forEach((f, i) => tone(f, o.d || .22, { ...o, at: (o.at || 0) + i * step }));
-  const bloop = (f = 520, at = 0) => { tone(f * .6, .16, { type: 'sine', vol: .32, to: f * 1.6, at }); };
-  // game feel: a chunky "bwop" for buttons (a low thump, a bright pop, a wood click), coin chimes, a brass-ish fanfare
-  const bwop = (f = 330, at = 0) => { tone(f * .5, .09, { type: 'sine', vol: .35, to: f * .32, at }); tone(f, .11, { type: 'square', vol: .07, to: f * 1.9, at }); tone(f * 1.5, .08, { type: 'triangle', vol: .16, to: f * 2.6, at: at + .01 }); noise(.025, { vol: .18, f: 2600, q: 3, at }); };
-  const coin = (at = 0) => { tone(988, .08, { type: 'square', vol: .06, at }); tone(1319, .35, { type: 'square', vol: .06, at: at + .07 }); tone(2637, .3, { vol: .05, at: at + .07 }); };
-  const brass = (f, d, at) => { tone(f, d, { type: 'sawtooth', vol: .07, at, att: .03 }); tone(f * 1.005, d, { type: 'square', vol: .04, at, att: .03 }); tone(f / 2, d, { type: 'triangle', vol: .12, at, att: .02 }); };
-  const drum = (at = 0, f = 140) => { tone(f, .22, { vol: .5, to: 45, at }); noise(.08, { vol: .18, f: 900, at }); };
-  const S = {
-    tap: () => bwop(392),
-    page: () => { noise(.22, { vol: .1, f: 1400, q: .8 }); tone(523, .1, { type: 'triangle', vol: .12, to: 784, at: .05 }); },
-    intro: () => { drum(0); drum(.18, 120); brass(392, .18, .32); brass(523, .18, .5); brass(659, .5, .68); coin(1.1); },
-    sparkle: () => { for (let i = 0; i < 6; i++) tone(1568 + i * 220 + Math.random() * 120, .14, { type: 'triangle', vol: .09, at: i * .06 }); },
-    thunk: () => { noise(.12, { vol: .12, f: 3000, q: .7 }); tone(110, .16, { vol: .5, to: 60, at: .14 }); noise(.05, { vol: .25, f: 600, at: .14 }); tone(220, .3, { type: 'triangle', vol: .12, to: 210, at: .16 }); },
-    seesaw: () => { tone(300, .2, { type: 'triangle', vol: .16, to: 420 }); tone(420, .2, { type: 'triangle', vol: .16, to: 300, at: .25 }); },
-    bell: () => { [0, .32].forEach(at => { tone(1175, 1, { vol: .14, at }); tone(2350, .6, { vol: .05, at }); tone(587, 1.2, { vol: .08, at }); }); },
-    crunch: () => { for (let i = 0; i < 3; i++) noise(.05, { vol: .2, f: 1800 + i * 600, q: 1.5, at: i * .07 }); },
-    sprout: () => { tone(300, .3, { type: 'triangle', vol: .2, to: 700 }); coin(.25); },
-    pop: () => { tone(500, .07, { vol: .3, to: 1100 }); noise(.03, { vol: .15, f: 3500 }); },
-    drip: () => { const f = 700 + Math.random() * 500; tone(f, .12, { vol: .22, to: f * 2.1 }); tone(f * .5, .05, { vol: .08, at: .02 }); },
-    coin: () => coin(),
-    soft: () => tone(440, .07, { type: 'sine', vol: .14 }),
-    click: () => noise(.03, { vol: .25, f: 3000, q: 4 }),
-    tick: () => noise(.018, { vol: .08, f: 4200, q: 6 }),
-    start: () => { arp([392, 523, 659, 784], .08, { type: 'triangle', vol: .22, d: .35 }); noise(.5, { vol: .05, f: 6000, at: .1, type: 'highpass' }); },
-    whoosh: () => noise(.45, { vol: .14, f: 900, q: .7 }),
-    land: () => { tone(180, .18, { vol: .35, to: 90 }); noise(.06, { vol: .12, f: 500 }); },
-    step: () => noise(.04, { vol: .07, f: fx === 'ground' ? 700 : 1500, q: 2 }),
-    ding: () => { tone(988, .5, { vol: .2 }); tone(1480, .4, { vol: .08, at: .01 }); },
-    day: () => fx === 'ground' ? (tone(300, .12, { type: 'triangle', vol: .25, to: 520 }), noise(.08, { vol: .06, f: 2500 })) : bloop(560),
-    splash: () => { bloop(700); for (let i = 0; i < 5; i++) bloop(900 + Math.random() * 900, .05 + i * .045); noise(.25, { vol: .08, f: 2200, q: .8, at: .02 }); },
-    yes: () => { bwop(523); arp([659, 784, 1047], .06, { type: 'triangle', vol: .18, d: .3, at: .06 }); coin(.24); },
-    no: () => { tone(220, .22, { type: 'sine', vol: .28, to: 160 }); },
-    next: () => bwop(494),
-    ack: () => { bwop(440); coin(.1); },
-    levelup: () => { drum(0); drum(.15); brass(392, .14, .3); brass(523, .14, .44); brass(659, .14, .58); brass(784, .6, .72); coin(1.2); coin(1.4); for (let i = 0; i < 10; i++) bloop(500 + Math.random() * 700, 1 + i * .08); },
-    levelupOld: () => fx === 'spatial'
-      ? (() => { for (let i = 0; i < 16; i++) bloop(400 + i * 60 + Math.random() * 120, i * .07); arp([523, 659, 784, 1047, 1319], .1, { vol: .16, d: .5, at: .9 }); })()
-      : (() => { noise(.9, { vol: .1, f: 800, q: .6 }); arp([392, 523, 659, 784, 1047], .1, { type: 'triangle', vol: .2, d: .5, at: .5 }); })(),
-    trophy: () => { arp([523, 659, 784], .12, { type: 'square', vol: .08, d: .25 }); arp([1047, 1047, 1319, 1568], .14, { type: 'triangle', vol: .2, d: .5, at: .4 }); noise(1, { vol: .05, f: 7000, at: .4, type: 'highpass' }); },
-    cheer: () => { brass(523, .12, 0); brass(659, .12, .12); brass(784, .45, .24); coin(.5); },
-    fire: () => noise(.8, { vol: .12, f: 400, q: .5 }),
-    sheet: () => tone(330, .2, { vol: .14, to: 495 }),
-    critter: () => tone(1800 + Math.random() * 600, .05, { vol: .05, to: 2600 })
+  const ctx = () => {
+    if (!ac) {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ac.destination);
+      verb = ac.createConvolver(); verb.buffer = impulse(ac, 2.6, 3); const vg = ac.createGain(); vg.gain.value = .9; verb.connect(vg); vg.connect(comp);
+      out = ac.createGain(); out.gain.value = muted ? 0 : vol; out.connect(comp);
+      const send = ac.createGain(); send.gain.value = .16; out.connect(send); send.connect(verb);
+      mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .5; const mdry = ac.createGain(); mdry.gain.value = .55; mbus.connect(mdry); mdry.connect(comp);
+      const msend = ac.createGain(); msend.gain.value = .7; mbus.connect(msend); msend.connect(verb);
+    }
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac;
   };
-  window.SFX = n => { try { S[n] && S[n](); } catch (e) {} };
-  window.SFX.mute = m => { muted = !!m; lw('lev-mute', muted ? '1' : '0'); apply(); music(); };
+  const apply = () => { if (!ac) return; const t = ac.currentTime; out.gain.setTargetAtTime(muted ? 0 : vol, t, .05); mbus.gain.setTargetAtTime(muted ? 0 : mvol * .5, t, .3); };
+
+  // ---------- voices ----------
+  function env(g, t, peak, att, dec) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + att + dec); }
+  function tone(f, d, { type = 'sine', vol: v = .3, at = 0, to = 0, glide = 0, att = .004, bus = null, lp = 0, vib = 0 } = {}) {
+    const a = ac; if (!a) return; const t = a.currentTime + at;
+    const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + (glide || d));
+    if (vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = vib; lg.gain.value = f * .02; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + att + d + .05); }
+    env(g, t, v, att, d); let n = o;
+    if (lp) { const fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; o.connect(fl); n = fl; }
+    n.connect(g); g.connect(bus || out); o.start(t); o.stop(t + att + d + .05);
+  }
+  let nbuf = null;
+  function noise(d, { vol: v = .2, at = 0, f = 1200, to = 0, q = 1, type = 'bandpass', att = .002, bus = null } = {}) {
+    const a = ac; if (!a) return; const t = a.currentTime + at;
+    if (!nbuf) { nbuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const c = nbuf.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; }
+    const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); s.buffer = nbuf; s.loop = true;
+    fl.type = type; fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + d); fl.Q.value = q;
+    env(g, t, v, att, d); s.connect(fl); fl.connect(g); g.connect(bus || out); s.start(t, Math.random()); s.stop(t + att + d + .05);
+  }
+  const R = (a, b) => a + Math.random() * (b - a);
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  // a water drop: a sine whose pitch flies up as the cavity collapses (the real physics of a "bloop")
+  const drop = (f = 600, at = 0, v = .3) => { tone(f, .07, { vol: v, to: f * R(2.2, 3), glide: .05, at }); };
+  // a bell: inharmonic partials, each fading at its own rate
+  const bell = (f, at = 0, v = .2, len = 1.6) => [[.5, .5], [1, 1], [1.19, .4], [1.56, .3], [2, .25], [2.51, .15], [3.01, .1], [4.17, .06]]
+    .forEach(([r, a], i) => tone(f * r, len / (1 + i * .35), { vol: v * a, at, att: .002 }));
+  // brass: three detuned saws through a filter that opens, "bwaaa"
+  function brass(f, d, at = 0, v = .12) {
+    const a = ac; if (!a) return; const t = a.currentTime + at, fl = a.createBiquadFilter(), g = a.createGain();
+    fl.type = 'lowpass'; fl.Q.value = 2; fl.frequency.setValueAtTime(300, t); fl.frequency.linearRampToValueAtTime(3200, t + .06); fl.frequency.exponentialRampToValueAtTime(1100, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .035); g.gain.setValueAtTime(v * .85, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d + .25);
+    [-7, 0, 6].forEach(c => { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c; o.connect(fl); o.start(t); o.stop(t + d + .3); });
+    fl.connect(g); g.connect(out);
+  }
+  const timpani = (f = 90, at = 0, v = .55) => { tone(f * 1.6, .5, { vol: v, to: f, glide: .08, at }); noise(.12, { vol: v * .4, f: 350, q: .7, at, type: 'lowpass' }); };
+  const coin = (at = 0, v = .1) => { tone(R(1950, 2050), .09, { type: 'square', vol: v * .6, at, lp: 6000 }); tone(2637, .5, { vol: v, at: at + .06 }); tone(3951, .35, { vol: v * .5, at: at + .06 }); };
+  const sparkle = (at = 0, n = 7, v = .08) => { const P = [84, 86, 88, 91, 93, 96, 98, 100]; for (let i = 0; i < n; i++) bell(hz(P[(Math.random() * P.length) | 0]), at + i * R(.04, .08), v, .6); };
+  const thud = (at = 0, v = .5) => { tone(120, .25, { vol: v, to: 42, glide: .18, at }); noise(.06, { vol: v * .5, f: 500, at, type: 'lowpass' }); };
+  const whoosh = (at = 0, v = .12, up = true) => noise(.35, { vol: v, f: up ? 400 : 3500, to: up ? 4200 : 300, q: 1.2, at, att: .12 });
+  // the Leverage sting: da-da-da-DAAA
+  const sting = (big = false) => {
+    timpani(98, 0); brass(hz(55), .12, .02); brass(hz(60), .12, .16); brass(hz(64), .12, .3);
+    brass(hz(67), big ? 1.1 : .75, .44, .14); brass(hz(60), big ? 1.1 : .75, .44, .08); timpani(65, .44, .6);
+    bell(hz(91), .46, .1, 1.8); sparkle(.6, big ? 12 : 6, .06); if (big) { coin(.9); coin(1.05); coin(1.2); }
+  };
+
+  const S = {
+    // ui
+    tok: () => { tone(R(620, 700), .05, { type: 'triangle', vol: .22, to: 420, glide: .04 }); noise(.018, { vol: .16, f: 2400, q: 3 }); tone(160, .06, { vol: .18, to: 90 }); },
+    soft: () => tone(520, .05, { type: 'triangle', vol: .1, to: 380 }),
+    tick: () => noise(.012, { vol: .035, f: R(3800, 4600), q: 8 }),
+    page: () => whoosh(0, .07),
+    reveal: () => { tone(R(780, 880), .18, { type: 'sine', vol: .08 }); noise(.15, { vol: .03, f: 5000, type: 'highpass' }); },
+    back: () => whoosh(0, .06, false),
+    // brand
+    sting: () => sting(false),
+    // onboarding art
+    twinkle: () => { sparkle(0, 9, .09); tone(hz(96), 1.2, { vol: .04, at: .1, vib: 6 }); },
+    bullseye: () => { noise(.22, { vol: .1, f: 5000, to: 900, q: 2, att: .15 }); thud(.24, .55); noise(.04, { vol: .3, f: 1800, q: 1.5, at: .24 });
+      tone(190, .5, { type: 'triangle', vol: .16, at: .25, vib: 22 }); tone(380, .35, { type: 'sine', vol: .05, at: .25, vib: 22 }); },
+    bellring: () => { bell(hz(81), 0, .16, 2); bell(hz(81), .38, .13, 2); bell(hz(81), .76, .1, 2.2); },
+    lever: () => { for (let i = 0; i < 6; i++) tone(R(90, 130), .05, { type: 'sawtooth', vol: .05, at: i * .055, lp: 900 }); thud(.4, .35); tone(320, .15, { type: 'triangle', vol: .1, at: .4 }); },
+    party: () => { tone(330, .5, { type: 'sawtooth', vol: .06, to: 520, glide: .25, vib: 9, lp: 2200 }); tone(331, .5, { type: 'square', vol: .03, to: 522, glide: .25, lp: 1600 }); noise(.08, { vol: .25, f: 2500, q: .7, at: .55 }); sparkle(.6, 6, .06); },
+    crunch: () => { for (let i = 0; i < 4; i++) noise(R(.03, .06), { vol: R(.12, .2), f: R(1400, 3200), q: 1.4, at: i * R(.05, .08) }); },
+    seed: () => { thud(0, .25); noise(.2, { vol: .05, f: 900, q: .6, at: .02 }); },
+    swoosh: () => { whoosh(0, .14); tone(500, .25, { type: 'sine', vol: .08, to: 1400, at: .05 }); },
+    stamp: () => { noise(.3, { vol: .08, f: 600, to: 3000, q: 1, att: .2 }); thud(.32, .6); noise(.05, { vol: .25, f: 1200, at: .32 }); coin(.45, .09); coin(.58, .07); },
+    coin: () => coin(0, .12),
+    // water
+    pour: () => { noise(1.1, { vol: .09, f: 1600, to: 900, q: .9, att: .12 }); noise(1.1, { vol: .05, f: 4200, to: 2600, q: 2, att: .1 }); for (let i = 0; i < 14; i++) drop(R(500, 1400), .15 + i * R(.05, .08), R(.06, .12)); },
+    sprouted: () => { tone(hz(60), .6, { type: 'triangle', vol: .15, to: hz(72), glide: .3 }); sparkle(.25, 10, .08); coin(.5); },
+    ripple: () => { drop(R(380, 520), 0, .2); drop(R(700, 950), .05, .08); },
+    splash: () => { noise(.35, { vol: .2, f: 2400, q: .5, type: 'highpass', att: .004 }); noise(.18, { vol: .14, f: 700, q: .8 }); tone(140, .14, { vol: .22, to: 70 });
+      for (let i = 0; i < 7; i++) drop(R(600, 1600), .06 + i * R(.03, .06), R(.06, .14)); },
+    day: () => fx === 'ground' ? (tone(300, .12, { type: 'triangle', vol: .2, to: 520 }), noise(.08, { vol: .05, f: 2500 })) : S.splash(),
+    // road
+    start: () => { brass(hz(60), .1, 0); brass(hz(67), .4, .1, .13); sparkle(.2, 6, .06); },
+    land: () => { thud(0, .35); },
+    step: () => noise(.035, { vol: .05, f: fx === 'ground' ? 700 : 1500, q: 2 }),
+    ding: () => bell(hz(88), 0, .14, 1.2),
+    yes: () => { brass(hz(67), .1, 0, .1); brass(hz(72), .35, .1, .12); coin(.18); drop(900, .2, .12); },
+    no: () => { tone(hz(55), .3, { type: 'triangle', vol: .16, to: hz(50), glide: .25 }); tone(hz(51), .35, { type: 'sine', vol: .1, at: .12 }); },
+    next: () => S.reveal(),
+    ack: () => { bell(hz(84), 0, .1, 1); brass(hz(72), .3, .05, .09); },
+    sheet: () => whoosh(0, .06),
+    // celebrations
+    levelup: () => { sting(true); for (let i = 0; i < 10; i++) drop(R(500, 1300), 1.2 + i * .07, .08); },
+    trophy: () => { timpani(110, 0); timpani(110, .14); sting(true); sparkle(1.4, 14, .07); },
+    cheer: () => { brass(hz(67), .12, 0); brass(hz(72), .12, .13); brass(hz(76), .5, .26, .13); sparkle(.4, 8, .06); },
+    fire: () => noise(.9, { vol: .1, f: 380, q: .5, att: .15 }),
+    critter: () => tone(R(1800, 2400), .05, { vol: .04, to: 2600 })
+  };
+  // haptics where the device has them (Android; iOS Safari has none)
+  const HAP = { tok: 8, soft: 5, splash: [12, 40, 8], ripple: 6, bullseye: [0, 240, 30], stamp: [0, 320, 40], yes: [10, 60, 20], no: 30, levelup: [20, 60, 20, 60, 40], trophy: [30, 80, 30, 80, 60], sprouted: [15, 50, 15], pour: [6, 80, 6, 80, 6], coin: 6, sting: [0, 440, 50] };
+
+  let lastSound = 0, pendTok = 0;
+  const play = n => {
+    if (!S[n] || !ctx() || muted) return; lastSound = performance.now();
+    if (n !== 'tok' && pendTok) { clearTimeout(pendTok); pendTok = 0; }
+    try { S[n](); } catch (e) {}
+    if (HAP[n] && navigator.vibrate && vol > 0) try { navigator.vibrate(HAP[n]); } catch (e) {}
+  };
+  window.SFX = play;
+  window.SFX.mute = m => { muted = !!m; lw('lev-mute', muted ? '1' : '0'); apply(); music(); paintMute(); };
   window.SFX.vol = v => { vol = Math.max(0, Math.min(1, +v)); lw('lev-sfxv', vol); apply(); };
   window.SFX.music = v => { mvol = Math.max(0, Math.min(1, +v)); lw('lev-musv', mvol); apply(); music(); };
   window.SFX.state = () => ({ muted, vol, mvol });
+  window.SFX._check = () => { ctx(); const bad = []; Object.keys(S).forEach(k => { try { S[k](); } catch (e) { bad.push(k + ': ' + e.message); } }); return { n: Object.keys(S).length, bad }; };
+  // a plain button press: a "tok", unless the tap sets off a sound of its own within a moment
+  const tok = () => { if (pendTok) clearTimeout(pendTok); const t0 = performance.now(); pendTok = setTimeout(() => { pendTok = 0; if (lastSound < t0) play('tok'); }, 45); };
 
-  // background music: written here, note by note (so it is ours, no licence needed): a light village loop in C, 100 bpm
-  const BPM = 100, B8 = 60 / BPM / 2;
-  const MEL = [72, 0, 76, 79, 76, 0, 74, 72, 69, 0, 72, 74, 76, 0, 0, 0, 72, 0, 76, 79, 81, 0, 79, 76, 74, 0, 76, 74, 72, 0, 0, 0];
-  const BAS = [48, 55, 45, 52, 41, 48, 43, 50];
-  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
-  let mOn = false, mNext = 0, mStep = 0, mTimer = 0;
+  // ---------- music: a slow ambient bed (soft pads, a kalimba now and then, a far-off drip on the water road) ----------
+  const CH = [[48, 55, 59, 62, 64], [45, 52, 55, 59, 60], [41, 48, 52, 57, 59], [43, 50, 55, 57, 62]];   // Cmaj9, Am9, Fmaj7, G6sus
+  const PENT = [72, 74, 76, 79, 81, 84, 86, 88];
+  let mOn = false, mTimer = 0, nextChord = 0, ci = 0, nextNote = 0;
+  function pad(notes, t0, len) {
+    notes.forEach((n, i) => [-5, 5].forEach(dt => {
+      const o = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(); o.type = i ? 'triangle' : 'sine'; o.frequency.value = hz(n); o.detune.value = dt;
+      fl.type = 'lowpass'; fl.frequency.value = 900; const pk = (i ? .05 : .09);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(pk, t0 + 2.2); g.gain.setValueAtTime(pk, t0 + len - .4); g.gain.linearRampToValueAtTime(0, t0 + len + 2.4);
+      o.connect(fl); fl.connect(g); g.connect(mbus); o.start(t0); o.stop(t0 + len + 2.6);
+    }));
+  }
+  function kalimba(n, t0, v = .12) { const at = t0 - ac.currentTime; tone(hz(n), 1.4, { vol: v, at, bus: mbus }); tone(hz(n) * 3.01, .25, { vol: v * .18, at, bus: mbus }); }
+  function sched() {
+    if (!ac) return; const now = ac.currentTime;
+    if (now + .5 > nextChord) { const t0 = Math.max(nextChord, now + .05); pad(CH[ci % 4], t0, 8); ci++; nextChord = t0 + 8; }
+    if (now + .5 > nextNote) { const t0 = Math.max(nextNote, now + .05);
+      if (Math.random() < .75) { const k = (Math.random() * PENT.length) | 0; kalimba(PENT[k], t0); if (Math.random() < .35) kalimba(PENT[Math.min(PENT.length - 1, k + 2)], t0 + .22, .08); }
+      if (fx === 'spatial' && Math.random() < .15) tone(R(900, 1300), .07, { vol: .04, to: 2400, glide: .05, at: t0 - now + .4, bus: mbus });
+      nextNote = t0 + R(1.1, 2.6); }
+  }
   function music() {
-    const want = !muted && mvol > 0 && !!ac && !document.hidden;
-    if (want && !mOn) { mOn = true; mNext = ac.currentTime + .1; mTimer = setInterval(sched, 120); }
+    const want = !muted && mvol > 0 && !!ac && ac.state === 'running' && !document.hidden;
+    if (want && !mOn) { mOn = true; nextChord = ac.currentTime + .1; nextNote = ac.currentTime + 1.5; mTimer = setInterval(sched, 200); }
     if (!want && mOn) { mOn = false; clearInterval(mTimer); }
   }
-  function sched() {
-    while (mNext < ac.currentTime + .35) {
-      const at = mNext - ac.currentTime, i = mStep % 32, n = MEL[i];
-      if (n) tone(hz(n), B8 * 1.6, { type: 'triangle', vol: .5, at, bus: mbus }), tone(hz(n + 12), B8 * .6, { type: 'sine', vol: .08, at, bus: mbus });
-      if (i % 4 === 0) { const b = BAS[(i / 4) % 8]; tone(hz(b), B8 * 3.4, { type: 'sine', vol: .7, at, bus: mbus }); tone(hz(b + 7), B8 * 3, { type: 'triangle', vol: .12, at: at + .02, bus: mbus }); }
-      if (i % 2 === 1) tone(hz(84), .03, { type: 'square', vol: .025, at, bus: mbus });
-      mNext += B8; mStep++;
-    }
-  }
-  document.addEventListener('visibilitychange', () => music());
-  scr.addEventListener('pointerdown', () => { ctx(); music(); }, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', music);
 
-  // taps: each kind of object has its own sound
-  scr.addEventListener('pointerdown', () => ctx(), { capture: true, once: false, passive: true });
+  // ---------- the sting: on load if the browser lets us, else on the first tap of the splash ----------
+  let stung = false;
+  const splash = scr.querySelector('[data-splash]');
+  const tryStart = first => {
+    const a = ctx(); if (!a) return;
+    const go = () => { if (!stung && splash && !splash.hidden) { stung = true; play('sting'); } music(); };
+    if (a.state === 'running') go(); else if (first) a.resume().then(go).catch(() => {});
+  };
+  setTimeout(() => { try { tryStart(false); } catch (e) {} }, 300);
+  scr.addEventListener('pointerdown', () => tryStart(true), { capture: true, passive: true });
+
+  // ---------- a small mute button through the onboarding ----------
+  const SPK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>';
+  const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'snd-mute'; mb.dataset.sndMute = '';
+  function paintMute() { mb.innerHTML = SPK + (muted ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>' : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>'); mb.setAttribute('aria-label', muted ? 'Sound off. Tap to turn on' : 'Sound on. Tap to mute'); mb.classList.toggle('off', muted); }
+  paintMute(); scr.appendChild(mb);
+  mb.addEventListener('click', e => { e.stopPropagation(); ctx(); SFX.mute(!muted); if (!muted) play('coin'); });
+  const onbShown = () => { const o = scr.querySelector('[data-onb]'); return !!(o && !o.hidden && o.offsetParent !== null); };
+  setInterval(() => mb.classList.toggle('on', onbShown()), 400);
+
+  // ---------- taps: the specific sound wins; a bare button only "toks" ----------
   scr.addEventListener('click', e => {
-    const t = e.target.closest && e.target.closest('button,[role="button"],a,.pnode,[data-dl]'); if (!t) return;
-    if (t.matches('.pnode.start')) return SFX('start');
-    if (t.matches('[data-dl]')) return SFX('ding');
-    if (t.matches('.pnode.day')) return SFX(fx === 'spatial' && t.matches('.today') ? 'splash' : 'day');
-    if (t.matches('.pnode')) return SFX('soft');
-    if (t.matches('[data-pp="yes"],[data-also-a="yes"],.yes')) return SFX('yes');
-    if (t.matches('[data-pp="no"],[data-also-a="no"]')) return SFX('no');
-    if (t.matches('[data-wsg]')) return SFX('click');
-    if (t.matches('[data-ws-ok]')) return SFX(/Acknowledge/.test(t.textContent) ? 'ack' : 'next');
-    if (t.matches('[data-fin-new],[data-fin-hide],[data-fin-ok]')) return SFX('tap');
-    if (t.matches('.pod-go,.pod-back')) return SFX('whoosh');
-    if (t.matches('[data-sprout]')) return (tone(300, .2, { vol: .25, to: 600 }), noise(.2, { vol: .06, f: 2000 }));
-    SFX('tap');
+    const T = e.target; if (!T.closest || T.closest('[data-snd-mute]')) return;
+    const t = T.closest('button,[role="button"],a,.pnode,[data-dl],label');
+    if (T.closest('.pp-map') && !t) return play('ripple');                       // the water itself
+    if (!t) { if (T.closest('.warn-sheet.ns-tapwait,[data-ob="pledge"]')) play('reveal'); return; }
+    if (t.matches('.pnode.start')) return play('start');
+    if (t.matches('[data-dl]')) return play('ding');
+    if (t.matches('.pnode.day')) return t.dataset.splashed ? undefined : play('day');
+    if (t.matches('.pnode')) return play(fx === 'spatial' ? 'ripple' : 'soft');
+    if (t.matches('[data-pp="yes"],[data-also-a="yes"]')) return play('yes');
+    if (t.matches('[data-pp="no"],[data-also-a="no"]')) return play('no');
+    if (t.matches('[data-coin]')) return play('coin');
+    if (t.matches('[data-ob-shareicon],[data-ob-next="share"]')) return play('swoosh');
+    if (t.matches('[data-sprout]')) return;                                      // the watering plays its own pour
+    if (t.matches('[data-wsg]')) return play('soft');
+    if (t.matches('[data-ws-ok]')) return play(/Acknowledge/.test(t.textContent) ? 'ack' : 'next');
+    if (t.matches('.ob-back,[data-mo-back],.pod-back')) return play('back');
+    if (t.matches('.pod-go,[data-pod-nav]')) return play('page');
+    tok();
   }, true);
-  // tapping between sentences in the Next steps card
-  scr.addEventListener('click', e => { if (e.target.closest && e.target.closest('.warn-sheet.ns-tapwait') && !e.target.closest('button')) SFX('next'); }, true);
 
-  // things that appear: level up, the trophy, celebrations, cards, the streak fire
+  // ---------- things that appear: each onboarding page by its picture, celebrations, cards ----------
   const seen = new WeakSet();
+  const ART = [[/art-star.*with-arms|with-arms.*art-star|art-bell/, 'bellring'], [/art-star/, 'twinkle'], [/art-target/, 'bullseye'], [/art-saw/, 'lever'], [/art-party/, 'party'], [/art-cookie/, 'crunch'], [/art-seed/, 'seed'], [/art-ios/, 'swoosh']];
   const watch = () => {
-    scr.querySelectorAll('.ob-scr.on,.car-slide.on').forEach(el => { if (seen.has(el) || el.offsetParent === null) return; seen.add(el);
-      const a = el.querySelector('[class^="art-"],[class*=" art-"]'), c = a ? a.className : '';
-      SFX(/art-star/.test(c) && /with-arms/.test(c) ? 'bell' : /art-star/.test(c) ? 'sparkle' : /art-target/.test(c) ? 'thunk' : /art-saw/.test(c) ? 'seesaw' : /art-party/.test(c) ? 'cheer' : /art-cookie/.test(c) ? 'crunch' : /art-seed/.test(c) ? 'sprout' : /art-ios/.test(c) ? 'pop' : 'page'); });
+    scr.querySelectorAll('.ob-scr.on,.car-slide.on').forEach(el => {
+      if (seen.has(el) || el.offsetParent === null) return; seen.add(el);
+      const a = el.querySelector('[class^="art-"],[class*=" art-"]'), c = a ? a.className : '', hit = ART.find(([re]) => re.test(c));
+      setTimeout(() => play(hit ? hit[1] : 'page'), 160);
+    });
     scr.querySelectorAll('.ob-scr:not(.on),.car-slide:not(.on)').forEach(el => seen.delete(el));
     for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'cheer'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'fire'], ['.pnode.won', 'cheer']]) {
-      scr.querySelectorAll(sel).forEach(el => { if (!seen.has(el) && el.offsetParent !== null) { seen.add(el); SFX(n); } });
+      scr.querySelectorAll(sel).forEach(el => { if (!seen.has(el) && el.offsetParent !== null) { seen.add(el); play(n); } });
     }
     scr.querySelectorAll('.lvlup:not(.on),.streakfx:not(.on)').forEach(el => seen.delete(el));
   };
@@ -10243,11 +10407,10 @@ void main(){
   // footsteps while the stick man walks; a thump when he lands
   let wasWalking = false;
   setInterval(() => {
-    const w = scr.querySelector('.pp-man.walking'); if (w && w.offsetParent) SFX('step');
-    if (wasWalking && !w) SFX('land'); wasWalking = !!w;
+    const w = scr.querySelector('.pp-man.walking'); if (w && w.offsetParent) play('step');
+    if (wasWalking && !w) play('land'); wasWalking = !!w;
   }, 260);
-  // the 3D road: now and then a critter chirps
-  if (fx === 'ground') setInterval(() => { const m = scr.querySelector('.pp-map'); if (m && m.offsetParent && Math.random() < .35) SFX('critter'); }, 2400);
+  if (fx === 'ground') setInterval(() => { const m = scr.querySelector('.pp-map'); if (m && m.offsetParent && Math.random() < .35) play('critter'); }, 2400);
 })();
 </script>
 </body>

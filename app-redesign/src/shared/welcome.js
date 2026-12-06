@@ -380,6 +380,7 @@
     placeCan();
     can.classList.remove('in'); void can.offsetWidth; can.classList.add('in');      // the can swings in and tips
     await wait(320);
+    window.SFX && SFX('pour');
     spray(620);
     await wait(420);
     gl && gl._water && gl._water();
@@ -392,7 +393,7 @@
     state.busy = false;
     if (n < 3) return;
     q('[data-water-title]').textContent = MSG[2];
-    intro.classList.add('sprouted');
+    intro.classList.add('sprouted'); window.SFX && SFX('sprouted');
     setTimeout(() => UI.burst && UI.burst(q('.intro-stage'), 90, 11), reduce ? 0 : 150);
     await wait(1700);
     toHome();

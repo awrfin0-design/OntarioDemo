@@ -479,6 +479,7 @@
   const slMax = () => sl.clientWidth - knob.offsetWidth - 12;
   const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 6) + 'px'; };
   function agreed() {
+    window.SFX && SFX('stamp');
     if (sl.classList.contains('ok')) return;
     slAt(slMax()); sl.classList.add('ok'); q('.sl-lbl', sl).textContent = 'Agreed';
     UI.burst && UI.burst(sl, 26, 7);

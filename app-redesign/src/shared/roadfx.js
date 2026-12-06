@@ -12,14 +12,18 @@
       const cv = document.createElement('canvas'); cv.className = 'rf-water'; cv.setAttribute('aria-hidden', 'true');
       const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true }); if (!gl) return;
       m.insertBefore(cv, m.firstChild);
+      // still water: deep blue, a slow sheen of sky on it, and rings where you touch
       const FS = `precision mediump float;uniform vec2 R;uniform float T;uniform vec4 P[6];
-      float c(vec2 p,float t){vec2 i=p;float k=1.,s=0.;for(int n=0;n<4;n++){float tt=t*(1.-3.5/float(n+1));i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));s+=1./length(vec2(p.x/(sin(i.x+tt)/.005),p.y/(cos(i.y+tt)/.005)));}
-      s/=4.;s=1.17-pow(s,1.4);return pow(abs(s),8.);}
-      void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.)*3.2;float rip=0.;
-      for(int k=0;k<6;k++){vec4 q=P[k];if(q.w<=0.)continue;float a=T-q.z;if(a<0.||a>2.4)continue;float d=distance(gl_FragCoord.xy,q.xy)/R.y;float r=a*.42;
-      rip+=sin((d-r)*70.)*exp(-pow((d-r)*14.,2.))*(1.-a/2.4);}
-      p+=rip*.18;float v=c(mod(p,6.2831)-250.,T*.35+23.);
-      vec3 deep=mix(vec3(.02,.07,.2),vec3(.05,.16,.38),uv.y);vec3 col=deep+vec3(.25,.55,.95)*clamp(v,0.,1.)*.32+vec3(.6,.85,1.)*max(rip,0.)*.5;
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+      float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
+      void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.);float rip=0.;
+      for(int k=0;k<6;k++){vec4 q=P[k];if(q.w<=0.)continue;float a=T-q.z;if(a<0.||a>3.)continue;float d=distance(gl_FragCoord.xy,q.xy)/R.y;float r=a*.22;
+      rip+=sin((d-r)*90.)*exp(-pow((d-r)*18.,2.))*(1.-a/3.)*(1.-a/3.);}
+      vec2 w=p*1.6+vec2(T*.012,T*.007)+rip*.05;float s=fb(w+fb(w*1.3+T*.02));
+      vec3 deep=mix(vec3(.015,.05,.14),vec3(.04,.12,.28),uv.y*.9+.05);
+      vec3 col=deep+vec3(.14,.26,.42)*smoothstep(.45,.85,s)*.55+vec3(.75,.88,1.)*pow(smoothstep(.62,.95,s),3.)*.18;
+      col+=vec3(.7,.85,1.)*max(rip,0.)*.35-vec3(.05,.08,.12)*max(-rip,0.)*.6;
       gl_FragColor=vec4(col,1.);}`;
       const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
       const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
@@ -32,7 +36,6 @@
       m.addEventListener('pointerdown', e => {
         const r = cv.getBoundingClientRect(), dpr = cv.width / Math.max(1, r.width);
         rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now(), 1], (ri++ % 6) * 4);
-        window.SFX && SFX('drip');
       }, true);
       const draw = () => {
         requestAnimationFrame(draw); if (document.hidden || !m.offsetParent) return;
@@ -41,7 +44,61 @@
         gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, reduce ? 4 : now()); gl.uniform4fv(uP, rip); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       };
       draw();
+      lilies(m);
     })();
+    // 3D lily pads resting on the water, a few with a flower; they drift and bob, and rock when the water is touched
+    function lilies(m) {
+      const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+      if (!window.THREE && ![...document.scripts].some(x => x.src === SRC)) { const sc = document.createElement('script'); sc.src = SRC; document.head.appendChild(sc); }
+      const wait = () => window.THREE ? build() : setTimeout(wait, 250); wait();
+      function build() {
+        const T3 = window.THREE, cv = document.createElement('canvas'); cv.className = 'rf-lily'; cv.setAttribute('aria-hidden', 'true');
+        const wc = m.querySelector('.rf-water'); wc ? wc.after(cv) : m.insertBefore(cv, m.firstChild);
+        let rr; try { rr = new T3.WebGLRenderer({ canvas: cv, alpha: true, antialias: true }); } catch (e) { cv.remove(); return; }
+        rr.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+        const sc = new T3.Scene(), cam = new T3.OrthographicCamera(-1, 1, 1, -1, -5000, 5000);
+        sc.add(new T3.HemisphereLight(0xcfe6ff, 0x0a1a3a, .9)); const sun = new T3.DirectionalLight(0xffffff, .8); sun.position.set(-2, 5, 3); sc.add(sun);
+        // the leaf: a disc with a notch, a little thickness, veins painted on
+        const tx = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+          const gr = g.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, '#6FCB6A'); gr.addColorStop(.7, '#3E9B4F'); gr.addColorStop(1, '#2C7A3D'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+          g.strokeStyle = 'rgba(190,240,170,.35)'; g.lineWidth = 2; for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; g.beginPath(); g.moveTo(128, 128); g.quadraticCurveTo(128 + Math.cos(a + .2) * 60, 128 + Math.sin(a + .2) * 60, 128 + Math.cos(a) * 128, 128 + Math.sin(a) * 128); g.stroke(); }
+          return new T3.CanvasTexture(c); })();
+        const leafGeo = (() => { const sh = new T3.Shape(); sh.moveTo(0, 0); sh.absarc(0, 0, 1, .32, Math.PI * 2 - .02, false); sh.lineTo(0, 0);
+          const g = new T3.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 2, curveSegments: 40 });
+          const uv = g.attributes.uv, ps = g.attributes.position; for (let k = 0; k < uv.count; k++) uv.setXY(k, ps.getX(k) * .5 + .5, ps.getY(k) * .5 + .5);
+          g.rotateX(-Math.PI / 2); return g; })();
+        const leafMat = new T3.MeshStandardMaterial({ map: tx, color: 0xa8b8a8, roughness: .5, metalness: 0 });
+        const shTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,8,30,.55)'); gr.addColorStop(1, 'rgba(0,8,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new T3.CanvasTexture(c); })();
+        const flower = () => { const f = new T3.Group(), pm = new T3.MeshStandardMaterial({ color: 0xffc2d9, roughness: .5, emissive: 0x552033, emissiveIntensity: .2 });
+          for (let r = 0; r < 2; r++) for (let k = 0; k < 7; k++) { const pe = new T3.Mesh(new T3.SphereGeometry(.16, 10, 8), pm); pe.scale.set(.55, .35, 1.25); const a = k / 7 * Math.PI * 2 + r * .45;
+            pe.position.set(Math.cos(a) * (.16 - r * .07), .1 + r * .08, Math.sin(a) * (.16 - r * .07)); pe.rotation.y = -a + Math.PI / 2; pe.rotation.x = -.6 - r * .4; f.add(pe); }
+          const c = new T3.Mesh(new T3.SphereGeometry(.07, 10, 8), new T3.MeshStandardMaterial({ color: 0xffd34d, emissive: 0x664400, emissiveIntensity: .3 })); c.position.y = .2; f.add(c); return f; };
+        const SPOTS = [[.1, .14, .62, 1], [.9, .3, .5, 0], [.08, .56, .45, 0], [.92, .7, .66, 1], [.18, .9, .4, 0], [.86, .95, .5, 0]];
+        const pads = SPOTS.map(([x, y, sz, fl], k) => {
+          const g = new T3.Group(), lf = new T3.Mesh(leafGeo, leafMat); g.add(lf); if (fl) { const f = flower(); f.scale.setScalar(1.7); f.position.set(-.15, 0, .1); g.add(f); }
+          const sd = new T3.Mesh(new T3.PlaneGeometry(2.6, 2.6), new T3.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false })); sd.rotation.x = -Math.PI / 2; sd.position.set(.15, -.12, .2); g.add(sd);
+          g.rotation.y = k * 1.7; sc.add(g); return { g, x, y, sz, ph: k * 1.3, rock: 0 };
+        });
+        m.addEventListener('pointerdown', e => { const r = m.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+          pads.forEach(p => { const d = Math.hypot(p.x - px, (p.y - py) * r.height / r.width); if (d < .45) p.rock = Math.max(p.rock, 1 - d * 1.8); }); }, true);
+        const t0 = performance.now();
+        const loop = () => {
+          requestAnimationFrame(loop); if (document.hidden || !m.offsetParent) return;
+          const r = m.getBoundingClientRect(), w = r.width, h = r.height; if (!w || !h) return;
+          if (cv._w !== w || cv._h !== h) { cv._w = w; cv._h = h; rr.setSize(w, h, false); cam.left = -w / 2; cam.right = w / 2; cam.top = h / 2; cam.bottom = -h / 2; cam.updateProjectionMatrix(); }
+          cam.position.set(0, 10, 7); cam.lookAt(0, 0, 0);
+          const t = reduce ? 0 : (performance.now() - t0) / 1000, k = w / 7;
+          pads.forEach(p => { p.rock *= .97; const s = p.sz * k;
+            // map a screen spot onto the tilted water plane
+            const sx = (p.x - .5) * w + Math.sin(t * .09 + p.ph) * 5, sy = (p.y - .5) * h + Math.cos(t * .07 + p.ph) * 4;
+            p.g.position.set(sx, Math.sin(t * .8 + p.ph) * .8 * k * .02, sy / Math.sin(Math.atan2(10, 7)));
+            p.g.scale.setScalar(s); p.g.rotation.y = p.ph * 1.7 + t * .03;
+            p.g.rotation.x = Math.sin(t * 1.1 + p.ph) * .03 + Math.sin(t * 9) * .12 * p.rock; p.g.rotation.z = Math.cos(t * .9 + p.ph) * .03 + Math.cos(t * 8) * .1 * p.rock; });
+          rr.render(sc, cam);
+        };
+        loop();
+      }
+    }
     // level up: no beam, a rush of bubbles fills the screen instead
     { const lb = scr.querySelector('.lu-bubbles'); if (lb) for (let i = 0; i < 40; i++) { const b = document.createElement('i'); b.className = 'rf-lb'; const z = 6 + Math.random() * 26; b.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;--d:${(Math.random() * 1.1).toFixed(2)}s;--t:${(1.3 + Math.random() * 1.4).toFixed(2)}s;--w:${(Math.random() * 40 - 20).toFixed(0)}px`; lb.appendChild(b); } }
     // past big buttons go grey once you're under way
