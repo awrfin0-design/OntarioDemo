@@ -296,7 +296,7 @@
     const w = el.dataset.pl, v = el.dataset.v;
     if (w === 'freq') { ob.nfreq = v; paintPlan(); setTimeout(planNext, 260); return; }
     if (w === 'start' || w === 'until') PLN.a[w] = true;
-    if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; paintPlan(); return; } PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); }
+    if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; paintPlan(); setTimeout(() => contPlan(), 280); return; } /* Now: straight on to Ending */ PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); }
     else if (v === 'end') { ob.until = null; PLN.pick = null; paintPlan(); return; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
     paintPlan();
   }

@@ -723,6 +723,19 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF;letter-spacing:.01em}
 .hello[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
+/* tab bar: Home | Create | Settings */
+.tabbar{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr)}
+.fab-slot{align-self:center}
+.fab.wide{width:100%;max-width:190px;height:50px;margin-top:-6px;border-radius:16px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:800;letter-spacing:.01em;
+  background:linear-gradient(180deg,#5E94FA,#2F6FED 55%,#2459D6);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(190,210,255,.3),0 5px 0 #1B43A8,0 14px 22px -10px rgba(37,89,214,.85);
+  transform:translateY(-3px);transition:transform .32s cubic-bezier(.25,1.9,.45,1),box-shadow .32s}
+.fab.wide::before{inset:-60% -20%}
+.fab.wide span{position:relative}
+.fab.wide:hover{transform:translateY(-4px)}
+.fab.wide:active,.fab.wide.press{transform:translateY(2px) scale(1);transition-duration:.07s;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 2px 6px rgba(10,30,100,.35),0 0 0 #1B43A8,0 6px 10px -8px rgba(37,89,214,.85)}
+.fab.wide.turn svg{transform:rotate(90deg)}
 </style>
 </head>
 <body>
@@ -904,12 +917,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   addEventListener('resize', fit);
 
   /* ---------- Shared chrome: tab bar, day strip ---------- */
-  // the MVP's bar: Home, Progress, Settings, and the + at the end (Co-op comes later)
+  // the bar: Home on the left, a long Create key in the middle, Settings on the right (progress lives on Home now)
   const TABBAR = `
     <button class="tab on" type="button" data-tab="home" aria-current="page"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.3 2.6a1 1 0 0 1 1.4 0l8.8 8.1a1 1 0 0 1-.7 1.7H19V20a1 1 0 0 1-1 1h-3.5v-5.5h-5V21H6a1 1 0 0 1-1-1v-7.6H3.2a1 1 0 0 1-.7-1.7z"/></svg>Home</button>
-    <button class="tab" type="button" data-tab="progress"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3.2 4M16.5 6h3a3 3 0 0 1-3.2 4M12 14v4M8 21h8M9.5 18h5"/></svg>Progress</button>
-    <button class="tab" type="button" data-tab="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
-    <div class="fab-slot"><button class="fab" type="button" aria-label="New commitment"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+    <div class="fab-slot"><button class="fab wide" type="button" aria-label="Create a commitment"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Create</span></button></div>
+    <button class="tab" type="button" data-tab="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>`;
   $$('.tabbar').forEach(n => { n.innerHTML = TABBAR; });
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   $$('[data-days]').forEach(host => {
@@ -1511,7 +1523,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const T3 = window.THREE, blue = /-blue$/.test(host.dataset.gl), kind = host.dataset.gl.replace(/-blue$/, ''), W = host.clientWidth, H = host.clientHeight;
     const PAL = blue ? { soil: 0x16264f, stem: 0x9cc0ff, leaf: 0x4f86f7, coin: 0xdfe8ff, bloom: 0xffffff, bloomGlow: 0x2f6fed, seed: 0xe6eeff } : { soil: 0x6e3b1f, stem: 0x6b4a2b, leaf: 0x5cc94a, coin: 0xf6c544, bloom: 0xfff1f6, bloomGlow: 0x553344 };
     const pano = kind === 'sprout' && blue;                       // the welcome plant: green, in a wide field, the camera sways
-    if (pano) Object.assign(PAL, { stem: 0x9bd77f, leaf: 0x43b24c, soil: 0x1a2a52 });
+    if (pano) Object.assign(PAL, { stem: 0x28b33c, leaf: 0x17b23a, soil: 0x1a2a52 });
     if (!W || !H) return;
     host.dataset.mounted = '1';
     const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
@@ -1521,7 +1533,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const scene = new T3.Scene(); scene.environment = studio(T3, renderer);
     scene.add(new T3.HemisphereLight(0xcfe3ff, 0x0b1530, .5));
     const key = new T3.DirectionalLight(0xffffff, 1.5); key.position.set(2, 4, 3); scene.add(key);
-    const rimL = new T3.DirectionalLight(0x5fd7f6, 1.2); rimL.position.set(-3, 2, -3); scene.add(rimL);
+    const rimL = new T3.DirectionalLight(pano ? 0x7dff9a : 0x5fd7f6, pano ? .35 : 1.2); rimL.position.set(-3, 2, -3); scene.add(rimL);
     const camera = new T3.PerspectiveCamera(30, W / H, .1, 50);
     const root = new T3.Group(); scene.add(root);
     let update, tx = 0, cxp = 0;
@@ -1632,7 +1644,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       }
       const plant = new T3.Group(); plant.position.y = .3; root.add(plant);
       const gloss = new T3.PointLight(0xf4fff0, 0, 1.6, 2); root.add(gloss);
-      const bark = mat(PAL.stem, { roughness: .55 });
+      const bark = mat(PAL.stem, { roughness: .55, envMapIntensity: pano ? .2 : .6 });
       const trunk = new T3.Mesh(new T3.CylinderGeometry(.042, .068, 1, 14), bark); plant.add(trunk);
 
       // the seed: a striped, flattened teardrop in two halves that split along the seam
@@ -1650,7 +1662,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; return t;
       })();
       const coatMat = new T3.MeshPhysicalMaterial({ map: seedTex, bumpMap: seedTex, bumpScale: .004, roughness: .5, clearcoat: .35, clearcoatRoughness: .4, envMapIntensity: .5, side: T3.DoubleSide });
-      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(pano ? 0xe4ecd2 : blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: .3, envMapIntensity: .6, side: T3.DoubleSide });
+      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(pano ? 0x8fdc6a : blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: pano ? .1 : .3, envMapIntensity: pano ? .25 : .6, side: T3.DoubleSide });
       const prof = Array.from({ length: 41 }, (_, i) => { const y = -1 + i / 20; return new T3.Vector2(Math.max(.0005, Math.sqrt(Math.max(0, 1 - y * y)) * (1 - .45 * ((y + 1) / 2) ** 2)), y); });
       const SX = .13, SY = .34, SZ = .25, HZ = .2;
       const seedG = new T3.Group(), seedIn = new T3.Group(); seedIn.rotation.y = PI / 2; seedG.add(seedIn); plant.add(seedG);
@@ -1670,7 +1682,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 
       // the young stem and root are tubes rebuilt only while they're still changing
       const stemTube = new T3.Mesh(new T3.BufferGeometry(), bark); plant.add(stemTube);
-      const rootMat = mat(pano ? 0xeef0dc : blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6 });
+      const rootMat = mat(pano ? 0xc9e6b0 : blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6, envMapIntensity: pano ? .25 : .6 });
       const rootTube = new T3.Mesh(new T3.BufferGeometry(), rootMat); plant.add(rootTube);
       let stemKey = '', rootKey = '', stemTop = 0;
       const tubeFrom = (pts, r) => new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 30, r, 10, false);
@@ -1682,13 +1694,13 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       leafGeo.computeVertexNormals();
       const leafTex = (() => {                                           // a darker base, a pale midrib and fine side veins
         const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
-        const c0 = blue && !pano ? '#1d4ed8' : '#1f7a2c', c1 = blue && !pano ? '#6fa0ff' : '#86dc69', vein = blue && !pano ? 'rgba(220,232,255,.55)' : 'rgba(230,252,214,.6)';
+        const c0 = blue && !pano ? '#1d4ed8' : pano ? '#0B7A24' : '#1f7a2c', c1 = blue && !pano ? '#6fa0ff' : pano ? '#36D94A' : '#86dc69', vein = blue && !pano ? 'rgba(220,232,255,.55)' : pano ? 'rgba(150,245,140,.5)' : 'rgba(230,252,214,.6)';
         const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
         g.strokeStyle = vein; g.lineCap = 'round'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 64); g.quadraticCurveTo(128, 62, 240, 64); g.stroke();
         g.lineWidth = 1.4; for (let i = 1; i < 6; i++) { const x = i * 38; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 18, 64 + sd * 22, x + 40, 64 + sd * 44); g.stroke(); }); }
         const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; t.repeat.set(1 / 1.1, 1); t.offset.set(0, .5); return t;
       })();
-      const leafMat = new T3.MeshPhysicalMaterial({ map: leafTex, roughness: .5, clearcoat: .35, clearcoatRoughness: .35, envMapIntensity: .35, side: T3.DoubleSide });
+      const leafMat = new T3.MeshPhysicalMaterial({ map: leafTex, roughness: .5, clearcoat: pano ? .1 : .35, clearcoatRoughness: .35, envMapIntensity: pano ? .15 : .35, side: T3.DoubleSide });
       const cot = new T3.Group(); plant.add(cot);                       // the first two leaves ride on the stem's tip
       const mkLeaf = (side, turn, parent) => {
         const pv = new T3.Group(), m = new T3.Mesh(leafGeo, leafMat);

@@ -546,3 +546,21 @@
 /* catch-up counts run to 30: smaller dots once there are many */
 .pl-dots:has(.pl-dot:nth-child(11)){gap:8px}
 .pl-dots:has(.pl-dot:nth-child(11)) .pl-dot{width:38px;height:38px;font-size:15px}
+
+/* text buttons: no underline, no background */
+.ob-text{text-decoration:none;background:none}
+.ob-edit{display:inline-flex;align-items:center;gap:6px;margin-top:10px}
+
+/* the star: soft rounded points, and a thicker body for real depth */
+.art-star .sl{clip-path:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='60,9 73,42 111,45 82,69 91,108 60,87 29,108 38,69 9,45 47,42' fill='black' stroke='black' stroke-width='14' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='60,9 73,42 111,45 82,69 91,108 60,87 29,108 38,69 9,45 47,42' fill='black' stroke='black' stroke-width='14' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;background:#E08A00}
+.art-star .sl.front{background:radial-gradient(circle at 38% 28%,#FFFDE0 0,#FFE873 30%,#FFC926 62%,#F2A20A 100%);
+  box-shadow:inset 0 3px 6px rgba(255,255,255,.7),inset 0 -6px 10px rgba(190,110,0,.45)}
+.art-star .sl.front::after{content:"";position:absolute;inset:0;background:radial-gradient(40% 26% at 40% 26%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%);pointer-events:none}
+
+/* the reminder star: the same star, now with arms; one waves, the other rings a little bell */
+.art-star .st-arms{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.art-star .arm-l{transform-origin:46px 96px;animation:armWave 1.4s ease-in-out infinite}
+.art-star .arm-r .bell{transform-origin:147px 122px;animation:bellRing 1.4s ease-in-out infinite}
+@keyframes armWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
+@keyframes bellRing{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+@media (prefers-reduced-motion:reduce){.art-star .arm-l,.art-star .bell{animation:none}}

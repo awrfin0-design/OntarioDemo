@@ -132,7 +132,7 @@
   // two ways to open a day: 'zoom' (the camera flies in, the question types out beneath it) or 'side' (the day slides left, a card fills the right)
   const POD = VERT ? ((/[?&]pod=(zoom|side)/.exec(location.search) || [])[1] || document.documentElement.dataset.pod || '') : '';
   if (POD) document.documentElement.dataset.pod = POD;
-  let podOn = false, podT = 0, typeT = 0;
+  let podOn = false, podT = 0, typeT = 0, camHold = false;
   // a clear way back out of a zoomed day
   const podBack = document.createElement('button'); podBack.type = 'button'; podBack.className = 'pod-back'; podBack.setAttribute('aria-label', 'Exit');
   podBack.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Exit</span>';
@@ -581,11 +581,14 @@
     const pod = POD && podOn && !askEl.hidden && STOPS[sel].k === 'day';
     map.classList.toggle('pod', !!pod); askEl.classList.toggle('pod', !!pod);
     if (sel !== panSel || pod) { panY = 0; panSel = sel; map.classList.remove('panning'); }
-    if (VERT) {
-      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[sel].y, px = pos[sel].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : 1.1;
-      plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : .6) - py + panY).toFixed(1) + 'px');
+    if (VERT && camHold) { /* the opening preview is flying the camera */ }
+    else if (VERT) {
+      // before you commit, the camera sits close on the Commitment set button
+      const g0 = gateView(), intro0 = !pod && !introActive && !B(active).started && g0 && g0.classList.contains('pp-intro'), fs = intro0 ? 0 : sel;
+      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[fs].y, px = pos[fs].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : intro0 ? 1.45 : 1.1;
+      plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : intro0 ? .52 : .6) - py + panY).toFixed(1) + 'px');
       plane.style.setProperty('--z', z); const sx = mw / 2 + (px - mw / 2) * z;    // where the day lands across, once scaled about the middle
-      plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : 0).toFixed(1) + 'px');
+      plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : intro0 ? mw / 2 - sx : 0).toFixed(1) + 'px');
       if (pod) placeAsk();
     }
     else { const mw = map.clientWidth || 366, pxs = pos[sel].x; plane.style.setProperty('--oy', pxs + 'px'); plane.style.setProperty('--cam', (mw * .45 - pxs).toFixed(1) + 'px'); }
@@ -848,6 +851,21 @@
     const gv = gateView();                                                // any answer ends the tutorial, whichever way it was given
     if (gv && (gv.classList.contains('pp-gate') || gv.classList.contains('pp-intro')) && !introActive) whenIdle(() => { gv.classList.remove('pp-gate', 'pp-intro'); gv.classList.add('pp-set'); gv.dataset.gate = 'full'; coachOff(); gateBar(false); });
   }));
+  // the opening fly-over: pull back from the start, glide up the road a week or two ahead, and come back to today
+  function camTo(i, z, frac, ms) {
+    const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[i].y, px = pos[i].x / 100 * mw, sx = mw / 2 + (px - mw / 2) * z, ez = 'cubic-bezier(.45,0,.2,1)';
+    plane.style.transition = ['--cam', '--oy', '--camx', '--z'].map(v => `${v} ${ms}ms ${ez}`).join(',');
+    plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * frac - py).toFixed(1) + 'px');
+    plane.style.setProperty('--z', z); plane.style.setProperty('--camx', ((mw / 2 - sx) * .5).toFixed(1) + 'px');
+  }
+  async function preview() {
+    camHold = true; map.classList.add('previewing');
+    const t = Math.max(1, dayStop(TODAY)), far = Math.max(t, (() => { let k = t; while (k < LAST && !(STOPS[k + 1].d != null && STOPS[k + 1].d > TODAY + 13)) k++; return k; })());
+    camTo(0, .8, .7, 900); await sleep(950);                                // pull back: the start, and the road ahead of it
+    camTo(far, .78, .3, 2300); await sleep(2400);                           // up the road, a week or two ahead
+    camTo(t, .9, .62, 1700); await sleep(1750);                             // and back down to today
+    plane.style.transition = ''; camHold = false; map.classList.remove('previewing');
+  }
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
     if (!seg || !st) { B(j).started = true; render(false); land(); return; }
@@ -863,6 +881,7 @@
       xpOut(10, st, 'Committed');
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       await sleep(1100);
+      if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
       sel = 1; render(false);                                              // the camera follows him up the road
       fig.classList.replace('stand', 'walking'); flow(1, 'yes');
       const t0 = performance.now();
@@ -1077,6 +1096,57 @@
   scr.__pathPeriod = j => pinfo(j, Math.max(TODAY, (commits()[j] || {}).start || 0));
   scr.__pathStreak = streak;
   // jump to a day (or the check-in that ends on it) on the open road
+  /* ---------- Each project's calendar: top right of the map ----------
+     past days grey, a yes green, a no amber (red once the period is lost), a check-in still to do pastel orange,
+     and a dot under each deadline (the end of a period, a "By" date, an "On" date). Tap a day to go to it. */
+  const calBtn = q('[data-pcal]'); let calEl = null, calM = null;
+  const dIdx = dt => Math.round((new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - new Date(dateOf(0).getFullYear(), dateOf(0).getMonth(), dateOf(0).getDate())) / 864e5);
+  function calState(j, d) {
+    const c = commits()[j]; if (!c) return '';
+    const s0 = c.start || 0, on = d >= s0 && (isOn(c, d) || (KIND(c) === 'by' && d === c.by)), a = B(j).ans[d];
+    if (a === 'yes') return 'yes';
+    if (a === 'no') { const i = pinfo(j, d); return i && i.lost ? 'lost' : 'no'; }
+    if (on && d <= TODAY) { const i = pinfo(j, d); return d === TODAY || (i && i.to >= TODAY) ? 'due' : 'past'; }
+    if (on) return 'ahead';
+    return d < TODAY ? 'past' : '';
+  }
+  function calDot(j, d) {
+    const c = commits()[j]; if (!c || d < (c.start || 0)) return false;
+    const K = KIND(c); if (K === 'by') return d === c.by; if (K === 'on') return (c.on || []).includes(d);
+    const i = pinfo(j, d); return !!i && i.to === d && (c.until == null || d <= c.until);
+  }
+  function calPaint() {
+    if (!calEl) return;
+    const j = active, y = calM.getFullYear(), m = calM.getMonth(), first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+    let cells = '';
+    for (let k = 0; k < lead; k++) cells += '<i></i>';
+    for (let n = 1; n <= nd; n++) {
+      const d = dIdx(new Date(y, m, n)), st = calState(j, d), dot = calDot(j, d);
+      cells += `<button type="button" class="pc-d ${st}${d === TODAY ? ' today' : ''}" data-pc-d="${d}" aria-label="${MON[m]} ${n}${st ? ', ' + ({ yes: 'done', no: 'honest no', lost: 'missed', due: 'check in', past: 'past', ahead: 'coming up' }[st]) : ''}${dot ? ', deadline' : ''}">${n}${dot ? '<b></b>' : ''}</button>`;
+    }
+    calEl.innerHTML = `<div class="pc-h"><button type="button" class="pc-nav" data-pc-m="-1" aria-label="Previous month">‹</button><b>${MONF[m]} ${y}</b><button type="button" class="pc-nav" data-pc-m="1" aria-label="Next month">›</button></div>
+      <div class="pc-w">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="pc-g">${cells}</div>
+      <div class="pc-k"><span><i class="yes"></i>Done</span><span><i class="no"></i>No</span><span><i class="due"></i>Check in</span><span><i class="dl"></i>Deadline</span></div>`;
+  }
+  function calToggle(force) {
+    const open = force != null ? force : !calEl;
+    if (!open) { if (calEl) { const e = calEl; calEl = null; e.classList.add('out'); setTimeout(() => e.remove(), 200); } calBtn && calBtn.classList.remove('on'); return; }
+    calEl = document.createElement('div'); calEl.className = 'pp-cal'; calEl.setAttribute('role', 'dialog'); calEl.setAttribute('aria-label', 'Calendar');
+    const t = dateOf(TODAY); calM = new Date(t.getFullYear(), t.getMonth(), 1);
+    map.appendChild(calEl); calBtn.classList.add('on'); calPaint();
+  }
+  if (calBtn) map.appendChild(calBtn);
+  scr.addEventListener('click', e => {
+    const t = e.target; let el;
+    if (t.closest('[data-pcal]')) { e.stopPropagation(); calToggle(); return; }
+    if (!calEl) return;
+    if ((el = t.closest('[data-pc-m]'))) { e.stopPropagation(); calM = new Date(calM.getFullYear(), calM.getMonth() + +el.dataset.pcM, 1); calPaint(); return; }
+    if ((el = t.closest('[data-pc-d]'))) { e.stopPropagation(); const d = +el.dataset.pcD; calToggle(false); const i = dayStop(d); if (i >= 0 && i !== sel) { sel = i; render(true); } return; }
+    if (t.closest('.pp-cal')) { e.stopPropagation(); return; }
+    calToggle(false);
+  }, true);
+  ['path:log', 'path:day'].forEach(ev => scr.addEventListener(ev, () => setTimeout(calPaint, 40)));
+
   scr.__pathGo = (d, kind) => {
     ensure();
     let i = kind === 'end' ? STOPS.findIndex(s2 => s2.end === d && s2.k !== 'pace') : dayStop(d);

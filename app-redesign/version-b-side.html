@@ -723,6 +723,19 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF;letter-spacing:.01em}
 .hello[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
+/* tab bar: Home | Create | Settings */
+.tabbar{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr)}
+.fab-slot{align-self:center}
+.fab.wide{width:100%;max-width:190px;height:50px;margin-top:-6px;border-radius:16px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:800;letter-spacing:.01em;
+  background:linear-gradient(180deg,#5E94FA,#2F6FED 55%,#2459D6);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(190,210,255,.3),0 5px 0 #1B43A8,0 14px 22px -10px rgba(37,89,214,.85);
+  transform:translateY(-3px);transition:transform .32s cubic-bezier(.25,1.9,.45,1),box-shadow .32s}
+.fab.wide::before{inset:-60% -20%}
+.fab.wide span{position:relative}
+.fab.wide:hover{transform:translateY(-4px)}
+.fab.wide:active,.fab.wide.press{transform:translateY(2px) scale(1);transition-duration:.07s;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 2px 6px rgba(10,30,100,.35),0 0 0 #1B43A8,0 6px 10px -8px rgba(37,89,214,.85)}
+.fab.wide.turn svg{transform:rotate(90deg)}
 </style>
 <style>
 /* ===================== Project page: one clean path per project ===================== */
@@ -1643,6 +1656,38 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 :root[data-skin="black"] .pnode.start .pstart,:root[data-skin="black"] .pnode.start.done .pstart{color:#fff;
   background:radial-gradient(120% 120% at 30% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 50%),linear-gradient(180deg,#2A2F3D,#0C0E14 60%,#000)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(191,213,255,.25),0 5px 0 #000,0 0 18px rgba(95,148,250,.35)!important}
+
+/* each project's calendar, top right of the map */
+.pp-calbtn{position:absolute;top:10px;right:10px;z-index:7;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#DCE8FF;
+  background:linear-gradient(180deg,rgba(150,96,240,.55),rgba(90,44,190,.65));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(214,186,255,.45),0 4px 0 #3F1A9E,0 10px 16px -8px rgba(8,0,36,.9);
+  transform:translateY(-2px);transition:transform .3s cubic-bezier(.25,1.9,.45,1)}
+.pp-calbtn:active,.pp-calbtn.on{transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(30,0,90,.4),inset 0 0 0 1px rgba(214,186,255,.45),0 1px 0 #3F1A9E}
+.hm-drop.pp-intro .pp-calbtn,.hm-drop.pp-gate .pp-calbtn,.pp-map.pod .pp-calbtn{display:none}
+.pp-cal{position:absolute;top:62px;right:10px;z-index:12;width:272px;padding:12px 12px 10px;border-radius:20px;color:#EAF0FF;
+  background:rgba(14,22,58,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(141,184,255,.25),0 18px 30px -12px rgba(0,0,0,.8);
+  transform-origin:top right;animation:pcIn .28s var(--ease) both}
+.pp-cal.out{animation:pcOut .2s ease-in both}
+@keyframes pcIn{from{opacity:0;transform:scale(.85) translateY(-6px)}}
+@keyframes pcOut{to{opacity:0;transform:scale(.9) translateY(-4px)}}
+.pc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.pc-h b{font-size:14px;font-weight:800}
+.pc-nav{width:30px;height:30px;border-radius:10px;font-size:20px;line-height:1;color:#BFD5FF;background:rgba(255,255,255,.06)}
+.pc-w,.pc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.pc-w span{font-size:10.5px;font-weight:800;color:var(--faint);padding:2px 0}
+.pc-d{position:relative;height:32px;border-radius:10px;font:inherit;font-size:12.5px;font-weight:700;color:#DCE8FF;background:transparent}
+.pc-d.past{color:#7C8AA8;background:rgba(148,163,184,.14)}
+.pc-d.yes{color:#04361A;background:#4ADE80}
+.pc-d.no{color:#3B2A00;background:#FCD34D}
+.pc-d.lost{color:#fff;background:#EF4444}
+.pc-d.due{color:#5A2A00;background:#FFC9A0}
+.pc-d.ahead{box-shadow:inset 0 0 0 1.5px rgba(167,139,250,.3)}
+.pc-d.today{outline:2px solid #fff;outline-offset:1px}
+.pc-d b{position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#C79BFF;box-shadow:0 0 0 1.5px rgba(14,22,58,.9)}
+.pc-d.yes b,.pc-d.no b,.pc-d.due b{background:#4A1FA8}
+.pc-k{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11px;color:var(--muted)}
+.pc-k span{display:inline-flex;align-items:center;gap:4px}
+.pc-k i{width:10px;height:10px;border-radius:3px}
+.pc-k i.yes{background:#4ADE80}.pc-k i.no{background:#FCD34D}.pc-k i.due{background:#FFC9A0}.pc-k i.dl{width:6px;height:6px;border-radius:50%;background:#C79BFF}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2531,6 +2576,13 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .fd-row.crit .fd-b.no{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 0 #991B1B,0 8px 12px -6px rgba(0,0,0,.6)}
 .fd-row.opt .fd-b.no{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 0 #B45309,0 8px 12px -6px rgba(0,0,0,.6)}
 .fd-b:active,.fd-b.press{transform:translateY(2px);transition-duration:.07s;box-shadow:inset 0 2px 5px rgba(0,0,0,.3)!important}
+
+/* your name in the greeting: tap to fix a typo */
+.hello-name{font:inherit;color:inherit;letter-spacing:inherit;padding:0 2px;margin:0 -2px;border-radius:8px;text-decoration:underline dotted rgba(141,184,255,.55);text-decoration-thickness:2px;text-underline-offset:6px;cursor:text}
+.hello-name:hover{background:rgba(141,184,255,.1)}
+.hello-in{font:inherit;color:inherit;letter-spacing:inherit;background:rgba(141,184,255,.12);border:0;border-radius:8px;padding:0 4px;outline:2px solid rgba(141,184,255,.6);min-width:3ch;max-width:62%}
+/* the plant stands on its own: no pale halo behind it */
+.hero-glow{background:radial-gradient(closest-side,rgba(40,180,80,.16),rgba(47,111,237,.06) 60%,transparent);animation:none}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -3081,6 +3133,24 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 /* catch-up counts run to 30: smaller dots once there are many */
 .pl-dots:has(.pl-dot:nth-child(11)){gap:8px}
 .pl-dots:has(.pl-dot:nth-child(11)) .pl-dot{width:38px;height:38px;font-size:15px}
+
+/* text buttons: no underline, no background */
+.ob-text{text-decoration:none;background:none}
+.ob-edit{display:inline-flex;align-items:center;gap:6px;margin-top:10px}
+
+/* the star: soft rounded points, and a thicker body for real depth */
+.art-star .sl{clip-path:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='60,9 73,42 111,45 82,69 91,108 60,87 29,108 38,69 9,45 47,42' fill='black' stroke='black' stroke-width='14' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='60,9 73,42 111,45 82,69 91,108 60,87 29,108 38,69 9,45 47,42' fill='black' stroke='black' stroke-width='14' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;background:#E08A00}
+.art-star .sl.front{background:radial-gradient(circle at 38% 28%,#FFFDE0 0,#FFE873 30%,#FFC926 62%,#F2A20A 100%);
+  box-shadow:inset 0 3px 6px rgba(255,255,255,.7),inset 0 -6px 10px rgba(190,110,0,.45)}
+.art-star .sl.front::after{content:"";position:absolute;inset:0;background:radial-gradient(40% 26% at 40% 26%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%);pointer-events:none}
+
+/* the reminder star: the same star, now with arms; one waves, the other rings a little bell */
+.art-star .st-arms{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.art-star .arm-l{transform-origin:46px 96px;animation:armWave 1.4s ease-in-out infinite}
+.art-star .arm-r .bell{transform-origin:147px 122px;animation:bellRing 1.4s ease-in-out infinite}
+@keyframes armWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
+@keyframes bellRing{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+@media (prefers-reduced-motion:reduce){.art-star .arm-l,.art-star .bell{animation:none}}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -3331,6 +3401,24 @@ button.mo-card:active{transform:scale(.985)}
 .scr.light .mo-plant{background:radial-gradient(circle at 50% 40%,#DCE8FF,#B8CEF8)}
 .scr.light .mo-time{background:rgba(47,111,237,.06)}
 @media (prefers-reduced-motion:reduce){.mo-page,.mo-sub,.mo-modal,.mo-mcard{transition:none}.mo-page>*{animation:none}}
+
+/* achievements on Home, under the plant */
+.ach-home{padding:0;overflow:hidden;margin-top:6px}
+.content.bare .ach-home,.content.rookie:not(.hub) .ach-home{}
+.content.bare .ach-home{display:none}
+.ah-head{display:flex;align-items:center;gap:10px;width:100%;padding:14px 14px 14px 16px;font:inherit;color:inherit;text-align:left}
+.ah-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.ah-t b{font-size:15px;font-weight:800;color:#fff}
+.ah-t small{font-size:12px;color:var(--muted)}
+.ah-badges{display:flex;gap:5px}
+.ah-b{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:rgba(255,255,255,.06);filter:grayscale(1);opacity:.55}
+.ah-b.won{filter:none;opacity:1;background:rgba(251,191,36,.14);box-shadow:inset 0 0 0 1px rgba(251,191,36,.35)}
+.ah-chev{color:var(--faint);display:grid;transition:transform .3s var(--ease)}
+.ach-home.open .ah-chev{transform:rotate(90deg)}
+.ah-list{padding:0 12px 14px;animation:riseIn .45s var(--ease) both}
+.lv-ach-lbl{display:block;margin-top:18px}
+.lv-achs{margin-top:8px}
+.content:has([data-map-slot]:empty) .ach-home{display:none}
 </style>
 <style>
 /* ===================== Light and dark =====================
@@ -3654,7 +3742,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <div class="ob-scr ob-car on" data-ob="car">
         <div class="car-track" data-car-track>
           <div class="car-slide" data-slide="0">
-            <div class="ob-art"><span class="art-star" aria-hidden="true"><span class="s3d"><i class="sl" style="--z:-18px;--b:0.19"></i><i class="sl" style="--z:-16px;--b:0.28"></i><i class="sl" style="--z:-14px;--b:0.37"></i><i class="sl" style="--z:-12px;--b:0.46"></i><i class="sl" style="--z:-10px;--b:0.55"></i><i class="sl" style="--z:-8px;--b:0.64"></i><i class="sl" style="--z:-6px;--b:0.73"></i><i class="sl" style="--z:-4px;--b:0.82"></i><i class="sl" style="--z:-2px;--b:0.91"></i><i class="sl front"><svg viewBox="0 0 120 120" width="120" height="120"><ellipse cx="48" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><ellipse cx="72" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><circle cx="49.5" cy="61.4" r="1.8" fill="#fff"/><circle cx="73.5" cy="61.4" r="1.8" fill="#fff"/><path d="M54 76q6 6 12 0" fill="none" stroke="#2B1A05" stroke-width="2.6" stroke-linecap="round"/><circle cx="39" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/><circle cx="81" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/></svg></i></span><svg class="st-tw" viewBox="0 0 170 170" width="170" height="170" fill="#fff"><path class="t1" d="M22 34l2.6 6.4L31 43l-6.4 2.6L22 52l-2.6-6.4L13 43l6.4-2.6z"/><path class="t2" d="M148 24l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z"/><path class="t3" d="M146 126l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z"/></svg></span></div>
+            <div class="ob-art"><span class="art-star" aria-hidden="true"><span class="s3d"><i class="sl" style="--z:-24.0px;--b:0.18"></i><i class="sl" style="--z:-22.5px;--b:0.22"></i><i class="sl" style="--z:-21.0px;--b:0.27"></i><i class="sl" style="--z:-19.5px;--b:0.31"></i><i class="sl" style="--z:-18.0px;--b:0.35"></i><i class="sl" style="--z:-16.5px;--b:0.40"></i><i class="sl" style="--z:-15.0px;--b:0.44"></i><i class="sl" style="--z:-13.5px;--b:0.49"></i><i class="sl" style="--z:-12.0px;--b:0.53"></i><i class="sl" style="--z:-10.5px;--b:0.57"></i><i class="sl" style="--z:-9.0px;--b:0.62"></i><i class="sl" style="--z:-7.5px;--b:0.66"></i><i class="sl" style="--z:-6.0px;--b:0.70"></i><i class="sl" style="--z:-4.5px;--b:0.75"></i><i class="sl" style="--z:-3.0px;--b:0.79"></i><i class="sl" style="--z:-1.5px;--b:0.84"></i><i class="sl front"><svg viewBox="0 0 120 120" width="120" height="120"><ellipse cx="48" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><ellipse cx="72" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><circle cx="49.5" cy="61.4" r="1.8" fill="#fff"/><circle cx="73.5" cy="61.4" r="1.8" fill="#fff"/><path d="M54 76q6 6 12 0" fill="none" stroke="#2B1A05" stroke-width="2.6" stroke-linecap="round"/><circle cx="39" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/><circle cx="81" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/></svg></i></span><svg class="st-tw" viewBox="0 0 170 170" width="170" height="170" fill="#fff"><path class="t1" d="M22 34l2.6 6.4L31 43l-6.4 2.6L22 52l-2.6-6.4L13 43l6.4-2.6z"/><path class="t2" d="M148 24l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z"/><path class="t3" d="M146 126l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z"/></svg></span></div>
             <h1 class="ob-h big"><span data-tw>What will you <em>achieve...</em></span></h1>
             <p class="ob-p" data-tw>When you do those things you wish you were doing, but have been avoiding?</p>
           </div>
@@ -3667,8 +3755,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
           <div class="car-slide" data-slide="2">
             <ul class="ob-lines"><li data-tw>No Fees</li><li data-tw>No Subscriptions</li><li data-tw>No Ads</li></ul>
               <div class="ob-art"><span class="art-party" aria-hidden="true"><svg viewBox="0 0 180 170" width="190" height="180" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <g class="pt-man" stroke="#fff" stroke-width="7"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="#fff"/><circle cx="122" cy="41" r="3.5" fill="#fff"/></g>
-              <g class="pt-cf"><rect x="28" y="30" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-24 32 32)"/><rect x="148" y="26" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(30 152 28)"/><circle cx="20" cy="82" r="4" fill="#22C55E"/><circle cx="162" cy="84" r="4" fill="#FF6B8B"/><rect x="40" y="10" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(40 44 12)"/><rect x="132" y="8" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-36 136 10)"/><circle cx="102" cy="14" r="3.5" fill="#fff"/><circle cx="72" cy="12" r="3" fill="#22C55E"/><rect x="14" y="52" width="9" height="5" rx="2" fill="#FF6B8B" transform="rotate(20 18 54)"/><rect x="158" y="56" width="9" height="5" rx="2" fill="#22C55E" transform="rotate(-18 162 58)"/></g></svg></span></div>
+              <defs><filter id="cfD" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="1.4" dy="2" stdDeviation="0" flood-color="#0A1F5C" flood-opacity=".85"/></filter><linearGradient id="ptFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#E4EEFF"/><stop offset="1" stop-color="#B9D0FF"/></linearGradient></defs><g class="pt-man" stroke-width="7"><g class="pt-depth"><g transform="translate(5.4 7.8)" stroke="#0E2A78" color="#0E2A78"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g><g transform="translate(4.5 6.5)" stroke="#13348C" color="#13348C"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g><g transform="translate(3.6 5.2)" stroke="#173EA0" color="#173EA0"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g><g transform="translate(2.7 3.9)" stroke="#1C49B3" color="#1C49B3"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g><g transform="translate(1.8 2.6)" stroke="#2254C4" color="#2254C4"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g><g transform="translate(0.9 1.3)" stroke="#2A60D2" color="#2A60D2"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g></g><g stroke="url(#ptFace)"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="#fff"/><circle cx="122" cy="41" r="3.5" fill="#fff"/></g><g class="pt-hi" stroke="#fff" stroke-width="2" opacity=".85"><path d="M86 40a9 9 0 0 1 8-5"/></g></g>
+              <g class="pt-cf" filter="url(#cfD)"><rect x="28" y="30" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-24 32 32)"/><rect x="148" y="26" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(30 152 28)"/><circle cx="20" cy="82" r="4" fill="#22C55E"/><circle cx="162" cy="84" r="4" fill="#FF6B8B"/><rect x="40" y="10" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(40 44 12)"/><rect x="132" y="8" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-36 136 10)"/><circle cx="102" cy="14" r="3.5" fill="#fff"/><circle cx="72" cy="12" r="3" fill="#22C55E"/><rect x="14" y="52" width="9" height="5" rx="2" fill="#FF6B8B" transform="rotate(20 18 54)"/><rect x="158" y="56" width="9" height="5" rx="2" fill="#22C55E" transform="rotate(-18 162 58)"/></g></svg></span></div>
             <h1 class="ob-h big s2-free"><span data-tw>Leverage is</span><br><span data-tw><em>100% Free</em></span></h1>
           </div>
           <div class="car-slide" data-slide="3">
@@ -3766,7 +3854,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
           <h1 class="pl-h" data-pl-h aria-live="polite"></h1>
           <div class="pl-sec" data-pl-s="when" data-pl-p="start"><b>Starting…</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="start" data-v="now">Now</button><button type="button" class="pl-b" data-pl="start" data-v="date"><span data-pl-sd>On date</span></button></div></div>
           <span class="pl-tap pl-cont" data-pl-cont hidden>Tap to continue</span>
-          <div class="pl-sec" data-pl-s="when" data-pl-p="until"><b>Ending…</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="until" data-v="end">I end it</button><button type="button" class="pl-b" data-pl="until" data-v="date"><span data-pl-ud>Date</span></button></div></div>
+          <div class="pl-sec" data-pl-s="when" data-pl-p="until"><b>Ending…</b><div class="pl-row"><button type="button" class="pl-b on" data-pl="until" data-v="end">When I end it</button><button type="button" class="pl-b" data-pl="until" data-v="date"><span data-pl-ud>Date</span></button></div></div>
           <div class="pl-sec" data-pl-s="freq"><div class="pl-col"><button type="button" class="pl-b on" data-pl="freq" data-v="day">Every day</button><button type="button" class="pl-b" data-pl="freq" data-v="week">Once a week</button><button type="button" class="pl-b" data-pl="freq" data-v="end">Just at the end</button></div></div>
           <div class="ob-cal pl-cal" data-cal="plan" hidden></div>
           <div class="pl-q" data-pl-q data-pl-s="count">
@@ -3809,10 +3897,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 
       <!-- reminders -->
       <div class="ob-scr center" data-ob="remind">
-        <div class="ob-art"><span class="art-bell" aria-hidden="true"><i class="wave"></i><i class="wave b"></i><i class="bl"><b class="clap"></b></i></span></div>
-        <h1 class="ob-h big"><span data-tw>Stay consistent.</span><br><span data-tw><em>We'll nudge you</em></span></h1>
-        <p class="ob-p" data-tw>Get a reminder when a deadline is coming up, so the things you've been avoiding actually get done.</p>
-        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="remind"><span class="face">Turn on reminders</span></button><button type="button" class="ob-text" data-ob-skip="remind">Maybe later</button></div>
+        <div class="ob-art"><span class="art-star with-arms" aria-hidden="true"><svg class="st-arms" viewBox="0 0 170 170" width="170" height="170" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g class="arm-l"><path d="M46 96Q30 90 22 70" stroke="#B86E00" stroke-width="9"/><path d="M46 96Q30 90 22 70" stroke="#FFC926" stroke-width="6"/><circle cx="21" cy="66" r="7" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g>
+<g class="arm-r"><path d="M124 96Q140 104 146 120" stroke="#B86E00" stroke-width="9"/><path d="M124 96Q140 104 146 120" stroke="#FFC926" stroke-width="6"/>
+<g class="bell"><path d="M138 124q9-14 18 0l2 8h-22z" fill="#8DB8FF" stroke="#1B48B3" stroke-width="2.5"/><circle cx="147" cy="135" r="3" fill="#1B48B3"/><circle cx="147" cy="128" r="6" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></g></svg><span class="s3d"><i class="sl" style="--z:-24.0px;--b:0.18"></i><i class="sl" style="--z:-22.5px;--b:0.22"></i><i class="sl" style="--z:-21.0px;--b:0.27"></i><i class="sl" style="--z:-19.5px;--b:0.31"></i><i class="sl" style="--z:-18.0px;--b:0.35"></i><i class="sl" style="--z:-16.5px;--b:0.40"></i><i class="sl" style="--z:-15.0px;--b:0.44"></i><i class="sl" style="--z:-13.5px;--b:0.49"></i><i class="sl" style="--z:-12.0px;--b:0.53"></i><i class="sl" style="--z:-10.5px;--b:0.57"></i><i class="sl" style="--z:-9.0px;--b:0.62"></i><i class="sl" style="--z:-7.5px;--b:0.66"></i><i class="sl" style="--z:-6.0px;--b:0.70"></i><i class="sl" style="--z:-4.5px;--b:0.75"></i><i class="sl" style="--z:-3.0px;--b:0.79"></i><i class="sl" style="--z:-1.5px;--b:0.84"></i><i class="sl front"><svg viewBox="0 0 120 120" width="120" height="120"><ellipse cx="48" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><ellipse cx="72" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><circle cx="49.5" cy="61.4" r="1.8" fill="#fff"/><circle cx="73.5" cy="61.4" r="1.8" fill="#fff"/><path d="M54 76q6 6 12 0" fill="none" stroke="#2B1A05" stroke-width="2.6" stroke-linecap="round"/><circle cx="39" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/><circle cx="81" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/></svg></i></span></span></div>
+        <h1 class="ob-h big"><span data-tw>I will</span><br><span data-tw><em>remind you</em></span></h1>
+        <p class="ob-p" data-tw>Allow us to help you stay consistent.</p>
+        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="remind"><span class="face">Turn on notifications</span></button><button type="button" class="ob-text" data-ob-skip="remind">Maybe later</button></div>
       </div>
 
       <!-- your commitment, in one sentence -->
@@ -3820,6 +3911,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <div class="ob-art"><span class="art-target" aria-hidden="true"><i class="board"></i><i class="dart"></i></span></div>
         <div class="card3d ob-quote" data-tilt3d><p data-tw-html data-quote></p></div>
+        <button type="button" class="ob-text ob-edit ob-late" data-ob-go="will"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit</button>
         <div class="ob-foot ob-late"><button class="btn ob-cta tall" type="button" data-ob-next="quote"><span class="face"><span>Looks good!<br>Now let's make sure I win.</span></span></button></div>
       </div>
 
@@ -3878,9 +3970,9 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       <!-- share -->
       <div class="ob-scr center" data-ob="share">
         <div class="ob-art"><span class="art-share" aria-hidden="true"><i class="ln a"></i><i class="ln b"></i><i class="nd n1"></i><i class="nd n2"></i><i class="nd n3"></i></span></div>
-        <h1 class="ob-h big"><span data-tw>Increase</span><br><span data-tw>Likelihood of</span><br><span data-tw><em>Success?</em></span></h1>
-        <p class="ob-p" data-tw>Science says that sharing your commitments makes you more likely to keep them.</p>
-        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="share"><span class="face"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></svg>Yes, share my journey!</span></button><button type="button" class="ob-text" data-ob-skip="share">Skip</button></div>
+        <h1 class="ob-h big"><span data-tw>Share your</span><br><span data-tw><em>commitment</em></span></h1>
+        <p class="ob-p" data-tw>Sharing is fun and you will be more likely to keep it.</p>
+        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="share"><span class="face"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></svg>Yes, share!</span></button><button type="button" class="ob-text" data-ob-skip="share">Skip</button></div>
       </div>
 
       <!-- the phone's own permission prompts -->
@@ -3945,6 +4037,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       </div>
       <div class="pp-chips enter" style="--i:2"><button class="chip gold" type="button" data-info="deadline"><span class="coin">$</span><span data-stake>$5 per miss</span></button><span class="chip" data-pp-times>3 days a week</span></div>
       <div class="hm-drop" data-hm-drop>
+      <button class="pp-calbtn" type="button" data-pcal aria-label="This commitment’s calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
       <span class="ring pp-ring in-map"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle class="tr" cx="24" cy="24" r="19"/><circle class="val" data-wk-ring cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b data-wk-done>0/3</b></span>
       <div class="v3-map pp-map" data-pp-map data-times="3" data-commit="You committed to 3 sessions a week" tabindex="0" aria-label="Your path, one stop per day. Swipe or use the arrow keys to move between days.">
         <div class="v3-plane pp-plane">
@@ -3990,6 +4083,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <div class="lv-head"><div><span class="lv-kick">You're on</span><h3>Level <span data-lv>1</span> &middot; <span data-lv-name>Sprout</span></h3></div><button class="lv-x" type="button" data-levels-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="xp-row"><div class="xp-bar" role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div><span class="xp-num"><b data-xp-now>0</b>/<span data-xp-need>100</span> XP</span></div>
         <ol class="tiers" data-tiers></ol>
+        <span class="steps-lbl lv-ach-lbl">Achievements</span>
+        <div class="mo-achs lv-achs" data-lv-achs></div>
         <span class="steps-lbl">How you earn XP</span>
         <ul class="earn"><li><b>+25</b>Log a day</li><li><b>+10</b>An honest no</li><li><b>+60</b>Hit your week</li><li><b>+120</b>Meet a deadline</li></ul>
       </div>
@@ -4177,12 +4272,11 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   addEventListener('resize', fit);
 
   /* ---------- Shared chrome: tab bar, day strip ---------- */
-  // the MVP's bar: Home, Progress, Settings, and the + at the end (Co-op comes later)
+  // the bar: Home on the left, a long Create key in the middle, Settings on the right (progress lives on Home now)
   const TABBAR = `
     <button class="tab on" type="button" data-tab="home" aria-current="page"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.3 2.6a1 1 0 0 1 1.4 0l8.8 8.1a1 1 0 0 1-.7 1.7H19V20a1 1 0 0 1-1 1h-3.5v-5.5h-5V21H6a1 1 0 0 1-1-1v-7.6H3.2a1 1 0 0 1-.7-1.7z"/></svg>Home</button>
-    <button class="tab" type="button" data-tab="progress"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3.2 4M16.5 6h3a3 3 0 0 1-3.2 4M12 14v4M8 21h8M9.5 18h5"/></svg>Progress</button>
-    <button class="tab" type="button" data-tab="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
-    <div class="fab-slot"><button class="fab" type="button" aria-label="New commitment"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+    <div class="fab-slot"><button class="fab wide" type="button" aria-label="Create a commitment"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Create</span></button></div>
+    <button class="tab" type="button" data-tab="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>`;
   $$('.tabbar').forEach(n => { n.innerHTML = TABBAR; });
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   $$('[data-days]').forEach(host => {
@@ -4784,7 +4878,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const T3 = window.THREE, blue = /-blue$/.test(host.dataset.gl), kind = host.dataset.gl.replace(/-blue$/, ''), W = host.clientWidth, H = host.clientHeight;
     const PAL = blue ? { soil: 0x16264f, stem: 0x9cc0ff, leaf: 0x4f86f7, coin: 0xdfe8ff, bloom: 0xffffff, bloomGlow: 0x2f6fed, seed: 0xe6eeff } : { soil: 0x6e3b1f, stem: 0x6b4a2b, leaf: 0x5cc94a, coin: 0xf6c544, bloom: 0xfff1f6, bloomGlow: 0x553344 };
     const pano = kind === 'sprout' && blue;                       // the welcome plant: green, in a wide field, the camera sways
-    if (pano) Object.assign(PAL, { stem: 0x9bd77f, leaf: 0x43b24c, soil: 0x1a2a52 });
+    if (pano) Object.assign(PAL, { stem: 0x28b33c, leaf: 0x17b23a, soil: 0x1a2a52 });
     if (!W || !H) return;
     host.dataset.mounted = '1';
     const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
@@ -4794,7 +4888,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const scene = new T3.Scene(); scene.environment = studio(T3, renderer);
     scene.add(new T3.HemisphereLight(0xcfe3ff, 0x0b1530, .5));
     const key = new T3.DirectionalLight(0xffffff, 1.5); key.position.set(2, 4, 3); scene.add(key);
-    const rimL = new T3.DirectionalLight(0x5fd7f6, 1.2); rimL.position.set(-3, 2, -3); scene.add(rimL);
+    const rimL = new T3.DirectionalLight(pano ? 0x7dff9a : 0x5fd7f6, pano ? .35 : 1.2); rimL.position.set(-3, 2, -3); scene.add(rimL);
     const camera = new T3.PerspectiveCamera(30, W / H, .1, 50);
     const root = new T3.Group(); scene.add(root);
     let update, tx = 0, cxp = 0;
@@ -4905,7 +4999,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       }
       const plant = new T3.Group(); plant.position.y = .3; root.add(plant);
       const gloss = new T3.PointLight(0xf4fff0, 0, 1.6, 2); root.add(gloss);
-      const bark = mat(PAL.stem, { roughness: .55 });
+      const bark = mat(PAL.stem, { roughness: .55, envMapIntensity: pano ? .2 : .6 });
       const trunk = new T3.Mesh(new T3.CylinderGeometry(.042, .068, 1, 14), bark); plant.add(trunk);
 
       // the seed: a striped, flattened teardrop in two halves that split along the seam
@@ -4923,7 +5017,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; return t;
       })();
       const coatMat = new T3.MeshPhysicalMaterial({ map: seedTex, bumpMap: seedTex, bumpScale: .004, roughness: .5, clearcoat: .35, clearcoatRoughness: .4, envMapIntensity: .5, side: T3.DoubleSide });
-      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(pano ? 0xe4ecd2 : blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: .3, envMapIntensity: .6, side: T3.DoubleSide });
+      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(pano ? 0x8fdc6a : blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: pano ? .1 : .3, envMapIntensity: pano ? .25 : .6, side: T3.DoubleSide });
       const prof = Array.from({ length: 41 }, (_, i) => { const y = -1 + i / 20; return new T3.Vector2(Math.max(.0005, Math.sqrt(Math.max(0, 1 - y * y)) * (1 - .45 * ((y + 1) / 2) ** 2)), y); });
       const SX = .13, SY = .34, SZ = .25, HZ = .2;
       const seedG = new T3.Group(), seedIn = new T3.Group(); seedIn.rotation.y = PI / 2; seedG.add(seedIn); plant.add(seedG);
@@ -4943,7 +5037,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 
       // the young stem and root are tubes rebuilt only while they're still changing
       const stemTube = new T3.Mesh(new T3.BufferGeometry(), bark); plant.add(stemTube);
-      const rootMat = mat(pano ? 0xeef0dc : blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6 });
+      const rootMat = mat(pano ? 0xc9e6b0 : blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6, envMapIntensity: pano ? .25 : .6 });
       const rootTube = new T3.Mesh(new T3.BufferGeometry(), rootMat); plant.add(rootTube);
       let stemKey = '', rootKey = '', stemTop = 0;
       const tubeFrom = (pts, r) => new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 30, r, 10, false);
@@ -4955,13 +5049,13 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       leafGeo.computeVertexNormals();
       const leafTex = (() => {                                           // a darker base, a pale midrib and fine side veins
         const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
-        const c0 = blue && !pano ? '#1d4ed8' : '#1f7a2c', c1 = blue && !pano ? '#6fa0ff' : '#86dc69', vein = blue && !pano ? 'rgba(220,232,255,.55)' : 'rgba(230,252,214,.6)';
+        const c0 = blue && !pano ? '#1d4ed8' : pano ? '#0B7A24' : '#1f7a2c', c1 = blue && !pano ? '#6fa0ff' : pano ? '#36D94A' : '#86dc69', vein = blue && !pano ? 'rgba(220,232,255,.55)' : pano ? 'rgba(150,245,140,.5)' : 'rgba(230,252,214,.6)';
         const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
         g.strokeStyle = vein; g.lineCap = 'round'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 64); g.quadraticCurveTo(128, 62, 240, 64); g.stroke();
         g.lineWidth = 1.4; for (let i = 1; i < 6; i++) { const x = i * 38; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 18, 64 + sd * 22, x + 40, 64 + sd * 44); g.stroke(); }); }
         const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; t.repeat.set(1 / 1.1, 1); t.offset.set(0, .5); return t;
       })();
-      const leafMat = new T3.MeshPhysicalMaterial({ map: leafTex, roughness: .5, clearcoat: .35, clearcoatRoughness: .35, envMapIntensity: .35, side: T3.DoubleSide });
+      const leafMat = new T3.MeshPhysicalMaterial({ map: leafTex, roughness: .5, clearcoat: pano ? .1 : .35, clearcoatRoughness: .35, envMapIntensity: pano ? .15 : .35, side: T3.DoubleSide });
       const cot = new T3.Group(); plant.add(cot);                       // the first two leaves ride on the stem's tip
       const mkLeaf = (side, turn, parent) => {
         const pv = new T3.Group(), m = new T3.Mesh(leafGeo, leafMat);
@@ -5269,7 +5363,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // two ways to open a day: 'zoom' (the camera flies in, the question types out beneath it) or 'side' (the day slides left, a card fills the right)
   const POD = VERT ? ((/[?&]pod=(zoom|side)/.exec(location.search) || [])[1] || document.documentElement.dataset.pod || '') : '';
   if (POD) document.documentElement.dataset.pod = POD;
-  let podOn = false, podT = 0, typeT = 0;
+  let podOn = false, podT = 0, typeT = 0, camHold = false;
   // a clear way back out of a zoomed day
   const podBack = document.createElement('button'); podBack.type = 'button'; podBack.className = 'pod-back'; podBack.setAttribute('aria-label', 'Exit');
   podBack.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Exit</span>';
@@ -5718,11 +5812,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const pod = POD && podOn && !askEl.hidden && STOPS[sel].k === 'day';
     map.classList.toggle('pod', !!pod); askEl.classList.toggle('pod', !!pod);
     if (sel !== panSel || pod) { panY = 0; panSel = sel; map.classList.remove('panning'); }
-    if (VERT) {
-      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[sel].y, px = pos[sel].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : 1.1;
-      plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : .6) - py + panY).toFixed(1) + 'px');
+    if (VERT && camHold) { /* the opening preview is flying the camera */ }
+    else if (VERT) {
+      // before you commit, the camera sits close on the Commitment set button
+      const g0 = gateView(), intro0 = !pod && !introActive && !B(active).started && g0 && g0.classList.contains('pp-intro'), fs = intro0 ? 0 : sel;
+      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[fs].y, px = pos[fs].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : intro0 ? 1.45 : 1.1;
+      plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : intro0 ? .52 : .6) - py + panY).toFixed(1) + 'px');
       plane.style.setProperty('--z', z); const sx = mw / 2 + (px - mw / 2) * z;    // where the day lands across, once scaled about the middle
-      plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : 0).toFixed(1) + 'px');
+      plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : intro0 ? mw / 2 - sx : 0).toFixed(1) + 'px');
       if (pod) placeAsk();
     }
     else { const mw = map.clientWidth || 366, pxs = pos[sel].x; plane.style.setProperty('--oy', pxs + 'px'); plane.style.setProperty('--cam', (mw * .45 - pxs).toFixed(1) + 'px'); }
@@ -5985,6 +6082,21 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     const gv = gateView();                                                // any answer ends the tutorial, whichever way it was given
     if (gv && (gv.classList.contains('pp-gate') || gv.classList.contains('pp-intro')) && !introActive) whenIdle(() => { gv.classList.remove('pp-gate', 'pp-intro'); gv.classList.add('pp-set'); gv.dataset.gate = 'full'; coachOff(); gateBar(false); });
   }));
+  // the opening fly-over: pull back from the start, glide up the road a week or two ahead, and come back to today
+  function camTo(i, z, frac, ms) {
+    const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[i].y, px = pos[i].x / 100 * mw, sx = mw / 2 + (px - mw / 2) * z, ez = 'cubic-bezier(.45,0,.2,1)';
+    plane.style.transition = ['--cam', '--oy', '--camx', '--z'].map(v => `${v} ${ms}ms ${ez}`).join(',');
+    plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * frac - py).toFixed(1) + 'px');
+    plane.style.setProperty('--z', z); plane.style.setProperty('--camx', ((mw / 2 - sx) * .5).toFixed(1) + 'px');
+  }
+  async function preview() {
+    camHold = true; map.classList.add('previewing');
+    const t = Math.max(1, dayStop(TODAY)), far = Math.max(t, (() => { let k = t; while (k < LAST && !(STOPS[k + 1].d != null && STOPS[k + 1].d > TODAY + 13)) k++; return k; })());
+    camTo(0, .8, .7, 900); await sleep(950);                                // pull back: the start, and the road ahead of it
+    camTo(far, .78, .3, 2300); await sleep(2400);                           // up the road, a week or two ahead
+    camTo(t, .9, .62, 1700); await sleep(1750);                             // and back down to today
+    plane.style.transition = ''; camHold = false; map.classList.remove('previewing');
+  }
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
     if (!seg || !st) { B(j).started = true; render(false); land(); return; }
@@ -6000,6 +6112,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       xpOut(10, st, 'Committed');
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       await sleep(1100);
+      if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
       sel = 1; render(false);                                              // the camera follows him up the road
       fig.classList.replace('stand', 'walking'); flow(1, 'yes');
       const t0 = performance.now();
@@ -6214,6 +6327,57 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   scr.__pathPeriod = j => pinfo(j, Math.max(TODAY, (commits()[j] || {}).start || 0));
   scr.__pathStreak = streak;
   // jump to a day (or the check-in that ends on it) on the open road
+  /* ---------- Each project's calendar: top right of the map ----------
+     past days grey, a yes green, a no amber (red once the period is lost), a check-in still to do pastel orange,
+     and a dot under each deadline (the end of a period, a "By" date, an "On" date). Tap a day to go to it. */
+  const calBtn = q('[data-pcal]'); let calEl = null, calM = null;
+  const dIdx = dt => Math.round((new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - new Date(dateOf(0).getFullYear(), dateOf(0).getMonth(), dateOf(0).getDate())) / 864e5);
+  function calState(j, d) {
+    const c = commits()[j]; if (!c) return '';
+    const s0 = c.start || 0, on = d >= s0 && (isOn(c, d) || (KIND(c) === 'by' && d === c.by)), a = B(j).ans[d];
+    if (a === 'yes') return 'yes';
+    if (a === 'no') { const i = pinfo(j, d); return i && i.lost ? 'lost' : 'no'; }
+    if (on && d <= TODAY) { const i = pinfo(j, d); return d === TODAY || (i && i.to >= TODAY) ? 'due' : 'past'; }
+    if (on) return 'ahead';
+    return d < TODAY ? 'past' : '';
+  }
+  function calDot(j, d) {
+    const c = commits()[j]; if (!c || d < (c.start || 0)) return false;
+    const K = KIND(c); if (K === 'by') return d === c.by; if (K === 'on') return (c.on || []).includes(d);
+    const i = pinfo(j, d); return !!i && i.to === d && (c.until == null || d <= c.until);
+  }
+  function calPaint() {
+    if (!calEl) return;
+    const j = active, y = calM.getFullYear(), m = calM.getMonth(), first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+    let cells = '';
+    for (let k = 0; k < lead; k++) cells += '<i></i>';
+    for (let n = 1; n <= nd; n++) {
+      const d = dIdx(new Date(y, m, n)), st = calState(j, d), dot = calDot(j, d);
+      cells += `<button type="button" class="pc-d ${st}${d === TODAY ? ' today' : ''}" data-pc-d="${d}" aria-label="${MON[m]} ${n}${st ? ', ' + ({ yes: 'done', no: 'honest no', lost: 'missed', due: 'check in', past: 'past', ahead: 'coming up' }[st]) : ''}${dot ? ', deadline' : ''}">${n}${dot ? '<b></b>' : ''}</button>`;
+    }
+    calEl.innerHTML = `<div class="pc-h"><button type="button" class="pc-nav" data-pc-m="-1" aria-label="Previous month">‹</button><b>${MONF[m]} ${y}</b><button type="button" class="pc-nav" data-pc-m="1" aria-label="Next month">›</button></div>
+      <div class="pc-w">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="pc-g">${cells}</div>
+      <div class="pc-k"><span><i class="yes"></i>Done</span><span><i class="no"></i>No</span><span><i class="due"></i>Check in</span><span><i class="dl"></i>Deadline</span></div>`;
+  }
+  function calToggle(force) {
+    const open = force != null ? force : !calEl;
+    if (!open) { if (calEl) { const e = calEl; calEl = null; e.classList.add('out'); setTimeout(() => e.remove(), 200); } calBtn && calBtn.classList.remove('on'); return; }
+    calEl = document.createElement('div'); calEl.className = 'pp-cal'; calEl.setAttribute('role', 'dialog'); calEl.setAttribute('aria-label', 'Calendar');
+    const t = dateOf(TODAY); calM = new Date(t.getFullYear(), t.getMonth(), 1);
+    map.appendChild(calEl); calBtn.classList.add('on'); calPaint();
+  }
+  if (calBtn) map.appendChild(calBtn);
+  scr.addEventListener('click', e => {
+    const t = e.target; let el;
+    if (t.closest('[data-pcal]')) { e.stopPropagation(); calToggle(); return; }
+    if (!calEl) return;
+    if ((el = t.closest('[data-pc-m]'))) { e.stopPropagation(); calM = new Date(calM.getFullYear(), calM.getMonth() + +el.dataset.pcM, 1); calPaint(); return; }
+    if ((el = t.closest('[data-pc-d]'))) { e.stopPropagation(); const d = +el.dataset.pcD; calToggle(false); const i = dayStop(d); if (i >= 0 && i !== sel) { sel = i; render(true); } return; }
+    if (t.closest('.pp-cal')) { e.stopPropagation(); return; }
+    calToggle(false);
+  }, true);
+  ['path:log', 'path:day'].forEach(ev => scr.addEventListener(ev, () => setTimeout(calPaint, 40)));
+
   scr.__pathGo = (d, kind) => {
     ensure();
     let i = kind === 'end' ? STOPS.findIndex(s2 => s2.end === d && s2.k !== 'pace') : dayStop(d);
@@ -6663,6 +6827,7 @@ void main(){
       return `<li class="tier ${st}" style="--k:${i}"><span class="ti-ico">${tierSvg(i)}</span><b>${n}</b><span class="ti-lv">Level ${a}–${b}</span>${right}</li>`;
     }).join('');
     paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });
+    { const la = q('[data-lv-achs]'); if (la && scr.__achHTML) la.innerHTML = scr.__achHTML(); }   // your achievements, right under the levels
     sheet.hidden = false; sheet.classList.remove('on'); void sheet.offsetWidth; sheet.classList.add('on');
     setTimeout(() => q('[data-levels-close]').focus({ preventScroll: true }), reduce ? 0 : 350);
   }
@@ -6809,7 +6974,7 @@ void main(){
     const n = cleanName(nameIn.value), nc = q('[data-name-card]');
     if (!n || nc.classList.contains('out')) { if (!n) { nameIn.classList.remove('bad'); void nameIn.offsetWidth; nameIn.classList.add('bad'); nameIn.focus(); } return; }
     state.name = n; nameIn.blur();
-    q('[data-hello]').textContent = `Hi, ${n}`;
+    paintHello();
     nc.classList.add('out');
     await wait(420);
     nc.hidden = true; homeView.classList.remove('bare'); homeView.classList.add('seq');   // first the welcome, then the day and level, then the next steps
@@ -6818,6 +6983,19 @@ void main(){
     showSteps(); const sc = q('[data-steps-card]'); sc.classList.add('fx'); setTimeout(() => { sc.classList.remove('fx'); homeView.classList.remove('seq'); }, 4200);
   }
   fitName(); syncName();
+  // mistyped it? Tap your name in the greeting to fix it
+  function paintHello() { const h = q('[data-hello]'); h.innerHTML = ''; h.append('Hi, '); const b = document.createElement('button'); b.type = 'button'; b.className = 'hello-name'; b.dataset.nameEdit = ''; b.setAttribute('aria-label', `Your name, ${state.name}. Tap to edit`); b.textContent = state.name; h.append(b); }
+  scr.addEventListener('click', e => {
+    const b = e.target.closest('[data-name-edit]'); if (!b) return;
+    const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'hello-in'; inp.value = state.name; inp.maxLength = 20; inp.setAttribute('aria-label', 'Your first name'); inp.enterKeyHint = 'done';
+    inp.style.width = Math.max(3, inp.value.length + 1) + 'ch';
+    b.replaceWith(inp); inp.focus(); inp.select();
+    let done = false;
+    const save = () => { if (done) return; done = true; const n = cleanName(inp.value); if (n && n !== state.name) { state.name = n; app && app.toast(`Got it, ${n}.`); } paintHello(); };
+    inp.addEventListener('input', () => { inp.style.width = Math.max(3, inp.value.length + 1) + 'ch'; });
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); } if (ev.key === 'Escape') { inp.value = state.name; inp.blur(); } });
+    inp.addEventListener('blur', save);
+  });
   /* ---------- Next steps: during the welcome, today and tomorrow. Once your hub is yours, the card stays as a quiet
      "Up next": today, tomorrow, then your next check-in. There is always a next thing to do, and every date is tappable. ---------- */
   let stepsMode = 'intro', stepsSig = '', loggedOnce = false, startedOnce = false;
@@ -7464,7 +7642,7 @@ void main(){
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   scr.addEventListener('pointerdown', e => {
-    const b = e.target.closest && e.target.closest('.btn, .pod-back, .pod-go, .fd-b'); if (!b || b.disabled) return;
+    const b = e.target.closest && e.target.closest('.btn, .pod-back, .pod-go, .fd-b, .fab.wide'); if (!b || b.disabled) return;
     const t0 = Date.now(); b.classList.add('press');
     const up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setTimeout(() => b.classList.remove('press'), Math.max(0, 110 - (Date.now() - t0))); };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -8226,7 +8404,7 @@ void main(){
     const w = el.dataset.pl, v = el.dataset.v;
     if (w === 'freq') { ob.nfreq = v; paintPlan(); setTimeout(planNext, 260); return; }
     if (w === 'start' || w === 'until') PLN.a[w] = true;
-    if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; paintPlan(); return; } PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); }
+    if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; paintPlan(); setTimeout(() => contPlan(), 280); return; } /* Now: straight on to Ending */ PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); }
     else if (v === 'end') { ob.until = null; PLN.pick = null; paintPlan(); return; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
     paintPlan();
   }
@@ -8755,8 +8933,7 @@ void main(){
   function settingsHTML() {
     const light = scr.classList.contains('light');
     return head('Settings', '') + `
-      <button type="button" class="mo-login" data-mo-go="login"><b>Log in / Sign up</b><small>Save your progress and pledges</small><span>${I.login}</span></button>
-      ${group('Actions', [row('create', I.plus, 'Create Commitment'), row('rate', I.star, 'Rate App')])}
+      ${group('Actions', [row('create', I.plus, 'Commit to something'), row('rate', I.star, 'Rate App')])}
       ${group('Data', [row('history', I.clock, 'Leverage History'), row('deadlines', I.cal, 'Deadlines'), row('tx', I.card, 'Transactions'), row('archived', I.box, 'Archived')])}
       ${group('Preferences', [row('notif', I.bell, 'Notifications', prefs.morning || prefs.evening ? 'On' : 'Off'), row('lang', I.globe, 'Language', prefs.lang), row('cur', I.dollar, 'Currency', prefs.cur), row('theme', I.moon, 'Theme', light ? 'Light' : 'Dark'), row('pin', I.lock, 'Use PIN', prefs.pin ? 'On' : 'Off')])}
       ${group('Support', [row('tutorial', I.play, 'Watch the Tutorial'), row('support', I.mail, 'Support & Feedback'), row('tip', I.gift, 'Give Tip'), row('terms', I.doc, 'Terms of Use'), row('privacy', I.shield, 'Privacy Policy')])}
@@ -8905,7 +9082,26 @@ void main(){
   // the theme can change from elsewhere: keep the row honest
   scr.addEventListener('theme', () => { if (tab === 'settings' && !page.hidden) paintPage(); if (subKey === 'theme') paintSub(); });
   scr.addEventListener('path:day', () => { if (!page.hidden) paintPage(); });
-  scr.__moTab = setTab;
+  scr.__moTab = setTab; scr.__achHTML = achHTML;
+
+  /* ---------- Achievements live on Home now, right under your plant: a row of badges, tap to see them all ---------- */
+  const hero = q('[data-view="home"] .hero');
+  if (hero) {
+    const ah = document.createElement('section'); ah.className = 'card3d ach-home'; ah.setAttribute('aria-label', 'Achievements');
+    hero.after(ah);
+    let open = false;
+    const paintAch = () => {
+      const achs = achList(), won = achs.filter(a => a.done);
+      ah.classList.toggle('open', open);
+      ah.innerHTML = `<button type="button" class="ah-head" data-ah-toggle aria-expanded="${open}"><span class="ah-t"><b>Achievements</b><small>${won.length} of ${achs.length} unlocked</small></span>
+        <span class="ah-badges">${achs.slice().sort((a, b) => b.done - a.done).slice(0, 5).map(a => `<span class="ah-b${a.done ? ' won' : ''}" title="${esc(a.name)}">${a.ico}</span>`).join('')}</span><span class="ah-chev">${I.chev}</span></button>
+        ${open ? `<div class="ah-list mo-achs">${achHTML()}</div>` : ''}`;
+    };
+    paintAch();
+    ah.addEventListener('click', e => { if (!e.target.closest('[data-ah-toggle]')) return; e.stopPropagation(); open = !open; paintAch(); if (open) setTimeout(() => ah.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }), 60); });
+    ['path:log', 'path:day', 'lv:up', 'path:start'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintAch, 80)));
+    scr.__achOpen = () => { open = true; paintAch(); ah.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); };
+  }
 })();
 </script>
 <script>

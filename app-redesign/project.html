@@ -723,6 +723,19 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .hello{display:block;margin-bottom:2px;font-size:14px;font-weight:700;color:#8DB8FF;letter-spacing:.01em}
 .hello[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
+/* tab bar: Home | Create | Settings */
+.tabbar{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr)}
+.fab-slot{align-self:center}
+.fab.wide{width:100%;max-width:190px;height:50px;margin-top:-6px;border-radius:16px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:800;letter-spacing:.01em;
+  background:linear-gradient(180deg,#5E94FA,#2F6FED 55%,#2459D6);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(190,210,255,.3),0 5px 0 #1B43A8,0 14px 22px -10px rgba(37,89,214,.85);
+  transform:translateY(-3px);transition:transform .32s cubic-bezier(.25,1.9,.45,1),box-shadow .32s}
+.fab.wide::before{inset:-60% -20%}
+.fab.wide span{position:relative}
+.fab.wide:hover{transform:translateY(-4px)}
+.fab.wide:active,.fab.wide.press{transform:translateY(2px) scale(1);transition-duration:.07s;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 2px 6px rgba(10,30,100,.35),0 0 0 #1B43A8,0 6px 10px -8px rgba(37,89,214,.85)}
+.fab.wide.turn svg{transform:rotate(90deg)}
 </style>
 <style>
 /* ===================== Project page: one clean path per project ===================== */
@@ -1643,6 +1656,38 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 :root[data-skin="black"] .pnode.start .pstart,:root[data-skin="black"] .pnode.start.done .pstart{color:#fff;
   background:radial-gradient(120% 120% at 30% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 50%),linear-gradient(180deg,#2A2F3D,#0C0E14 60%,#000)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(191,213,255,.25),0 5px 0 #000,0 0 18px rgba(95,148,250,.35)!important}
+
+/* each project's calendar, top right of the map */
+.pp-calbtn{position:absolute;top:10px;right:10px;z-index:7;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#DCE8FF;
+  background:linear-gradient(180deg,rgba(150,96,240,.55),rgba(90,44,190,.65));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(214,186,255,.45),0 4px 0 #3F1A9E,0 10px 16px -8px rgba(8,0,36,.9);
+  transform:translateY(-2px);transition:transform .3s cubic-bezier(.25,1.9,.45,1)}
+.pp-calbtn:active,.pp-calbtn.on{transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(30,0,90,.4),inset 0 0 0 1px rgba(214,186,255,.45),0 1px 0 #3F1A9E}
+.hm-drop.pp-intro .pp-calbtn,.hm-drop.pp-gate .pp-calbtn,.pp-map.pod .pp-calbtn{display:none}
+.pp-cal{position:absolute;top:62px;right:10px;z-index:12;width:272px;padding:12px 12px 10px;border-radius:20px;color:#EAF0FF;
+  background:rgba(14,22,58,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(141,184,255,.25),0 18px 30px -12px rgba(0,0,0,.8);
+  transform-origin:top right;animation:pcIn .28s var(--ease) both}
+.pp-cal.out{animation:pcOut .2s ease-in both}
+@keyframes pcIn{from{opacity:0;transform:scale(.85) translateY(-6px)}}
+@keyframes pcOut{to{opacity:0;transform:scale(.9) translateY(-4px)}}
+.pc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.pc-h b{font-size:14px;font-weight:800}
+.pc-nav{width:30px;height:30px;border-radius:10px;font-size:20px;line-height:1;color:#BFD5FF;background:rgba(255,255,255,.06)}
+.pc-w,.pc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.pc-w span{font-size:10.5px;font-weight:800;color:var(--faint);padding:2px 0}
+.pc-d{position:relative;height:32px;border-radius:10px;font:inherit;font-size:12.5px;font-weight:700;color:#DCE8FF;background:transparent}
+.pc-d.past{color:#7C8AA8;background:rgba(148,163,184,.14)}
+.pc-d.yes{color:#04361A;background:#4ADE80}
+.pc-d.no{color:#3B2A00;background:#FCD34D}
+.pc-d.lost{color:#fff;background:#EF4444}
+.pc-d.due{color:#5A2A00;background:#FFC9A0}
+.pc-d.ahead{box-shadow:inset 0 0 0 1.5px rgba(167,139,250,.3)}
+.pc-d.today{outline:2px solid #fff;outline-offset:1px}
+.pc-d b{position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#C79BFF;box-shadow:0 0 0 1.5px rgba(14,22,58,.9)}
+.pc-d.yes b,.pc-d.no b,.pc-d.due b{background:#4A1FA8}
+.pc-k{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:11px;color:var(--muted)}
+.pc-k span{display:inline-flex;align-items:center;gap:4px}
+.pc-k i{width:10px;height:10px;border-radius:3px}
+.pc-k i.yes{background:#4ADE80}.pc-k i.no{background:#FCD34D}.pc-k i.due{background:#FFC9A0}.pc-k i.dl{width:6px;height:6px;border-radius:50%;background:#C79BFF}
 </style>
 </head>
 <body>
@@ -1811,12 +1856,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   addEventListener('resize', fit);
 
   /* ---------- Shared chrome: tab bar, day strip ---------- */
-  // the MVP's bar: Home, Progress, Settings, and the + at the end (Co-op comes later)
+  // the bar: Home on the left, a long Create key in the middle, Settings on the right (progress lives on Home now)
   const TABBAR = `
     <button class="tab on" type="button" data-tab="home" aria-current="page"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.3 2.6a1 1 0 0 1 1.4 0l8.8 8.1a1 1 0 0 1-.7 1.7H19V20a1 1 0 0 1-1 1h-3.5v-5.5h-5V21H6a1 1 0 0 1-1-1v-7.6H3.2a1 1 0 0 1-.7-1.7z"/></svg>Home</button>
-    <button class="tab" type="button" data-tab="progress"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3.2 4M16.5 6h3a3 3 0 0 1-3.2 4M12 14v4M8 21h8M9.5 18h5"/></svg>Progress</button>
-    <button class="tab" type="button" data-tab="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
-    <div class="fab-slot"><button class="fab" type="button" aria-label="New commitment"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+    <div class="fab-slot"><button class="fab wide" type="button" aria-label="Create a commitment"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Create</span></button></div>
+    <button class="tab" type="button" data-tab="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>`;
   $$('.tabbar').forEach(n => { n.innerHTML = TABBAR; });
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   $$('[data-days]').forEach(host => {
@@ -2418,7 +2462,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const T3 = window.THREE, blue = /-blue$/.test(host.dataset.gl), kind = host.dataset.gl.replace(/-blue$/, ''), W = host.clientWidth, H = host.clientHeight;
     const PAL = blue ? { soil: 0x16264f, stem: 0x9cc0ff, leaf: 0x4f86f7, coin: 0xdfe8ff, bloom: 0xffffff, bloomGlow: 0x2f6fed, seed: 0xe6eeff } : { soil: 0x6e3b1f, stem: 0x6b4a2b, leaf: 0x5cc94a, coin: 0xf6c544, bloom: 0xfff1f6, bloomGlow: 0x553344 };
     const pano = kind === 'sprout' && blue;                       // the welcome plant: green, in a wide field, the camera sways
-    if (pano) Object.assign(PAL, { stem: 0x9bd77f, leaf: 0x43b24c, soil: 0x1a2a52 });
+    if (pano) Object.assign(PAL, { stem: 0x28b33c, leaf: 0x17b23a, soil: 0x1a2a52 });
     if (!W || !H) return;
     host.dataset.mounted = '1';
     const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
@@ -2428,7 +2472,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const scene = new T3.Scene(); scene.environment = studio(T3, renderer);
     scene.add(new T3.HemisphereLight(0xcfe3ff, 0x0b1530, .5));
     const key = new T3.DirectionalLight(0xffffff, 1.5); key.position.set(2, 4, 3); scene.add(key);
-    const rimL = new T3.DirectionalLight(0x5fd7f6, 1.2); rimL.position.set(-3, 2, -3); scene.add(rimL);
+    const rimL = new T3.DirectionalLight(pano ? 0x7dff9a : 0x5fd7f6, pano ? .35 : 1.2); rimL.position.set(-3, 2, -3); scene.add(rimL);
     const camera = new T3.PerspectiveCamera(30, W / H, .1, 50);
     const root = new T3.Group(); scene.add(root);
     let update, tx = 0, cxp = 0;
@@ -2539,7 +2583,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       }
       const plant = new T3.Group(); plant.position.y = .3; root.add(plant);
       const gloss = new T3.PointLight(0xf4fff0, 0, 1.6, 2); root.add(gloss);
-      const bark = mat(PAL.stem, { roughness: .55 });
+      const bark = mat(PAL.stem, { roughness: .55, envMapIntensity: pano ? .2 : .6 });
       const trunk = new T3.Mesh(new T3.CylinderGeometry(.042, .068, 1, 14), bark); plant.add(trunk);
 
       // the seed: a striped, flattened teardrop in two halves that split along the seam
@@ -2557,7 +2601,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; return t;
       })();
       const coatMat = new T3.MeshPhysicalMaterial({ map: seedTex, bumpMap: seedTex, bumpScale: .004, roughness: .5, clearcoat: .35, clearcoatRoughness: .4, envMapIntensity: .5, side: T3.DoubleSide });
-      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(pano ? 0xe4ecd2 : blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: .3, envMapIntensity: .6, side: T3.DoubleSide });
+      const fleshMat = new T3.MeshPhysicalMaterial({ color: col(pano ? 0x8fdc6a : blue ? 0xb8ccf2 : 0xf6efe0), roughness: .55, clearcoat: pano ? .1 : .3, envMapIntensity: pano ? .25 : .6, side: T3.DoubleSide });
       const prof = Array.from({ length: 41 }, (_, i) => { const y = -1 + i / 20; return new T3.Vector2(Math.max(.0005, Math.sqrt(Math.max(0, 1 - y * y)) * (1 - .45 * ((y + 1) / 2) ** 2)), y); });
       const SX = .13, SY = .34, SZ = .25, HZ = .2;
       const seedG = new T3.Group(), seedIn = new T3.Group(); seedIn.rotation.y = PI / 2; seedG.add(seedIn); plant.add(seedG);
@@ -2577,7 +2621,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 
       // the young stem and root are tubes rebuilt only while they're still changing
       const stemTube = new T3.Mesh(new T3.BufferGeometry(), bark); plant.add(stemTube);
-      const rootMat = mat(pano ? 0xeef0dc : blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6 });
+      const rootMat = mat(pano ? 0xc9e6b0 : blue ? 0xdfe9ff : 0xf3ead6, { roughness: .6, envMapIntensity: pano ? .25 : .6 });
       const rootTube = new T3.Mesh(new T3.BufferGeometry(), rootMat); plant.add(rootTube);
       let stemKey = '', rootKey = '', stemTop = 0;
       const tubeFrom = (pts, r) => new T3.TubeGeometry(new T3.CatmullRomCurve3(pts), 30, r, 10, false);
@@ -2589,13 +2633,13 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       leafGeo.computeVertexNormals();
       const leafTex = (() => {                                           // a darker base, a pale midrib and fine side veins
         const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
-        const c0 = blue && !pano ? '#1d4ed8' : '#1f7a2c', c1 = blue && !pano ? '#6fa0ff' : '#86dc69', vein = blue && !pano ? 'rgba(220,232,255,.55)' : 'rgba(230,252,214,.6)';
+        const c0 = blue && !pano ? '#1d4ed8' : pano ? '#0B7A24' : '#1f7a2c', c1 = blue && !pano ? '#6fa0ff' : pano ? '#36D94A' : '#86dc69', vein = blue && !pano ? 'rgba(220,232,255,.55)' : pano ? 'rgba(150,245,140,.5)' : 'rgba(230,252,214,.6)';
         const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
         g.strokeStyle = vein; g.lineCap = 'round'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 64); g.quadraticCurveTo(128, 62, 240, 64); g.stroke();
         g.lineWidth = 1.4; for (let i = 1; i < 6; i++) { const x = i * 38; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 18, 64 + sd * 22, x + 40, 64 + sd * 44); g.stroke(); }); }
         const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; t.repeat.set(1 / 1.1, 1); t.offset.set(0, .5); return t;
       })();
-      const leafMat = new T3.MeshPhysicalMaterial({ map: leafTex, roughness: .5, clearcoat: .35, clearcoatRoughness: .35, envMapIntensity: .35, side: T3.DoubleSide });
+      const leafMat = new T3.MeshPhysicalMaterial({ map: leafTex, roughness: .5, clearcoat: pano ? .1 : .35, clearcoatRoughness: .35, envMapIntensity: pano ? .15 : .35, side: T3.DoubleSide });
       const cot = new T3.Group(); plant.add(cot);                       // the first two leaves ride on the stem's tip
       const mkLeaf = (side, turn, parent) => {
         const pv = new T3.Group(), m = new T3.Mesh(leafGeo, leafMat);
@@ -2903,7 +2947,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   // two ways to open a day: 'zoom' (the camera flies in, the question types out beneath it) or 'side' (the day slides left, a card fills the right)
   const POD = VERT ? ((/[?&]pod=(zoom|side)/.exec(location.search) || [])[1] || document.documentElement.dataset.pod || '') : '';
   if (POD) document.documentElement.dataset.pod = POD;
-  let podOn = false, podT = 0, typeT = 0;
+  let podOn = false, podT = 0, typeT = 0, camHold = false;
   // a clear way back out of a zoomed day
   const podBack = document.createElement('button'); podBack.type = 'button'; podBack.className = 'pod-back'; podBack.setAttribute('aria-label', 'Exit');
   podBack.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Exit</span>';
@@ -3352,11 +3396,14 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const pod = POD && podOn && !askEl.hidden && STOPS[sel].k === 'day';
     map.classList.toggle('pod', !!pod); askEl.classList.toggle('pod', !!pod);
     if (sel !== panSel || pod) { panY = 0; panSel = sel; map.classList.remove('panning'); }
-    if (VERT) {
-      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[sel].y, px = pos[sel].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : 1.1;
-      plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : .6) - py + panY).toFixed(1) + 'px');
+    if (VERT && camHold) { /* the opening preview is flying the camera */ }
+    else if (VERT) {
+      // before you commit, the camera sits close on the Commitment set button
+      const g0 = gateView(), intro0 = !pod && !introActive && !B(active).started && g0 && g0.classList.contains('pp-intro'), fs = intro0 ? 0 : sel;
+      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[fs].y, px = pos[fs].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : intro0 ? 1.45 : 1.1;
+      plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : intro0 ? .52 : .6) - py + panY).toFixed(1) + 'px');
       plane.style.setProperty('--z', z); const sx = mw / 2 + (px - mw / 2) * z;    // where the day lands across, once scaled about the middle
-      plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : 0).toFixed(1) + 'px');
+      plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : intro0 ? mw / 2 - sx : 0).toFixed(1) + 'px');
       if (pod) placeAsk();
     }
     else { const mw = map.clientWidth || 366, pxs = pos[sel].x; plane.style.setProperty('--oy', pxs + 'px'); plane.style.setProperty('--cam', (mw * .45 - pxs).toFixed(1) + 'px'); }
@@ -3619,6 +3666,21 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const gv = gateView();                                                // any answer ends the tutorial, whichever way it was given
     if (gv && (gv.classList.contains('pp-gate') || gv.classList.contains('pp-intro')) && !introActive) whenIdle(() => { gv.classList.remove('pp-gate', 'pp-intro'); gv.classList.add('pp-set'); gv.dataset.gate = 'full'; coachOff(); gateBar(false); });
   }));
+  // the opening fly-over: pull back from the start, glide up the road a week or two ahead, and come back to today
+  function camTo(i, z, frac, ms) {
+    const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[i].y, px = pos[i].x / 100 * mw, sx = mw / 2 + (px - mw / 2) * z, ez = 'cubic-bezier(.45,0,.2,1)';
+    plane.style.transition = ['--cam', '--oy', '--camx', '--z'].map(v => `${v} ${ms}ms ${ez}`).join(',');
+    plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * frac - py).toFixed(1) + 'px');
+    plane.style.setProperty('--z', z); plane.style.setProperty('--camx', ((mw / 2 - sx) * .5).toFixed(1) + 'px');
+  }
+  async function preview() {
+    camHold = true; map.classList.add('previewing');
+    const t = Math.max(1, dayStop(TODAY)), far = Math.max(t, (() => { let k = t; while (k < LAST && !(STOPS[k + 1].d != null && STOPS[k + 1].d > TODAY + 13)) k++; return k; })());
+    camTo(0, .8, .7, 900); await sleep(950);                                // pull back: the start, and the road ahead of it
+    camTo(far, .78, .3, 2300); await sleep(2400);                           // up the road, a week or two ahead
+    camTo(t, .9, .62, 1700); await sleep(1750);                             // and back down to today
+    plane.style.transition = ''; camHold = false; map.classList.remove('previewing');
+  }
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
     if (!seg || !st) { B(j).started = true; render(false); land(); return; }
@@ -3634,6 +3696,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       xpOut(10, st, 'Committed');
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       await sleep(1100);
+      if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
       sel = 1; render(false);                                              // the camera follows him up the road
       fig.classList.replace('stand', 'walking'); flow(1, 'yes');
       const t0 = performance.now();
@@ -3848,6 +3911,57 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   scr.__pathPeriod = j => pinfo(j, Math.max(TODAY, (commits()[j] || {}).start || 0));
   scr.__pathStreak = streak;
   // jump to a day (or the check-in that ends on it) on the open road
+  /* ---------- Each project's calendar: top right of the map ----------
+     past days grey, a yes green, a no amber (red once the period is lost), a check-in still to do pastel orange,
+     and a dot under each deadline (the end of a period, a "By" date, an "On" date). Tap a day to go to it. */
+  const calBtn = q('[data-pcal]'); let calEl = null, calM = null;
+  const dIdx = dt => Math.round((new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - new Date(dateOf(0).getFullYear(), dateOf(0).getMonth(), dateOf(0).getDate())) / 864e5);
+  function calState(j, d) {
+    const c = commits()[j]; if (!c) return '';
+    const s0 = c.start || 0, on = d >= s0 && (isOn(c, d) || (KIND(c) === 'by' && d === c.by)), a = B(j).ans[d];
+    if (a === 'yes') return 'yes';
+    if (a === 'no') { const i = pinfo(j, d); return i && i.lost ? 'lost' : 'no'; }
+    if (on && d <= TODAY) { const i = pinfo(j, d); return d === TODAY || (i && i.to >= TODAY) ? 'due' : 'past'; }
+    if (on) return 'ahead';
+    return d < TODAY ? 'past' : '';
+  }
+  function calDot(j, d) {
+    const c = commits()[j]; if (!c || d < (c.start || 0)) return false;
+    const K = KIND(c); if (K === 'by') return d === c.by; if (K === 'on') return (c.on || []).includes(d);
+    const i = pinfo(j, d); return !!i && i.to === d && (c.until == null || d <= c.until);
+  }
+  function calPaint() {
+    if (!calEl) return;
+    const j = active, y = calM.getFullYear(), m = calM.getMonth(), first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate();
+    let cells = '';
+    for (let k = 0; k < lead; k++) cells += '<i></i>';
+    for (let n = 1; n <= nd; n++) {
+      const d = dIdx(new Date(y, m, n)), st = calState(j, d), dot = calDot(j, d);
+      cells += `<button type="button" class="pc-d ${st}${d === TODAY ? ' today' : ''}" data-pc-d="${d}" aria-label="${MON[m]} ${n}${st ? ', ' + ({ yes: 'done', no: 'honest no', lost: 'missed', due: 'check in', past: 'past', ahead: 'coming up' }[st]) : ''}${dot ? ', deadline' : ''}">${n}${dot ? '<b></b>' : ''}</button>`;
+    }
+    calEl.innerHTML = `<div class="pc-h"><button type="button" class="pc-nav" data-pc-m="-1" aria-label="Previous month">‹</button><b>${MONF[m]} ${y}</b><button type="button" class="pc-nav" data-pc-m="1" aria-label="Next month">›</button></div>
+      <div class="pc-w">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="pc-g">${cells}</div>
+      <div class="pc-k"><span><i class="yes"></i>Done</span><span><i class="no"></i>No</span><span><i class="due"></i>Check in</span><span><i class="dl"></i>Deadline</span></div>`;
+  }
+  function calToggle(force) {
+    const open = force != null ? force : !calEl;
+    if (!open) { if (calEl) { const e = calEl; calEl = null; e.classList.add('out'); setTimeout(() => e.remove(), 200); } calBtn && calBtn.classList.remove('on'); return; }
+    calEl = document.createElement('div'); calEl.className = 'pp-cal'; calEl.setAttribute('role', 'dialog'); calEl.setAttribute('aria-label', 'Calendar');
+    const t = dateOf(TODAY); calM = new Date(t.getFullYear(), t.getMonth(), 1);
+    map.appendChild(calEl); calBtn.classList.add('on'); calPaint();
+  }
+  if (calBtn) map.appendChild(calBtn);
+  scr.addEventListener('click', e => {
+    const t = e.target; let el;
+    if (t.closest('[data-pcal]')) { e.stopPropagation(); calToggle(); return; }
+    if (!calEl) return;
+    if ((el = t.closest('[data-pc-m]'))) { e.stopPropagation(); calM = new Date(calM.getFullYear(), calM.getMonth() + +el.dataset.pcM, 1); calPaint(); return; }
+    if ((el = t.closest('[data-pc-d]'))) { e.stopPropagation(); const d = +el.dataset.pcD; calToggle(false); const i = dayStop(d); if (i >= 0 && i !== sel) { sel = i; render(true); } return; }
+    if (t.closest('.pp-cal')) { e.stopPropagation(); return; }
+    calToggle(false);
+  }, true);
+  ['path:log', 'path:day'].forEach(ev => scr.addEventListener(ev, () => setTimeout(calPaint, 40)));
+
   scr.__pathGo = (d, kind) => {
     ensure();
     let i = kind === 'end' ? STOPS.findIndex(s2 => s2.end === d && s2.k !== 'pace') : dayStop(d);

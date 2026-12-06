@@ -283,6 +283,7 @@
       return `<li class="tier ${st}" style="--k:${i}"><span class="ti-ico">${tierSvg(i)}</span><b>${n}</b><span class="ti-lv">Level ${a}–${b}</span>${right}</li>`;
     }).join('');
     paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });
+    { const la = q('[data-lv-achs]'); if (la && scr.__achHTML) la.innerHTML = scr.__achHTML(); }   // your achievements, right under the levels
     sheet.hidden = false; sheet.classList.remove('on'); void sheet.offsetWidth; sheet.classList.add('on');
     setTimeout(() => q('[data-levels-close]').focus({ preventScroll: true }), reduce ? 0 : 350);
   }
@@ -429,7 +430,7 @@
     const n = cleanName(nameIn.value), nc = q('[data-name-card]');
     if (!n || nc.classList.contains('out')) { if (!n) { nameIn.classList.remove('bad'); void nameIn.offsetWidth; nameIn.classList.add('bad'); nameIn.focus(); } return; }
     state.name = n; nameIn.blur();
-    q('[data-hello]').textContent = `Hi, ${n}`;
+    paintHello();
     nc.classList.add('out');
     await wait(420);
     nc.hidden = true; homeView.classList.remove('bare'); homeView.classList.add('seq');   // first the welcome, then the day and level, then the next steps
@@ -438,6 +439,19 @@
     showSteps(); const sc = q('[data-steps-card]'); sc.classList.add('fx'); setTimeout(() => { sc.classList.remove('fx'); homeView.classList.remove('seq'); }, 4200);
   }
   fitName(); syncName();
+  // mistyped it? Tap your name in the greeting to fix it
+  function paintHello() { const h = q('[data-hello]'); h.innerHTML = ''; h.append('Hi, '); const b = document.createElement('button'); b.type = 'button'; b.className = 'hello-name'; b.dataset.nameEdit = ''; b.setAttribute('aria-label', `Your name, ${state.name}. Tap to edit`); b.textContent = state.name; h.append(b); }
+  scr.addEventListener('click', e => {
+    const b = e.target.closest('[data-name-edit]'); if (!b) return;
+    const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'hello-in'; inp.value = state.name; inp.maxLength = 20; inp.setAttribute('aria-label', 'Your first name'); inp.enterKeyHint = 'done';
+    inp.style.width = Math.max(3, inp.value.length + 1) + 'ch';
+    b.replaceWith(inp); inp.focus(); inp.select();
+    let done = false;
+    const save = () => { if (done) return; done = true; const n = cleanName(inp.value); if (n && n !== state.name) { state.name = n; app && app.toast(`Got it, ${n}.`); } paintHello(); };
+    inp.addEventListener('input', () => { inp.style.width = Math.max(3, inp.value.length + 1) + 'ch'; });
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); inp.blur(); } if (ev.key === 'Escape') { inp.value = state.name; inp.blur(); } });
+    inp.addEventListener('blur', save);
+  });
   /* ---------- Next steps: during the welcome, today and tomorrow. Once your hub is yours, the card stays as a quiet
      "Up next": today, tomorrow, then your next check-in. There is always a next thing to do, and every date is tappable. ---------- */
   let stepsMode = 'intro', stepsSig = '', loggedOnce = false, startedOnce = false;
@@ -1084,7 +1098,7 @@
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   scr.addEventListener('pointerdown', e => {
-    const b = e.target.closest && e.target.closest('.btn, .pod-back, .pod-go, .fd-b'); if (!b || b.disabled) return;
+    const b = e.target.closest && e.target.closest('.btn, .pod-back, .pod-go, .fd-b, .fab.wide'); if (!b || b.disabled) return;
     const t0 = Date.now(); b.classList.add('press');
     const up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setTimeout(() => b.classList.remove('press'), Math.max(0, 110 - (Date.now() - t0))); };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);

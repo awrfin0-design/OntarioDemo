@@ -180,8 +180,7 @@
   function settingsHTML() {
     const light = scr.classList.contains('light');
     return head('Settings', '') + `
-      <button type="button" class="mo-login" data-mo-go="login"><b>Log in / Sign up</b><small>Save your progress and pledges</small><span>${I.login}</span></button>
-      ${group('Actions', [row('create', I.plus, 'Create Commitment'), row('rate', I.star, 'Rate App')])}
+      ${group('Actions', [row('create', I.plus, 'Commit to something'), row('rate', I.star, 'Rate App')])}
       ${group('Data', [row('history', I.clock, 'Leverage History'), row('deadlines', I.cal, 'Deadlines'), row('tx', I.card, 'Transactions'), row('archived', I.box, 'Archived')])}
       ${group('Preferences', [row('notif', I.bell, 'Notifications', prefs.morning || prefs.evening ? 'On' : 'Off'), row('lang', I.globe, 'Language', prefs.lang), row('cur', I.dollar, 'Currency', prefs.cur), row('theme', I.moon, 'Theme', light ? 'Light' : 'Dark'), row('pin', I.lock, 'Use PIN', prefs.pin ? 'On' : 'Off')])}
       ${group('Support', [row('tutorial', I.play, 'Watch the Tutorial'), row('support', I.mail, 'Support & Feedback'), row('tip', I.gift, 'Give Tip'), row('terms', I.doc, 'Terms of Use'), row('privacy', I.shield, 'Privacy Policy')])}
@@ -330,5 +329,24 @@
   // the theme can change from elsewhere: keep the row honest
   scr.addEventListener('theme', () => { if (tab === 'settings' && !page.hidden) paintPage(); if (subKey === 'theme') paintSub(); });
   scr.addEventListener('path:day', () => { if (!page.hidden) paintPage(); });
-  scr.__moTab = setTab;
+  scr.__moTab = setTab; scr.__achHTML = achHTML;
+
+  /* ---------- Achievements live on Home now, right under your plant: a row of badges, tap to see them all ---------- */
+  const hero = q('[data-view="home"] .hero');
+  if (hero) {
+    const ah = document.createElement('section'); ah.className = 'card3d ach-home'; ah.setAttribute('aria-label', 'Achievements');
+    hero.after(ah);
+    let open = false;
+    const paintAch = () => {
+      const achs = achList(), won = achs.filter(a => a.done);
+      ah.classList.toggle('open', open);
+      ah.innerHTML = `<button type="button" class="ah-head" data-ah-toggle aria-expanded="${open}"><span class="ah-t"><b>Achievements</b><small>${won.length} of ${achs.length} unlocked</small></span>
+        <span class="ah-badges">${achs.slice().sort((a, b) => b.done - a.done).slice(0, 5).map(a => `<span class="ah-b${a.done ? ' won' : ''}" title="${esc(a.name)}">${a.ico}</span>`).join('')}</span><span class="ah-chev">${I.chev}</span></button>
+        ${open ? `<div class="ah-list mo-achs">${achHTML()}</div>` : ''}`;
+    };
+    paintAch();
+    ah.addEventListener('click', e => { if (!e.target.closest('[data-ah-toggle]')) return; e.stopPropagation(); open = !open; paintAch(); if (open) setTimeout(() => ah.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }), 60); });
+    ['path:log', 'path:day', 'lv:up', 'path:start'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintAch, 80)));
+    scr.__achOpen = () => { open = true; paintAch(); ah.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); };
+  }
 })();
