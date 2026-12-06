@@ -914,3 +914,16 @@ div:has(>[data-hello]){min-width:0;flex:1 1 auto}
 .cab-none{margin:0;font-size:13px;opacity:.75}
 @keyframes cabIn{from{transform:scale(.3) rotate(-20deg);opacity:0}}
 .map-card .t .why{padding:0 4px 2px 0!important;margin-left:0!important;text-indent:0}
+/* the project card: no white outline */
+.map-card,.map-card.shine{border:0!important;outline:0!important;box-shadow:0 7px 0 #0A1535,0 14px 26px -12px rgba(0,0,0,.6)!important}
+.map-card.gold{box-shadow:0 7px 0 #8A5A00,0 10px 28px rgba(245,179,1,.35)!important}
+/* the $ tag sits a little further in from the edge */
+.map-card .r{margin-right:10px}
+/* next steps: 1 and 2 sit in one column, centred on their line */
+.steps-card .step3{align-items:center!important}
+.steps-card .cal{align-self:center!important;margin-top:0!important}
+.steps-card .s-t{padding-top:0}
+/* next steps: the words of 1 and of 2 start on the same line */
+.steps-card .s-t{padding-left:14px;font-size:15px;letter-spacing:-.01em}
+.steps-card .step3 .ack .face{justify-content:flex-start!important;text-align:left!important;padding-left:14px!important}
+.steps-card .step3 .ack .face>span{text-align:left}

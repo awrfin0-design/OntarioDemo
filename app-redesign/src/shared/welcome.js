@@ -490,9 +490,9 @@
     const lb = card.querySelector('[data-steps-lbl]'); if (lb) lb.hidden = stepsMode !== 'live';      // the label comes once the welcome is over
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       // while the hub is still to unlock, step 2 carries the button
-      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><b class="ack-n">2</b><span>Take me to the project folder</span></span></button>' : '';
+      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><span>Take me to the project folder</span></span></button>' : '';
       return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
-        <button class="cal" type="button"${go ? ' hidden' : ''} data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
+        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
         <div class="s-body">${go || `<b class="s-t">${esc(o.text)}</b>`}</div>${o.done ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
     }).join('');
   }

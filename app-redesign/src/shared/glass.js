@@ -5,6 +5,7 @@
    No WebGL, or reduced motion: the CSS bubbles stay as they are. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
+  if (document.documentElement.dataset.roadfx === 'spatial') return;   // the water road draws its own bubbles
   const map = scr.querySelector('[data-pp-map]'); if (!map) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = document.createElement('canvas'); cv.className = 'pp-glass'; cv.setAttribute('aria-hidden', 'true');

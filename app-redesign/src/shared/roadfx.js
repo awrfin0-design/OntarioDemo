@@ -6,6 +6,42 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const map = () => scr.querySelector('.pp-map');
   if (fx === 'spatial') {
+    // water: the map is a pool of moving caustics; a tap sends rings through it
+    (function water() {
+      const m = map(); if (!m) return;
+      const cv = document.createElement('canvas'); cv.className = 'rf-water'; cv.setAttribute('aria-hidden', 'true');
+      const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true }); if (!gl) return;
+      m.insertBefore(cv, m.firstChild);
+      const FS = `precision mediump float;uniform vec2 R;uniform float T;uniform vec4 P[6];
+      float c(vec2 p,float t){vec2 i=p;float k=1.,s=0.;for(int n=0;n<4;n++){float tt=t*(1.-3.5/float(n+1));i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));s+=1./length(vec2(p.x/(sin(i.x+tt)/.005),p.y/(cos(i.y+tt)/.005)));}
+      s/=4.;s=1.17-pow(s,1.4);return pow(abs(s),8.);}
+      void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.)*3.2;float rip=0.;
+      for(int k=0;k<6;k++){vec4 q=P[k];if(q.w<=0.)continue;float a=T-q.z;if(a<0.||a>2.4)continue;float d=distance(gl_FragCoord.xy,q.xy)/R.y;float r=a*.42;
+      rip+=sin((d-r)*70.)*exp(-pow((d-r)*14.,2.))*(1.-a/2.4);}
+      p+=rip*.18;float v=c(mod(p,6.2831)-250.,T*.35+23.);
+      vec3 deep=mix(vec3(.02,.07,.2),vec3(.05,.16,.38),uv.y);vec3 col=deep+vec3(.25,.55,.95)*clamp(v,0.,1.)*.32+vec3(.6,.85,1.)*max(rip,0.)*.5;
+      gl_FragColor=vec4(col,1.);}`;
+      const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
+      const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.remove(); return; }
+      gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      const uR = gl.getUniformLocation(pr, 'R'), uT = gl.getUniformLocation(pr, 'T'), uP = gl.getUniformLocation(pr, 'P');
+      const rip = new Float32Array(24); let ri = 0; const t0 = performance.now(); const now = () => (performance.now() - t0) / 1000;
+      m.classList.add('wet');
+      m.addEventListener('pointerdown', e => {
+        const r = cv.getBoundingClientRect(), dpr = cv.width / Math.max(1, r.width);
+        rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now(), 1], (ri++ % 6) * 4);
+        window.SFX && SFX('drip');
+      }, true);
+      const draw = () => {
+        requestAnimationFrame(draw); if (document.hidden || !m.offsetParent) return;
+        const r = m.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1) * .5, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, reduce ? 4 : now()); gl.uniform4fv(uP, rip); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      };
+      draw();
+    })();
     // level up: no beam, a rush of bubbles fills the screen instead
     { const lb = scr.querySelector('.lu-bubbles'); if (lb) for (let i = 0; i < 40; i++) { const b = document.createElement('i'); b.className = 'rf-lb'; const z = 6 + Math.random() * 26; b.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;--d:${(Math.random() * 1.1).toFixed(2)}s;--t:${(1.3 + Math.random() * 1.4).toFixed(2)}s;--w:${(Math.random() * 40 - 20).toFixed(0)}px`; lb.appendChild(b); } }
     // past big buttons go grey once you're under way

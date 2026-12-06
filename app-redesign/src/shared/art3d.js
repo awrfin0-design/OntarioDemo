@@ -112,10 +112,10 @@
       limb(V(0, 0), V(s * .2, -.45, .04), .095, g); limb(V(s * .2, -.45, .04), V(s * .4, -.92), .095, g);
       return g;
     });
-    // confetti: little cards tumbling down around them
+    // water drops around them (no confetti)
     const COL = [0x60a5fa, 0xfbbf24, 0xf472b6, 0x4ade80, 0xa78bfa, 0xffffff, 0x8db8ff];
     const bits = Array.from({ length: 22 }, (_, i) => {
-      const m = new T3.Mesh(new T3.BoxGeometry(.2, .1, .02), new T3.MeshStandardMaterial({ color: col(T3, COL[i % COL.length]), roughness: .4, metalness: .2, emissive: col(T3, COL[i % COL.length]), emissiveIntensity: .25, side: T3.DoubleSide }));
+      const m = new T3.Mesh(new T3.SphereGeometry(.07, 14, 10), new T3.MeshPhysicalMaterial ? new T3.MeshPhysicalMaterial({ color: col(T3, 0x8fc8ff), roughness: .05, metalness: 0, transparent: true, opacity: .8, clearcoat: 1, emissive: col(T3, 0x2f6fed), emissiveIntensity: .25 }) : new T3.MeshStandardMaterial({ color: col(T3, 0x8fc8ff), transparent: true, opacity: .8 })); m.scale.set(1, 1.45, 1);   // water drops, not confetti
       const a = (i / 22) * Math.PI * 2, r = 1 + Math.random() * .6;
       m.userData = { x: Math.cos(a) * r, z: Math.sin(a) * .7 - .2, y0: Math.random() * 3, v: .45 + Math.random() * .35, rs: [Math.random() * 4, Math.random() * 4, Math.random() * 3] };
       scene.add(m); return m;

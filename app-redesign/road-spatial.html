@@ -1860,6 +1860,34 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-map.pod .pnode:not(.sel),.pp-map.pod .pdl,.pp-map.pod .ptag,.pp-map.pod .pp-calbtn,.pp-map.pod .pp-man,.pp-map.pod .wd,.pp-map.pod .pnode.sel .st-l{opacity:0!important;pointer-events:none!important;transition:opacity .35s}
 /* zoomed on Next steps: only that button */
 .pp-map:has(.pdl.nudge) .pnode,.pp-map:has(.pdl.nudge) .ptag,.pp-map:has(.pdl.nudge) .pp-calbtn,.pp-map:has(.pdl.nudge) .pp-man,.pp-map:has(.pdl.nudge) .wd,.pp-map:has(.pdl.nudge) .st-l{opacity:0!important;pointer-events:none!important;transition:opacity .35s}
+/* next steps card: nothing flashes before it types; the button only comes once it is all said; the stepper and its line arrive together */
+.warn-sheet.ns .ns-body.ns-hold{visibility:hidden}
+.warn-sheet.ns .ws-ok.ns-wait{opacity:0!important;pointer-events:none;transform:translateY(8px)}
+.warn-sheet.ns .ws-ok{transition:opacity .35s,transform .35s}
+.warn-sheet.ns .ns-grp.ty-pop{animation:nsPop .5s cubic-bezier(.3,1.6,.5,1) both}
+.warn-sheet.ns .ns-grp .ws-adj{margin:6px 0 12px}
+/* Commitment set: once tapped it greys out and leaves the road */
+.pnode.start.set .pstart{filter:grayscale(1) brightness(.8);transition:filter .5s}
+.pp-map.going .pnode.start.set{animation:setGone 1s ease 1.4s forwards}
+.pp-map:not(.going) .pnode.start.set{opacity:0!important;visibility:hidden;pointer-events:none}
+@keyframes setGone{to{opacity:0;visibility:hidden}}
+/* ---- spatial = water: a pool under the road, real soap-film bubbles on it ---- */
+:root[data-roadfx="spatial"] .pp-map .rf-water{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit}
+:root[data-roadfx="spatial"] .pp-map.wet::before,:root[data-roadfx="spatial"] .pp-map.wet .pgrid{display:none!important}
+:root[data-roadfx="spatial"] .pp-map.wet .pp-plane{z-index:1}
+:root[data-roadfx="spatial"] .pnode.day .coin3d{color:#fff!important;text-shadow:0 1px 3px rgba(0,20,60,.8);
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,.35) 9%,transparent 18%),
+    radial-gradient(circle at 70% 78%,rgba(255,255,255,.35) 0 4%,transparent 12%),
+    radial-gradient(circle,rgba(160,210,255,.05) 55%,rgba(170,220,255,.22) 72%,rgba(255,255,255,.5) 79%,rgba(200,170,255,.35) 83%,transparent 86%)!important;
+  box-shadow:inset 0 0 6px rgba(255,190,240,.35),inset -3px -5px 10px rgba(120,255,230,.22)!important;border:0!important}
+:root[data-roadfx="spatial"] .pnode.day.yes .coin3d,:root[data-roadfx="spatial"] .pnode.day.met .coin3d{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 6%,transparent 18%),radial-gradient(circle,rgba(74,222,128,.25) 55%,rgba(134,239,172,.5) 76%,rgba(255,255,255,.55) 80%,transparent 86%)!important}
+:root[data-roadfx="spatial"] .pnode.day.no .coin3d,:root[data-roadfx="spatial"] .pnode.day.missed .coin3d{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 6%,transparent 18%),radial-gradient(circle,rgba(148,163,184,.18) 55%,rgba(203,213,225,.4) 76%,rgba(255,255,255,.45) 80%,transparent 86%)!important}
+:root[data-roadfx="spatial"] .pnode.day .coin3d::before,:root[data-roadfx="spatial"] .pnode.day .coin3d::after{display:none!important}
+:root[data-roadfx="spatial"] .pp-map .pnode.day:is(.today,.next,.late,.nudge,.sel,.future) .coin3d{color:#fff!important;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,.35) 9%,transparent 18%),radial-gradient(circle at 70% 78%,rgba(255,255,255,.35) 0 4%,transparent 12%),
+    radial-gradient(circle,rgba(160,210,255,.12) 55%,rgba(170,220,255,.3) 72%,rgba(255,255,255,.6) 79%,rgba(200,170,255,.4) 83%,transparent 86%)!important;
+  box-shadow:inset 0 0 6px rgba(255,190,240,.35),inset -3px -5px 10px rgba(120,255,230,.22)!important;outline:0!important}
+:root[data-roadfx="spatial"] .pp-map .pnode.day::before,:root[data-roadfx="spatial"] .pp-map .pnode.day::after{display:none!important}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2778,6 +2806,19 @@ div:has(>[data-hello]){min-width:0;flex:1 1 auto}
 .cab-none{margin:0;font-size:13px;opacity:.75}
 @keyframes cabIn{from{transform:scale(.3) rotate(-20deg);opacity:0}}
 .map-card .t .why{padding:0 4px 2px 0!important;margin-left:0!important;text-indent:0}
+/* the project card: no white outline */
+.map-card,.map-card.shine{border:0!important;outline:0!important;box-shadow:0 7px 0 #0A1535,0 14px 26px -12px rgba(0,0,0,.6)!important}
+.map-card.gold{box-shadow:0 7px 0 #8A5A00,0 10px 28px rgba(245,179,1,.35)!important}
+/* the $ tag sits a little further in from the edge */
+.map-card .r{margin-right:10px}
+/* next steps: 1 and 2 sit in one column, centred on their line */
+.steps-card .step3{align-items:center!important}
+.steps-card .cal{align-self:center!important;margin-top:0!important}
+.steps-card .s-t{padding-top:0}
+/* next steps: the words of 1 and of 2 start on the same line */
+.steps-card .s-t{padding-left:14px;font-size:15px;letter-spacing:-.01em}
+.steps-card .step3 .ack .face{justify-content:flex-start!important;text-align:left!important;padding-left:14px!important}
+.steps-card .step3 .ack .face>span{text-align:left}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -3642,6 +3683,12 @@ button.mo-card:active{transform:scale(.985)}
 .lv-ach-lbl{display:block;margin-top:18px}
 .lv-achs{margin-top:8px}
 .content:has([data-map-slot]:empty) .ach-home{display:none}
+/* Sound & Music */
+.mo-snd{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);color:#C9D6F2;font-weight:700;font-size:14px}
+.mo-snd svg{width:20px;height:20px;flex:none}.mo-snd span{width:64px;flex:none}
+.mo-snd input{flex:1;min-width:0;accent-color:#4C86F7;height:28px}
+.mo-snd.off{opacity:.4;pointer-events:none}
+.mo-lead.sm{font-size:12.5px;opacity:.75;margin-top:12px}
 </style>
 <style>
 /* ===================== Light and dark =====================
@@ -4012,6 +4059,54 @@ html:not([data-skin="sky"]):not([data-skin="orange"]) body .label,html:not([data
 html[data-skin="sky"] body .label,html[data-skin="orange"] body .label,html[data-skin="sky"] body .label *,html[data-skin="orange"] body .label *{color:#27272A}
 html[data-theme] body{background:#000}
 html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-theme][data-skin="orange"] body{background:#F4F4F5}
+</style>
+<style>
+/* One button for the whole app: a 3D pill. Every action uses it, on the map, at home, in the cards, in settings.
+   Blue is the default, green says yes, yellow / red say no (by how much a miss costs), grey waits. */
+:root{--bt-t:#6FA0FF;--bt-m:#2F6FED;--bt-b:#2459D6;--bt-e:#1B43A8}
+.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x{
+  border:0!important;border-radius:999px!important;color:#fff!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 50%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 58%,var(--bt-b))!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.14),0 5px 0 var(--bt-e),0 10px 16px -8px rgba(0,0,10,.65)!important;
+  transition:transform .12s var(--ease,ease),box-shadow .12s!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.fab.wide:active,.pod-go:active,.pod-back:active,.pdl:active .dls,.pnode.start:active .pstart,.org-btn:active,.today-btn:active,.eod-ok:active,.td-addb:active,.fin-ghost:active,.pp-calbtn:active,.fold-more:active,.mo-help:active,.lv-x:active,.sheet-x:active,.onb-x:active,.kin-x:active{
+  transform:translateY(4px)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.14),0 1px 0 var(--bt-e)!important}
+/* tags that do something ($5, Level, streak) wear the same pill, a size down */
+.c-stake,.c-due,.lvl-chip,.streak-chip{border:0!important;border-radius:999px!important;color:#fff!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 50%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 58%,var(--bt-b))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 var(--bt-e),0 6px 10px -6px rgba(0,0,10,.6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.c-due{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 50%),linear-gradient(180deg,#FCD34D,#F59E0B)!important;color:#3B2A00!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #B45309!important}
+.c-stake:active,.c-due:active,.lvl-chip:active,.streak-chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--bt-e)!important}
+/* the buttons with a face on top (.btn, the yes / no) become pills too */
+.btn,.btn .face,.act,.act .face{border-radius:999px!important}
+.btn .face::before{border-radius:999px 999px 40% 40%/999px 999px 100% 100%!important}
+.pp-ask.pod .pt-b .act{border-radius:999px!important}
+.act::after,[data-pp]::after{border-radius:999px!important}
+/* text-only links stay text */
+.ob-text,.ob-link,.act.ghost{box-shadow:none}
+
+/* ---- variation: game buttons (chunky slab, dark outline, bold caps with a stroke) ---- */
+html[data-btn="clash"]{--cl-o:#0B1430}
+html[data-btn="clash"] :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.ob-cta,.wf-cta,.ob-btn,.btn .face,.act .face){
+  border-radius:14px!important;text-transform:uppercase;letter-spacing:.03em;font-weight:900!important;
+  text-shadow:0 2px 0 rgba(10,20,60,.85),0 0 1px var(--cl-o),1px 1px 0 var(--cl-o),-1px 1px 0 var(--cl-o),1px -1px 0 var(--cl-o),-1px -1px 0 var(--cl-o)!important}
+html[data-btn="clash"] :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help){
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.08) 46%,rgba(0,0,0,0) 47%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 60%,var(--bt-b))!important;
+  box-shadow:0 0 0 2.5px var(--cl-o),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.2),0 6px 0 var(--cl-o),0 12px 16px -8px rgba(0,0,0,.7)!important}
+html[data-btn="clash"] :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help):active{
+  transform:translateY(5px)!important;box-shadow:0 0 0 2.5px var(--cl-o),inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 var(--cl-o)!important}
+html[data-btn="clash"] :is(.btn,.act){border-radius:16px!important;box-shadow:0 0 0 2.5px var(--cl-o),0 6px 0 var(--cl-o)!important}
+html[data-btn="clash"] :is(.btn .face::before,.act::after){border-radius:14px 14px 40% 40%/14px 14px 60% 60%!important}
+html[data-btn="clash"] :is(.c-stake,.c-due,.lvl-chip,.streak-chip){border-radius:10px!important;font-weight:900!important;text-transform:uppercase;
+  text-shadow:0 1.5px 0 rgba(10,20,60,.8),1px 1px 0 var(--cl-o),-1px 1px 0 var(--cl-o),1px -1px 0 var(--cl-o),-1px -1px 0 var(--cl-o)!important;
+  box-shadow:0 0 0 2px var(--cl-o),inset 0 1.5px 0 rgba(255,255,255,.55),0 4px 0 var(--cl-o)!important}
+/* titles in caps, game-heavy */
+html[data-btn="clash"] :is(h1,h2,h3,.lu-kicker,.lu-name,.ns-k,.fin-k){text-transform:uppercase;letter-spacing:.02em;
+  text-shadow:0 3px 0 rgba(5,10,35,.75),1px 1px 0 var(--cl-o),-1px 1px 0 var(--cl-o),1px -1px 0 var(--cl-o),-1px -1px 0 var(--cl-o)}
+html[data-btn="clash"] [data-hello]{text-transform:none}
+.fin-sheet .fin-ghost{font-weight:800!important;white-space:nowrap;font-size:15px!important}
+html[data-btn="clash"] .fin-sheet .fin-ghost{font-size:12.5px!important;letter-spacing:0;padding-left:8px!important;padding-right:8px!important}
+html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 </style>
 </head>
 <body>
@@ -4466,6 +4561,35 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
 
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60" aria-hidden="true"></canvas>
 <script>
+/* Every title in the app, Title Case: each word starts with a capital. Works on headings that type themselves in
+   (one letter per span) and on headings that change later. Names and typed-in fields are left alone. */
+(() => {
+  const SEL = 'h1,h2,h3,h4,.lu-kicker,.lu-name,.sec h3,.ns-k,.fin-k';
+  const SKIP = 'input,textarea,.hello-name,[data-no-tc]';
+  const START = /[\s("“'‘\-\/]/;
+  function fix(h) {
+    if (h.closest('[data-no-tc]')) return;
+    const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => (n.nodeType === 1 ? n : n.parentElement).closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    let prev = ' ', n;
+    while ((n = w.nextNode())) {
+      if (n.nodeType === 1) { if (n.tagName === 'BR' || getComputedStyle(n).display === 'block') prev = ' '; continue; }   // a new line starts a new word
+      const t = n.nodeValue; let out = '';
+      for (const ch of t) { out += START.test(prev) && /\p{Ll}/u.test(ch) ? ch.toUpperCase() : ch; prev = ch; }
+      if (out !== t) n.nodeValue = out;
+    }
+  }
+  const all = root => { (root.matches && root.matches(SEL) ? [root] : []).concat([...(root.querySelectorAll ? root.querySelectorAll(SEL) : [])]).forEach(fix); };
+  all(document.body);
+  let busy = false;
+  new MutationObserver(ms => {
+    if (busy) return; busy = true;
+    const seen = new Set();
+    for (const m of ms) { const el = m.target.nodeType === 3 ? m.target.parentElement : m.target; if (!el) continue; const h = el.closest && el.closest(SEL); if (h) seen.add(h); else if (m.addedNodes.length) m.addedNodes.forEach(x => x.nodeType === 1 && all(x)); }
+    seen.forEach(fix); busy = false;
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+})();
+</script>
+<script>
 /* Streak fire: a small canvas particle system (flames, embers, smoke, steam, water).
    new Fire(host, { tall, level, rate }) draws into a canvas anchored to the bottom of `host`
    and overflowing upward, so a 44px icon can carry a fire twice its height. */
@@ -4657,8 +4781,11 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
       p.vy += p.g; p.vx *= p.drag; p.vy *= p.drag; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .006;
       ctx.save();
       if (p.clip) { ctx.beginPath(); ctx.rect(p.clip.left, p.clip.top, p.clip.width, p.clip.height); ctx.clip(); }
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.rot * 2.2)); ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5));
-      ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      // no confetti: water drops, stretched along their fall, with a glint
+      const sp = Math.hypot(p.vx, p.vy), r0 = Math.max(2.4, p.w * .5), st = Math.min(2.2, 1 + sp * .08);
+      ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx) - Math.PI / 2); ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5)) * .9;
+      const gd = ctx.createRadialGradient(-r0 * .35, -r0 * .2, r0 * .1, 0, 0, r0 * 1.2); gd.addColorStop(0, 'rgba(255,255,255,.95)'); gd.addColorStop(.35, 'rgba(160,215,255,.75)'); gd.addColorStop(1, 'rgba(47,111,237,.55)');
+      ctx.fillStyle = gd; ctx.beginPath(); ctx.moveTo(0, -r0 * st * 1.3); ctx.bezierCurveTo(r0 * .9, -r0 * st * .3, r0, r0 * .5, 0, r0); ctx.bezierCurveTo(-r0, r0 * .5, -r0 * .9, -r0 * st * .3, 0, -r0 * st * 1.3); ctx.fill(); ctx.restore();
     }
     raf = parts.length ? requestAnimationFrame(tick) : 0;
   }
@@ -5791,7 +5918,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
     const K = KIND(C());
     const nodes = STOPS.map((s, i) => {
       const st = `left:${VERT ? pos[i].x.toFixed(1) + '%' : pos[i].x + 'px'};top:${pos[i].y}px`;
-      if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i><em class="st-l" data-start-l>${B(active).started ? 'Commitment set' : 'Get started'}</em></span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
+      if (s.k === 'start') return `<button class="pnode start${B(active).started ? ' set' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i><em class="st-l" data-start-l>${B(active).started ? 'Commitment set' : 'Get started'}</em></span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
       if (s.k === 'day') return `<button class="pnode day${s.due ? ' due' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${dayName(s)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]} ${dateOf(s.d).getDate()}</i></button>`;
       if (s.k === 'mark') return `<button class="pnode day mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="coin3d mk"><b>${togo(s, 1)}</b><small>to go</small></span><i class="wd">${DAYS[dateOf(s.d).getDay()]} ${dateOf(s.d).getDate()}</i></button>`;
       if (s.k === 'pace') return `<button class="pnode day pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="coin3d mk"><b data-pace-n></b><small>pace</small></span><i class="wd">${DAYS[s.to.getDay()]} ${s.to.getDate()}</i></button>`;
@@ -6524,17 +6651,17 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
     const S1 = `<div class="ns-slide" data-ns="0"><span class="ns-k" data-ty>Next steps · 1 of 2</span><h2 data-ty>Check-ins</h2>${NS_INTRO.map(t => `<p data-ty>${t}</p>`).join('')}</div>`;
     const S2 = `<div class="ns-slide" data-ns="1"><span class="ns-k" data-ty>Next steps · 2 of 2</span><h2 data-ty>Deadlines</h2>
       <p data-ty>Deadlines are mandatory.</p>
-      <p data-ty>If you miss a deadline, you’ll have</p>
-      <div class="ws-adj ty-wait" data-ty-box><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
-      <p data-ty>to tap <b>“Success”</b> or <b>“Missed.”</b></p>
-      <p data-ty>After that, the commitment is considered <b>“Missed”</b> and you’ll be requested to release your pledge amount.</p></div>`;
+      <p data-ty>If you miss a deadline that you set for yourself, you’ll have</p>
+      <div class="ns-grp ty-wait" data-ty-box><div class="ws-adj"><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
+      <p>to tap <b>“Success”</b> or <b>“Missed.”</b></p></div>
+      <p data-ty>If not, the deadline is considered missed.</p></div>`;
     sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-label="Next steps"><div class="ns-dots"><i class="on"></i><i></i></div><div class="ns-body">${S1}</div><span class="ns-tap" aria-hidden="true">Tap to continue</span>
       <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Next</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
     const body = sh.querySelector('.ns-body'), ok = sh.querySelector('[data-ws-ok]');
     let tapGo = null; const gate = () => new Promise(res => { sh.classList.add('ns-tapwait'); tapGo = () => { tapGo = null; sh.classList.remove('ns-tapwait'); res(); }; });
     const show = async n => {
-      slide = n; const me = ++run; body.innerHTML = n ? S2 : S1;
+      slide = n; const me = ++run; body.classList.add('ns-hold'); body.innerHTML = n ? S2 : S1;   // nothing shows until the typing has emptied it
       sh.querySelectorAll('.ns-dots i').forEach((d, i) => d.classList.toggle('on', i === n));
       ok.querySelector('.face').textContent = n ? 'Acknowledge' : 'Next'; ok.classList.add('ns-wait');
       const box = body.querySelector('[data-ty-box]');
@@ -6544,7 +6671,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
         mo.observe(ps[at], { attributes: true, attributeFilter: ['class'] });
       }
       await sleep(UI.reduce ? 0 : 380);
-      await typeIn(body, () => run === me, gate);
+      const ty = typeIn(body, () => run === me, gate); body.classList.remove('ns-hold'); await ty;
       if (run === me) { ok.classList.remove('ns-wait'); if (box) { box.classList.remove('ty-wait'); } }
     };
     show(0);
@@ -6553,6 +6680,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
       e.stopPropagation(); const b = e.target.closest('[data-wsg]');
       if (b) { g = Math.max(1, Math.min(14, g + +b.dataset.wsg)); paint(); return; }
       if (tapGo && !e.target.closest('[data-ws-ok]')) { tapGo(); return; }
+      if (ok.classList.contains('ns-wait') && !e.target.closest('[data-ws-ok]')) { run++; body.classList.remove('ns-hold'); body.querySelectorAll('[data-ty]').forEach(el => el.classList.remove('ty-wait', 'ty-on')); const bx = body.querySelector('[data-ty-box]'); bx && bx.classList.remove('ty-wait'); ok.classList.remove('ns-wait'); return; }   // a tap while it types: show it all
       if (e.target.closest('[data-ws-ok]')) {
         if (ok.classList.contains('ns-wait')) { run++; tapGo && tapGo(); body.querySelectorAll('[data-ty]').forEach(el => el.classList.remove('ty-wait', 'ty-on')); const bx = body.querySelector('[data-ty-box]'); bx && bx.classList.remove('ty-wait'); ok.classList.remove('ns-wait'); return; }   // a tap while it types: show it all
         if (slide === 0) { show(1); return; }
@@ -6579,7 +6707,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
       if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
       await infoGate(j);                                                   // the i: read the rules, acknowledge, then he sets off
       const walk = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // he only steps onto a day that's already open
-      if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; land(); return; }
+      if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; map.classList.remove('going'); land(); return; }
       sel = 1; render(false);                                              // the camera follows him up the road
       fig.classList.replace('stand', 'walking'); flow(1, 'yes');
       const t0 = performance.now();
@@ -6594,7 +6722,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
       fig.classList.replace('walking', 'cheer');
       await sleep(850);
       sel = homeSel(); render(false);
-      manAt = 1; man = fig; manEnter(); introActive = false;
+      manAt = 1; man = fig; manEnter(); introActive = false; setTimeout(() => map.classList.remove('going'), 2600);
       land();
     })();
   }
@@ -6916,6 +7044,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
    No WebGL, or reduced motion: the CSS bubbles stay as they are. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
+  if (document.documentElement.dataset.roadfx === 'spatial') return;   // the water road draws its own bubbles
   const map = scr.querySelector('[data-pp-map]'); if (!map) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = document.createElement('canvas'); cv.className = 'pp-glass'; cv.setAttribute('aria-hidden', 'true');
@@ -7512,9 +7641,9 @@ void main(){
     const lb = card.querySelector('[data-steps-lbl]'); if (lb) lb.hidden = stepsMode !== 'live';      // the label comes once the welcome is over
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       // while the hub is still to unlock, step 2 carries the button
-      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><b class="ack-n">2</b><span>Take me to the project folder</span></span></button>' : '';
+      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><span>Take me to the project folder</span></span></button>' : '';
       return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
-        <button class="cal" type="button"${go ? ' hidden' : ''} data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
+        <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
         <div class="s-body">${go || `<b class="s-t">${esc(o.text)}</b>`}</div>${o.done ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
     }).join('');
   }
@@ -9390,10 +9519,10 @@ void main(){
       limb(V(0, 0), V(s * .2, -.45, .04), .095, g); limb(V(s * .2, -.45, .04), V(s * .4, -.92), .095, g);
       return g;
     });
-    // confetti: little cards tumbling down around them
+    // water drops around them (no confetti)
     const COL = [0x60a5fa, 0xfbbf24, 0xf472b6, 0x4ade80, 0xa78bfa, 0xffffff, 0x8db8ff];
     const bits = Array.from({ length: 22 }, (_, i) => {
-      const m = new T3.Mesh(new T3.BoxGeometry(.2, .1, .02), new T3.MeshStandardMaterial({ color: col(T3, COL[i % COL.length]), roughness: .4, metalness: .2, emissive: col(T3, COL[i % COL.length]), emissiveIntensity: .25, side: T3.DoubleSide }));
+      const m = new T3.Mesh(new T3.SphereGeometry(.07, 14, 10), new T3.MeshPhysicalMaterial ? new T3.MeshPhysicalMaterial({ color: col(T3, 0x8fc8ff), roughness: .05, metalness: 0, transparent: true, opacity: .8, clearcoat: 1, emissive: col(T3, 0x2f6fed), emissiveIntensity: .25 }) : new T3.MeshStandardMaterial({ color: col(T3, 0x8fc8ff), transparent: true, opacity: .8 })); m.scale.set(1, 1.45, 1);   // water drops, not confetti
       const a = (i / 22) * Math.PI * 2, r = 1 + Math.random() * .6;
       m.userData = { x: Math.cos(a) * r, z: Math.sin(a) * .7 - .2, y0: Math.random() * 3, v: .45 + Math.random() * .35, rs: [Math.random() * 4, Math.random() * 4, Math.random() * 3] };
       scene.add(m); return m;
@@ -9487,6 +9616,7 @@ void main(){
     plus: SV('<path d="M12 5v14M5 12h14"/>'), star: SV('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'),
     clock: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), cal: SV('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
     card: SV('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>'), box: SV('<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>'),
+    speaker: SV('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'), note: SV('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
     bell: SV('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'), globe: SV('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>'),
     dollar: SV('<path d="M12 3v18M16.5 7.5c-.8-1.3-2.4-2-4.5-2-2.6 0-4.3 1.3-4.3 3.2 0 4.6 9 2.4 9 7 0 1.9-1.9 3.3-4.7 3.3-2.3 0-4-.8-4.8-2.2"/>'),
     moon: SV('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'), lock: SV('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
@@ -9655,11 +9785,11 @@ void main(){
     return head('Settings', '') + `
       ${group('Actions', [row('create', I.plus, 'Commit to something'), row('rate', I.star, 'Rate App')])}
       ${group('Data', [row('history', I.clock, 'Leverage History'), row('deadlines', I.cal, 'Deadlines'), row('tx', I.card, 'Transactions'), row('archived', I.box, 'Archived')])}
-      ${group('Preferences', [row('notif', I.bell, 'Notifications', prefs.morning || prefs.evening ? 'On' : 'Off'), row('lang', I.globe, 'Language', prefs.lang), row('cur', I.dollar, 'Currency', prefs.cur), row('theme', I.moon, 'Theme', light ? 'Light' : 'Dark'), row('pin', I.lock, 'Use PIN', prefs.pin ? 'On' : 'Off')])}
+      ${group('Preferences', [row('notif', I.bell, 'Notifications', prefs.morning || prefs.evening ? 'On' : 'Off'), row('sound', I.speaker, 'Sound & Music', window.SFX && SFX.state ? (SFX.state().muted ? 'Off' : 'On') : 'On'), row('lang', I.globe, 'Language', prefs.lang), row('cur', I.dollar, 'Currency', prefs.cur), row('theme', I.moon, 'Theme', light ? 'Light' : 'Dark'), row('pin', I.lock, 'Use PIN', prefs.pin ? 'On' : 'Off')])}
       ${group('Support', [row('tutorial', I.play, 'Watch the Tutorial'), row('support', I.mail, 'Support & Feedback'), row('tip', I.gift, 'Give Tip'), row('terms', I.doc, 'Terms of Use'), row('privacy', I.shield, 'Privacy Policy')])}
       <p class="mo-ver">Leverage · prototype</p>`;
   }
-  const TITLES = { login: 'Log in', history: 'Leverage History', deadlines: 'Deadlines', tx: 'Transactions', archived: 'Archived', notif: 'Notifications', lang: 'Language', cur: 'Currency', theme: 'Theme', pin: 'Use PIN', support: 'Support & Feedback', tip: 'Give Tip', terms: 'Terms of Use', privacy: 'Privacy Policy', ach: 'Achievements' };
+  const TITLES = { sound: 'Sound & Music', login: 'Log in', history: 'Leverage History', deadlines: 'Deadlines', tx: 'Transactions', archived: 'Archived', notif: 'Notifications', lang: 'Language', cur: 'Currency', theme: 'Theme', pin: 'Use PIN', support: 'Support & Feedback', tip: 'Give Tip', terms: 'Terms of Use', privacy: 'Privacy Policy', ach: 'Achievements' };
   const empty = (ico, h, p) => `<div class="mo-empty"><span>${ico}</span><b>${h}</b><p>${p}</p></div>`;
   const radio = (key, v, on, left, label, sub2 = '') => `<button type="button" class="mo-opt${on ? ' on' : ''}" data-mo-pick="${key}" data-v="${esc(v)}" role="radio" aria-checked="${on}">${left ? `<span class="mo-flag">${left}</span>` : ''}<span class="mo-ot"><b>${label}</b>${sub2 ? `<small>${sub2}</small>` : ''}</span>${on ? `<span class="mo-ck">${I.check}</span>` : ''}</button>`;
   function subHTML(k) {
@@ -9678,6 +9808,12 @@ void main(){
       <div class="mo-ncard"><div class="mo-nh"><span class="mo-ne">${ic}</span><div><b>${h}</b><small>${p}</small></div><button type="button" class="mo-sw${prefs[key] ? ' on' : ''}" data-mo-tog="${key}" role="switch" aria-checked="${prefs[key]}" aria-label="${h}"><i></i></button></div>
         <label class="mo-time${prefs[key] ? '' : ' off'}">${I.clock}<span>Reminder time</span><b>${t12(prefs[tk])}</b><input type="time" value="${prefs[tk]}" data-mo-time="${tk}" aria-label="${h} time"></label></div>`).join('')}
       <h4 class="mo-sh4">Notification sound</h4><div class="mo-opts" role="radiogroup">${['Chime', 'Glass', 'Pop', 'None'].map(s => radio('sound', s, prefs.sound === s, '', s)).join('')}</div>`;
+    if (k === 'sound') { const st = (window.SFX && SFX.state) ? SFX.state() : { muted: false, vol: .7, mvol: .35 };
+      return `<p class="mo-lead">Game sounds on every tap, and a little music in the background.</p>
+      <div class="mo-ncard"><div class="mo-nh"><span class="mo-ne">🔊</span><div><b>Sound</b><small>Effects and music</small></div><button type="button" class="mo-sw${st.muted ? '' : ' on'}" data-snd-tog role="switch" aria-checked="${!st.muted}" aria-label="Sound"></button></div>
+        <label class="mo-snd${st.muted ? ' off' : ''}">${I.speaker}<span>Effects</span><input type="range" min="0" max="100" value="${Math.round(st.vol * 100)}" data-snd-v="vol" aria-label="Effects volume"></label>
+        <label class="mo-snd${st.muted ? ' off' : ''}">${I.note}<span>Music</span><input type="range" min="0" max="100" value="${Math.round(st.mvol * 100)}" data-snd-v="music" aria-label="Music volume"></label></div>
+      <p class="mo-lead sm">The music is made for Leverage, free of copyright.</p>`; }
     if (k === 'lang') return `<div class="mo-opts" role="radiogroup">${LANGS.map(([f, n]) => radio('lang', n, prefs.lang === n, f, n)).join('')}</div>`;
     if (k === 'cur') return `<p class="mo-lead">The currency your pledges are set in.</p><div class="mo-opts" role="radiogroup">${CURS.map(([c, n, sy]) => radio('cur', c, prefs.cur === c, `<i class="mo-sym">${sy}</i>`, c, n)).join('')}</div>`;
     if (k === 'theme') { const light = scr.classList.contains('light');
@@ -9763,6 +9899,7 @@ void main(){
     if (t.closest('[data-mo-levels]')) return scr.__openLevels && scr.__openLevels();
     if (t.closest('[data-mo-ach]')) return openSub('ach');
     if (t.closest('[data-mo-back]')) return closeSub();
+    if ((el = t.closest('[data-snd-tog]'))) { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-checked', on); window.SFX && SFX.mute(!on); el.closest('.mo-ncard').querySelectorAll('.mo-snd').forEach(r => r.classList.toggle('off', !on)); if (on) SFX('coin'); return; }
     if ((el = t.closest('[data-mo-go]'))) {
       const k = el.dataset.moGo;
       if (k === 'create') { setTab('home'); setTimeout(() => scr.__obAdd && scr.__obAdd(), reduce ? 0 : 280); return; }
@@ -9823,6 +9960,8 @@ void main(){
     ['path:log', 'path:day', 'lv:up', 'path:start'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintAch, 80)));
     scr.__achOpen = () => { open = true; paintAch(); ah.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); };
   }
+  scr.addEventListener('input', e => { const r = e.target.closest && e.target.closest('[data-snd-v]'); if (!r || !window.SFX) return; const v = r.value / 100; if (r.dataset.sndV === 'vol') SFX.vol(v); else SFX.music(v); });
+  scr.addEventListener('change', e => { const r = e.target.closest && e.target.closest('[data-snd-v="vol"]'); if (r && window.SFX) SFX('coin'); });
 })();
 </script>
 <script>
@@ -9834,6 +9973,42 @@ void main(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const map = () => scr.querySelector('.pp-map');
   if (fx === 'spatial') {
+    // water: the map is a pool of moving caustics; a tap sends rings through it
+    (function water() {
+      const m = map(); if (!m) return;
+      const cv = document.createElement('canvas'); cv.className = 'rf-water'; cv.setAttribute('aria-hidden', 'true');
+      const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true }); if (!gl) return;
+      m.insertBefore(cv, m.firstChild);
+      const FS = `precision mediump float;uniform vec2 R;uniform float T;uniform vec4 P[6];
+      float c(vec2 p,float t){vec2 i=p;float k=1.,s=0.;for(int n=0;n<4;n++){float tt=t*(1.-3.5/float(n+1));i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));s+=1./length(vec2(p.x/(sin(i.x+tt)/.005),p.y/(cos(i.y+tt)/.005)));}
+      s/=4.;s=1.17-pow(s,1.4);return pow(abs(s),8.);}
+      void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.)*3.2;float rip=0.;
+      for(int k=0;k<6;k++){vec4 q=P[k];if(q.w<=0.)continue;float a=T-q.z;if(a<0.||a>2.4)continue;float d=distance(gl_FragCoord.xy,q.xy)/R.y;float r=a*.42;
+      rip+=sin((d-r)*70.)*exp(-pow((d-r)*14.,2.))*(1.-a/2.4);}
+      p+=rip*.18;float v=c(mod(p,6.2831)-250.,T*.35+23.);
+      vec3 deep=mix(vec3(.02,.07,.2),vec3(.05,.16,.38),uv.y);vec3 col=deep+vec3(.25,.55,.95)*clamp(v,0.,1.)*.32+vec3(.6,.85,1.)*max(rip,0.)*.5;
+      gl_FragColor=vec4(col,1.);}`;
+      const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
+      const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.remove(); return; }
+      gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      const uR = gl.getUniformLocation(pr, 'R'), uT = gl.getUniformLocation(pr, 'T'), uP = gl.getUniformLocation(pr, 'P');
+      const rip = new Float32Array(24); let ri = 0; const t0 = performance.now(); const now = () => (performance.now() - t0) / 1000;
+      m.classList.add('wet');
+      m.addEventListener('pointerdown', e => {
+        const r = cv.getBoundingClientRect(), dpr = cv.width / Math.max(1, r.width);
+        rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now(), 1], (ri++ % 6) * 4);
+        window.SFX && SFX('drip');
+      }, true);
+      const draw = () => {
+        requestAnimationFrame(draw); if (document.hidden || !m.offsetParent) return;
+        const r = m.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1) * .5, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, reduce ? 4 : now()); gl.uniform4fv(uP, rip); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      };
+      draw();
+    })();
     // level up: no beam, a rush of bubbles fills the screen instead
     { const lb = scr.querySelector('.lu-bubbles'); if (lb) for (let i = 0; i < 40; i++) { const b = document.createElement('i'); b.className = 'rf-lb'; const z = 6 + Math.random() * 26; b.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;--d:${(Math.random() * 1.1).toFixed(2)}s;--t:${(1.3 + Math.random() * 1.4).toFixed(2)}s;--w:${(Math.random() * 40 - 20).toFixed(0)}px`; lb.appendChild(b); } }
     // past big buttons go grey once you're under way
@@ -9935,15 +10110,22 @@ void main(){
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   const fx = document.documentElement.dataset.roadfx || '';
-  let ac = null, master = null, muted = false;
-  try { muted = localStorage.getItem('lev-mute') === '1'; } catch (e) {}
-  const ctx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); master = ac.createGain(); master.gain.value = .5; master.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); return ac; };
+  let ac = null, master = null, mbus = null, muted = false, vol = .7, mvol = .35;
+  const ls = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+  const lw = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  muted = ls('lev-mute', '0') === '1'; vol = +ls('lev-sfxv', .7); mvol = +ls('lev-musv', .35);
+  const ctx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A();
+      const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = muted ? 0 : vol * .8; master.connect(comp);
+      mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .22; mbus.connect(comp); }
+    if (ac.state === 'suspended') ac.resume(); return ac; };
+  const apply = () => { if (!ac) return; const t = ac.currentTime; master.gain.setTargetAtTime(muted ? 0 : vol * .8, t, .05); mbus.gain.setTargetAtTime(muted ? 0 : mvol * .22, t, .2); };
   // one voice: an oscillator with a quick envelope and an optional pitch glide
-  function tone(f, d = .15, { type = 'sine', vol = .3, at = 0, to = 0, att = .005 } = {}) {
-    const a = ctx(); if (!a || muted) return; const t = a.currentTime + at;
+  function tone(f, d = .15, { type = 'sine', vol = .3, at = 0, to = 0, att = .005, bus = null } = {}) {
+    const a = ctx(); if (!a || (muted && !bus)) return; const t = a.currentTime + at;
     const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .02);
+    o.connect(g); g.connect(bus || master); o.start(t); o.stop(t + d + .02);
   }
   function noise(d = .1, { vol = .2, at = 0, f = 1200, q = 1, type = 'bandpass' } = {}) {
     const a = ctx(); if (!a || muted) return; const t = a.currentTime + at, n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0);
@@ -9953,8 +10135,24 @@ void main(){
   }
   const arp = (fs, step = .07, o = {}) => fs.forEach((f, i) => tone(f, o.d || .22, { ...o, at: (o.at || 0) + i * step }));
   const bloop = (f = 520, at = 0) => { tone(f * .6, .16, { type: 'sine', vol: .32, to: f * 1.6, at }); };
+  // game feel: a chunky "bwop" for buttons (a low thump, a bright pop, a wood click), coin chimes, a brass-ish fanfare
+  const bwop = (f = 330, at = 0) => { tone(f * .5, .09, { type: 'sine', vol: .35, to: f * .32, at }); tone(f, .11, { type: 'square', vol: .07, to: f * 1.9, at }); tone(f * 1.5, .08, { type: 'triangle', vol: .16, to: f * 2.6, at: at + .01 }); noise(.025, { vol: .18, f: 2600, q: 3, at }); };
+  const coin = (at = 0) => { tone(988, .08, { type: 'square', vol: .06, at }); tone(1319, .35, { type: 'square', vol: .06, at: at + .07 }); tone(2637, .3, { vol: .05, at: at + .07 }); };
+  const brass = (f, d, at) => { tone(f, d, { type: 'sawtooth', vol: .07, at, att: .03 }); tone(f * 1.005, d, { type: 'square', vol: .04, at, att: .03 }); tone(f / 2, d, { type: 'triangle', vol: .12, at, att: .02 }); };
+  const drum = (at = 0, f = 140) => { tone(f, .22, { vol: .5, to: 45, at }); noise(.08, { vol: .18, f: 900, at }); };
   const S = {
-    tap: () => tone(660, .06, { type: 'triangle', vol: .18 }),
+    tap: () => bwop(392),
+    page: () => { noise(.22, { vol: .1, f: 1400, q: .8 }); tone(523, .1, { type: 'triangle', vol: .12, to: 784, at: .05 }); },
+    intro: () => { drum(0); drum(.18, 120); brass(392, .18, .32); brass(523, .18, .5); brass(659, .5, .68); coin(1.1); },
+    sparkle: () => { for (let i = 0; i < 6; i++) tone(1568 + i * 220 + Math.random() * 120, .14, { type: 'triangle', vol: .09, at: i * .06 }); },
+    thunk: () => { noise(.12, { vol: .12, f: 3000, q: .7 }); tone(110, .16, { vol: .5, to: 60, at: .14 }); noise(.05, { vol: .25, f: 600, at: .14 }); tone(220, .3, { type: 'triangle', vol: .12, to: 210, at: .16 }); },
+    seesaw: () => { tone(300, .2, { type: 'triangle', vol: .16, to: 420 }); tone(420, .2, { type: 'triangle', vol: .16, to: 300, at: .25 }); },
+    bell: () => { [0, .32].forEach(at => { tone(1175, 1, { vol: .14, at }); tone(2350, .6, { vol: .05, at }); tone(587, 1.2, { vol: .08, at }); }); },
+    crunch: () => { for (let i = 0; i < 3; i++) noise(.05, { vol: .2, f: 1800 + i * 600, q: 1.5, at: i * .07 }); },
+    sprout: () => { tone(300, .3, { type: 'triangle', vol: .2, to: 700 }); coin(.25); },
+    pop: () => { tone(500, .07, { vol: .3, to: 1100 }); noise(.03, { vol: .15, f: 3500 }); },
+    drip: () => { const f = 700 + Math.random() * 500; tone(f, .12, { vol: .22, to: f * 2.1 }); tone(f * .5, .05, { vol: .08, at: .02 }); },
+    coin: () => coin(),
     soft: () => tone(440, .07, { type: 'sine', vol: .14 }),
     click: () => noise(.03, { vol: .25, f: 3000, q: 4 }),
     tick: () => noise(.018, { vol: .08, f: 4200, q: 6 }),
@@ -9965,21 +10163,48 @@ void main(){
     ding: () => { tone(988, .5, { vol: .2 }); tone(1480, .4, { vol: .08, at: .01 }); },
     day: () => fx === 'ground' ? (tone(300, .12, { type: 'triangle', vol: .25, to: 520 }), noise(.08, { vol: .06, f: 2500 })) : bloop(560),
     splash: () => { bloop(700); for (let i = 0; i < 5; i++) bloop(900 + Math.random() * 900, .05 + i * .045); noise(.25, { vol: .08, f: 2200, q: .8, at: .02 }); },
-    yes: () => arp([523, 659, 784, 1047], .06, { type: 'triangle', vol: .22, d: .3 }),
+    yes: () => { bwop(523); arp([659, 784, 1047], .06, { type: 'triangle', vol: .18, d: .3, at: .06 }); coin(.24); },
     no: () => { tone(220, .22, { type: 'sine', vol: .28, to: 160 }); },
-    next: () => tone(587, .09, { type: 'triangle', vol: .18, to: 784 }),
-    ack: () => arp([523, 784], .09, { type: 'triangle', vol: .22, d: .3 }),
-    levelup: () => fx === 'spatial'
+    next: () => bwop(494),
+    ack: () => { bwop(440); coin(.1); },
+    levelup: () => { drum(0); drum(.15); brass(392, .14, .3); brass(523, .14, .44); brass(659, .14, .58); brass(784, .6, .72); coin(1.2); coin(1.4); for (let i = 0; i < 10; i++) bloop(500 + Math.random() * 700, 1 + i * .08); },
+    levelupOld: () => fx === 'spatial'
       ? (() => { for (let i = 0; i < 16; i++) bloop(400 + i * 60 + Math.random() * 120, i * .07); arp([523, 659, 784, 1047, 1319], .1, { vol: .16, d: .5, at: .9 }); })()
       : (() => { noise(.9, { vol: .1, f: 800, q: .6 }); arp([392, 523, 659, 784, 1047], .1, { type: 'triangle', vol: .2, d: .5, at: .5 }); })(),
     trophy: () => { arp([523, 659, 784], .12, { type: 'square', vol: .08, d: .25 }); arp([1047, 1047, 1319, 1568], .14, { type: 'triangle', vol: .2, d: .5, at: .4 }); noise(1, { vol: .05, f: 7000, at: .4, type: 'highpass' }); },
-    cheer: () => arp([659, 784, 988, 1319], .07, { type: 'triangle', vol: .18, d: .35 }),
+    cheer: () => { brass(523, .12, 0); brass(659, .12, .12); brass(784, .45, .24); coin(.5); },
     fire: () => noise(.8, { vol: .12, f: 400, q: .5 }),
     sheet: () => tone(330, .2, { vol: .14, to: 495 }),
     critter: () => tone(1800 + Math.random() * 600, .05, { vol: .05, to: 2600 })
   };
   window.SFX = n => { try { S[n] && S[n](); } catch (e) {} };
-  window.SFX.mute = m => { muted = !!m; try { localStorage.setItem('lev-mute', muted ? '1' : '0'); } catch (e) {} };
+  window.SFX.mute = m => { muted = !!m; lw('lev-mute', muted ? '1' : '0'); apply(); music(); };
+  window.SFX.vol = v => { vol = Math.max(0, Math.min(1, +v)); lw('lev-sfxv', vol); apply(); };
+  window.SFX.music = v => { mvol = Math.max(0, Math.min(1, +v)); lw('lev-musv', mvol); apply(); music(); };
+  window.SFX.state = () => ({ muted, vol, mvol });
+
+  // background music: written here, note by note (so it is ours, no licence needed): a light village loop in C, 100 bpm
+  const BPM = 100, B8 = 60 / BPM / 2;
+  const MEL = [72, 0, 76, 79, 76, 0, 74, 72, 69, 0, 72, 74, 76, 0, 0, 0, 72, 0, 76, 79, 81, 0, 79, 76, 74, 0, 76, 74, 72, 0, 0, 0];
+  const BAS = [48, 55, 45, 52, 41, 48, 43, 50];
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  let mOn = false, mNext = 0, mStep = 0, mTimer = 0;
+  function music() {
+    const want = !muted && mvol > 0 && !!ac && !document.hidden;
+    if (want && !mOn) { mOn = true; mNext = ac.currentTime + .1; mTimer = setInterval(sched, 120); }
+    if (!want && mOn) { mOn = false; clearInterval(mTimer); }
+  }
+  function sched() {
+    while (mNext < ac.currentTime + .35) {
+      const at = mNext - ac.currentTime, i = mStep % 32, n = MEL[i];
+      if (n) tone(hz(n), B8 * 1.6, { type: 'triangle', vol: .5, at, bus: mbus }), tone(hz(n + 12), B8 * .6, { type: 'sine', vol: .08, at, bus: mbus });
+      if (i % 4 === 0) { const b = BAS[(i / 4) % 8]; tone(hz(b), B8 * 3.4, { type: 'sine', vol: .7, at, bus: mbus }); tone(hz(b + 7), B8 * 3, { type: 'triangle', vol: .12, at: at + .02, bus: mbus }); }
+      if (i % 2 === 1) tone(hz(84), .03, { type: 'square', vol: .025, at, bus: mbus });
+      mNext += B8; mStep++;
+    }
+  }
+  document.addEventListener('visibilitychange', () => music());
+  scr.addEventListener('pointerdown', () => { ctx(); music(); }, { capture: true, passive: true });
 
   // taps: each kind of object has its own sound
   scr.addEventListener('pointerdown', () => ctx(), { capture: true, once: false, passive: true });
@@ -10004,6 +10229,10 @@ void main(){
   // things that appear: level up, the trophy, celebrations, cards, the streak fire
   const seen = new WeakSet();
   const watch = () => {
+    scr.querySelectorAll('.ob-scr.on,.car-slide.on').forEach(el => { if (seen.has(el) || el.offsetParent === null) return; seen.add(el);
+      const a = el.querySelector('[class^="art-"],[class*=" art-"]'), c = a ? a.className : '';
+      SFX(/art-star/.test(c) && /with-arms/.test(c) ? 'bell' : /art-star/.test(c) ? 'sparkle' : /art-target/.test(c) ? 'thunk' : /art-saw/.test(c) ? 'seesaw' : /art-party/.test(c) ? 'cheer' : /art-cookie/.test(c) ? 'crunch' : /art-seed/.test(c) ? 'sprout' : /art-ios/.test(c) ? 'pop' : 'page'); });
+    scr.querySelectorAll('.ob-scr:not(.on),.car-slide:not(.on)').forEach(el => seen.delete(el));
     for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'cheer'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'fire'], ['.pnode.won', 'cheer']]) {
       scr.querySelectorAll(sel).forEach(el => { if (!seen.has(el) && el.offsetParent !== null) { seen.add(el); SFX(n); } });
     }

@@ -264,3 +264,9 @@ button.mo-card:active{transform:scale(.985)}
 .lv-ach-lbl{display:block;margin-top:18px}
 .lv-achs{margin-top:8px}
 .content:has([data-map-slot]:empty) .ach-home{display:none}
+/* Sound & Music */
+.mo-snd{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);color:#C9D6F2;font-weight:700;font-size:14px}
+.mo-snd svg{width:20px;height:20px;flex:none}.mo-snd span{width:64px;flex:none}
+.mo-snd input{flex:1;min-width:0;accent-color:#4C86F7;height:28px}
+.mo-snd.off{opacity:.4;pointer-events:none}
+.mo-lead.sm{font-size:12.5px;opacity:.75;margin-top:12px}

@@ -89,8 +89,11 @@
       p.vy += p.g; p.vx *= p.drag; p.vy *= p.drag; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .006;
       ctx.save();
       if (p.clip) { ctx.beginPath(); ctx.rect(p.clip.left, p.clip.top, p.clip.width, p.clip.height); ctx.clip(); }
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.rot * 2.2)); ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5));
-      ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      // no confetti: water drops, stretched along their fall, with a glint
+      const sp = Math.hypot(p.vx, p.vy), r0 = Math.max(2.4, p.w * .5), st = Math.min(2.2, 1 + sp * .08);
+      ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx) - Math.PI / 2); ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5)) * .9;
+      const gd = ctx.createRadialGradient(-r0 * .35, -r0 * .2, r0 * .1, 0, 0, r0 * 1.2); gd.addColorStop(0, 'rgba(255,255,255,.95)'); gd.addColorStop(.35, 'rgba(160,215,255,.75)'); gd.addColorStop(1, 'rgba(47,111,237,.55)');
+      ctx.fillStyle = gd; ctx.beginPath(); ctx.moveTo(0, -r0 * st * 1.3); ctx.bezierCurveTo(r0 * .9, -r0 * st * .3, r0, r0 * .5, 0, r0); ctx.bezierCurveTo(-r0, r0 * .5, -r0 * .9, -r0 * st * .3, 0, -r0 * st * 1.3); ctx.fill(); ctx.restore();
     }
     raf = parts.length ? requestAnimationFrame(tick) : 0;
   }

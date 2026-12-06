@@ -245,7 +245,7 @@
     const K = KIND(C());
     const nodes = STOPS.map((s, i) => {
       const st = `left:${VERT ? pos[i].x.toFixed(1) + '%' : pos[i].x + 'px'};top:${pos[i].y}px`;
-      if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i><em class="st-l" data-start-l>${B(active).started ? 'Commitment set' : 'Get started'}</em></span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
+      if (s.k === 'start') return `<button class="pnode start${B(active).started ? ' set' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i><em class="st-l" data-start-l>${B(active).started ? 'Commitment set' : 'Get started'}</em></span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
       if (s.k === 'day') return `<button class="pnode day${s.due ? ' due' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${dayName(s)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]} ${dateOf(s.d).getDate()}</i></button>`;
       if (s.k === 'mark') return `<button class="pnode day mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="coin3d mk"><b>${togo(s, 1)}</b><small>to go</small></span><i class="wd">${DAYS[dateOf(s.d).getDay()]} ${dateOf(s.d).getDate()}</i></button>`;
       if (s.k === 'pace') return `<button class="pnode day pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="coin3d mk"><b data-pace-n></b><small>pace</small></span><i class="wd">${DAYS[s.to.getDay()]} ${s.to.getDate()}</i></button>`;
@@ -978,17 +978,17 @@
     const S1 = `<div class="ns-slide" data-ns="0"><span class="ns-k" data-ty>Next steps · 1 of 2</span><h2 data-ty>Check-ins</h2>${NS_INTRO.map(t => `<p data-ty>${t}</p>`).join('')}</div>`;
     const S2 = `<div class="ns-slide" data-ns="1"><span class="ns-k" data-ty>Next steps · 2 of 2</span><h2 data-ty>Deadlines</h2>
       <p data-ty>Deadlines are mandatory.</p>
-      <p data-ty>If you miss a deadline, you’ll have</p>
-      <div class="ws-adj ty-wait" data-ty-box><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
-      <p data-ty>to tap <b>“Success”</b> or <b>“Missed.”</b></p>
-      <p data-ty>After that, the commitment is considered <b>“Missed”</b> and you’ll be requested to release your pledge amount.</p></div>`;
+      <p data-ty>If you miss a deadline that you set for yourself, you’ll have</p>
+      <div class="ns-grp ty-wait" data-ty-box><div class="ws-adj"><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
+      <p>to tap <b>“Success”</b> or <b>“Missed.”</b></p></div>
+      <p data-ty>If not, the deadline is considered missed.</p></div>`;
     sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-label="Next steps"><div class="ns-dots"><i class="on"></i><i></i></div><div class="ns-body">${S1}</div><span class="ns-tap" aria-hidden="true">Tap to continue</span>
       <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Next</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
     const body = sh.querySelector('.ns-body'), ok = sh.querySelector('[data-ws-ok]');
     let tapGo = null; const gate = () => new Promise(res => { sh.classList.add('ns-tapwait'); tapGo = () => { tapGo = null; sh.classList.remove('ns-tapwait'); res(); }; });
     const show = async n => {
-      slide = n; const me = ++run; body.innerHTML = n ? S2 : S1;
+      slide = n; const me = ++run; body.classList.add('ns-hold'); body.innerHTML = n ? S2 : S1;   // nothing shows until the typing has emptied it
       sh.querySelectorAll('.ns-dots i').forEach((d, i) => d.classList.toggle('on', i === n));
       ok.querySelector('.face').textContent = n ? 'Acknowledge' : 'Next'; ok.classList.add('ns-wait');
       const box = body.querySelector('[data-ty-box]');
@@ -998,7 +998,7 @@
         mo.observe(ps[at], { attributes: true, attributeFilter: ['class'] });
       }
       await sleep(UI.reduce ? 0 : 380);
-      await typeIn(body, () => run === me, gate);
+      const ty = typeIn(body, () => run === me, gate); body.classList.remove('ns-hold'); await ty;
       if (run === me) { ok.classList.remove('ns-wait'); if (box) { box.classList.remove('ty-wait'); } }
     };
     show(0);
@@ -1007,6 +1007,7 @@
       e.stopPropagation(); const b = e.target.closest('[data-wsg]');
       if (b) { g = Math.max(1, Math.min(14, g + +b.dataset.wsg)); paint(); return; }
       if (tapGo && !e.target.closest('[data-ws-ok]')) { tapGo(); return; }
+      if (ok.classList.contains('ns-wait') && !e.target.closest('[data-ws-ok]')) { run++; body.classList.remove('ns-hold'); body.querySelectorAll('[data-ty]').forEach(el => el.classList.remove('ty-wait', 'ty-on')); const bx = body.querySelector('[data-ty-box]'); bx && bx.classList.remove('ty-wait'); ok.classList.remove('ns-wait'); return; }   // a tap while it types: show it all
       if (e.target.closest('[data-ws-ok]')) {
         if (ok.classList.contains('ns-wait')) { run++; tapGo && tapGo(); body.querySelectorAll('[data-ty]').forEach(el => el.classList.remove('ty-wait', 'ty-on')); const bx = body.querySelector('[data-ty-box]'); bx && bx.classList.remove('ty-wait'); ok.classList.remove('ns-wait'); return; }   // a tap while it types: show it all
         if (slide === 0) { show(1); return; }
@@ -1033,7 +1034,7 @@
       if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
       await infoGate(j);                                                   // the i: read the rules, acknowledge, then he sets off
       const walk = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // he only steps onto a day that's already open
-      if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; land(); return; }
+      if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; map.classList.remove('going'); land(); return; }
       sel = 1; render(false);                                              // the camera follows him up the road
       fig.classList.replace('stand', 'walking'); flow(1, 'yes');
       const t0 = performance.now();
@@ -1048,7 +1049,7 @@
       fig.classList.replace('walking', 'cheer');
       await sleep(850);
       sel = homeSel(); render(false);
-      manAt = 1; man = fig; manEnter(); introActive = false;
+      manAt = 1; man = fig; manEnter(); introActive = false; setTimeout(() => map.classList.remove('going'), 2600);
       land();
     })();
   }

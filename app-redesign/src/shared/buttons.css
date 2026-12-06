@@ -1,0 +1,46 @@
+/* One button for the whole app: a 3D pill. Every action uses it, on the map, at home, in the cards, in settings.
+   Blue is the default, green says yes, yellow / red say no (by how much a miss costs), grey waits. */
+:root{--bt-t:#6FA0FF;--bt-m:#2F6FED;--bt-b:#2459D6;--bt-e:#1B43A8}
+.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x{
+  border:0!important;border-radius:999px!important;color:#fff!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 50%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 58%,var(--bt-b))!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.14),0 5px 0 var(--bt-e),0 10px 16px -8px rgba(0,0,10,.65)!important;
+  transition:transform .12s var(--ease,ease),box-shadow .12s!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.fab.wide:active,.pod-go:active,.pod-back:active,.pdl:active .dls,.pnode.start:active .pstart,.org-btn:active,.today-btn:active,.eod-ok:active,.td-addb:active,.fin-ghost:active,.pp-calbtn:active,.fold-more:active,.mo-help:active,.lv-x:active,.sheet-x:active,.onb-x:active,.kin-x:active{
+  transform:translateY(4px)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.14),0 1px 0 var(--bt-e)!important}
+/* tags that do something ($5, Level, streak) wear the same pill, a size down */
+.c-stake,.c-due,.lvl-chip,.streak-chip{border:0!important;border-radius:999px!important;color:#fff!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 50%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 58%,var(--bt-b))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 var(--bt-e),0 6px 10px -6px rgba(0,0,10,.6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.c-due{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 50%),linear-gradient(180deg,#FCD34D,#F59E0B)!important;color:#3B2A00!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #B45309!important}
+.c-stake:active,.c-due:active,.lvl-chip:active,.streak-chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--bt-e)!important}
+/* the buttons with a face on top (.btn, the yes / no) become pills too */
+.btn,.btn .face,.act,.act .face{border-radius:999px!important}
+.btn .face::before{border-radius:999px 999px 40% 40%/999px 999px 100% 100%!important}
+.pp-ask.pod .pt-b .act{border-radius:999px!important}
+.act::after,[data-pp]::after{border-radius:999px!important}
+/* text-only links stay text */
+.ob-text,.ob-link,.act.ghost{box-shadow:none}
+
+/* ---- variation: game buttons (chunky slab, dark outline, bold caps with a stroke) ---- */
+html[data-btn="clash"]{--cl-o:#0B1430}
+html[data-btn="clash"] :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.ob-cta,.wf-cta,.ob-btn,.btn .face,.act .face){
+  border-radius:14px!important;text-transform:uppercase;letter-spacing:.03em;font-weight:900!important;
+  text-shadow:0 2px 0 rgba(10,20,60,.85),0 0 1px var(--cl-o),1px 1px 0 var(--cl-o),-1px 1px 0 var(--cl-o),1px -1px 0 var(--cl-o),-1px -1px 0 var(--cl-o)!important}
+html[data-btn="clash"] :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help){
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.08) 46%,rgba(0,0,0,0) 47%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 60%,var(--bt-b))!important;
+  box-shadow:0 0 0 2.5px var(--cl-o),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.2),0 6px 0 var(--cl-o),0 12px 16px -8px rgba(0,0,0,.7)!important}
+html[data-btn="clash"] :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help):active{
+  transform:translateY(5px)!important;box-shadow:0 0 0 2.5px var(--cl-o),inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 var(--cl-o)!important}
+html[data-btn="clash"] :is(.btn,.act){border-radius:16px!important;box-shadow:0 0 0 2.5px var(--cl-o),0 6px 0 var(--cl-o)!important}
+html[data-btn="clash"] :is(.btn .face::before,.act::after){border-radius:14px 14px 40% 40%/14px 14px 60% 60%!important}
+html[data-btn="clash"] :is(.c-stake,.c-due,.lvl-chip,.streak-chip){border-radius:10px!important;font-weight:900!important;text-transform:uppercase;
+  text-shadow:0 1.5px 0 rgba(10,20,60,.8),1px 1px 0 var(--cl-o),-1px 1px 0 var(--cl-o),1px -1px 0 var(--cl-o),-1px -1px 0 var(--cl-o)!important;
+  box-shadow:0 0 0 2px var(--cl-o),inset 0 1.5px 0 rgba(255,255,255,.55),0 4px 0 var(--cl-o)!important}
+/* titles in caps, game-heavy */
+html[data-btn="clash"] :is(h1,h2,h3,.lu-kicker,.lu-name,.ns-k,.fin-k){text-transform:uppercase;letter-spacing:.02em;
+  text-shadow:0 3px 0 rgba(5,10,35,.75),1px 1px 0 var(--cl-o),-1px 1px 0 var(--cl-o),1px -1px 0 var(--cl-o),-1px -1px 0 var(--cl-o)}
+html[data-btn="clash"] [data-hello]{text-transform:none}
+.fin-sheet .fin-ghost{font-weight:800!important;white-space:nowrap;font-size:15px!important}
+html[data-btn="clash"] .fin-sheet .fin-ghost{font-size:12.5px!important;letter-spacing:0;padding-left:8px!important;padding-right:8px!important}
+html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}

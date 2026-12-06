@@ -1860,6 +1860,34 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pp-map.pod .pnode:not(.sel),.pp-map.pod .pdl,.pp-map.pod .ptag,.pp-map.pod .pp-calbtn,.pp-map.pod .pp-man,.pp-map.pod .wd,.pp-map.pod .pnode.sel .st-l{opacity:0!important;pointer-events:none!important;transition:opacity .35s}
 /* zoomed on Next steps: only that button */
 .pp-map:has(.pdl.nudge) .pnode,.pp-map:has(.pdl.nudge) .ptag,.pp-map:has(.pdl.nudge) .pp-calbtn,.pp-map:has(.pdl.nudge) .pp-man,.pp-map:has(.pdl.nudge) .wd,.pp-map:has(.pdl.nudge) .st-l{opacity:0!important;pointer-events:none!important;transition:opacity .35s}
+/* next steps card: nothing flashes before it types; the button only comes once it is all said; the stepper and its line arrive together */
+.warn-sheet.ns .ns-body.ns-hold{visibility:hidden}
+.warn-sheet.ns .ws-ok.ns-wait{opacity:0!important;pointer-events:none;transform:translateY(8px)}
+.warn-sheet.ns .ws-ok{transition:opacity .35s,transform .35s}
+.warn-sheet.ns .ns-grp.ty-pop{animation:nsPop .5s cubic-bezier(.3,1.6,.5,1) both}
+.warn-sheet.ns .ns-grp .ws-adj{margin:6px 0 12px}
+/* Commitment set: once tapped it greys out and leaves the road */
+.pnode.start.set .pstart{filter:grayscale(1) brightness(.8);transition:filter .5s}
+.pp-map.going .pnode.start.set{animation:setGone 1s ease 1.4s forwards}
+.pp-map:not(.going) .pnode.start.set{opacity:0!important;visibility:hidden;pointer-events:none}
+@keyframes setGone{to{opacity:0;visibility:hidden}}
+/* ---- spatial = water: a pool under the road, real soap-film bubbles on it ---- */
+:root[data-roadfx="spatial"] .pp-map .rf-water{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit}
+:root[data-roadfx="spatial"] .pp-map.wet::before,:root[data-roadfx="spatial"] .pp-map.wet .pgrid{display:none!important}
+:root[data-roadfx="spatial"] .pp-map.wet .pp-plane{z-index:1}
+:root[data-roadfx="spatial"] .pnode.day .coin3d{color:#fff!important;text-shadow:0 1px 3px rgba(0,20,60,.8);
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,.35) 9%,transparent 18%),
+    radial-gradient(circle at 70% 78%,rgba(255,255,255,.35) 0 4%,transparent 12%),
+    radial-gradient(circle,rgba(160,210,255,.05) 55%,rgba(170,220,255,.22) 72%,rgba(255,255,255,.5) 79%,rgba(200,170,255,.35) 83%,transparent 86%)!important;
+  box-shadow:inset 0 0 6px rgba(255,190,240,.35),inset -3px -5px 10px rgba(120,255,230,.22)!important;border:0!important}
+:root[data-roadfx="spatial"] .pnode.day.yes .coin3d,:root[data-roadfx="spatial"] .pnode.day.met .coin3d{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 6%,transparent 18%),radial-gradient(circle,rgba(74,222,128,.25) 55%,rgba(134,239,172,.5) 76%,rgba(255,255,255,.55) 80%,transparent 86%)!important}
+:root[data-roadfx="spatial"] .pnode.day.no .coin3d,:root[data-roadfx="spatial"] .pnode.day.missed .coin3d{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 6%,transparent 18%),radial-gradient(circle,rgba(148,163,184,.18) 55%,rgba(203,213,225,.4) 76%,rgba(255,255,255,.45) 80%,transparent 86%)!important}
+:root[data-roadfx="spatial"] .pnode.day .coin3d::before,:root[data-roadfx="spatial"] .pnode.day .coin3d::after{display:none!important}
+:root[data-roadfx="spatial"] .pp-map .pnode.day:is(.today,.next,.late,.nudge,.sel,.future) .coin3d{color:#fff!important;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,.35) 9%,transparent 18%),radial-gradient(circle at 70% 78%,rgba(255,255,255,.35) 0 4%,transparent 12%),
+    radial-gradient(circle,rgba(160,210,255,.12) 55%,rgba(170,220,255,.3) 72%,rgba(255,255,255,.6) 79%,rgba(200,170,255,.4) 83%,transparent 86%)!important;
+  box-shadow:inset 0 0 6px rgba(255,190,240,.35),inset -3px -5px 10px rgba(120,255,230,.22)!important;outline:0!important}
+:root[data-roadfx="spatial"] .pp-map .pnode.day::before,:root[data-roadfx="spatial"] .pp-map .pnode.day::after{display:none!important}
 </style>
 </head>
 <body>
@@ -2098,8 +2126,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       p.vy += p.g; p.vx *= p.drag; p.vy *= p.drag; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .006;
       ctx.save();
       if (p.clip) { ctx.beginPath(); ctx.rect(p.clip.left, p.clip.top, p.clip.width, p.clip.height); ctx.clip(); }
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(p.rot * 2.2)); ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5));
-      ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      // no confetti: water drops, stretched along their fall, with a glint
+      const sp = Math.hypot(p.vx, p.vy), r0 = Math.max(2.4, p.w * .5), st = Math.min(2.2, 1 + sp * .08);
+      ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.vy, p.vx) - Math.PI / 2); ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5)) * .9;
+      const gd = ctx.createRadialGradient(-r0 * .35, -r0 * .2, r0 * .1, 0, 0, r0 * 1.2); gd.addColorStop(0, 'rgba(255,255,255,.95)'); gd.addColorStop(.35, 'rgba(160,215,255,.75)'); gd.addColorStop(1, 'rgba(47,111,237,.55)');
+      ctx.fillStyle = gd; ctx.beginPath(); ctx.moveTo(0, -r0 * st * 1.3); ctx.bezierCurveTo(r0 * .9, -r0 * st * .3, r0, r0 * .5, 0, r0); ctx.bezierCurveTo(-r0, r0 * .5, -r0 * .9, -r0 * st * .3, 0, -r0 * st * 1.3); ctx.fill(); ctx.restore();
     }
     raf = parts.length ? requestAnimationFrame(tick) : 0;
   }
@@ -3232,7 +3263,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const K = KIND(C());
     const nodes = STOPS.map((s, i) => {
       const st = `left:${VERT ? pos[i].x.toFixed(1) + '%' : pos[i].x + 'px'};top:${pos[i].y}px`;
-      if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i><em class="st-l" data-start-l>${B(active).started ? 'Commitment set' : 'Get started'}</em></span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
+      if (s.k === 'start') return `<button class="pnode start${B(active).started ? ' set' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i><em class="st-l" data-start-l>${B(active).started ? 'Commitment set' : 'Get started'}</em></span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
       if (s.k === 'day') return `<button class="pnode day${s.due ? ' due' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${dayName(s)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]} ${dateOf(s.d).getDate()}</i></button>`;
       if (s.k === 'mark') return `<button class="pnode day mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="coin3d mk"><b>${togo(s, 1)}</b><small>to go</small></span><i class="wd">${DAYS[dateOf(s.d).getDay()]} ${dateOf(s.d).getDate()}</i></button>`;
       if (s.k === 'pace') return `<button class="pnode day pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="coin3d mk"><b data-pace-n></b><small>pace</small></span><i class="wd">${DAYS[s.to.getDay()]} ${s.to.getDate()}</i></button>`;
@@ -3965,17 +3996,17 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const S1 = `<div class="ns-slide" data-ns="0"><span class="ns-k" data-ty>Next steps · 1 of 2</span><h2 data-ty>Check-ins</h2>${NS_INTRO.map(t => `<p data-ty>${t}</p>`).join('')}</div>`;
     const S2 = `<div class="ns-slide" data-ns="1"><span class="ns-k" data-ty>Next steps · 2 of 2</span><h2 data-ty>Deadlines</h2>
       <p data-ty>Deadlines are mandatory.</p>
-      <p data-ty>If you miss a deadline, you’ll have</p>
-      <div class="ws-adj ty-wait" data-ty-box><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
-      <p data-ty>to tap <b>“Success”</b> or <b>“Missed.”</b></p>
-      <p data-ty>After that, the commitment is considered <b>“Missed”</b> and you’ll be requested to release your pledge amount.</p></div>`;
+      <p data-ty>If you miss a deadline that you set for yourself, you’ll have</p>
+      <div class="ns-grp ty-wait" data-ty-box><div class="ws-adj"><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
+      <p>to tap <b>“Success”</b> or <b>“Missed.”</b></p></div>
+      <p data-ty>If not, the deadline is considered missed.</p></div>`;
     sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-label="Next steps"><div class="ns-dots"><i class="on"></i><i></i></div><div class="ns-body">${S1}</div><span class="ns-tap" aria-hidden="true">Tap to continue</span>
       <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Next</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
     const body = sh.querySelector('.ns-body'), ok = sh.querySelector('[data-ws-ok]');
     let tapGo = null; const gate = () => new Promise(res => { sh.classList.add('ns-tapwait'); tapGo = () => { tapGo = null; sh.classList.remove('ns-tapwait'); res(); }; });
     const show = async n => {
-      slide = n; const me = ++run; body.innerHTML = n ? S2 : S1;
+      slide = n; const me = ++run; body.classList.add('ns-hold'); body.innerHTML = n ? S2 : S1;   // nothing shows until the typing has emptied it
       sh.querySelectorAll('.ns-dots i').forEach((d, i) => d.classList.toggle('on', i === n));
       ok.querySelector('.face').textContent = n ? 'Acknowledge' : 'Next'; ok.classList.add('ns-wait');
       const box = body.querySelector('[data-ty-box]');
@@ -3985,7 +4016,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
         mo.observe(ps[at], { attributes: true, attributeFilter: ['class'] });
       }
       await sleep(UI.reduce ? 0 : 380);
-      await typeIn(body, () => run === me, gate);
+      const ty = typeIn(body, () => run === me, gate); body.classList.remove('ns-hold'); await ty;
       if (run === me) { ok.classList.remove('ns-wait'); if (box) { box.classList.remove('ty-wait'); } }
     };
     show(0);
@@ -3994,6 +4025,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       e.stopPropagation(); const b = e.target.closest('[data-wsg]');
       if (b) { g = Math.max(1, Math.min(14, g + +b.dataset.wsg)); paint(); return; }
       if (tapGo && !e.target.closest('[data-ws-ok]')) { tapGo(); return; }
+      if (ok.classList.contains('ns-wait') && !e.target.closest('[data-ws-ok]')) { run++; body.classList.remove('ns-hold'); body.querySelectorAll('[data-ty]').forEach(el => el.classList.remove('ty-wait', 'ty-on')); const bx = body.querySelector('[data-ty-box]'); bx && bx.classList.remove('ty-wait'); ok.classList.remove('ns-wait'); return; }   // a tap while it types: show it all
       if (e.target.closest('[data-ws-ok]')) {
         if (ok.classList.contains('ns-wait')) { run++; tapGo && tapGo(); body.querySelectorAll('[data-ty]').forEach(el => el.classList.remove('ty-wait', 'ty-on')); const bx = body.querySelector('[data-ty-box]'); bx && bx.classList.remove('ty-wait'); ok.classList.remove('ns-wait'); return; }   // a tap while it types: show it all
         if (slide === 0) { show(1); return; }
@@ -4020,7 +4052,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
       await infoGate(j);                                                   // the i: read the rules, acknowledge, then he sets off
       const walk = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // he only steps onto a day that's already open
-      if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; land(); return; }
+      if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; map.classList.remove('going'); land(); return; }
       sel = 1; render(false);                                              // the camera follows him up the road
       fig.classList.replace('stand', 'walking'); flow(1, 'yes');
       const t0 = performance.now();
@@ -4035,7 +4067,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       fig.classList.replace('walking', 'cheer');
       await sleep(850);
       sel = homeSel(); render(false);
-      manAt = 1; man = fig; manEnter(); introActive = false;
+      manAt = 1; man = fig; manEnter(); introActive = false; setTimeout(() => map.classList.remove('going'), 2600);
       land();
     })();
   }

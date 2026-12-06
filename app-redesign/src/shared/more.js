@@ -14,6 +14,7 @@
     plus: SV('<path d="M12 5v14M5 12h14"/>'), star: SV('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'),
     clock: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), cal: SV('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
     card: SV('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>'), box: SV('<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>'),
+    speaker: SV('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'), note: SV('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'),
     bell: SV('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'), globe: SV('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>'),
     dollar: SV('<path d="M12 3v18M16.5 7.5c-.8-1.3-2.4-2-4.5-2-2.6 0-4.3 1.3-4.3 3.2 0 4.6 9 2.4 9 7 0 1.9-1.9 3.3-4.7 3.3-2.3 0-4-.8-4.8-2.2"/>'),
     moon: SV('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'), lock: SV('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
@@ -182,11 +183,11 @@
     return head('Settings', '') + `
       ${group('Actions', [row('create', I.plus, 'Commit to something'), row('rate', I.star, 'Rate App')])}
       ${group('Data', [row('history', I.clock, 'Leverage History'), row('deadlines', I.cal, 'Deadlines'), row('tx', I.card, 'Transactions'), row('archived', I.box, 'Archived')])}
-      ${group('Preferences', [row('notif', I.bell, 'Notifications', prefs.morning || prefs.evening ? 'On' : 'Off'), row('lang', I.globe, 'Language', prefs.lang), row('cur', I.dollar, 'Currency', prefs.cur), row('theme', I.moon, 'Theme', light ? 'Light' : 'Dark'), row('pin', I.lock, 'Use PIN', prefs.pin ? 'On' : 'Off')])}
+      ${group('Preferences', [row('notif', I.bell, 'Notifications', prefs.morning || prefs.evening ? 'On' : 'Off'), row('sound', I.speaker, 'Sound & Music', window.SFX && SFX.state ? (SFX.state().muted ? 'Off' : 'On') : 'On'), row('lang', I.globe, 'Language', prefs.lang), row('cur', I.dollar, 'Currency', prefs.cur), row('theme', I.moon, 'Theme', light ? 'Light' : 'Dark'), row('pin', I.lock, 'Use PIN', prefs.pin ? 'On' : 'Off')])}
       ${group('Support', [row('tutorial', I.play, 'Watch the Tutorial'), row('support', I.mail, 'Support & Feedback'), row('tip', I.gift, 'Give Tip'), row('terms', I.doc, 'Terms of Use'), row('privacy', I.shield, 'Privacy Policy')])}
       <p class="mo-ver">Leverage · prototype</p>`;
   }
-  const TITLES = { login: 'Log in', history: 'Leverage History', deadlines: 'Deadlines', tx: 'Transactions', archived: 'Archived', notif: 'Notifications', lang: 'Language', cur: 'Currency', theme: 'Theme', pin: 'Use PIN', support: 'Support & Feedback', tip: 'Give Tip', terms: 'Terms of Use', privacy: 'Privacy Policy', ach: 'Achievements' };
+  const TITLES = { sound: 'Sound & Music', login: 'Log in', history: 'Leverage History', deadlines: 'Deadlines', tx: 'Transactions', archived: 'Archived', notif: 'Notifications', lang: 'Language', cur: 'Currency', theme: 'Theme', pin: 'Use PIN', support: 'Support & Feedback', tip: 'Give Tip', terms: 'Terms of Use', privacy: 'Privacy Policy', ach: 'Achievements' };
   const empty = (ico, h, p) => `<div class="mo-empty"><span>${ico}</span><b>${h}</b><p>${p}</p></div>`;
   const radio = (key, v, on, left, label, sub2 = '') => `<button type="button" class="mo-opt${on ? ' on' : ''}" data-mo-pick="${key}" data-v="${esc(v)}" role="radio" aria-checked="${on}">${left ? `<span class="mo-flag">${left}</span>` : ''}<span class="mo-ot"><b>${label}</b>${sub2 ? `<small>${sub2}</small>` : ''}</span>${on ? `<span class="mo-ck">${I.check}</span>` : ''}</button>`;
   function subHTML(k) {
@@ -205,6 +206,12 @@
       <div class="mo-ncard"><div class="mo-nh"><span class="mo-ne">${ic}</span><div><b>${h}</b><small>${p}</small></div><button type="button" class="mo-sw${prefs[key] ? ' on' : ''}" data-mo-tog="${key}" role="switch" aria-checked="${prefs[key]}" aria-label="${h}"><i></i></button></div>
         <label class="mo-time${prefs[key] ? '' : ' off'}">${I.clock}<span>Reminder time</span><b>${t12(prefs[tk])}</b><input type="time" value="${prefs[tk]}" data-mo-time="${tk}" aria-label="${h} time"></label></div>`).join('')}
       <h4 class="mo-sh4">Notification sound</h4><div class="mo-opts" role="radiogroup">${['Chime', 'Glass', 'Pop', 'None'].map(s => radio('sound', s, prefs.sound === s, '', s)).join('')}</div>`;
+    if (k === 'sound') { const st = (window.SFX && SFX.state) ? SFX.state() : { muted: false, vol: .7, mvol: .35 };
+      return `<p class="mo-lead">Game sounds on every tap, and a little music in the background.</p>
+      <div class="mo-ncard"><div class="mo-nh"><span class="mo-ne">🔊</span><div><b>Sound</b><small>Effects and music</small></div><button type="button" class="mo-sw${st.muted ? '' : ' on'}" data-snd-tog role="switch" aria-checked="${!st.muted}" aria-label="Sound"></button></div>
+        <label class="mo-snd${st.muted ? ' off' : ''}">${I.speaker}<span>Effects</span><input type="range" min="0" max="100" value="${Math.round(st.vol * 100)}" data-snd-v="vol" aria-label="Effects volume"></label>
+        <label class="mo-snd${st.muted ? ' off' : ''}">${I.note}<span>Music</span><input type="range" min="0" max="100" value="${Math.round(st.mvol * 100)}" data-snd-v="music" aria-label="Music volume"></label></div>
+      <p class="mo-lead sm">The music is made for Leverage, free of copyright.</p>`; }
     if (k === 'lang') return `<div class="mo-opts" role="radiogroup">${LANGS.map(([f, n]) => radio('lang', n, prefs.lang === n, f, n)).join('')}</div>`;
     if (k === 'cur') return `<p class="mo-lead">The currency your pledges are set in.</p><div class="mo-opts" role="radiogroup">${CURS.map(([c, n, sy]) => radio('cur', c, prefs.cur === c, `<i class="mo-sym">${sy}</i>`, c, n)).join('')}</div>`;
     if (k === 'theme') { const light = scr.classList.contains('light');
@@ -290,6 +297,7 @@
     if (t.closest('[data-mo-levels]')) return scr.__openLevels && scr.__openLevels();
     if (t.closest('[data-mo-ach]')) return openSub('ach');
     if (t.closest('[data-mo-back]')) return closeSub();
+    if ((el = t.closest('[data-snd-tog]'))) { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-checked', on); window.SFX && SFX.mute(!on); el.closest('.mo-ncard').querySelectorAll('.mo-snd').forEach(r => r.classList.toggle('off', !on)); if (on) SFX('coin'); return; }
     if ((el = t.closest('[data-mo-go]'))) {
       const k = el.dataset.moGo;
       if (k === 'create') { setTab('home'); setTimeout(() => scr.__obAdd && scr.__obAdd(), reduce ? 0 : 280); return; }
@@ -350,4 +358,6 @@
     ['path:log', 'path:day', 'lv:up', 'path:start'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintAch, 80)));
     scr.__achOpen = () => { open = true; paintAch(); ah.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); };
   }
+  scr.addEventListener('input', e => { const r = e.target.closest && e.target.closest('[data-snd-v]'); if (!r || !window.SFX) return; const v = r.value / 100; if (r.dataset.sndV === 'vol') SFX.vol(v); else SFX.music(v); });
+  scr.addEventListener('change', e => { const r = e.target.closest && e.target.closest('[data-snd-v="vol"]'); if (r && window.SFX) SFX('coin'); });
 })();
