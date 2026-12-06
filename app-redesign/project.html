@@ -1811,6 +1811,30 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 @keyframes finSpin{to{transform:rotate(360deg)}}
 @keyframes finCup{from{transform:scale(0) rotate(-30deg)}}
 @media (prefers-reduced-motion:reduce){.fin-glow,.fin-cup{animation:none}}
+.warn-sheet.ns .ns-chip{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:10px 18px;border-radius:999px;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 4px 0 #1B43A8;color:#fff;font-weight:800;font-size:16px}
+.warn-sheet.ns .ns-chip.ty-wait{visibility:hidden}
+/* ===== Road variation A: spatial ===== */
+:root[data-roadfx="spatial"] .pnode.day .coin3d{animation:rfBreathe 3.4s ease-in-out infinite}
+:root[data-roadfx="spatial"] .pnode.day.today .coin3d{animation:rfBreathe 2.2s ease-in-out infinite}
+@keyframes rfBreathe{0%,100%{scale:.92}50%{scale:1.08}}
+:root[data-roadfx="spatial"] .pnode.day.future{opacity:.5;filter:saturate(.55)}
+:root[data-roadfx="spatial"] .pp-map.begun .pnode.start .pstart,:root[data-roadfx="spatial"] .pp-map.begun .pdl.read .dls{filter:grayscale(1) brightness(.75);opacity:.7}
+:root[data-roadfx="spatial"] .pnode.day.today{overflow:visible}
+.rf-bub{position:absolute;left:calc(50% + var(--x));top:40%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(140,190,255,.35) 60%,rgba(140,190,255,0));box-shadow:0 0 6px rgba(150,200,255,.6);animation:rfRise 2.4s ease-out both;z-index:3}
+@keyframes rfRise{from{transform:translate(-50%,0) scale(.4);opacity:0}15%{opacity:1}to{transform:translate(calc(-50% + var(--dx)),-70px) scale(1);opacity:0}}
+.pnode.rf-splash .coin3d{animation:rfSplash .42s cubic-bezier(.3,1.6,.5,1) both!important}
+@keyframes rfSplash{30%{scale:1.3 .78}60%{scale:.86 1.18}to{scale:1}}
+.rf-drop{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7fb4ff);pointer-events:none;animation:rfDrop .6s ease-out both;z-index:3}
+@keyframes rfDrop{to{transform:translate(var(--tx),var(--ty)) scale(.3);opacity:0}}
+:root[data-roadfx="spatial"] .pp-map.pod .pnode:not(.sel),:root[data-roadfx="spatial"] .pp-map.pod .trail,:root[data-roadfx="spatial"] .pp-map.pod .pdl,:root[data-roadfx="spatial"] .pp-map.pod .pp-man,:root[data-roadfx="spatial"] .pp-map.pod .ptag,:root[data-roadfx="spatial"] .pp-map.pod .pgrid{opacity:0!important;pointer-events:none;transition:opacity .4s}
+/* ===== Road variation B: a 3D ground ===== */
+.rf-ground{position:absolute;inset:0;z-index:0;pointer-events:none}
+.rf-ground canvas{width:100%!important;height:100%!important;display:block}
+:root[data-roadfx="ground"] .pp-map .trail{opacity:1}
+:root[data-roadfx="ground"] .trail path.base{stroke:#B48A55!important;stroke-width:34px!important;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.92!important;filter:drop-shadow(0 2px 0 #7A5A32)!important}
+:root[data-roadfx="ground"] .trail path.seg{opacity:.75}
+:root[data-roadfx="ground"] .pp-map::before,:root[data-roadfx="ground"] .pp-plane .pgrid,:root[data-roadfx="ground"] .pband{display:none!important}
+:root[data-roadfx="ground"] .pp-map{background:#2f6a34!important}
 </style>
 </head>
 <body>
@@ -3894,7 +3918,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   }
   function dlOpen() { const w = dlWait; openWarn(active, () => { if (w) { dlWait = null; setTimeout(w, 300); } }); }
   // Next steps: a full-height card, two slides, each line typed out in turn. Slide 1 is the intro, slide 2 the deadline rule.
-  const NS_INTRO = ['<b>Welcome to your road.</b>', 'Every bubble is a day you said you would show up.', 'Tap a bubble, answer honestly, and watch the road light up behind you.', 'Reach the trophy at the end and it’s yours to keep.'];
+  const NS_INTRO = ['Check in daily to water your plant.', 'Check-ins keep your commitment top of mind.', 'Missing a check-in doesn’t hurt your progress.'];
   async function typeIn(box, alive) {
     const els = [...box.querySelectorAll('[data-ty]')];
     const nodes = els.map(el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = []; let n; while ((n = w.nextNode())) { list.push([n, n.textContent]); n.textContent = ''; } return list; });
@@ -3912,7 +3936,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   function openWarn(j, done) {
     const c = (scr.__commits && scr.__commits()[j]) || {}; let g = c.grace || 7, slide = 0, run = 0;
     const sh = document.createElement('div'); sh.className = 'warn-sheet ns';
-    const S1 = `<div class="ns-slide" data-ns="0"><span class="ns-k" data-ty>Next steps · 1 of 2</span><h2 data-ty>Before you start</h2>${NS_INTRO.map(t => `<p data-ty>${t}</p>`).join('')}</div>`;
+    const S1 = `<div class="ns-slide" data-ns="0"><span class="ns-k" data-ty>Next steps · 1 of 2</span><h2 data-ty>Check-ins</h2>${NS_INTRO.map(t => `<p data-ty>${t}</p>`).join('')}<span class="ns-chip" data-ty aria-hidden="true">Check-in</span></div>`;
     const S2 = `<div class="ns-slide" data-ns="1"><span class="ns-k" data-ty>Next steps · 2 of 2</span><h2 data-ty>Deadlines</h2>
       <p data-ty>Deadlines are mandatory.</p>
       <p data-ty>If you miss a deadline, you’ll have</p>

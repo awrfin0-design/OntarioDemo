@@ -1,0 +1,97 @@
+/* Road variations. data-roadfx="spatial": the bubbles breathe, today steams little bubbles and splashes when tapped,
+   and the zoomed-in day stands alone. data-roadfx="ground": a three.js ground under the road, with plants and small animals. */
+(() => {
+  const fx = document.documentElement.dataset.roadfx; if (!fx) return;
+  const scr = document.getElementById('wscr'); if (!scr) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const map = () => scr.querySelector('.pp-map');
+  if (fx === 'spatial') {
+    // past big buttons go grey once you're under way
+    const tick = () => { const m = map(); if (m) { const s = m.querySelector('.pnode.day.yes,.pnode.day.no,.pdl.read'); m.classList.toggle('begun', !!s); } };
+    // today steams: small bubbles rise off it
+    setInterval(() => {
+      tick(); if (reduce || document.hidden) return;
+      const m = map(); if (!m || !m.offsetParent || m.classList.contains('pod')) return;
+      const t = m.querySelector('.pnode.day.today'); if (!t) return;
+      for (let i = 0; i < 2; i++) {
+        const b = document.createElement('i'); b.className = 'rf-bub'; const s = 4 + Math.random() * 7;
+        b.style.cssText = `--x:${(Math.random() * 44 - 22).toFixed(1)}px;--dx:${(Math.random() * 24 - 12).toFixed(1)}px;width:${s}px;height:${s}px;animation-delay:${(i * .35).toFixed(2)}s`;
+        t.appendChild(b); setTimeout(() => b.remove(), 2600);
+      }
+    }, 700);
+    // tap today: a splash first, then the zoom
+    scr.addEventListener('click', e => {
+      const n = e.target.closest && e.target.closest('.pnode.day.today'); if (!n || n.dataset.splashed || reduce) return;
+      const m = map(); if (!m || m.classList.contains('pod')) return;
+      e.stopPropagation(); e.preventDefault();
+      n.classList.remove('rf-splash'); void n.offsetWidth; n.classList.add('rf-splash');
+      for (let i = 0; i < 10; i++) { const d = document.createElement('i'); d.className = 'rf-drop'; const a = i / 10 * Math.PI * 2; d.style.cssText = `--tx:${(Math.cos(a) * 46).toFixed(1)}px;--ty:${(Math.sin(a) * 46 - 10).toFixed(1)}px`; n.appendChild(d); setTimeout(() => d.remove(), 700); }
+      setTimeout(() => { n.dataset.splashed = '1'; n.click(); delete n.dataset.splashed; n.classList.remove('rf-splash'); }, 420);
+    }, true);
+  }
+  if (fx === 'ground') {
+    const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    const go = () => window.THREE ? ground() : setTimeout(go, 300);
+    if (!window.THREE && ![...document.scripts].some(x => x.src === SRC)) { const s = document.createElement('script'); s.src = SRC; document.head.appendChild(s); }
+    go();
+  }
+
+  function ground() {
+    const T = THREE; let host = null, R = null, cam = null, scene = null, world = null, critters = [], t0 = performance.now(), raf = 0;
+    function make(m) {
+      host = document.createElement('div'); host.className = 'rf-ground'; m.prepend(host);
+      R = new T.WebGLRenderer({ antialias: true, alpha: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); host.appendChild(R.domElement);
+      scene = new T.Scene(); scene.fog = new T.Fog(0x0b1a3a, 9, 26);
+      cam = new T.PerspectiveCamera(42, 1, .1, 60);
+      scene.add(new T.HemisphereLight(0xcfe3ff, 0x1a3a1a, .9)); const sun = new T.DirectionalLight(0xffffff, .8); sun.position.set(3, 8, 4); scene.add(sun);
+      world = new T.Group(); scene.add(world);
+      const L = 120;
+      // soil and grass either side, the path down the middle
+      const gnd = new T.Mesh(new T.PlaneGeometry(24, L, 24, 120), new T.MeshLambertMaterial({ color: 0x2f6a34 }));
+      const gp = gnd.geometry.attributes.position; for (let i = 0; i < gp.count; i++) { const x = gp.getX(i); gp.setZ(i, Math.sin(i * 1.7) * .18 + Math.cos(i * .37) * .14); }
+      gnd.geometry.computeVertexNormals(); gnd.rotation.x = -Math.PI / 2; gnd.position.z = -L / 2 + 6; world.add(gnd);
+      
+      for (let i = 0; i < 160; i++) { const st = new T.Mesh(new T.DodecahedronGeometry(.06 + Math.random() * .08, 0), new T.MeshLambertMaterial({ color: 0x8c7254 })); st.position.set((Math.random() - .5) * 14, .03, 6 - Math.random() * L); world.add(st); }
+      const rnd = (a, b) => a + Math.random() * (b - a), side = () => (Math.random() < .5 ? -1 : 1) * rnd(1.3, 6);
+      const mat = c => new T.MeshLambertMaterial({ color: c });
+      for (let z = 4; z > -L + 8; z -= 1.1) {
+        // grass tufts
+        for (let k = 0; k < 4; k++) { const g = new T.Mesh(new T.ConeGeometry(.05, rnd(.25, .5), 4), mat(0x5fbf4a)); g.position.set(side(), .15, z + rnd(-.5, .5)); world.add(g); }
+        const r = Math.random();
+        if (r < .22) plant(side(), z); else if (r < .38) fungus(side(), z); else if (r < .48) flower(side(), z);
+        if (Math.random() < .09) ladybug(rnd(-1, 1) * 1.6, z);
+        if (Math.random() < .06) frog(side() * .9, z);
+        if (Math.random() < .05) snail(side() * .8, z);
+        if (Math.random() < .05) butterfly(side() * .6, z);
+      }
+      function plant(x, z) { const g = new T.Group(); const s = new T.Mesh(new T.CylinderGeometry(.03, .04, .7, 6), mat(0x3f9a3a)); s.position.y = .35; g.add(s); for (let i = 0; i < 3; i++) { const l = new T.Mesh(new T.SphereGeometry(.16, 8, 6), mat(0x6ed35a)); l.scale.set(1.4, .3, .7); l.position.set(Math.cos(i * 2.1) * .14, .3 + i * .16, Math.sin(i * 2.1) * .14); l.rotation.y = i * 2.1; g.add(l); } g.position.set(x, 0, z); g.scale.setScalar(rnd(.8, 1.6)); world.add(g); critters.push({ o: g, k: 'sway', p: Math.random() * 6 }); }
+      function fungus(x, z) { const g = new T.Group(); const s = new T.Mesh(new T.CylinderGeometry(.06, .08, .3, 8), mat(0xf3e9d2)); s.position.y = .15; g.add(s); const c = new T.Mesh(new T.SphereGeometry(.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(Math.random() < .5 ? 0xe0412f : 0xc98a3c)); c.position.y = .28; g.add(c); for (let i = 0; i < 4; i++) { const d = new T.Mesh(new T.SphereGeometry(.03, 6, 4), mat(0xffffff)); const a = i * 1.6; d.position.set(Math.cos(a) * .12, .4, Math.sin(a) * .12); g.add(d); } g.position.set(x, 0, z); g.scale.setScalar(rnd(.7, 1.4)); world.add(g); }
+      function flower(x, z) { const g = new T.Group(); const s = new T.Mesh(new T.CylinderGeometry(.02, .02, .5, 5), mat(0x3f9a3a)); s.position.y = .25; g.add(s); const col = [0xffd34d, 0xff8fb8, 0xb9a3ff, 0xffffff][Math.floor(Math.random() * 4)]; for (let i = 0; i < 5; i++) { const p = new T.Mesh(new T.SphereGeometry(.07, 6, 4), mat(col)); p.position.set(Math.cos(i * 1.256) * .08, .52, Math.sin(i * 1.256) * .08); g.add(p); } const c = new T.Mesh(new T.SphereGeometry(.05, 6, 4), mat(0xffa21a)); c.position.y = .53; g.add(c); g.position.set(x, 0, z); world.add(g); critters.push({ o: g, k: 'sway', p: Math.random() * 6 }); }
+      function eyes(g, y, zf, sp, r) { const e = []; for (const sx of [-1, 1]) { const w = new T.Mesh(new T.SphereGeometry(r, 8, 6), mat(0xffffff)); w.position.set(sx * sp, y, zf); const p = new T.Mesh(new T.SphereGeometry(r * .55, 6, 4), mat(0x111111)); p.position.set(0, 0, r * .6); w.add(p); g.add(w); e.push(w); } return e; }
+      function ladybug(x, z) { const g = new T.Group(); const b = new T.Mesh(new T.SphereGeometry(.14, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xd9261c)); g.add(b); const h = new T.Mesh(new T.SphereGeometry(.07, 8, 6), mat(0x111111)); h.position.set(0, .03, .14); g.add(h); for (let i = 0; i < 4; i++) { const d = new T.Mesh(new T.SphereGeometry(.03, 6, 4), mat(0x111111)); d.position.set(i % 2 ? .06 : -.06, .1, i < 2 ? .04 : -.05); g.add(d); } const e = eyes(g, .06, .19, .035, .025); g.position.set(x, .02, z); g.rotation.y = Math.random() * 6; world.add(g); critters.push({ o: g, k: 'crawl', e, p: Math.random() * 6, x, z }); }
+      function frog(x, z) { const g = new T.Group(); const b = new T.Mesh(new T.SphereGeometry(.22, 12, 10), mat(0x4cc14a)); b.scale.set(1, .7, 1.1); b.position.y = .16; g.add(b); const e = eyes(g, .34, .12, .1, .07); g.position.set(x, 0, z); g.rotation.y = x > 0 ? -1 : 1; world.add(g); critters.push({ o: g, k: 'hop', e, p: Math.random() * 6 }); }
+      function snail(x, z) { const g = new T.Group(); const sh = new T.Mesh(new T.TorusGeometry(.12, .07, 8, 16), mat(0xc98a3c)); sh.position.y = .2; g.add(sh); const b = new T.Mesh(new T.CylinderGeometry(.06, .06, .36, 8), mat(0xe8d5a8)); b.rotation.x = Math.PI / 2; b.position.set(0, .06, .04); g.add(b); const e = eyes(g, .22, .2, .04, .03); g.position.set(x, 0, z); g.rotation.y = Math.PI / 2; world.add(g); critters.push({ o: g, k: 'blink', e, p: Math.random() * 6 }); }
+      function butterfly(x, z) { const g = new T.Group(); const col = [0xffb02e, 0x7fc8ff, 0xff7ad0][Math.floor(Math.random() * 3)]; const w = []; for (const sx of [-1, 1]) { const m = new T.Mesh(new T.CircleGeometry(.14, 10), new T.MeshLambertMaterial({ color: col, side: T.DoubleSide })); m.position.x = sx * .12; const p = new T.Group(); p.add(m); g.add(p); w.push(p); } g.position.set(x, .9, z); world.add(g); critters.push({ o: g, k: 'fly', w, p: Math.random() * 6, x, z }); }
+    }
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+      const m = map(); if (!m || !m.offsetParent) return;
+      if (!host || !host.isConnected) { if (host) host.remove(); critters = []; make(m); }
+      const w = m.clientWidth, h = m.clientHeight; if (R.domElement.width !== Math.round(w * R.getPixelRatio())) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+      // follow the road's camera: --cam is how far up the road we look
+      const pl = m.querySelector('.pp-plane'), cs = pl ? getComputedStyle(pl) : null, cv = cs ? parseFloat(cs.getPropertyValue('--cam')) || 0 : 0, z = cs ? parseFloat(cs.getPropertyValue('--z')) || 1 : 1;
+      const tz = -((cv / 70) % 40) - 40;   // forward up the road walks the camera forward over the ground
+      cam.position.set(0, 5.6 / z + 1.2, 5 / z + tz); cam.lookAt(0, 0, tz - 1.6);
+      const t = (now - t0) / 1000;
+      for (const c of critters) {
+        if (c.k === 'sway') c.o.rotation.z = Math.sin(t * 1.3 + c.p) * .08;
+        if (c.k === 'crawl') { c.o.position.x = c.x + Math.sin(t * .4 + c.p) * .4; c.o.position.z = c.z + Math.cos(t * .3 + c.p) * .3; c.o.rotation.y = t * .4 + c.p; }
+        if (c.k === 'hop') { const s = (t * .6 + c.p) % 3; c.o.position.y = s < .4 ? Math.sin(s / .4 * Math.PI) * .25 : 0; }
+        if (c.k === 'fly') { c.w[0].rotation.y = Math.sin(t * 14 + c.p) * 1.1; c.w[1].rotation.y = -c.w[0].rotation.y; c.o.position.set(c.x + Math.sin(t * .5 + c.p) * .8, .9 + Math.sin(t * 1.7 + c.p) * .2, c.z + Math.cos(t * .4 + c.p) * .6); }
+        if (c.e) { const bl = ((t + c.p) % 3.4) < .12; c.e.forEach(e => { e.scale.y = bl ? .1 : 1; }); }
+      }
+      R.render(scene, cam);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+})();
