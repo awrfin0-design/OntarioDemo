@@ -1023,3 +1023,48 @@
 .day-spot-ring{position:absolute;z-index:58;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 28px rgba(141,184,255,.7);animation:ppfIn .45s ease both,ppfRing 1.8s ease-in-out .45s infinite}
 .day-spot.out,.day-spot-ring.out{animation:ppfOut .25s ease forwards}
 @media (prefers-reduced-motion:reduce){.day-spot-ring{animation:none}}
+/* ---- Next steps: a full-height card, two slides, typed line by line ---- */
+.warn-sheet.ns{padding:12px;align-items:stretch}
+.warn-sheet.ns .ws-card{display:flex;flex-direction:column;margin:0;height:100%;max-width:none;padding:58px 24px 22px;border-radius:30px;text-align:left}
+.warn-sheet.ns .ns-dots{position:absolute;top:22px;left:24px;display:flex;gap:6px}
+.warn-sheet.ns .ns-dots i{width:22px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);transition:background .3s,width .3s}
+.warn-sheet.ns .ns-dots i.on{width:34px;background:#8DB8FF}
+.warn-sheet.ns .ns-body{flex:1;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+.warn-sheet.ns .ns-k{display:block;margin-bottom:6px;font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#8DB8FF}
+.warn-sheet.ns h2{margin:0 0 18px;font-size:32px;line-height:1.1;letter-spacing:-.01em}
+.warn-sheet.ns .ws-card p{margin:0 0 14px;font-size:18px;line-height:1.45;color:#D5E2FA}
+.warn-sheet.ns [data-ty]{min-height:1em}
+.warn-sheet.ns .ty-wait{visibility:hidden}
+.warn-sheet.ns .ty-on::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:#8DB8FF;animation:caret .8s steps(1) infinite}
+.warn-sheet.ns .ws-adj{justify-content:center;gap:14px;margin:10px 0 22px;font-size:20px}
+.warn-sheet.ns .ws-adj.ty-pop{animation:nsPop .5s cubic-bezier(.3,1.6,.5,1) both}
+.warn-sheet.ns .ws-num{gap:10px;padding:6px}
+.warn-sheet.ns .ws-num button{width:52px;height:52px;font-size:28px}
+.warn-sheet.ns .ws-num output{min-width:48px;font-size:34px;text-align:center}
+.warn-sheet.ns .ws-ok{margin-top:14px;transition:opacity .3s}
+.warn-sheet.ns .ws-ok.ns-wait{opacity:.55}
+.warn-sheet.ns .ns-slide{animation:nsIn .45s cubic-bezier(.2,1,.4,1) both}
+@keyframes nsIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes nsPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes caret{50%{opacity:0}}
+/* before you commit: the road is a secret, only Commitment set shows */
+.pp-map .pnode,.pp-map .trail{transition:opacity .6s}
+/* the end of the road: trophy */
+.pnode.won{filter:drop-shadow(0 0 18px rgba(255,201,60,.9))}
+.fin-sheet{position:absolute;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(4,10,30,.0);transition:background .35s}
+.fin-sheet.on{background:rgba(4,10,30,.62);backdrop-filter:blur(6px)}
+.fin-card{position:relative;width:100%;max-width:330px;padding:26px 20px 18px;border-radius:26px;text-align:center;color:#3A2600;background:linear-gradient(160deg,#FFF3C4,#FFD35A 55%,#F2AE00);box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.5) inset;transform:scale(.7) translateY(30px);opacity:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s;overflow:hidden}
+.fin-sheet.on .fin-card{transform:none;opacity:1}
+.fin-glow{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.55),transparent 30%);animation:finSpin 6s linear infinite;pointer-events:none}
+.fin-cup{position:relative;width:110px;height:110px;animation:finCup 1s cubic-bezier(.3,1.6,.5,1) .15s both}
+.fin-k{position:relative;display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.fin-card h2{position:relative;margin:4px 0 6px;font-size:27px}
+.fin-card p{position:relative;margin:0 0 16px;font-size:15px;line-height:1.35}
+.fin-card .btn{position:relative;width:100%}
+.fin-row{position:relative;display:flex;gap:8px;margin-top:10px}
+.fin-ghost{flex:1;padding:11px 8px;border-radius:14px;border:1.5px solid rgba(58,38,0,.35);background:rgba(255,255,255,.35);color:#3A2600;font:700 14px/1 inherit;cursor:pointer}
+@keyframes finSpin{to{transform:rotate(360deg)}}
+@keyframes finCup{from{transform:scale(0) rotate(-30deg)}}
+@media (prefers-reduced-motion:reduce){.fin-glow,.fin-cup{animation:none}}
+.warn-sheet.ns .ns-chip{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:10px 18px;border-radius:999px;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 4px 0 #1B43A8;color:#fff;font-weight:800;font-size:16px}
+.warn-sheet.ns .ns-chip.ty-wait{visibility:hidden}

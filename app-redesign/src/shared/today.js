@@ -297,7 +297,7 @@
     requestAnimationFrame(step);
   }
   const TEXT = {
-    reveal: to => to ? 'Show up every day to keep it lit.' : 'Log your next yes to light it.',
+    reveal: to => { const i = scr.__streakInfo ? scr.__streakInfo() : { took: 0 }; return to ? `Caught up: ${to} day${to === 1 ? '' : 's'} in a row${i.took ? `, ${i.took} day${i.took === 1 ? '' : 's'} since you started` : ''}. Keep it lit.` : 'Log your next yes to light it.'; },
     light: () => 'It’s lit. Come back tomorrow to keep it burning.',
     douse: () => 'Doused. Your honest no still counts. Light a new one tomorrow.'
   };
@@ -321,7 +321,7 @@
     qa('[data-streak]').forEach(b => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); });
   }
   const queueFx = (...a) => { fxBusy = fxBusy.then(() => showFx(...a)).catch(() => {}); };
-  function unlockStreak() { if (on.streak) return; on.streak = true; queueFx('reveal', 0, scr.__pathStreak()); }
+  function unlockStreak() { if (on.streak) return; on.streak = true; queueFx('reveal', 0, scr.__streakInfo ? scr.__streakInfo().n : scr.__pathStreak()); }
 
   /* ---------- Wiring ---------- */
   scr.addEventListener('path:day', () => { if (!sheet.hidden) { cur = scr.__pathDay(); render(); } paint(); });

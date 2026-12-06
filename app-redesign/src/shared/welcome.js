@@ -284,7 +284,7 @@
       return `<li class="tier ${st}" style="--k:${i}"><span class="ti-ico">${tierSvg(i)}</span><b>${n}</b><span class="ti-lv">Level ${a}–${b}</span>${right}</li>`;
     }).join('');
     paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });
-    { const la = q('[data-lv-achs]'); if (la && scr.__achHTML) la.innerHTML = scr.__achHTML(); }   // your achievements, right under the levels
+    { const la = q('[data-lv-achs]'); if (la && scr.__achHTML) la.innerHTML = cabinetHTML() + scr.__achHTML(); }   // your achievements, right under the levels
     sheet.hidden = false; sheet.classList.remove('on'); void sheet.offsetWidth; sheet.classList.add('on'); { const ls = sheet.querySelector('.lv-sheet'); if (ls) ls.scrollTop = 0; }
     setTimeout(() => q('[data-levels-close]').focus({ preventScroll: true }), reduce ? 0 : 350);
   }
@@ -442,7 +442,10 @@
   }
   fitName(); syncName();
   // mistyped it? Tap your name in the greeting to fix it
-  function paintHello() { const h = q('[data-hello]'); h.innerHTML = ''; h.append('Hi, '); const b = document.createElement('button'); b.type = 'button'; b.className = 'hello-name'; b.dataset.nameEdit = ''; b.setAttribute('aria-label', `Your name, ${state.name}. Tap to edit`); b.textContent = state.name; h.append(b); }
+  // the name always fits: the greeting steps its size down instead of cutting the name off
+  function fitHello() { const h = q('[data-hello]'); if (!h || !h.parentElement) return; h.style.fontSize = ''; let f = parseFloat(getComputedStyle(h).fontSize) || 30; const w = h.parentElement.clientWidth; if (!w) return; while (h.scrollWidth > w && f > 14) { f -= 1; h.style.fontSize = f + 'px'; } }
+  addEventListener('resize', () => fitHello());
+  function paintHello() { requestAnimationFrame(fitHello); const h = q('[data-hello]'); h.innerHTML = ''; h.append('Hi, '); const b = document.createElement('button'); b.type = 'button'; b.className = 'hello-name'; b.dataset.nameEdit = ''; b.setAttribute('aria-label', `Your name, ${state.name}. Tap to edit`); b.textContent = state.name; h.append(b); }
   scr.addEventListener('click', e => {
     const b = e.target.closest('[data-name-edit]'); if (!b) return;
     const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'hello-in'; inp.value = state.name; inp.maxLength = NAME_MAX; inp.setAttribute('aria-label', 'Your first name'); inp.enterKeyHint = 'done';
@@ -529,7 +532,7 @@
   const reward = q('[data-reward]');
   let hubNew = false;
   function openReward() {
-    { const rb = q('[data-reward-body]'); rb.textContent = 'Your whole path for '; const gb = document.createElement('b'); gb.textContent = state.goal; rb.append(gb, ', one day at a time.'); }
+    { const rb = q('[data-reward-body]'); rb.textContent = 'Your whole path for '; const gb = document.createElement('b'); gb.textContent = (state.goal || '').replace(/^(\w)(?![A-Z])/, m => m.toLowerCase()); rb.append(gb, ', one day at a time.'); }
     reward.hidden = false; reward.classList.remove('on', 'out', 'pull'); void reward.offsetWidth; reward.classList.add('on');
     setTimeout(() => { UI.burst && UI.burst(q('.rw-box'), 70, 10); }, reduce ? 0 : 1000);
     setTimeout(() => q('[data-reward-go]').focus({ preventScroll: true }), reduce ? 0 : 600);
@@ -634,12 +637,17 @@
   }
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
-    return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        <span class="t"><b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
+    return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}${c.done ? ' gold' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
+        <span class="t">${c.done ? '<i class="gold-k">🏆 Completed</i>' : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
         <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
   }
   const open = new Set();                                                  // folders you've opened
+  /* finished goals: a trophy for the cabinet, a golden card, and a Completed folder if you'd rather tuck it away */
+  const trophies = [];
+  scr.__complete = j => { const c = commits[j]; if (!c || c.done) return; c.done = true; trophies.unshift({ goal: c.goal, at: new Date() }); buildMapCard(); };
+  scr.__hideDone = j => { const c = commits[j]; if (!c) return; if (!folders.includes('Completed')) { folders.push('Completed'); fcol.Completed = '#F5B301'; } c.folder = 'Completed'; open.delete('Completed'); buildMapCard(); app.toast('Moved to Completed.'); };
+  const cabinetHTML = () => `<div class="cab"><h4>Trophy cabinet</h4>${trophies.length ? `<div class="cab-row">${trophies.map(t => `<div class="cab-t"><span class="cab-cup">🏆</span><b>${esc(t.goal)}</b><small>${t.at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></div>`).join('')}</div>` : '<p class="cab-none">Finish a commitment and its trophy lands here.</p>'}</div>`;
   function buildMapCard() {
     if (drop.closest('[data-map-slot]')) pathView.appendChild(drop);      // the map steps out while the list is redrawn
     if (org) { paintOrgMode(); return q('.map-card'); }

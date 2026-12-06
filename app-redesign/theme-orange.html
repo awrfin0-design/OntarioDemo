@@ -736,6 +736,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .fab.wide:hover{transform:translateY(-4px)}
 .fab.wide:active,.fab.wide.press{transform:translateY(2px) scale(1);transition-duration:.07s;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 2px 6px rgba(214,65,11,.35),0 0 0 #111111,0 6px 10px -8px rgba(21,21,21,.85)}
 .fab.wide.turn svg{transform:rotate(90deg)}
+/* the Commit button waits, grey, until day 1 of your first commitment is in; then it shines */
+.scr:not(.fab-live) .fab.wide{background:linear-gradient(180deg,#121212,#E6460C)!important;color:rgba(255,255,255,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 5px 0 #D6410B!important}
+.scr:not(.fab-live) .fab.wide::before{display:none}
+.scr.fab-live .fab.wide{animation:fabLive .9s cubic-bezier(.3,1.6,.5,1) 1}
+@keyframes fabLive{40%{transform:scale(1.08)}}
 </style>
 <style>
 /* ===================== Project page: one clean path per project ===================== */
@@ -1763,6 +1768,49 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .day-spot-ring{position:absolute;z-index:58;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 28px rgba(209,198,187,.7);animation:ppfIn .45s ease both,ppfRing 1.8s ease-in-out .45s infinite}
 .day-spot.out,.day-spot-ring.out{animation:ppfOut .25s ease forwards}
 @media (prefers-reduced-motion:reduce){.day-spot-ring{animation:none}}
+/* ---- Next steps: a full-height card, two slides, typed line by line ---- */
+.warn-sheet.ns{padding:12px;align-items:stretch}
+.warn-sheet.ns .ws-card{display:flex;flex-direction:column;margin:0;height:100%;max-width:none;padding:58px 24px 22px;border-radius:30px;text-align:left}
+.warn-sheet.ns .ns-dots{position:absolute;top:22px;left:24px;display:flex;gap:6px}
+.warn-sheet.ns .ns-dots i{width:22px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);transition:background .3s,width .3s}
+.warn-sheet.ns .ns-dots i.on{width:34px;background:#D1C6BB}
+.warn-sheet.ns .ns-body{flex:1;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+.warn-sheet.ns .ns-k{display:block;margin-bottom:6px;font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#D1C6BB}
+.warn-sheet.ns h2{margin:0 0 18px;font-size:32px;line-height:1.1;letter-spacing:-.01em}
+.warn-sheet.ns .ws-card p{margin:0 0 14px;font-size:18px;line-height:1.45;color:#ECE8E3}
+.warn-sheet.ns [data-ty]{min-height:1em}
+.warn-sheet.ns .ty-wait{visibility:hidden}
+.warn-sheet.ns .ty-on::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:#D1C6BB;animation:caret .8s steps(1) infinite}
+.warn-sheet.ns .ws-adj{justify-content:center;gap:14px;margin:10px 0 22px;font-size:20px}
+.warn-sheet.ns .ws-adj.ty-pop{animation:nsPop .5s cubic-bezier(.3,1.6,.5,1) both}
+.warn-sheet.ns .ws-num{gap:10px;padding:6px}
+.warn-sheet.ns .ws-num button{width:52px;height:52px;font-size:28px}
+.warn-sheet.ns .ws-num output{min-width:48px;font-size:34px;text-align:center}
+.warn-sheet.ns .ws-ok{margin-top:14px;transition:opacity .3s}
+.warn-sheet.ns .ws-ok.ns-wait{opacity:.55}
+.warn-sheet.ns .ns-slide{animation:nsIn .45s cubic-bezier(.2,1,.4,1) both}
+@keyframes nsIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes nsPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes caret{50%{opacity:0}}
+/* before you commit: the road is a secret, only Commitment set shows */
+.pp-map .pnode,.pp-map .trail{transition:opacity .6s}
+/* the end of the road: trophy */
+.pnode.won{filter:drop-shadow(0 0 18px rgba(255,201,60,.9))}
+.fin-sheet{position:absolute;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(255,77,0,.0);transition:background .35s}
+.fin-sheet.on{background:rgba(255,77,0,.62);backdrop-filter:blur(6px)}
+.fin-card{position:relative;width:100%;max-width:330px;padding:26px 20px 18px;border-radius:26px;text-align:center;color:#3A2600;background:linear-gradient(160deg,#FFF3C4,#FFD35A 55%,#F2AE00);box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.5) inset;transform:scale(.7) translateY(30px);opacity:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s;overflow:hidden}
+.fin-sheet.on .fin-card{transform:none;opacity:1}
+.fin-glow{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.55),transparent 30%);animation:finSpin 6s linear infinite;pointer-events:none}
+.fin-cup{position:relative;width:110px;height:110px;animation:finCup 1s cubic-bezier(.3,1.6,.5,1) .15s both}
+.fin-k{position:relative;display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.fin-card h2{position:relative;margin:4px 0 6px;font-size:27px}
+.fin-card p{position:relative;margin:0 0 16px;font-size:15px;line-height:1.35}
+.fin-card .btn{position:relative;width:100%}
+.fin-row{position:relative;display:flex;gap:8px;margin-top:10px}
+.fin-ghost{flex:1;padding:11px 8px;border-radius:14px;border:1.5px solid rgba(58,38,0,.35);background:rgba(255,255,255,.35);color:#3A2600;font:700 14px/1 inherit;cursor:pointer}
+@keyframes finSpin{to{transform:rotate(360deg)}}
+@keyframes finCup{from{transform:scale(0) rotate(-30deg)}}
+@media (prefers-reduced-motion:reduce){.fin-glow,.fin-cup{animation:none}}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2659,10 +2707,27 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(28,28,28,.75)}
 /* the plant stands on its own: no pale halo behind it */
 .hero-glow{background:radial-gradient(closest-side,rgba(40,180,80,.16),rgba(24,24,24,.06) 60%,transparent);animation:none}
 /* the greeting is always one line: the name has a limit, and never wraps */
-[data-hello]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+[data-hello]{white-space:nowrap;overflow:visible;max-width:100%}
 .hello-name{white-space:nowrap}
 div:has(>[data-hello]){min-width:0;flex:1 1 auto}
 .levels .lv-sheet{max-height:calc(100% - 64px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;flex:1 1 auto}.levels .lv-sheet::-webkit-scrollbar{display:none}
+.map-card .t{align-items:flex-start!important;text-align:left!important}.map-card .t > b,.map-card .t .why{text-align:left!important;align-self:flex-start}
+/* Next steps: where each one stands, and a No coloured by what it costs: yellow if it can still be made up, red if it can't */
+.fd-row .fd-prog{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:#E5DFD9;opacity:.85}
+.fd-row.opt .fd-b.no{background:linear-gradient(180deg,#FDE68A,#F59E0B)!important;color:#5A3300;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 4px 0 #B45309,0 8px 12px -6px rgba(0,0,0,.6)!important}
+.fd-row.crit .fd-b.no{background:linear-gradient(180deg,#FCA5A5,#DC2626)!important;color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 0 #991B1B,0 8px 12px -6px rgba(0,0,0,.6)!important}
+/* completed: a golden card and the trophy cabinet */
+.map-card.gold{background:linear-gradient(135deg,#FFE58A 0%,#F5B301 45%,#C98500 100%)!important;color:#3A2600!important;box-shadow:0 0 0 1.5px rgba(255,236,160,.9) inset,0 10px 28px rgba(245,179,1,.35)!important}
+.map-card.gold .why,.map-card.gold .kind,.map-card.gold .kd{color:#5A3D00!important}
+.map-card.gold .gold-k{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5A3D00}
+.cab{margin:0 0 14px;padding:14px;border-radius:16px;background:linear-gradient(160deg,rgba(255,201,60,.16),rgba(255,201,60,.04));border:1px solid rgba(255,201,60,.35)}
+.cab h4{margin:0 0 10px;font-size:14px;color:#FFD86B}
+.cab-row{display:flex;gap:10px;overflow-x:auto}
+.cab-t{flex:0 0 96px;display:grid;justify-items:center;gap:3px;text-align:center;padding:8px 6px;border-radius:12px;background:rgba(0,0,0,.22)}
+.cab-cup{font-size:30px;animation:cabIn .6s cubic-bezier(.3,1.6,.5,1) both}
+.cab-t b{font-size:12px;line-height:1.2;color:#fff}.cab-t small{font-size:11px;opacity:.7}
+.cab-none{margin:0;font-size:13px;opacity:.75}
+@keyframes cabIn{from{transform:scale(.3) rotate(-20deg);opacity:0}}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -3227,7 +3292,7 @@ div:has(>[data-hello]){min-width:0;flex:1 1 auto}
 /* the reminder star: the same star, now with arms; one waves, the other rings a little bell */
 .art-star .st-arms{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .art-star .arm-l{transform-origin:46px 96px;animation:armWave 1.4s ease-in-out infinite}
-.art-star .arm-r .bell{transform-origin:147px 122px;animation:bellRing 1.4s ease-in-out infinite}
+.art-star .bell{transform-origin:147px 122px;animation:bellRing 1.4s ease-in-out infinite}
 @keyframes armWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
 @keyframes bellRing{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
 @media (prefers-reduced-motion:reduce){.art-star .arm-l,.art-star .bell{animation:none}}
@@ -4074,9 +4139,9 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
       <!-- reminders -->
       <div class="ob-scr center" data-ob="remind">
         <div class="ob-art"><span class="art-star with-arms" aria-hidden="true"><svg class="st-arms" viewBox="0 0 170 170" width="170" height="170" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<g class="arm-l"><path d="M46 96Q30 90 22 70" stroke="#B86E00" stroke-width="9"/><path d="M46 96Q30 90 22 70" stroke="#FFC926" stroke-width="6"/><circle cx="21" cy="66" r="7" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g>
+<g class="arm-l"><path d="M46 96Q30 90 22 70" stroke="#B86E00" stroke-width="9"/><path d="M46 96Q30 90 22 70" stroke="#FFC926" stroke-width="6"/><g transform="translate(-126 -62)"><g class="bell"><path d="M138 124q9-14 18 0l2 8h-22z" fill="#D1C6BB" stroke="#121212" stroke-width="2.5"/><circle cx="147" cy="135" r="3" fill="#121212"/><circle cx="147" cy="128" r="6" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></g></g>
 <g class="arm-r"><path d="M124 96Q140 104 146 120" stroke="#B86E00" stroke-width="9"/><path d="M124 96Q140 104 146 120" stroke="#FFC926" stroke-width="6"/>
-<g class="bell"><path d="M138 124q9-14 18 0l2 8h-22z" fill="#D1C6BB" stroke="#121212" stroke-width="2.5"/><circle cx="147" cy="135" r="3" fill="#121212"/><circle cx="147" cy="128" r="6" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></g></svg><span class="s3d"><i class="sl" style="--z:-24.0px;--b:0.18"></i><i class="sl" style="--z:-22.5px;--b:0.22"></i><i class="sl" style="--z:-21.0px;--b:0.27"></i><i class="sl" style="--z:-19.5px;--b:0.31"></i><i class="sl" style="--z:-18.0px;--b:0.35"></i><i class="sl" style="--z:-16.5px;--b:0.40"></i><i class="sl" style="--z:-15.0px;--b:0.44"></i><i class="sl" style="--z:-13.5px;--b:0.49"></i><i class="sl" style="--z:-12.0px;--b:0.53"></i><i class="sl" style="--z:-10.5px;--b:0.57"></i><i class="sl" style="--z:-9.0px;--b:0.62"></i><i class="sl" style="--z:-7.5px;--b:0.66"></i><i class="sl" style="--z:-6.0px;--b:0.70"></i><i class="sl" style="--z:-4.5px;--b:0.75"></i><i class="sl" style="--z:-3.0px;--b:0.79"></i><i class="sl" style="--z:-1.5px;--b:0.84"></i><i class="sl front"><svg viewBox="0 0 120 120" width="120" height="120"><ellipse cx="48" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><ellipse cx="72" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><circle cx="49.5" cy="61.4" r="1.8" fill="#fff"/><circle cx="73.5" cy="61.4" r="1.8" fill="#fff"/><path d="M54 76q6 6 12 0" fill="none" stroke="#2B1A05" stroke-width="2.6" stroke-linecap="round"/><circle cx="39" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/><circle cx="81" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/></svg></i></span></span></div>
+<circle cx="146" cy="122" r="7" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></svg><span class="s3d"><i class="sl" style="--z:-24.0px;--b:0.18"></i><i class="sl" style="--z:-22.5px;--b:0.22"></i><i class="sl" style="--z:-21.0px;--b:0.27"></i><i class="sl" style="--z:-19.5px;--b:0.31"></i><i class="sl" style="--z:-18.0px;--b:0.35"></i><i class="sl" style="--z:-16.5px;--b:0.40"></i><i class="sl" style="--z:-15.0px;--b:0.44"></i><i class="sl" style="--z:-13.5px;--b:0.49"></i><i class="sl" style="--z:-12.0px;--b:0.53"></i><i class="sl" style="--z:-10.5px;--b:0.57"></i><i class="sl" style="--z:-9.0px;--b:0.62"></i><i class="sl" style="--z:-7.5px;--b:0.66"></i><i class="sl" style="--z:-6.0px;--b:0.70"></i><i class="sl" style="--z:-4.5px;--b:0.75"></i><i class="sl" style="--z:-3.0px;--b:0.79"></i><i class="sl" style="--z:-1.5px;--b:0.84"></i><i class="sl front"><svg viewBox="0 0 120 120" width="120" height="120"><ellipse cx="48" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><ellipse cx="72" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><circle cx="49.5" cy="61.4" r="1.8" fill="#fff"/><circle cx="73.5" cy="61.4" r="1.8" fill="#fff"/><path d="M54 76q6 6 12 0" fill="none" stroke="#2B1A05" stroke-width="2.6" stroke-linecap="round"/><circle cx="39" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/><circle cx="81" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/></svg></i></span></span></div>
         <h1 class="ob-h big"><span data-tw>I will</span><br><span data-tw><em>remind you</em></span></h1>
         <p class="ob-p" data-tw>Allow us to help you stay consistent.</p>
         <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="remind"><span class="face">Turn on notifications</span></button><button type="button" class="ob-text" data-ob-skip="remind">Maybe later</button></div>
@@ -4177,7 +4242,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
     <div class="content rookie bare" data-view="home">
       <div class="v1-head home-head">
         <div><h1 class="h-xl" data-hello>Welcome</h1><div class="h-date">Wednesday, Dec 2</div></div>
-        <div class="head-chips"><button class="kin-chip" type="button" data-kin aria-label="Your honesty bowl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18a9 9 0 0 1-18 0z"/><path d="M9 10l2 4-1 4M15 10l-2 3 2 3"/></svg><b data-kin-n>1</b></button><button class="streak-chip" type="button" data-streak hidden aria-label="Your streak"><span class="mf" aria-hidden="true"></span><b data-streak-n>0</b></button><button class="lvl-chip" type="button" data-lvl-chip data-levels aria-label="See all levels">Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></button></div>
+        <div class="head-chips"><button class="streak-chip" type="button" data-streak hidden aria-label="Your streak"><span class="mf" aria-hidden="true"></span><b data-streak-n>0</b></button><button class="lvl-chip" type="button" data-lvl-chip data-levels aria-label="See all levels">Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></button></div>
       </div>
       <div class="xp-row">
         <div class="xp-bar" data-levels role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div>
@@ -4208,7 +4273,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
         <button class="pp-icon" type="button" data-open aria-label="All check-ins"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
       </div>
       <div class="xp-row mini enter" style="--i:1"><button class="lvl-chip" type="button" data-lvl-chip data-levels aria-label="See all levels">Level <b data-lv>1</b><i aria-hidden="true">&middot;</i><span data-lv-name>Sprout</span></button>
-        <div class="xp-bar" data-levels role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div><button class="streak-chip" type="button" data-streak hidden aria-label="Your streak"><span class="mf" aria-hidden="true"></span><b data-streak-n>0</b></button><button class="kin-chip" type="button" data-kin aria-label="Your honesty bowl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18a9 9 0 0 1-18 0z"/><path d="M9 10l2 4-1 4M15 10l-2 3 2 3"/></svg><b data-kin-n>1</b></button></div>
+        <div class="xp-bar" data-levels role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div><button class="streak-chip" type="button" data-streak hidden aria-label="Your streak"><span class="mf" aria-hidden="true"></span><b data-streak-n>0</b></button></div>
       <div class="pp-head enter" style="--i:1">
         <div class="pp-title"><h2 class="h-xl" data-pp-name>Hit the gym</h2><span class="sub" data-pp-sub>to feel good</span></div>
         <div class="pp-hero" data-pp-hero aria-label="Your plant" role="img"></div>
@@ -5662,7 +5727,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} starts, ${fmt(s.from)}"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
-    }).join('') + (VERT && pos[1] ? `<button class="pdl${B(active).started ? ' in' : ''}" type="button" data-dl style="left:${((pos[0].x + pos[1].x) / 2).toFixed(1)}%;top:${((pos[0].y + pos[1].y) / 2).toFixed(0)}px" aria-label="Deadlines: read the rules"><span class="dls"><i class="dl-i" aria-hidden="true">i</i>Deadlines</span></button>` : '');
+    }).join('') + (VERT && pos[1] ? `<button class="pdl${B(active).started ? ' in' : ''}" type="button" data-dl style="left:${((pos[0].x + pos[1].x) / 2).toFixed(1)}%;top:${((pos[0].y + pos[1].y) / 2).toFixed(0)}px" aria-label="Next steps: read this before you start"><span class="dls"><i class="dl-i" aria-hidden="true">i</i>Next steps</span></button>` : '');
     // each week is its own clean slate: a slightly different tint, and a line where the new one begins
     let bands = '';
     if (VERT) {
@@ -5804,6 +5869,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
   // when the day's check-ins are all in: a message in the middle of the screen
   let eodDay = -1, eodT = 0;
   function eodModal() {
+    if (B(active).finished || q('.fin-sheet')) return;
     if (q('.eod') || document.querySelector('.kin-sheet')) { setTimeout(eodModal, 1200); return; }   // after the honesty unlock, if it's up               // one at a time
     const no = commits().some((c, j) => B(j).ans[TODAY] === 'no' && !B(j).paid.has('nn:' + TODAY)), m = document.createElement('div');
     m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'That’s it for today');
@@ -5881,7 +5947,8 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
     const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt && bt.classList.add('in'); } };
     setTimeout(step, 380);
   }
-  function render(moved) { { const dl = q('[data-dl]'); if (dl) dl.classList.toggle('in', !!B(active).started); }
+  function render(moved) { { const c0 = commits()[0]; scr.classList.toggle('fab-live', !!(c0 && B(0).ans && B(0).ans[c0.start || 0])); }
+    { const dl = q('[data-dl]'); if (dl) dl.classList.toggle('in', !!B(active).started); }
     ensure();
     const mx = maxSel();
     qa('[data-stop]').forEach(b => {
@@ -6199,6 +6266,37 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
     if (n && STOPS[sel] && STOPS[sel].k === 'day') spotOn(n);
     scr.dispatchEvent(new CustomEvent('path:landed'));
   };
+  /* the end of the road: he walks all the way to the trophy, it's yours, and the card turns gold */
+  const lastDay = () => { let m = -1; (STOPS || []).forEach(x => { if (x.k === 'day' && x.d > m) m = x.d; }); return m; };
+  const TROPHY = `<svg class="fin-cup" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="fcG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4C2"/><stop offset=".45" stop-color="#FFC93C"/><stop offset="1" stop-color="#C98500"/></linearGradient></defs>
+    <path d="M30 18h60v22a30 30 0 0 1-60 0z" fill="url(#fcG)" stroke="#8A5A00" stroke-width="3"/><path d="M30 26H16a14 14 0 0 0 16 22M90 26h14a14 14 0 0 1-16 22" fill="none" stroke="#E0A100" stroke-width="7" stroke-linecap="round"/>
+    <path d="M52 70h16v14H52z" fill="#E0A100"/><rect x="38" y="84" width="44" height="12" rx="4" fill="url(#fcG)" stroke="#8A5A00" stroke-width="3"/><rect x="32" y="96" width="56" height="10" rx="4" fill="#3A2A0A"/><path d="M42 24c0 14 4 24 12 30" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>`;
+  async function finishRun(j, at) {
+    if (j !== active || B(j).finished) return; B(j).finished = true;
+    while (busyUi()) await sleep(400);
+    { const e = q('.eod'); if (e) e.remove(); }                          // the trophy replaces "that's it for today"
+    spotOff(true); if (POD && podOn) { podOn = false; render(false); }
+    camHold = false; sel = LAST; render(false);
+    if (!UI.reduce) { await sleep(500); await manWalk(Math.max(0, manAt >= 0 ? manAt : at), LAST); }
+    const tn = q(`[data-stop="${LAST}"]`); if (tn) { tn.classList.add('won'); pop(tn, 'landed', 1300); UI.burst && UI.burst(tn, 40, 10); }
+    await sleep(UI.reduce ? 0 : 900);
+    scr.__complete && scr.__complete(j);
+    const c = commits()[j] || {};
+    const sh = document.createElement('div'); sh.className = 'fin-sheet';
+    sh.innerHTML = `<div class="fin-card" role="dialog" aria-modal="true" aria-labelledby="fin-h"><div class="fin-glow"></div>${TROPHY}<span class="fin-k">Commitment complete</span><h2 id="fin-h">Congrats, you got it!</h2>
+      <p><b>${String(c.goal || 'Your goal').replace(/[&<>]/g, '')}</b> is done. Your trophy is in your cabinet.</p>
+      <button class="btn" type="button" data-fin-new><span class="face">Create more goals</span></button>
+      <div class="fin-row"><button type="button" class="fin-ghost" data-fin-hide>Move to Completed</button><button type="button" class="fin-ghost" data-fin-ok>Keep it here</button></div></div>`;
+    scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
+    setTimeout(() => { const cup = sh.querySelector('.fin-cup'); UI.burst && cup && UI.burst(cup, 48, 12); }, 450);
+    const close = () => { sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); };
+    sh.addEventListener('click', e => {
+      e.stopPropagation();
+      if (e.target.closest('[data-fin-new]')) { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 420); }
+      else if (e.target.closest('[data-fin-hide]')) { close(); setTimeout(() => scr.__hideDone && scr.__hideDone(j), 300); }
+      else if (e.target.closest('[data-fin-ok]')) close();
+    });
+  }
   /* once he's on the day: everything else dims, only that bubble stays lit until it's tapped */
   let spot = null;
   function spotOn(node) {
@@ -6261,7 +6359,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
     if (!v || !scr.contains(v) || !(v.classList.contains('pp-intro') || v.classList.contains('pp-gate'))) { gateOn = false; return; }
     if (!v.closest('.mc-wrap.open')) return;                          // the lesson only holds taps while its folder is open
     const t = e.target; if (!t.closest || !scr.contains(t)) return;
-    if (t.closest('.pdl,.pp-calbtn,.pp-cal,.warn-sheet,.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
+    if (t.closest('.pdl,.pp-calbtn,.pp-cal,.fin-sheet,.warn-sheet,.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
     const g = v.dataset.gate; let ok = null;
     if (t.closest('.pp-ask, .pod-back, .pod-nav')) return;                      // the question can always be answered, and a zoom always backed out of
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
@@ -6332,24 +6430,62 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
     plane.style.transition = ''; camHold = false;
   }
   function dlOpen() { const w = dlWait; openWarn(active, () => { if (w) { dlWait = null; setTimeout(w, 300); } }); }
+  // Next steps: a full-height card, two slides, each line typed out in turn. Slide 1 is the intro, slide 2 the deadline rule.
+  const NS_INTRO = ['<b>Welcome to your road.</b>', 'Every bubble is a day you said you would show up.', 'Tap a bubble, answer honestly, and watch the road light up behind you.', 'Reach the trophy at the end and it’s yours to keep.'];
+  async function typeIn(box, alive) {
+    const els = [...box.querySelectorAll('[data-ty]')];
+    const nodes = els.map(el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = []; let n; while ((n = w.nextNode())) { list.push([n, n.textContent]); n.textContent = ''; } return list; });
+    els.forEach(el => el.classList.add('ty-wait'));
+    const all = () => { nodes.forEach(l => l.forEach(([n, full]) => { n.textContent = full; })); els.forEach(el => el.classList.remove('ty-wait', 'ty-on')); };
+    for (let e = 0; e < els.length; e++) {
+      if (!alive()) return all(); els[e].classList.remove('ty-wait'); els[e].classList.add('ty-on');
+      for (const [n, full] of nodes[e]) {
+        if (UI.reduce) { n.textContent = full; continue; }
+        for (let c = 1; c <= full.length; c++) { if (!alive()) return all(); n.textContent = full.slice(0, c); await sleep(full[c - 1] === ' ' ? 6 : 14); }
+      }
+      els[e].classList.remove('ty-on'); await sleep(UI.reduce ? 0 : 160);
+    }
+  }
   function openWarn(j, done) {
-    const c = (scr.__commits && scr.__commits()[j]) || {}; let g = c.grace || 7;
-    const sh = document.createElement('div'); sh.className = 'warn-sheet';
-    sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-labelledby="ws-h"><span class="ws-i" aria-hidden="true"><i>i</i></span><h2 id="ws-h">Deadlines</h2>
-      <p>Deadlines are mandatory.</p>
-      <p>If you miss a deadline, you’ll have</p>
-      <div class="ws-adj"><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
-      <p>to tap <b>“Success”</b> or <b>“Missed.”</b></p>
-      <p>After that, the commitment is considered <b>“Missed”</b> and you’ll be requested to release your pledge amount.</p>
-      <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Acknowledge</span></button></div>`;
+    const c = (scr.__commits && scr.__commits()[j]) || {}; let g = c.grace || 7, slide = 0, run = 0;
+    const sh = document.createElement('div'); sh.className = 'warn-sheet ns';
+    const S1 = `<div class="ns-slide" data-ns="0"><span class="ns-k" data-ty>Next steps · 1 of 2</span><h2 data-ty>Before you start</h2>${NS_INTRO.map(t => `<p data-ty>${t}</p>`).join('')}</div>`;
+    const S2 = `<div class="ns-slide" data-ns="1"><span class="ns-k" data-ty>Next steps · 2 of 2</span><h2 data-ty>Deadlines</h2>
+      <p data-ty>Deadlines are mandatory.</p>
+      <p data-ty>If you miss a deadline, you’ll have</p>
+      <div class="ws-adj ty-wait" data-ty-box><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
+      <p data-ty>to tap <b>“Success”</b> or <b>“Missed.”</b></p>
+      <p data-ty>After that, the commitment is considered <b>“Missed”</b> and you’ll be requested to release your pledge amount.</p></div>`;
+    sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-label="Next steps"><div class="ns-dots"><i class="on"></i><i></i></div><div class="ns-body">${S1}</div>
+      <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Next</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
-    const paint = () => { sh.querySelector('[data-ws-n]').textContent = g; };
+    const body = sh.querySelector('.ns-body'), ok = sh.querySelector('[data-ws-ok]');
+    const show = async n => {
+      slide = n; const me = ++run; body.innerHTML = n ? S2 : S1;
+      sh.querySelectorAll('.ns-dots i').forEach((d, i) => d.classList.toggle('on', i === n));
+      ok.querySelector('.face').textContent = n ? 'Acknowledge' : 'Next'; ok.classList.add('ns-wait');
+      const box = body.querySelector('[data-ty-box]');
+      if (box) { // the days stepper arrives with its line
+        const ps = [...body.querySelectorAll('[data-ty]')], at = ps.findIndex(p => p.nextElementSibling === box);
+        const mo = new MutationObserver(() => { if (ps[at] && !ps[at].classList.contains('ty-on') && !ps[at].classList.contains('ty-wait')) { box.classList.remove('ty-wait'); box.classList.add('ty-pop'); mo.disconnect(); } });
+        mo.observe(ps[at], { attributes: true, attributeFilter: ['class'] });
+      }
+      await sleep(UI.reduce ? 0 : 380);
+      await typeIn(body, () => run === me);
+      if (run === me) { ok.classList.remove('ns-wait'); if (box) { box.classList.remove('ty-wait'); } }
+    };
+    show(0);
+    const paint = () => { const o = sh.querySelector('[data-ws-n]'); if (o) o.textContent = g; };
     sh.addEventListener('click', e => {
       e.stopPropagation(); const b = e.target.closest('[data-wsg]');
       if (b) { g = Math.max(1, Math.min(14, g + +b.dataset.wsg)); paint(); return; }
-      if (e.target.closest('[data-ws-ok]')) { scr.__setGrace && scr.__setGrace(j, g); sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); done(); }
+      if (e.target.closest('[data-ws-ok]')) {
+        if (ok.classList.contains('ns-wait')) { run++; body.querySelectorAll('[data-ty]').forEach(el => el.classList.remove('ty-wait', 'ty-on')); const bx = body.querySelector('[data-ty-box]'); bx && bx.classList.remove('ty-wait'); ok.classList.remove('ns-wait'); return; }   // a tap while it types: show it all
+        if (slide === 0) { show(1); return; }
+        scr.__setGrace && scr.__setGrace(j, g); sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); done();
+      }
     });
-    setTimeout(() => { const ok = sh.querySelector('[data-ws-ok]'); ok && ok.focus({ preventScroll: true }); }, 300);
+    setTimeout(() => ok.focus({ preventScroll: true }), 300);
   }
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
@@ -6464,6 +6600,7 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
     const later = UI.reduce ? 0 : FILL + 300, j0 = active, d0 = S.d;
     if (kind === 'yes' && before < t && yesIn(S.pi) >= t) setTimeout(() => periodHit(S.pi, node || btn), later);
     setTimeout(() => settle(j0, d0), later);
+    if (S.d === lastDay()) setTimeout(() => finishRun(j0, at), later + 1500);   // the last day is in: on to the trophy
   }
 
   let p0 = null, swiped = false;
@@ -6581,8 +6718,16 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
     else if (logAny(d, j, a, btn)) render(false);
   };
   scr.__pathInfo = (j, d) => pinfo(j, d);
+  scr.__pathFinish = j => finishRun(j == null ? active : j, Math.max(0, manAt));   // demo: jump to the trophy
   scr.__pathPeriod = j => pinfo(j, Math.max(TODAY, (commits()[j] || {}).start || 0));
   scr.__pathStreak = streak;
+  // the real run so far, across every commitment: consecutive days with a yes, and how many days since you began
+  scr.__streakInfo = () => {
+    const cs = commits(), days = {}; let first = Infinity, last = -1;
+    cs.forEach((c, j) => { const a = B(j).ans || {}; first = Math.min(first, c.start || 0); Object.keys(a).forEach(k => { const d = +k; if (a[k] === 'yes') days[d] = 1; else if (!(d in days)) days[d] = 0; if (d > last) last = d; }); });
+    let n = 0; for (let d = last; d >= 0 && days[d]; d--) n++;
+    return { n: Math.max(n, streak()), took: last < 0 ? 0 : last - (isFinite(first) ? first : 0) + 1 };
+  };
   // jump to a day (or the check-in that ends on it) on the open road
   /* ---------- Each project's calendar: top right of the map ----------
      past days grey, a yes green, a no amber (red once the period is lost), a check-in still to do pastel orange,
@@ -7086,7 +7231,7 @@ void main(){
       return `<li class="tier ${st}" style="--k:${i}"><span class="ti-ico">${tierSvg(i)}</span><b>${n}</b><span class="ti-lv">Level ${a}–${b}</span>${right}</li>`;
     }).join('');
     paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });
-    { const la = q('[data-lv-achs]'); if (la && scr.__achHTML) la.innerHTML = scr.__achHTML(); }   // your achievements, right under the levels
+    { const la = q('[data-lv-achs]'); if (la && scr.__achHTML) la.innerHTML = cabinetHTML() + scr.__achHTML(); }   // your achievements, right under the levels
     sheet.hidden = false; sheet.classList.remove('on'); void sheet.offsetWidth; sheet.classList.add('on'); { const ls = sheet.querySelector('.lv-sheet'); if (ls) ls.scrollTop = 0; }
     setTimeout(() => q('[data-levels-close]').focus({ preventScroll: true }), reduce ? 0 : 350);
   }
@@ -7244,7 +7389,10 @@ void main(){
   }
   fitName(); syncName();
   // mistyped it? Tap your name in the greeting to fix it
-  function paintHello() { const h = q('[data-hello]'); h.innerHTML = ''; h.append('Hi, '); const b = document.createElement('button'); b.type = 'button'; b.className = 'hello-name'; b.dataset.nameEdit = ''; b.setAttribute('aria-label', `Your name, ${state.name}. Tap to edit`); b.textContent = state.name; h.append(b); }
+  // the name always fits: the greeting steps its size down instead of cutting the name off
+  function fitHello() { const h = q('[data-hello]'); if (!h || !h.parentElement) return; h.style.fontSize = ''; let f = parseFloat(getComputedStyle(h).fontSize) || 30; const w = h.parentElement.clientWidth; if (!w) return; while (h.scrollWidth > w && f > 14) { f -= 1; h.style.fontSize = f + 'px'; } }
+  addEventListener('resize', () => fitHello());
+  function paintHello() { requestAnimationFrame(fitHello); const h = q('[data-hello]'); h.innerHTML = ''; h.append('Hi, '); const b = document.createElement('button'); b.type = 'button'; b.className = 'hello-name'; b.dataset.nameEdit = ''; b.setAttribute('aria-label', `Your name, ${state.name}. Tap to edit`); b.textContent = state.name; h.append(b); }
   scr.addEventListener('click', e => {
     const b = e.target.closest('[data-name-edit]'); if (!b) return;
     const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'hello-in'; inp.value = state.name; inp.maxLength = NAME_MAX; inp.setAttribute('aria-label', 'Your first name'); inp.enterKeyHint = 'done';
@@ -7331,7 +7479,7 @@ void main(){
   const reward = q('[data-reward]');
   let hubNew = false;
   function openReward() {
-    { const rb = q('[data-reward-body]'); rb.textContent = 'Your whole path for '; const gb = document.createElement('b'); gb.textContent = state.goal; rb.append(gb, ', one day at a time.'); }
+    { const rb = q('[data-reward-body]'); rb.textContent = 'Your whole path for '; const gb = document.createElement('b'); gb.textContent = (state.goal || '').replace(/^(\w)(?![A-Z])/, m => m.toLowerCase()); rb.append(gb, ', one day at a time.'); }
     reward.hidden = false; reward.classList.remove('on', 'out', 'pull'); void reward.offsetWidth; reward.classList.add('on');
     setTimeout(() => { UI.burst && UI.burst(q('.rw-box'), 70, 10); }, reduce ? 0 : 1000);
     setTimeout(() => q('[data-reward-go]').focus({ preventScroll: true }), reduce ? 0 : 600);
@@ -7436,12 +7584,17 @@ void main(){
   }
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
-    return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        <span class="t"><b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
+    return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}${c.done ? ' gold' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
+        <span class="t">${c.done ? '<i class="gold-k">🏆 Completed</i>' : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
         <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
   }
   const open = new Set();                                                  // folders you've opened
+  /* finished goals: a trophy for the cabinet, a golden card, and a Completed folder if you'd rather tuck it away */
+  const trophies = [];
+  scr.__complete = j => { const c = commits[j]; if (!c || c.done) return; c.done = true; trophies.unshift({ goal: c.goal, at: new Date() }); buildMapCard(); };
+  scr.__hideDone = j => { const c = commits[j]; if (!c) return; if (!folders.includes('Completed')) { folders.push('Completed'); fcol.Completed = '#F5B301'; } c.folder = 'Completed'; open.delete('Completed'); buildMapCard(); app.toast('Moved to Completed.'); };
+  const cabinetHTML = () => `<div class="cab"><h4>Trophy cabinet</h4>${trophies.length ? `<div class="cab-row">${trophies.map(t => `<div class="cab-t"><span class="cab-cup">🏆</span><b>${esc(t.goal)}</b><small>${t.at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></div>`).join('')}</div>` : '<p class="cab-none">Finish a commitment and its trophy lands here.</p>'}</div>`;
   function buildMapCard() {
     if (drop.closest('[data-map-slot]')) pathView.appendChild(drop);      // the map steps out while the list is redrawn
     if (org) { paintOrgMode(); return q('.map-card'); }
@@ -8209,7 +8362,7 @@ void main(){
     requestAnimationFrame(step);
   }
   const TEXT = {
-    reveal: to => to ? 'Show up every day to keep it lit.' : 'Log your next yes to light it.',
+    reveal: to => { const i = scr.__streakInfo ? scr.__streakInfo() : { took: 0 }; return to ? `Caught up: ${to} day${to === 1 ? '' : 's'} in a row${i.took ? `, ${i.took} day${i.took === 1 ? '' : 's'} since you started` : ''}. Keep it lit.` : 'Log your next yes to light it.'; },
     light: () => 'It’s lit. Come back tomorrow to keep it burning.',
     douse: () => 'Doused. Your honest no still counts. Light a new one tomorrow.'
   };
@@ -8233,7 +8386,7 @@ void main(){
     qa('[data-streak]').forEach(b => { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); });
   }
   const queueFx = (...a) => { fxBusy = fxBusy.then(() => showFx(...a)).catch(() => {}); };
-  function unlockStreak() { if (on.streak) return; on.streak = true; queueFx('reveal', 0, scr.__pathStreak()); }
+  function unlockStreak() { if (on.streak) return; on.streak = true; queueFx('reveal', 0, scr.__streakInfo ? scr.__streakInfo().n : scr.__pathStreak()); }
 
   /* ---------- Wiring ---------- */
   scr.addEventListener('path:day', () => { if (!sheet.hidden) { cur = scr.__pathDay(); render(); } paint(); });
@@ -8281,7 +8434,7 @@ void main(){
 })();
 </script>
 <script>
-/* The feed: as soon as there's a second commitment, it takes the place of "Next steps" (and of the Today list).
+/* Next steps (the feed): as soon as there's a second commitment, it takes the place of "Next steps" (and of the Today list).
    Three parts: Overdue (critical days not logged), Today (critical or optional), Coming up (what's next, soonest first).
    Yes and No right in the row; tap the name to open that day on its road. */
 (() => {
@@ -8296,7 +8449,7 @@ void main(){
   const when = (d, T) => (d === T + 1 ? 'Tomorrow' : d - T < 7 ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dateOf(d).getDay()] : md(dateOf(d)));
 
   let first = null, on = false;
-  const feed = document.createElement('section'); feed.className = 'card3d feed-card'; feed.hidden = true; feed.setAttribute('aria-label', 'Your feed');
+  const feed = document.createElement('section'); feed.className = 'card3d feed-card'; feed.hidden = true; feed.setAttribute('aria-label', 'Next steps');
   const steps = q('[data-steps-card]'); if (!steps) return;
   steps.parentNode.insertBefore(feed, steps);
 
@@ -8326,6 +8479,8 @@ void main(){
     next.sort((a, b) => a.d - b.d);
     return { T, over, now, next: next.slice(0, 4) };
   }
+  // where you stand: 1 of 3 done, 2 more to go (this week, month...)
+  const prog = i => { if (!i || i.target == null) return ''; const left = Math.max(0, i.target - i.yes), u = (i.unit || 'week').toLowerCase(); return left ? `${i.yes} of ${i.target} done · ${left} more to go this ${u}` : `${i.yes} of ${i.target} done · this ${u} is made`; };
   const yn = (j, d) => `<span class="fd-yn"><button type="button" class="fd-b no" data-fd-log="no" data-j="${j}" data-d="${d}" aria-label="No">${RING}</button><button type="button" class="fd-b yes" data-fd-log="yes" data-j="${j}" data-d="${d}" aria-label="Yes">${CHK}</button></span>`;
   const open = (j, d, inner) => `<button type="button" class="fd-open" data-cal="${d}" data-cal-j="${j}" data-cal-k="day">${inner}</button>`;
   function paint() {
@@ -8333,18 +8488,18 @@ void main(){
     const D = data();
     const sec = (k, h, n, body) => `<div class="fd-sec ${k}"><h4>${h}${n ? `<i>${n}</i>` : ''}</h4>${body}</div>`;
     const over = sec('over' + (D.over.length ? '' : ' clear'), 'Overdue', D.over.length, D.over.length ? D.over.map(x => `<div class="fd-row crit">
-        ${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${md(dateOf(x.d))} · not logged · <em>critical</em></small>`)}${yn(x.j, x.d)}</div>`).join('') : '<p class="fd-none fd-yay">Congrats, you have no overdue business.</p>');
+        ${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${md(dateOf(x.d))} · not logged · <em>critical</em></small>${prog(scr.__pathInfo(x.j, x.d)) ? `<small class="fd-prog">${prog(scr.__pathInfo(x.j, x.d))}</small>` : ''}`)}${yn(x.j, x.d)}</div>`).join('') : '<p class="fd-none fd-yay">Congrats, you have no overdue business.</p>');
     const now = sec('now', 'Today', D.now.filter(x => !x.a).length, D.now.length ? D.now.map(x => {
-      if (x.a) return `<div class="fd-row done">${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${x.a === 'yes' ? 'Done' : 'Honest no'}</small>`)}<span class="fd-ck ${x.a}">${x.a === 'yes' ? CHK : RING}</span></div>`;
+      if (x.a) return `<div class="fd-row done">${open(x.j, x.d, `<b>${esc(x.goal)}</b><small>${x.a === 'yes' ? 'Done' : 'Honest no'}${prog(scr.__pathInfo(x.j, x.d)) ? ' · ' + prog(scr.__pathInfo(x.j, x.d)) : ''}</small>`)}<span class="fd-ck ${x.a}">${x.a === 'yes' ? CHK : RING}</span></div>`;
       const i = x.info || {}, left = i.target != null ? Math.max(0, i.target - i.yes) : 0;
-      return `<div class="fd-row ${x.crit ? 'crit' : 'opt'}">${open(x.j, x.d, `<b>${esc(x.goal)}</b><small><em>${x.crit ? 'Critical' : 'Optional'}</em> · ${x.crit ? 'a miss costs this period' : `${left} more to go this ${(i.unit || 'week').toLowerCase()}`}</small>`)}${yn(x.j, x.d)}</div>`;
+      return `<div class="fd-row ${x.crit ? 'crit' : 'opt'}">${open(x.j, x.d, `<b>${esc(x.goal)}</b><small><em>${x.crit ? 'Critical' : 'Optional'}</em> · ${x.crit ? 'a miss costs this period' : 'a miss can still be made up'}</small>${prog(i) ? `<small class="fd-prog">${prog(i)}</small>` : ''}`)}${yn(x.j, x.d)}</div>`;
     }).join('') : '<p class="fd-none">Nothing due today. Enjoy it.</p>');
     const next = D.next.length ? sec('next', 'Coming up', 0, D.next.map(x => `<div class="fd-row up">${open(x.j, x.d, `<span class="fd-when">${when(x.d, D.T)}</span><b>${esc(x.goal)}</b>`)}<span class="fd-go">${CHEV}</span></div>`).join('')) : '';
-    feed.innerHTML = `<div class="fd-head"><span class="steps-lbl">Your feed</span><small>${md(dateOf(D.T))}</small></div>${over}${now}${next}`;
+    feed.innerHTML = `<div class="fd-head"><span class="steps-lbl">Next steps</span><small>${md(dateOf(D.T))}</small></div>${over}${now}${next}`;
   }
   function unlock(silent) {
     if (on) return; on = true; scr.classList.add('feed-on'); feed.hidden = false; paint();
-    if (!silent) { feed.classList.add('in'); setTimeout(() => feed.classList.remove('in'), 900); scr.__app && scr.__app.toast && scr.__app.toast('Your feed is unlocked: overdue, today and coming up, in one place.'); }
+    if (!silent) { feed.classList.add('in'); setTimeout(() => feed.classList.remove('in'), 900); scr.__app && scr.__app.toast && scr.__app.toast('Next steps: overdue, today and coming up, in one place.'); }
   }
   // unlocked once you have two commitments (and only after the welcome is over); with one, home has neither next steps nor a feed
   function check() {
@@ -9379,7 +9534,7 @@ void main(){
     [I.cal, 'Check-ins', 'Every day on your road is a check-in. Tap Yes when you did it, No when you didn’t. Both count: honesty is the point.'],
     [I.check, 'Deadlines', 'Each week (or month) is a deadline. Hit your number and nothing happens. Miss it and the pledge you set is charged.'],
     [I.trend, 'How you progress', 'Every check-in earns XP. XP grows your level, and every level grows your plant a little.'],
-    [I.shield, 'Honesty', 'An honest no earns its own XP and mends your Kintsugi bowl. Owning up is never wasted.'],
+    [I.shield, 'Honesty', 'An honest no still earns XP. Owning up is never wasted.'],
   ];
   function howOpen() {
     const m = document.createElement('div'); m.className = 'mo-modal';
@@ -9569,461 +9724,6 @@ void main(){
     ['path:log', 'path:day', 'lv:up', 'path:start'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintAch, 80)));
     scr.__achOpen = () => { open = true; paintAch(); ah.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); };
   }
-})();
-</script>
-<script>
-/* Honesty, as kintsugi: a deep-blue glazed bowl that was broken and is mended with silver.
-   Every honest answer (and every pledge you pay) mends it a little more, and the mended
-   places become the strongest, brightest parts of it.
-     Level 1        one broken shard
-     Levels 2-41    the shards come back one at a time, joined with silver; the next one floats in
-     Level 42       whole again
-     Levels 43-99   stronger: the seams thicken and brighten, fine silver veins spread through
-                    the glaze, a silver rim, a silver foot, then a soft glow and glints
-   Needs three.js r128 on window.THREE. Usage:
-     const k = LeverageKintsugi.mount(hostElement, { level: 1 }); k.setLevel(37); */
-(() => {
-  const NAMES = [[1, 'Shard'], [6, 'Fragments'], [18, 'Mending'], [42, 'Whole'], [60, 'Silver-veined'], [80, 'Unbreakable']];
-  const nameFor = lv => NAMES.filter(n => lv >= n[0]).pop()[1];
-  const WHOLE = 42;
-
-  function mount(host, opts = {}) {
-    const T = window.THREE; if (!T) throw new Error('three.js missing');
-    const W = host.clientWidth || 400, H = host.clientHeight || 400, dpr = Math.min(2, window.devicePixelRatio || 1);
-    const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    renderer.setPixelRatio(dpr); renderer.setSize(W, H);
-    renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
-    renderer.physicallyCorrectLights = true;
-    host.appendChild(renderer.domElement);
-    const scene = new T.Scene();
-    const camera = new T.PerspectiveCamera(30, W / H, .1, 100);
-
-    /* ---- a studio to reflect: dark navy all round with a few hard white softboxes, so the silver reads as metal ---- */
-    const pmrem = new T.PMREMGenerator(renderer);
-    const env = new T.Scene();
-    const sky = new T.SphereGeometry(20, 32, 16), cols = [];
-    for (let i = 0; i < sky.attributes.position.count; i++) {
-      const y = sky.attributes.position.getY(i) / 20, c = new T.Color('#FF4D00').lerp(new T.Color('#101010'), Math.max(0, y) * .8);
-      cols.push(c.r, c.g, c.b);
-    }
-    sky.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
-    env.add(new T.Mesh(sky, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
-    // mostly white softboxes, with a cool cyan and a soft violet one, so the silver picks up some colour
-    [[0, 10, 3, 9, 3, 6, 1, 1, 1.06], [-9, 4, 1, 2, 9, 5, .75, .95, 1.2], [9, 3, 2, 2, 7, 4, 1.05, .9, 1.2], [2, 1, -10, 10, 1.2, 4, 1, 1, 1.06], [-3, -6, 6, 6, 1, 1.5, .8, .9, 1.2], [5, 6, 7, 5, .6, 7, 1, 1, 1], [-6, 7, 6, .6, 5, 6, 1, 1, 1]].forEach(([x, y, z, w, h, k, cr, cg, cb]) => {
-      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k * cr, k * cg, k * cb), side: T.DoubleSide }));
-      m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
-    });
-    scene.environment = pmrem.fromScene(env, .02).texture;
-    const key = new T.DirectionalLight('#ffffff', 2.2); key.position.set(3, 6, 4); scene.add(key);
-    const rim = new T.DirectionalLight('#D1C6BB', 1.4); rim.position.set(-4, 2, -3); scene.add(rim);
-    scene.add(new T.HemisphereLight('#E5DFD9', '#FF4D00', .35));
-
-    /* ---- the bowl: a lathe profile (r, y), sampled evenly along its length ---- */
-    const PROF = [[0, .07], [.36, .07], [.43, .0], [.5, .05], [.7, .2], [.88, .44], [.98, .72], [1.01, .95], [.99, 1.07]];
-    const curve = new T.SplineCurve(PROF.map(p => new T.Vector2(p[0], p[1])));
-    const U = 240, V = 72, TH = .065, Lp = curve.getLength();
-    const pr = [], pn = [], ps = [];                                  // per row: point, outward normal, arc length
-    for (let j = 0; j <= V; j++) {
-      const t = j / V, p = curve.getPointAt(t), d = curve.getTangentAt(t);
-      pr.push(p); pn.push(new T.Vector2(d.y, -d.x).normalize()); ps.push(t * Lp);
-    }
-    // any point on the bowl by (u around, v along the profile), both in grid units and fractional
-    const prof = v => { const j0 = Math.max(0, Math.min(V - 1, Math.floor(v))), f = Math.max(0, Math.min(1, v - j0)); return { p: pr[j0].clone().lerp(pr[j0 + 1], f), n: pn[j0].clone().lerp(pn[j0 + 1], f).normalize() }; };
-    const at = (u, v, inner, push = 0) => { const a = u / U * Math.PI * 2, { p, n } = prof(v), k = inner ? -TH - push : push, r = p.x + n.x * k; return new T.Vector3(r * Math.cos(a), p.y + n.y * k, r * Math.sin(a)); };
-    const nrm = (u, v, inner) => { const a = u / U * Math.PI * 2, { n } = prof(v), s = inner ? -1 : 1; return new T.Vector3(n.x * Math.cos(a) * s, n.y * s, n.x * Math.sin(a) * s); };
-
-    /* ---- where it broke: noisy Voronoi on the bowl's surface (the same break every time) ---- */
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const rAt = s => pr[Math.min(V, Math.max(0, Math.round(s / Lp * V)))].x;
-    function dist(a1, s1, a2, s2) {
-      let da = Math.abs(a1 - a2); if (da > Math.PI) da = Math.PI * 2 - da;
-      const r = (rAt(s1) + rAt(s2)) / 2 + .05, dx = da * r, ds = s1 - s2;
-      return Math.sqrt(dx * dx + ds * ds);
-    }
-    const seeds = (n, minD) => {
-      const out = [];
-      for (let tries = 0; out.length < n && tries < 8000; tries++) {
-        const s = Math.sqrt(rnd()) * Lp, a = rnd() * Math.PI * 2;
-        if (rnd() > rAt(s) + .15) continue;                           // by area: fewer near the centre
-        if (out.every(o => dist(o.a, o.s, a, s) > minD)) out.push({ a, s });
-      }
-      return out;
-    };
-    const ph = Array.from({ length: 6 }, () => rnd() * 6.28);
-    const wob = (a, s, k) => k * (Math.sin(a * 7 + ph[0] + s * 5) * .5 + Math.sin(a * 17 + ph[1] - s * 11) * .3 + Math.sin(s * 23 + ph[2] + a * 3) * .2);
-    function owners(S, amp) {
-      const own = new Int16Array(U * V);
-      for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) {
-        const a = (i + .5) / U * Math.PI * 2, s = (ps[j] + ps[j + 1]) / 2;
-        let best = 0, bd = 1e9;
-        S.forEach((o, k) => { const d = dist(a, s, o.a, o.s) + wob(a + k, s, amp); if (d < bd) { bd = d; best = k; } });
-        own[j * U + i] = best;
-      }
-      return own;
-    }
-    const big = seeds(14, .5), own = owners(big, .07), K = big.length;
-
-    /* ---- the break lines: the grid edges between two pieces, chained into lines ---- */
-    function lines(ownA, filter) {
-      const edges = new Map();
-      const add = (x, y, v1, v2) => { if (!filter(x, y)) return; const key = x < y ? x + ':' + y : y + ':' + x; (edges.get(key) || edges.set(key, []).get(key)).push([v1, v2]); };
-      for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) {
-        const o = ownA[j * U + i], r = ownA[j * U + (i + 1) % U];
-        if (r !== o) add(o, r, [(i + 1) % U, j], [(i + 1) % U, j + 1]);
-        if (j + 1 < V) { const u = ownA[(j + 1) * U + i]; if (u !== o) add(o, u, [i, j + 1], [(i + 1) % U, j + 1]); }
-      }
-      const out = [], id = v => v[0] + ',' + v[1];
-      edges.forEach((list, key) => {
-        const adj = new Map();
-        list.forEach(([a, b], n) => { [a, b].forEach(v => { (adj.get(id(v)) || adj.set(id(v), []).get(id(v))).push(n); }); });
-        const used = new Set();
-        const walk = start => { const pts = []; let cur = start; for (;;) { const nx = (adj.get(id(cur)) || []).find(m => !used.has(m)); if (nx == null) break; used.add(nx); const [a, b] = list[nx]; cur = id(a) === id(cur) ? b : a; pts.push(cur); } return pts; };
-        list.forEach((e, n) => {
-          if (used.has(n)) return; used.add(n);
-          const fwd = walk(e[1]), back = walk(e[0]);
-          const chain = back.reverse().concat([e[0], e[1]], fwd);
-          if (chain.length >= 3) out.push({ key, chain });
-        });
-      });
-      return out;
-    }
-    const unwrap = chain => { const out = [[chain[0][0], chain[0][1]]]; for (let i = 1; i < chain.length; i++) { let u = chain[i][0]; const pu = out[i - 1][0]; while (u - pu > U / 2) u -= U; while (pu - u > U / 2) u += U; out.push([u, chain[i][1]]); } return out; };
-    // a moving average takes the stair-steps out (the ends stay put, so lines still meet)
-    const relax = (pts, win, passes) => { let p = pts; for (let r = 0; r < passes; r++) p = p.map((q, i) => { if (i === 0 || i === p.length - 1) return q; const h = Math.min(win, i, p.length - 1 - i); let su = 0, sv = 0; for (let k = -h; k <= h; k++) { su += p[i + k][0]; sv += p[i + k][1]; } return [su / (2 * h + 1), sv / (2 * h + 1)]; }); return p; };
-
-    // every grid vertex can move: the ones on a break slide onto the smooth line, so the pieces' edges and the silver agree
-    const vu = new Float32Array(U * (V + 1)), vv = new Float32Array(U * (V + 1));
-    for (let j = 0; j <= V; j++) for (let i = 0; i < U; i++) { vu[j * U + i] = i; vv[j * U + i] = j; }
-    const corner = (i, j) => { const s = new Set(); [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]].forEach(([x, y]) => { if (y >= 0 && y < V) s.add(own[y * U + ((x % U) + U) % U]); }); return s.size; };
-    const main = lines(own, () => true).map(({ key, chain }) => {
-      const sm = relax(unwrap(chain), 4, 3);
-      chain.forEach(([i, j], n) => {
-        if (corner(i, j) > 2 || j === 0) return;                      // where three pieces meet, it stays
-        const k = j * U + i; vu[k] = sm[n][0]; vv[k] = j === V ? V : Math.max(0, Math.min(V, sm[n][1]));
-      });
-      return { key, chain };
-    });
-    const VX = (i, j, inner, push) => { const k = j * U + (i % U); let u = vu[k]; if (i === U && vu[k] < U / 2) u += U; return at(u, vv[k], inner, push); };
-    const VN = (i, j, inner) => { const k = j * U + (i % U); return nrm(vu[k], vv[k], inner); };
-
-    // the order they come back: the first is a piece of the rim, then always a neighbour of what's there
-    const nb = Array.from({ length: K }, () => new Set());
-    for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) {
-      const o = own[j * U + i], r = own[j * U + (i + 1) % U], u = j + 1 < V ? own[(j + 1) * U + i] : o;
-      if (r !== o) { nb[o].add(r); nb[r].add(o); } if (u !== o) { nb[o].add(u); nb[u].add(o); }
-    }
-    const first = big.map((o, k) => [k, o.s]).sort((x, y) => y[1] - x[1])[0][0];
-    const order = [first], inSet = new Set([first]);
-    while (order.length < K) {
-      const cand = [...new Set([...inSet].flatMap(k => [...nb[k]]))].filter(k => !inSet.has(k)).sort((x, y) => big[y].s - big[x].s);
-      const next = cand.length ? cand[Math.floor(rnd() * Math.min(2, cand.length))] : [...Array(K).keys()].find(k => !inSet.has(k));
-      order.push(next); inSet.add(next);
-    }
-    const rank = new Int16Array(K); order.forEach((k, r) => { rank[k] = r; });
-    const turn = big[first].a - Math.PI / 2 - .45;                     // the first piece faces you, a little to the side
-
-    /* ---- the pieces: deep-blue glaze outside, white glaze inside, raw clay where it broke ---- */
-    const mGlaze = new T.MeshPhysicalMaterial({ color: '#ffffff', vertexColors: true, roughness: .25, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1 });
-    const mInner = new T.MeshPhysicalMaterial({ color: '#F1EDE9', roughness: .35, clearcoat: .7, clearcoatRoughness: .15, envMapIntensity: .8 });
-    const mClay = new T.MeshStandardMaterial({ color: '#A79F92', roughness: .95, envMapIntensity: .4 });
-    const mSilver = new T.MeshPhysicalMaterial({ color: '#F8F6F5', metalness: 1, roughness: .12, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 2.6, emissive: new T.Color('#D7CEC4'), emissiveIntensity: .06 });
-    // a light that sweeps across the bowl, so the silver catches it and shines
-    const sweep = new T.PointLight('#ffffff', 9, 6, 2); scene.add(sweep); let shine = .6;
-    const bowl = new T.Group(); scene.add(bowl);
-    const shards = [];
-    for (let k = 0; k < K; k++) {
-      const o = { p: [], n: [] }, inn = { p: [], n: [] }, cl = { p: [], n: [] };
-      const quad = (B, a, b, c, d, na, nb2, nc, nd) => { [a, b, c, a, c, d].forEach(v => B.p.push(v.x, v.y, v.z)); [na, nb2, nc, na, nc, nd].forEach(v => B.n.push(v.x, v.y, v.z)); };
-      const flat = (B, a, b, c, d) => { const n = new T.Vector3().subVectors(b, a).cross(new T.Vector3().subVectors(d, a)).normalize(); quad(B, a, b, c, d, n, n, n, n); };
-      const cen = new T.Vector3(); let cnt = 0;
-      for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) {
-        if (own[j * U + i] !== k) continue;
-        const a = VX(i, j), b = VX(i + 1, j), c = VX(i + 1, j + 1), d = VX(i, j + 1);
-        quad(o, a, d, c, b, VN(i, j), VN(i, j + 1), VN(i + 1, j + 1), VN(i + 1, j));
-        const ai = VX(i, j, 1), bi = VX(i + 1, j, 1), ci = VX(i + 1, j + 1, 1), di = VX(i, j + 1, 1);
-        quad(inn, ai, bi, ci, di, VN(i, j, 1), VN(i + 1, j, 1), VN(i + 1, j + 1, 1), VN(i, j + 1, 1));
-        cen.add(a); cnt++;
-        if (own[j * U + (i + 1) % U] !== k) flat(cl, b, c, ci, bi);
-        if (own[j * U + (i + U - 1) % U] !== k) flat(cl, d, a, ai, di);
-        if (j + 1 >= V) flat(cl, d, c, ci, di); else if (own[(j + 1) * U + i] !== k) flat(cl, c, d, di, ci);
-        if (j > 0 && own[(j - 1) * U + i] !== k) flat(cl, a, b, bi, ai);
-      }
-      const g = new T.Group();
-      [[o, mGlaze], [inn, mInner], [cl, mClay]].forEach(([B, m]) => {
-        const geo = new T.BufferGeometry();
-        geo.setAttribute('position', new T.Float32BufferAttribute(B.p, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(B.n, 3));
-        if (m === mGlaze) {   // deep navy at the foot to bright cobalt at the rim
-          const lo = new T.Color('#D4410B'), hi = new T.Color('#181818'), c = new T.Color(), cs = [];
-          for (let n = 1; n < B.p.length; n += 3) { c.copy(lo).lerp(hi, Math.pow(Math.min(1, Math.max(0, B.p[n] / 1.07)), .8)).convertSRGBToLinear(); cs.push(c.r, c.g, c.b); }
-          geo.setAttribute('color', new T.Float32BufferAttribute(cs, 3));
-        }
-        g.add(new T.Mesh(geo, m));
-      });
-      g.userData = { home: cen.multiplyScalar(1 / Math.max(1, cnt)), k };
-      bowl.add(g); shards.push(g);
-    }
-    // a silver lip on the rim and a silver foot, once it's strong
-    const ring = (v, inner, push, r) => { const pts = []; for (let i = 0; i < U; i += 2) pts.push(at(i, v, inner, push)); return new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), U, r, 8, true), mSilver); };
-    const lip = ring(V, 0, -TH / 2, .045); bowl.add(lip);
-    const foot = ring(V * .17, 0, .01, .03); bowl.add(foot);
-
-    /* ---- the seams: silver along the same smooth lines, outside and inside ---- */
-    const tubeOf = (pts, r) => new T.TubeGeometry(new T.CatmullRomCurve3(pts), Math.min(500, pts.length * 3), r, 7, false);
-    const seamMeshes = [];
-    main.forEach(({ key, chain }) => {
-      const [a, b] = key.split(':').map(Number), g = new T.Group();
-      [0, 1].forEach(inner => {
-        let pu = null;
-        const pts = chain.map(([i, j]) => { const k = j * U + i; let u = vu[k]; if (pu != null) { while (u - pu > U / 2) u -= U; while (pu - u > U / 2) u += U; } pu = u; return at(u, vv[k], inner, .006); });
-        const m = new T.Mesh(tubeOf(pts, .026), mSilver); m.userData.pts = pts; g.add(m);
-      });
-      g.userData = { when: Math.max(rank[a], rank[b]) }; bowl.add(g); seamMeshes.push(g);
-    });
-    // fine veins: a finer break inside each piece, mended in silver as it grows stronger (outside only)
-    seed = 99;
-    const small = seeds(60, .22), own2 = owners(small, .05), mixed = new Int32Array(U * V);
-    for (let n = 0; n < U * V; n++) mixed[n] = own[n] * 1000 + own2[n];
-    const veinMeshes = [];
-    lines(mixed, (x, y) => Math.floor(x / 1000) === Math.floor(y / 1000)).forEach(({ chain }) => {
-      if (chain.length < 10) return;
-      const sm = relax(unwrap(chain), 5, 3);
-      // a vein runs along most of the line, as if the crack was still spreading
-      const cut = Math.max(8, Math.round(sm.length * (.8 + rnd() * .2)));
-      const m = new T.Mesh(tubeOf(sm.slice(0, cut).map(([u, v]) => at(u, Math.min(V - .5, v), 0, .004)), .011), mSilver);
-      m.userData.t = rnd(); bowl.add(m); veinMeshes.push(m);
-    });
-
-    // a soft halo far behind for the last levels, and a few glints
-    const halo = (() => {
-      const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-      const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(229,223,217,.45)'); g.addColorStop(.4, 'rgba(28,28,28,.16)'); g.addColorStop(1, 'rgba(24,24,24,0)');
-      x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-      const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, depthTest: false }));
-      s.scale.set(6, 6, 1); s.renderOrder = -10; scene.add(s); return s;
-    })();
-    const glints = (() => {
-      const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-      x.fillStyle = '#fff'; x.translate(32, 32); x.beginPath(); x.moveTo(0, -30); x.quadraticCurveTo(2, -2, 30, 0); x.quadraticCurveTo(2, 2, 0, 30); x.quadraticCurveTo(-2, 2, -30, 0); x.quadraticCurveTo(-2, -2, 0, -30); x.fill();
-      const tex = new T.CanvasTexture(c), grp = new T.Group();
-      // glints sit on the silver (on seams, on the outside, facing you)
-      const spots = [[.18, .55], [.32, .8], [.45, .35], [.58, .62], [.7, .88], [.82, .45], [.1, .9], [.5, .97]];
-      spots.forEach(([fu, fv], n) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); s.userData = { f: n / spots.length, fu, fv }; grp.add(s); });
-      scene.add(grp); return grp;
-    })();
-
-    /* ---- one level, start to finish ---- */
-    let aimLocal = new T.Vector3(0, .28, 0), aimMix = 1;
-    let level = 1, spin = opts.spin || 0, target = new T.Vector3(0, .45, 0), dist0 = 1;
-    function setLevel(lv) {
-      level = Math.max(1, Math.min(99, Math.round(lv)));
-      const per = (WHOLE - 1) / (K - 1), placed = level >= WHOLE ? K : 1 + Math.floor((level - 1) / per);
-      const near = level >= WHOLE ? 1 : ((level - 1) / per) % 1;   // how close the next piece has come
-      const cen = new T.Vector3(); let n = 0;
-      shards.forEach(g => {
-        const r = rank[g.userData.k], h = g.userData.home, out = new T.Vector3(h.x, 0, h.z).normalize();
-        g.visible = r < placed || (r === placed && level < WHOLE);
-        if (!g.visible) return;
-        if (r < placed) { g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); cen.add(h); n++; return; }
-        const far = 1 - near;
-        g.position.copy(out.multiplyScalar(.05 + far * .12)).add(new T.Vector3(0, .12 + far * .4, 0));
-        g.rotation.set(far * .25, far * .15, far * -.15);
-        cen.add(h).add(new T.Vector3(0, .12 + far * .4, 0)); n++;
-      });
-      const st = level <= WHOLE ? 0 : (level - WHOLE) / (99 - WHOLE);          // strength after whole: 0 -> 1
-      seamMeshes.forEach(g => { g.visible = g.userData.when < placed; });
-      thicken(Math.round(st * 5) / 5);
-      mSilver.emissiveIntensity = .06 + Math.max(0, st - .45) * .5;
-      mSilver.roughness = .12 - st * .06;
-      const vf = Math.max(0, (level - 58) / 41);
-      veinMeshes.forEach(m => { m.visible = m.userData.t < vf; });
-      lip.visible = level >= 50; foot.visible = level >= 70;
-      halo.visible = level >= 80; halo.material.opacity = Math.min(1, (level - 79) / 20) * .9;
-      glints.children.forEach(s => { s.visible = level >= 90 && s.userData.f < (level - 89) / 10; });
-      // with only a few pieces, the camera comes in on them
-      const f = Math.min(1, (placed - 1) / 10);
-      aimLocal = cen.multiplyScalar(1 / Math.max(1, n)); aimMix = f * f;
-      dist0 = .88 + f * .12;
-      render();
-      return { level, name: nameFor(level), pieces: Math.min(K, placed), of: K };
-    }
-    const thickCache = new Map();
-    function thicken(step) {
-      seamMeshes.forEach(g => g.children.forEach(m => {
-        if (!m.userData.geo0) m.userData.geo0 = m.geometry;
-        if (!step) { m.geometry = m.userData.geo0; return; }
-        const key = m.uuid + ':' + step;
-        if (!thickCache.has(key)) thickCache.set(key, tubeOf(m.userData.pts, .026 * (1 + step * .45)));
-        m.geometry = thickCache.get(key);
-      }));
-    }
-    function render() {
-      bowl.rotation.y = -turn + spin;
-      target = aimLocal.clone().applyAxisAngle(new T.Vector3(0, 1, 0), bowl.rotation.y).lerp(new T.Vector3(0, .28, 0), aimMix);
-      sweep.position.set(Math.cos(shine) * 2.4, 1.9, 1.6 + Math.sin(shine) * 1.2).add(target);
-      const fit = Math.max(1, .95 / camera.aspect);
-      camera.position.set(target.x, target.y + 2.65 * dist0 * fit, target.z + 4.8 * dist0 * fit); camera.lookAt(target);
-      halo.position.copy(target).add(new T.Vector3(0, -.15, -4));
-      glints.children.forEach(s => { const p = at(s.userData.fu * U * .5 + U * .1, s.userData.fv * V, 0, .05).applyAxisAngle(new T.Vector3(0, 1, 0), bowl.rotation.y); s.position.copy(p); s.scale.setScalar(.09 + (s.userData.f * 7 % 1) * .08); });
-      renderer.render(scene, camera);
-    }
-    let raf = 0;
-    if (opts.animate) { const loop = t => { spin = Math.sin(t / 7000) * .5; shine = .6 + Math.sin(t / 2200) * 1.4; glints.children.forEach((s, n) => { s.material.opacity = .45 + .55 * Math.sin(t / 300 + n * 1.7); }); render(); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); }
-    setLevel(opts.level || 1);
-    return { setLevel, render, name: nameFor, dispose() { cancelAnimationFrame(raf); renderer.dispose(); renderer.domElement.remove(); } };
-  }
-  window.LeverageKintsugi = { mount, nameFor, WHOLE };
-})();
-</script>
-<script>
-/* Honesty XP and the kintsugi bowl. Honesty XP comes only from owning up:
-   an honest "no" (+15) and paying what you pledged (+25). A yes earns plant XP, not this.
-   It works like the plant: a bar fills, and each level mends the bowl a little more.
-   You start at level 1 with one shard. The chip on Home opens the bowl. */
-(() => {
-  const chips = [...document.querySelectorAll('[data-kin]')]; if (!chips.length) return;
-  let chip = chips[0];
-  const scr = chip.closest('.scr') || document.body;
-  // the chip on whichever screen is showing (Home or the road)
-  const live = () => chips.find(c => c.offsetParent && !c.closest('[aria-hidden="true"]')) || chip;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const need = lv => 10 + Math.floor(lv / 5) * 2;          // much quicker than the plant: 10 XP at first, 48 at the top
-  const hx = { lv: 1, cur: 0 };
-  let sheet = null, view = null, three = null, chain = Promise.resolve(), unlocked = false;
-  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
-  const css = document.createElement('style');
-  css.textContent = `
-.kin-chip{position:relative;flex-shrink:0;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 8px;border:0;border-radius:99px;font:inherit;font-size:13px;font-weight:800;color:#F1EEEA;background:rgba(209,198,187,.14);box-shadow:inset 0 0 0 1px rgba(209,198,187,.28);cursor:pointer;overflow:hidden;transition:transform .25s}
-.kin-chip::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:linear-gradient(90deg,#D1C6BB,#fff);transition:width .7s}
-.kin-chip:active{transform:scale(.94)}.kin-chip.pulse{animation:kinp .9s}
-@keyframes kinp{40%{transform:scale(1.15);box-shadow:inset 0 0 0 1px #E5DFD9,0 0 16px rgba(209,198,187,.7)}}
-.scr.light .kin-chip{color:#E4460C;background:rgba(24,24,24,.1);box-shadow:inset 0 0 0 1px rgba(24,24,24,.22)}
-.kin-fly{position:absolute;left:0;top:0;z-index:90;pointer-events:none;padding:6px 11px;border-radius:99px;background:linear-gradient(135deg,#FBFAF8,#D8CEC5);color:#FF4D00;font-size:13px;font-weight:900;white-space:nowrap;box-shadow:0 0 18px rgba(209,198,187,.8)}
-.kin-sheet{position:absolute;inset:0;z-index:58;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 25%,#DE440C,#FF4D00 70%);color:#fff;opacity:0;transition:opacity .3s}
-.kin-sheet.on{opacity:1}
-.kin-sheet.auto{pointer-events:none}   /* a level-up shows itself and never gets in the way of what you tap */
-.kin-top{display:flex;align-items:center;justify-content:space-between;padding:58px 16px 0}
-.kin-top span{font-size:11px;font-weight:800;letter-spacing:.14em;color:#D1C6BB}
-.kin-x{width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:20px;line-height:1;cursor:pointer}
-.kin-view{flex:1;min-height:0;position:relative}
-.kin-cap{text-align:center;padding:0 24px}.kin-cap b{display:block;font-size:26px;font-weight:900}
-.kin-up{display:block;font-size:11px;font-weight:900;letter-spacing:.16em;color:#E5DFD9;margin-bottom:4px;opacity:0;transform:translateY(6px);transition:.4s}.kin-sheet.up .kin-up{opacity:1;transform:none}
-.kin-cap i{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.14em;color:#D1C6BB;text-transform:uppercase;margin-top:2px}
-.kin-cap p{margin:8px auto 0;max-width:300px;font-size:13px;line-height:1.45;color:#D9D0C6}
-.kin-xp{padding:16px 24px 6px}.kin-bar{height:10px;border-radius:99px;background:rgba(209,198,187,.16);overflow:hidden}
-.kin-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#1C1C1C,#F1EEEA);box-shadow:0 0 12px rgba(229,223,217,.8);transition:width .7s cubic-bezier(.3,.8,.3,1)}
-.kin-num{display:flex;justify-content:space-between;margin-top:7px;font-size:12px;font-weight:700;color:#D1C6BB}.kin-num b{color:#fff}
-.kin-how{padding:4px 24px 26px;font-size:12px;line-height:1.5;color:#D1C6BB;text-align:center}
-.kin-go{display:block;margin:0 24px 28px;height:54px;border:0;border-radius:18px;font:inherit;font-size:17px;font-weight:900;color:#FF4D00;background:linear-gradient(160deg,#FFFFFF,#E5DFD9);box-shadow:0 5px 0 #1A1A1A;cursor:pointer}
-.kin-sheet.unl .kin-how{display:none}
-.kin-demo{margin-left:6px;border:0;border-radius:99px;padding:3px 9px;font:inherit;font-size:11px;font-weight:800;color:#F1EEEA;background:rgba(209,198,187,.16);cursor:pointer}`;
-  document.head.appendChild(css);
-  const COPY = { Shard: 'One honest answer is where it starts.', Fragments: 'Every time you own up, a piece comes back.', Mending: 'Silver fills every crack you own up to.', Whole: 'Whole again, and stronger where it broke.', 'Silver-veined': 'The mended places are now the strongest part.', Unbreakable: 'Honesty this steady does not break.' };
-  const load = () => window.THREE ? Promise.resolve() : three || (three = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }));
-  function paint() {
-    const seen = unlocked;
-    chips.forEach(c => {
-      c.hidden = !seen;
-      c.querySelector('[data-kin-n]').textContent = hx.lv;
-      c.style.setProperty('--p', Math.min(100, hx.cur / need(hx.lv) * 100) + '%');
-      c.setAttribute('aria-label', `Honesty level ${hx.lv}, ${hx.cur} of ${need(hx.lv)} honesty XP`);
-    });
-    if (!sheet) return;
-    const name = LeverageKintsugi.nameFor(hx.lv);
-    sheet.querySelector('[data-kc-l]').textContent = 'Level ' + hx.lv;
-    sheet.querySelector('.kin-up').textContent = 'LEVEL UP';
-    sheet.querySelector('[data-kc-n]').textContent = name;
-    sheet.querySelector('[data-kc-p]').textContent = COPY[name];
-    sheet.querySelector('.kin-bar i').style.width = Math.min(100, hx.cur / need(hx.lv) * 100) + '%';
-    sheet.querySelector('[data-kc-x]').textContent = hx.cur;
-    sheet.querySelector('[data-kc-need]').textContent = need(hx.lv);
-    sheet.querySelector('[data-kc-next]').textContent = hx.lv < 99 ? `to level ${hx.lv + 1}` : 'Max level';
-  }
-  function open() {
-    if (sheet) return Promise.resolve();
-    sheet = document.createElement('div'); sheet.className = 'kin-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Honesty');
-    sheet.innerHTML = `<div class="kin-top"><span>HONESTY</span><button class="kin-x" type="button" aria-label="Close">&times;</button></div>
-      <div class="kin-view"></div>
-      <div class="kin-cap"><span class="kin-up">LEVEL UP</span><b data-kc-l></b><i data-kc-n></i><p data-kc-p></p></div>
-      <div class="kin-xp"><div class="kin-bar" role="progressbar" aria-label="Honesty XP toward the next level"><i></i></div>
-        <div class="kin-num"><span><b data-kc-x>0</b> / <span data-kc-need></span> Honesty XP</span><span data-kc-next></span></div></div>
-      <div class="kin-how">+15 for an honest no &middot; +25 when you pay what you pledged<button class="kin-demo" type="button" data-kc-demo aria-label="Demo: add an honest no">+15 demo</button></div>`;
-    scr.appendChild(sheet); requestAnimationFrame(() => sheet.classList.add('on'));
-    paint();
-    sheet.querySelector('.kin-x').onclick = close;
-    sheet.querySelector('[data-kc-demo]').onclick = e => gain(15, e.currentTarget, 'Honest no');
-    sheet.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-    sheet.querySelector('.kin-x').focus();
-    const host = sheet.querySelector('.kin-view'), me = sheet;
-    return load().then(() => { if (sheet === me && !view) view = LeverageKintsugi.mount(host, { level: hx.lv, animate: !reduce }); })
-      .catch(() => { host.innerHTML = '<p style="text-align:center;padding-top:40%;color:#D1C6BB;font-size:13px">The 3D bowl needs a connection.</p>'; });
-  }
-  function close() {
-    if (!sheet) return; const s = sheet, v = view; sheet = null; view = null;
-    s.classList.remove('on'); setTimeout(() => { if (v) v.dispose(); s.remove(); }, 300); chip.focus({ preventScroll: true });
-  }
-  function fly(n, from, label) {
-    const to = sheet ? sheet.querySelector('.kin-bar') : live();
-    if (reduce || !from || !from.getBoundingClientRect || !to.offsetParent && to !== chip) return Promise.resolve();
-    const o = scr.getBoundingClientRect(), k = o.width / scr.offsetWidth || 1, a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-    if (!a.width && !a.height) return Promise.resolve();
-    const el = document.createElement('span'); el.className = 'kin-fly'; el.textContent = `+${n} Honesty XP`; scr.appendChild(el);
-    const P = (r, dy) => [(r.left - o.left + r.width / 2) / k - el.offsetWidth / 2, (r.top - o.top + r.height / 2) / k - el.offsetHeight / 2 + dy];
-    const [x0, y0] = P(a, -30), [x1, y1] = P(b, 0);
-    return el.animate([{ transform: `translate(${x0}px,${y0 + 20}px) scale(.6)`, opacity: 0 }, { transform: `translate(${x0}px,${y0}px) scale(1.05)`, opacity: 1, offset: .25 }, { transform: `translate(${x1}px,${y1}px) scale(.4)`, opacity: .9 }],
-      { duration: 1300, delay: 450, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' }).finished.then(() => el.remove(), () => el.remove());
-  }
-  const busy = () => ['[data-lvlup]', '[data-streakfx]', '.cel', '[data-release]'].some(s => { const e = document.querySelector(s); return e && !e.hidden && e.offsetParent; });
-  async function levelUp(was) {
-    while (busy()) await wait(300);                          // let the plant's level-up or a release finish first
-    const mine = !sheet;                                     // opened for the level-up: it closes itself after
-    await open(); if (!sheet) return;
-    const me = sheet; let skip = null; const tapped = new Promise(r => { skip = r; }); if (mine) { me.classList.add('auto'); scr.addEventListener('pointerdown', skip, { once: true }); }
-    sheet.classList.add('up');
-    if (view) { view.setLevel(was); await wait(500); view.setLevel(hx.lv); }
-    paint();
-    window.LeverageUI && LeverageUI.burst && LeverageUI.burst(sheet.querySelector('.kin-cap b'), 40, 9);
-    await Promise.race([wait(2600), tapped]);
-    if (sheet === me) { me.classList.remove('up'); scr.removeEventListener('pointerdown', skip); if (mine) close(); }
-  }
-  async function grant(n, from, label) {
-    if (!unlocked) { hx.cur += n; while (hx.cur >= need(hx.lv) && hx.lv < 99) { hx.cur -= need(hx.lv); hx.lv++; } paint(); return; }   // banked quietly until level 5
-    await fly(n, from, label);
-    let left = n, up = false; const from0 = hx.lv;
-    while (left > 0) {
-      const add = Math.min(need(hx.lv) - hx.cur, left); hx.cur += add; left -= add;
-      paint(); chips.forEach(c => { c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); });
-      await wait(700);
-      if (hx.cur >= need(hx.lv) && hx.lv < 99) { hx.lv++; hx.cur = 0; up = true; }
-    }
-    if (up) await levelUp(from0);
-  }
-  // the first honest no is the moment the bowl appears: a no isn't a break, it's where the mending starts
-  async function unlock(n, from) {
-    unlocked = true; hx.cur = Math.min(need(hx.lv) - 1, hx.cur + n); paint();   // you begin at level 1, most of the way to 2
-    while (busy()) await wait(300);
-    await wait(900);                                         // let the No land on the road first
-    await open(); if (!sheet) return;
-    const me = sheet; me.classList.add('unl', 'up');
-    me.querySelector('.kin-up').textContent = 'UNLOCKED';
-    me.querySelector('[data-kc-l]').textContent = 'Kintsugi';
-    me.querySelector('[data-kc-n]').textContent = 'Level 1';
-    me.querySelector('[data-kc-p]').textContent = 'You said no, and meant it. That isn’t a break. It’s where the mending starts.';
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'kin-go'; b.textContent = 'Keep going';
-    b.onclick = close; me.appendChild(b); b.focus({ preventScroll: true });
-    window.LeverageUI && LeverageUI.burst && LeverageUI.burst(me.querySelector('.kin-cap b'), 40, 9);
-  }
-  function gain(n, from, label) { chain = chain.then(() => grant(n, from, label)).catch(() => {}); return chain; }
-  chips.forEach(c => c.addEventListener('click', () => { chip = c; open(); }));
-  scr.addEventListener('lv:up', e => { if (e.detail.lv >= 5 && !unlocked) { unlocked = true; paint(); } });
-  document.addEventListener('leverage:honest', e => {
-    const d = e.detail || {};
-    if (d.kind === 'no' && !unlocked) { chain = chain.then(() => unlock(15, d.from)).catch(() => {}); return; }
-    if (d.kind === 'no') gain(15, d.from, 'Honest no');
-    else if (d.kind === 'paid') gain(25, d.from, 'Paid up');
-  });
-  paint();
-  window.__kin = lv => { hx.lv = Math.max(1, Math.min(99, lv)); hx.cur = 0; paint(); if (view) view.setLevel(hx.lv); };
 })();
 </script>
 </body>

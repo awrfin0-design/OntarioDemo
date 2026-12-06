@@ -560,7 +560,7 @@
 /* the reminder star: the same star, now with arms; one waves, the other rings a little bell */
 .art-star .st-arms{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .art-star .arm-l{transform-origin:46px 96px;animation:armWave 1.4s ease-in-out infinite}
-.art-star .arm-r .bell{transform-origin:147px 122px;animation:bellRing 1.4s ease-in-out infinite}
+.art-star .bell{transform-origin:147px 122px;animation:bellRing 1.4s ease-in-out infinite}
 @keyframes armWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
 @keyframes bellRing{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
 @media (prefers-reduced-motion:reduce){.art-star .arm-l,.art-star .bell{animation:none}}

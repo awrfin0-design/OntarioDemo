@@ -252,7 +252,7 @@
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} starts, ${fmt(s.from)}"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
-    }).join('') + (VERT && pos[1] ? `<button class="pdl${B(active).started ? ' in' : ''}" type="button" data-dl style="left:${((pos[0].x + pos[1].x) / 2).toFixed(1)}%;top:${((pos[0].y + pos[1].y) / 2).toFixed(0)}px" aria-label="Deadlines: read the rules"><span class="dls"><i class="dl-i" aria-hidden="true">i</i>Deadlines</span></button>` : '');
+    }).join('') + (VERT && pos[1] ? `<button class="pdl${B(active).started ? ' in' : ''}" type="button" data-dl style="left:${((pos[0].x + pos[1].x) / 2).toFixed(1)}%;top:${((pos[0].y + pos[1].y) / 2).toFixed(0)}px" aria-label="Next steps: read this before you start"><span class="dls"><i class="dl-i" aria-hidden="true">i</i>Next steps</span></button>` : '');
     // each week is its own clean slate: a slightly different tint, and a line where the new one begins
     let bands = '';
     if (VERT) {
@@ -394,6 +394,7 @@
   // when the day's check-ins are all in: a message in the middle of the screen
   let eodDay = -1, eodT = 0;
   function eodModal() {
+    if (B(active).finished || q('.fin-sheet')) return;
     if (q('.eod') || document.querySelector('.kin-sheet')) { setTimeout(eodModal, 1200); return; }   // after the honesty unlock, if it's up               // one at a time
     const no = commits().some((c, j) => B(j).ans[TODAY] === 'no' && !B(j).paid.has('nn:' + TODAY)), m = document.createElement('div');
     m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'That’s it for today');
@@ -471,7 +472,8 @@
     const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt && bt.classList.add('in'); } };
     setTimeout(step, 380);
   }
-  function render(moved) { { const dl = q('[data-dl]'); if (dl) dl.classList.toggle('in', !!B(active).started); }
+  function render(moved) { { const c0 = commits()[0]; scr.classList.toggle('fab-live', !!(c0 && B(0).ans && B(0).ans[c0.start || 0])); }
+    { const dl = q('[data-dl]'); if (dl) dl.classList.toggle('in', !!B(active).started); }
     ensure();
     const mx = maxSel();
     qa('[data-stop]').forEach(b => {
@@ -789,6 +791,37 @@
     if (n && STOPS[sel] && STOPS[sel].k === 'day') spotOn(n);
     scr.dispatchEvent(new CustomEvent('path:landed'));
   };
+  /* the end of the road: he walks all the way to the trophy, it's yours, and the card turns gold */
+  const lastDay = () => { let m = -1; (STOPS || []).forEach(x => { if (x.k === 'day' && x.d > m) m = x.d; }); return m; };
+  const TROPHY = `<svg class="fin-cup" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="fcG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4C2"/><stop offset=".45" stop-color="#FFC93C"/><stop offset="1" stop-color="#C98500"/></linearGradient></defs>
+    <path d="M30 18h60v22a30 30 0 0 1-60 0z" fill="url(#fcG)" stroke="#8A5A00" stroke-width="3"/><path d="M30 26H16a14 14 0 0 0 16 22M90 26h14a14 14 0 0 1-16 22" fill="none" stroke="#E0A100" stroke-width="7" stroke-linecap="round"/>
+    <path d="M52 70h16v14H52z" fill="#E0A100"/><rect x="38" y="84" width="44" height="12" rx="4" fill="url(#fcG)" stroke="#8A5A00" stroke-width="3"/><rect x="32" y="96" width="56" height="10" rx="4" fill="#3A2A0A"/><path d="M42 24c0 14 4 24 12 30" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>`;
+  async function finishRun(j, at) {
+    if (j !== active || B(j).finished) return; B(j).finished = true;
+    while (busyUi()) await sleep(400);
+    { const e = q('.eod'); if (e) e.remove(); }                          // the trophy replaces "that's it for today"
+    spotOff(true); if (POD && podOn) { podOn = false; render(false); }
+    camHold = false; sel = LAST; render(false);
+    if (!UI.reduce) { await sleep(500); await manWalk(Math.max(0, manAt >= 0 ? manAt : at), LAST); }
+    const tn = q(`[data-stop="${LAST}"]`); if (tn) { tn.classList.add('won'); pop(tn, 'landed', 1300); UI.burst && UI.burst(tn, 40, 10); }
+    await sleep(UI.reduce ? 0 : 900);
+    scr.__complete && scr.__complete(j);
+    const c = commits()[j] || {};
+    const sh = document.createElement('div'); sh.className = 'fin-sheet';
+    sh.innerHTML = `<div class="fin-card" role="dialog" aria-modal="true" aria-labelledby="fin-h"><div class="fin-glow"></div>${TROPHY}<span class="fin-k">Commitment complete</span><h2 id="fin-h">Congrats, you got it!</h2>
+      <p><b>${String(c.goal || 'Your goal').replace(/[&<>]/g, '')}</b> is done. Your trophy is in your cabinet.</p>
+      <button class="btn" type="button" data-fin-new><span class="face">Create more goals</span></button>
+      <div class="fin-row"><button type="button" class="fin-ghost" data-fin-hide>Move to Completed</button><button type="button" class="fin-ghost" data-fin-ok>Keep it here</button></div></div>`;
+    scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
+    setTimeout(() => { const cup = sh.querySelector('.fin-cup'); UI.burst && cup && UI.burst(cup, 48, 12); }, 450);
+    const close = () => { sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); };
+    sh.addEventListener('click', e => {
+      e.stopPropagation();
+      if (e.target.closest('[data-fin-new]')) { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 420); }
+      else if (e.target.closest('[data-fin-hide]')) { close(); setTimeout(() => scr.__hideDone && scr.__hideDone(j), 300); }
+      else if (e.target.closest('[data-fin-ok]')) close();
+    });
+  }
   /* once he's on the day: everything else dims, only that bubble stays lit until it's tapped */
   let spot = null;
   function spotOn(node) {
@@ -851,7 +884,7 @@
     if (!v || !scr.contains(v) || !(v.classList.contains('pp-intro') || v.classList.contains('pp-gate'))) { gateOn = false; return; }
     if (!v.closest('.mc-wrap.open')) return;                          // the lesson only holds taps while its folder is open
     const t = e.target; if (!t.closest || !scr.contains(t)) return;
-    if (t.closest('.pdl,.pp-calbtn,.pp-cal,.warn-sheet,.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
+    if (t.closest('.pdl,.pp-calbtn,.pp-cal,.fin-sheet,.warn-sheet,.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
     const g = v.dataset.gate; let ok = null;
     if (t.closest('.pp-ask, .pod-back, .pod-nav')) return;                      // the question can always be answered, and a zoom always backed out of
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
@@ -922,24 +955,62 @@
     plane.style.transition = ''; camHold = false;
   }
   function dlOpen() { const w = dlWait; openWarn(active, () => { if (w) { dlWait = null; setTimeout(w, 300); } }); }
+  // Next steps: a full-height card, two slides, each line typed out in turn. Slide 1 is the intro, slide 2 the deadline rule.
+  const NS_INTRO = ['Check in daily to water your plant.', 'Check-ins keep your commitment top of mind.', 'Missing a check-in doesn’t hurt your progress.'];
+  async function typeIn(box, alive) {
+    const els = [...box.querySelectorAll('[data-ty]')];
+    const nodes = els.map(el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = []; let n; while ((n = w.nextNode())) { list.push([n, n.textContent]); n.textContent = ''; } return list; });
+    els.forEach(el => el.classList.add('ty-wait'));
+    const all = () => { nodes.forEach(l => l.forEach(([n, full]) => { n.textContent = full; })); els.forEach(el => el.classList.remove('ty-wait', 'ty-on')); };
+    for (let e = 0; e < els.length; e++) {
+      if (!alive()) return all(); els[e].classList.remove('ty-wait'); els[e].classList.add('ty-on');
+      for (const [n, full] of nodes[e]) {
+        if (UI.reduce) { n.textContent = full; continue; }
+        for (let c = 1; c <= full.length; c++) { if (!alive()) return all(); n.textContent = full.slice(0, c); await sleep(full[c - 1] === ' ' ? 6 : 14); }
+      }
+      els[e].classList.remove('ty-on'); await sleep(UI.reduce ? 0 : 160);
+    }
+  }
   function openWarn(j, done) {
-    const c = (scr.__commits && scr.__commits()[j]) || {}; let g = c.grace || 7;
-    const sh = document.createElement('div'); sh.className = 'warn-sheet';
-    sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-labelledby="ws-h"><span class="ws-i" aria-hidden="true"><i>i</i></span><h2 id="ws-h">Deadlines</h2>
-      <p>Deadlines are mandatory.</p>
-      <p>If you miss a deadline, you’ll have</p>
-      <div class="ws-adj"><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
-      <p>to tap <b>“Success”</b> or <b>“Missed.”</b></p>
-      <p>After that, the commitment is considered <b>“Missed”</b> and you’ll be requested to release your pledge amount.</p>
-      <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Acknowledge</span></button></div>`;
+    const c = (scr.__commits && scr.__commits()[j]) || {}; let g = c.grace || 7, slide = 0, run = 0;
+    const sh = document.createElement('div'); sh.className = 'warn-sheet ns';
+    const S1 = `<div class="ns-slide" data-ns="0"><span class="ns-k" data-ty>Next steps · 1 of 2</span><h2 data-ty>Check-ins</h2>${NS_INTRO.map(t => `<p data-ty>${t}</p>`).join('')}<span class="ns-chip" data-ty aria-hidden="true">Check-in</span></div>`;
+    const S2 = `<div class="ns-slide" data-ns="1"><span class="ns-k" data-ty>Next steps · 2 of 2</span><h2 data-ty>Deadlines</h2>
+      <p data-ty>Deadlines are mandatory.</p>
+      <p data-ty>If you miss a deadline, you’ll have</p>
+      <div class="ws-adj ty-wait" data-ty-box><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
+      <p data-ty>to tap <b>“Success”</b> or <b>“Missed.”</b></p>
+      <p data-ty>After that, the commitment is considered <b>“Missed”</b> and you’ll be requested to release your pledge amount.</p></div>`;
+    sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-label="Next steps"><div class="ns-dots"><i class="on"></i><i></i></div><div class="ns-body">${S1}</div>
+      <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Next</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
-    const paint = () => { sh.querySelector('[data-ws-n]').textContent = g; };
+    const body = sh.querySelector('.ns-body'), ok = sh.querySelector('[data-ws-ok]');
+    const show = async n => {
+      slide = n; const me = ++run; body.innerHTML = n ? S2 : S1;
+      sh.querySelectorAll('.ns-dots i').forEach((d, i) => d.classList.toggle('on', i === n));
+      ok.querySelector('.face').textContent = n ? 'Acknowledge' : 'Next'; ok.classList.add('ns-wait');
+      const box = body.querySelector('[data-ty-box]');
+      if (box) { // the days stepper arrives with its line
+        const ps = [...body.querySelectorAll('[data-ty]')], at = ps.findIndex(p => p.nextElementSibling === box);
+        const mo = new MutationObserver(() => { if (ps[at] && !ps[at].classList.contains('ty-on') && !ps[at].classList.contains('ty-wait')) { box.classList.remove('ty-wait'); box.classList.add('ty-pop'); mo.disconnect(); } });
+        mo.observe(ps[at], { attributes: true, attributeFilter: ['class'] });
+      }
+      await sleep(UI.reduce ? 0 : 380);
+      await typeIn(body, () => run === me);
+      if (run === me) { ok.classList.remove('ns-wait'); if (box) { box.classList.remove('ty-wait'); } }
+    };
+    show(0);
+    const paint = () => { const o = sh.querySelector('[data-ws-n]'); if (o) o.textContent = g; };
     sh.addEventListener('click', e => {
       e.stopPropagation(); const b = e.target.closest('[data-wsg]');
       if (b) { g = Math.max(1, Math.min(14, g + +b.dataset.wsg)); paint(); return; }
-      if (e.target.closest('[data-ws-ok]')) { scr.__setGrace && scr.__setGrace(j, g); sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); done(); }
+      if (e.target.closest('[data-ws-ok]')) {
+        if (ok.classList.contains('ns-wait')) { run++; body.querySelectorAll('[data-ty]').forEach(el => el.classList.remove('ty-wait', 'ty-on')); const bx = body.querySelector('[data-ty-box]'); bx && bx.classList.remove('ty-wait'); ok.classList.remove('ns-wait'); return; }   // a tap while it types: show it all
+        if (slide === 0) { show(1); return; }
+        scr.__setGrace && scr.__setGrace(j, g); sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); done();
+      }
     });
-    setTimeout(() => { const ok = sh.querySelector('[data-ws-ok]'); ok && ok.focus({ preventScroll: true }); }, 300);
+    setTimeout(() => ok.focus({ preventScroll: true }), 300);
   }
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
@@ -1054,6 +1125,7 @@
     const later = UI.reduce ? 0 : FILL + 300, j0 = active, d0 = S.d;
     if (kind === 'yes' && before < t && yesIn(S.pi) >= t) setTimeout(() => periodHit(S.pi, node || btn), later);
     setTimeout(() => settle(j0, d0), later);
+    if (S.d === lastDay()) setTimeout(() => finishRun(j0, at), later + 1500);   // the last day is in: on to the trophy
   }
 
   let p0 = null, swiped = false;
@@ -1171,8 +1243,16 @@
     else if (logAny(d, j, a, btn)) render(false);
   };
   scr.__pathInfo = (j, d) => pinfo(j, d);
+  scr.__pathFinish = j => finishRun(j == null ? active : j, Math.max(0, manAt));   // demo: jump to the trophy
   scr.__pathPeriod = j => pinfo(j, Math.max(TODAY, (commits()[j] || {}).start || 0));
   scr.__pathStreak = streak;
+  // the real run so far, across every commitment: consecutive days with a yes, and how many days since you began
+  scr.__streakInfo = () => {
+    const cs = commits(), days = {}; let first = Infinity, last = -1;
+    cs.forEach((c, j) => { const a = B(j).ans || {}; first = Math.min(first, c.start || 0); Object.keys(a).forEach(k => { const d = +k; if (a[k] === 'yes') days[d] = 1; else if (!(d in days)) days[d] = 0; if (d > last) last = d; }); });
+    let n = 0; for (let d = last; d >= 0 && days[d]; d--) n++;
+    return { n: Math.max(n, streak()), took: last < 0 ? 0 : last - (isFinite(first) ? first : 0) + 1 };
+  };
   // jump to a day (or the check-in that ends on it) on the open road
   /* ---------- Each project's calendar: top right of the map ----------
      past days grey, a yes green, a no amber (red once the period is lost), a check-in still to do pastel orange,

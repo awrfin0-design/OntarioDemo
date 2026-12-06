@@ -160,7 +160,7 @@
     [I.cal, 'Check-ins', 'Every day on your road is a check-in. Tap Yes when you did it, No when you didn’t. Both count: honesty is the point.'],
     [I.check, 'Deadlines', 'Each week (or month) is a deadline. Hit your number and nothing happens. Miss it and the pledge you set is charged.'],
     [I.trend, 'How you progress', 'Every check-in earns XP. XP grows your level, and every level grows your plant a little.'],
-    [I.shield, 'Honesty', 'An honest no earns its own XP and mends your Kintsugi bowl. Owning up is never wasted.'],
+    [I.shield, 'Honesty', 'An honest no still earns XP. Owning up is never wasted.'],
   ];
   function howOpen() {
     const m = document.createElement('div'); m.className = 'mo-modal';
