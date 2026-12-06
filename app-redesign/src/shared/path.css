@@ -948,3 +948,15 @@
 .pc-k span{display:inline-flex;align-items:center;gap:4px}
 .pc-k i{width:10px;height:10px;border-radius:3px}
 .pc-k i.yes{background:#4ADE80}.pc-k i.no{background:#FCD34D}.pc-k i.due{background:#FFC9A0}.pc-k i.dl{width:6px;height:6px;border-radius:50%;background:#C79BFF}
+/* the day card under the road is gone: days are logged on the road itself */
+.pp-panel{display:none!important}
+/* the ground runs on well past the road: zooming out never shows its edges */
+:root[data-road="v"] .pp-plane .pband{left:-160%;right:-160%}
+:root[data-road="v"] .pp-plane .pgrid{inset:-900px -160%;-webkit-mask-image:none;mask-image:none}
+/* the fly-over runs a finger along the road: each stop lifts and glows as it passes */
+.pp-plane .pnode.peek{animation:ppPeek .9s var(--spring,cubic-bezier(.3,1.5,.5,1)) both}
+@keyframes ppPeek{0%{filter:none;scale:1}35%{filter:drop-shadow(0 0 14px rgba(199,155,255,.95)) brightness(1.35);scale:1.18}100%{filter:none;scale:1}}
+/* countdown ("3w to go") and pace stops are bubbles like the days, the label inside */
+.pnode.day .coin3d.mk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
+.pnode.day .coin3d.mk b{font-size:13px;font-weight:900;letter-spacing:-.01em}
+.pnode.day .coin3d.mk small{font-size:7.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-top:1px}

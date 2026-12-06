@@ -247,8 +247,8 @@
       const st = `left:${VERT ? pos[i].x.toFixed(1) + '%' : pos[i].x + 'px'};top:${pos[i].y}px`;
       if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i><em class="st-l" data-start-l>${B(active).started ? 'Commitment set' : 'Get started'}</em></span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
       if (s.k === 'day') return `<button class="pnode day${s.due ? ' due' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${dayName(s)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]} ${dateOf(s.d).getDate()}</i></button>`;
-      if (s.k === 'mark') return `<button class="pnode week mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="wk"><b>${togo(s, 1)}</b><i>to go</i></span></button>`;
-      if (s.k === 'pace') return `<button class="pnode week pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="wk"><b data-pace-n></b><i>Pace</i></span></button>`;
+      if (s.k === 'mark') return `<button class="pnode day mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="coin3d mk"><b>${togo(s, 1)}</b><small>to go</small></span><i class="wd">${DAYS[dateOf(s.d).getDay()]} ${dateOf(s.d).getDate()}</i></button>`;
+      if (s.k === 'pace') return `<button class="pnode day pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="coin3d mk"><b data-pace-n></b><small>pace</small></span><i class="wd">${DAYS[s.to.getDay()]} ${s.to.getDate()}</i></button>`;
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} starts, ${fmt(s.from)}"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
@@ -258,7 +258,7 @@
     if (VERT) {
       const ws = STOPS.map((s, i) => (s.k === 'week' ? i : -1)).filter(i => i >= 0), cuts = [0, ...ws, LAST + 1];
       for (let k = 0; k < cuts.length - 1; k++) {
-        const top = cuts[k + 1] > LAST ? 0 : pos[cuts[k + 1]].y, bot = k === 0 ? H : pos[cuts[k]].y;
+        const top = cuts[k + 1] > LAST ? -900 : pos[cuts[k + 1]].y, bot = k === 0 ? H + 900 : pos[cuts[k]].y;   // the ends run on past the road, so a zoomed-out camera never finds an edge
         bands += `<span class="pband w${k % 2}" aria-hidden="true" style="top:${top}px;height:${bot - top}px"></span>`;
       }
     }
@@ -837,6 +837,7 @@
   }, true);
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
+    if (s === 'card' && v.dataset.gate === 'map' && POD) { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); gateBar(false); qa('.nudge').forEach(n => n.classList.remove('nudge')); return true; }   // no card under the road any more: opening a day ends the lesson
     if (s === 'card' && v.dataset.gate === 'map') {                      // 2nd: the question, right under the map
       v.dataset.gate = 'card'; coachOff(); qa('.nudge').forEach(n => n.classList.remove('nudge'));
       setTimeout(() => reveal(0), 350); setTimeout(() => reveal(0), 900);
@@ -852,18 +853,34 @@
     if (gv && (gv.classList.contains('pp-gate') || gv.classList.contains('pp-intro')) && !introActive) whenIdle(() => { gv.classList.remove('pp-gate', 'pp-intro'); gv.classList.add('pp-set'); gv.dataset.gate = 'full'; coachOff(); gateBar(false); });
   }));
   // the opening fly-over: pull back from the start, glide up the road a week or two ahead, and come back to today
-  function camTo(i, z, frac, ms) {
-    const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[i].y, px = pos[i].x / 100 * mw, sx = mw / 2 + (px - mw / 2) * z, ez = 'cubic-bezier(.45,0,.2,1)';
+  function camAt(y, xp, z, frac, ms) {
+    const mh = map.clientHeight || 316, mw = map.clientWidth || 366, px = xp / 100 * mw, sx = mw / 2 + (px - mw / 2) * z, ez = 'cubic-bezier(.45,0,.2,1)';
     plane.style.transition = ['--cam', '--oy', '--camx', '--z'].map(v => `${v} ${ms}ms ${ez}`).join(',');
-    plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * frac - py).toFixed(1) + 'px');
-    plane.style.setProperty('--z', z); plane.style.setProperty('--camx', ((mw / 2 - sx) * .5).toFixed(1) + 'px');
+    plane.style.setProperty('--oy', y + 'px'); plane.style.setProperty('--cam', (mh * frac - y).toFixed(1) + 'px');
+    plane.style.setProperty('--z', z); plane.style.setProperty('--camx', ((mw / 2 - sx) * .8).toFixed(1) + 'px');
   }
+  const camTo = (i, z, frac, ms) => camAt(pos[i].y, pos[i].x, z, frac, ms);
+  // light the stops up one after another, like a finger running along the road
+  const peekRun = (a, b, ms) => { const n = Math.max(1, b - a); for (let i = a; i <= b; i++) setTimeout(() => pop(q(`[data-stop="${i}"]`), 'peek', 900), (i - a) * ms / n); };
+  // the opening fly-over, shaped by the road itself:
+  //  a short road (one deadline and the trophy, a few dates) is shown whole in one look, each stop lighting up in turn;
+  //  a long one pulls back, glides a week or two up the road and comes back to today
   async function preview() {
     camHold = true; map.classList.add('previewing');
-    const t = Math.max(1, dayStop(TODAY)), far = Math.max(t, (() => { let k = t; while (k < LAST && !(STOPS[k + 1].d != null && STOPS[k + 1].d > TODAY + 13)) k++; return k; })());
-    camTo(0, .8, .7, 900); await sleep(950);                                // pull back: the start, and the road ahead of it
-    camTo(far, .78, .3, 2300); await sleep(2400);                           // up the road, a week or two ahead
-    camTo(t, .9, .62, 1700); await sleep(1750);                             // and back down to today
+    const mh = map.clientHeight || 316, t = Math.max(1, dayStop(TODAY) >= 0 ? dayStop(TODAY) : 1);
+    let far = t; while (far < LAST && !(STOPS[far + 1].d != null && STOPS[far + 1].d > TODAY + 13)) far++;
+    const whole = pos[0].y - pos[LAST].y;
+    if (whole <= mh * 1.25) {
+      const z = Math.max(.72, Math.min(1.05, mh * .78 / (whole + GAP))), y = (pos[0].y + pos[LAST].y) / 2;
+      camAt(y, 50, z, .5, 1100); await sleep(1000);
+      peekRun(0, LAST, Math.min(1800, LAST * 380)); await sleep(Math.min(1800, LAST * 380) + 900);
+      camTo(t, .95, .6, 1200); await sleep(1250);
+    } else {
+      const zf = Math.max(.74, Math.min(.9, mh * .9 / (pos[t].y - pos[far].y + GAP))), glide = Math.max(1500, Math.min(2600, (far - t) * 260));
+      camTo(0, .86, .7, 900); await sleep(950);                              // pull back: the start, and the road ahead of it
+      peekRun(t, far, glide); camTo(far, zf, .3, glide); await sleep(glide + 150);   // up the road, a week or two ahead
+      camTo(t, .92, .62, 1500); await sleep(1550);                           // and back down to today
+    }
     plane.style.transition = ''; camHold = false; map.classList.remove('previewing');
   }
   function introRun(j) {
@@ -882,6 +899,8 @@
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       await sleep(1100);
       if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
+      const walk = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // he only steps onto a day that's already open
+      if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; land(); return; }
       sel = 1; render(false);                                              // the camera follows him up the road
       fig.classList.replace('stand', 'walking'); flow(1, 'yes');
       const t0 = performance.now();

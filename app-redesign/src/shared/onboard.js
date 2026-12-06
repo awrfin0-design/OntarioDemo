@@ -220,7 +220,7 @@
   const calPlan = makeCal(q('[data-cal="plan"]'), {
     min: () => (PLN.pick === 'start' ? now() + 1 : startDay() + 1),
     isSel: n => (PLN.pick === 'start' ? n === ob.start : n === ob.until),
-    pick: n => { if (PLN.pick === 'start') { ob.start = n; PLN.touched = false; if (ob.until != null && ob.until <= n) ob.until = null; } else ob.until = n; PLN.pick = null; paintPlan(); } });
+    pick: n => { if (PLN.pick === 'start') { ob.start = n; PLN.touched = false; if (ob.until != null && ob.until <= n) ob.until = null; } else { ob.until = n; setTimeout(planAuto, 360); } PLN.pick = null; paintPlan(); } });
   // the steps of this goal's plan, one at a time. Each answer is its own page; what depends on an answer is worked out when you reach it.
   function planSteps() {
     const k = ob.kind, st = [];
@@ -292,12 +292,18 @@
     if (needShort()) { const s = startDay(), [, pe] = perSpan(ob.per, s), full = s <= perSpan(ob.per, s)[0]; if (full) ob.short = 0; else if (ob.short === 0) ob.start = pe + 1; }
     go('why');
   };
+  // Ending answered and nothing else to ask on this page: move on by itself
+  function planAuto() {
+    if (cur !== 'short' || PLN.pick || PLN.ph !== 'until' || !PLN.a.until) return;
+    if (q('[data-pl-q]').classList.contains('in') || q('[data-ob-next="short"]').classList.contains('dim')) return;
+    planNext();
+  }
   function planPick(el) {
     const w = el.dataset.pl, v = el.dataset.v;
     if (w === 'freq') { ob.nfreq = v; paintPlan(); setTimeout(planNext, 260); return; }
     if (w === 'start' || w === 'until') PLN.a[w] = true;
     if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; paintPlan(); setTimeout(() => contPlan(), 280); return; } /* Now: straight on to Ending */ PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); }
-    else if (v === 'end') { ob.until = null; PLN.pick = null; paintPlan(); return; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
+    else if (v === 'end') { ob.until = null; PLN.pick = null; paintPlan(); setTimeout(planAuto, 320); return; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
     paintPlan();
   }
   shortIn.addEventListener('input', () => { shortIn.value = shortIn.value.replace(/\D/g, ''); if (shortIn.value) setShort(+shortIn.value, true); });

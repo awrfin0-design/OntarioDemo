@@ -332,7 +332,8 @@
   scr.__moTab = setTab; scr.__achHTML = achHTML;
 
   /* ---------- Achievements live on Home now, right under your plant: a row of badges, tap to see them all ---------- */
-  const hero = q('[data-view="home"] .hero');
+  /* (moved into the Level sheet: the home card is off) */
+  const hero = null;
   if (hero) {
     const ah = document.createElement('section'); ah.className = 'card3d ach-home'; ah.setAttribute('aria-label', 'Achievements');
     hero.after(ah);

@@ -727,7 +727,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 /* tab bar: Home | Create | Settings */
 .tabbar{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) minmax(0,1fr)}
 .fab-slot{align-self:center}
-.fab.wide{width:100%;max-width:190px;height:50px;margin-top:-6px;border-radius:16px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:800;letter-spacing:.01em;
+.fab.wide{width:100%;max-width:216px;white-space:nowrap;height:50px;margin-top:-6px;border-radius:16px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15.5px;font-weight:800;letter-spacing:.01em;
   background:linear-gradient(180deg,#5E94FA,#2F6FED 55%,#2459D6);
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(190,210,255,.3),0 5px 0 #1B43A8,0 14px 22px -10px rgba(37,89,214,.85);
   transform:translateY(-3px);transition:transform .32s cubic-bezier(.25,1.9,.45,1),box-shadow .32s}
@@ -1688,6 +1688,18 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pc-k span{display:inline-flex;align-items:center;gap:4px}
 .pc-k i{width:10px;height:10px;border-radius:3px}
 .pc-k i.yes{background:#4ADE80}.pc-k i.no{background:#FCD34D}.pc-k i.due{background:#FFC9A0}.pc-k i.dl{width:6px;height:6px;border-radius:50%;background:#C79BFF}
+/* the day card under the road is gone: days are logged on the road itself */
+.pp-panel{display:none!important}
+/* the ground runs on well past the road: zooming out never shows its edges */
+:root[data-road="v"] .pp-plane .pband{left:-160%;right:-160%}
+:root[data-road="v"] .pp-plane .pgrid{inset:-900px -160%;-webkit-mask-image:none;mask-image:none}
+/* the fly-over runs a finger along the road: each stop lifts and glows as it passes */
+.pp-plane .pnode.peek{animation:ppPeek .9s var(--spring,cubic-bezier(.3,1.5,.5,1)) both}
+@keyframes ppPeek{0%{filter:none;scale:1}35%{filter:drop-shadow(0 0 14px rgba(199,155,255,.95)) brightness(1.35);scale:1.18}100%{filter:none;scale:1}}
+/* countdown ("3w to go") and pace stops are bubbles like the days, the label inside */
+.pnode.day .coin3d.mk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
+.pnode.day .coin3d.mk b{font-size:13px;font-weight:900;letter-spacing:-.01em}
+.pnode.day .coin3d.mk small{font-size:7.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-top:1px}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2578,7 +2590,7 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .fd-b:active,.fd-b.press{transform:translateY(2px);transition-duration:.07s;box-shadow:inset 0 2px 5px rgba(0,0,0,.3)!important}
 
 /* your name in the greeting: tap to fix a typo */
-.hello-name{font:inherit;color:inherit;letter-spacing:inherit;padding:0 2px;margin:0 -2px;border-radius:8px;text-decoration:underline dotted rgba(141,184,255,.55);text-decoration-thickness:2px;text-underline-offset:6px;cursor:text}
+.hello-name{font:inherit;color:inherit;letter-spacing:inherit;padding:0 2px;margin:0 -2px;border-radius:8px;text-decoration:none;cursor:text}
 .hello-name:hover{background:rgba(141,184,255,.1)}
 .hello-in{font:inherit;color:inherit;letter-spacing:inherit;background:rgba(141,184,255,.12);border:0;border-radius:8px;padding:0 4px;outline:2px solid rgba(141,184,255,.6);min-width:3ch;max-width:62%}
 /* the plant stands on its own: no pale halo behind it */
@@ -3015,7 +3027,7 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 @keyframes stRock{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 @keyframes stTw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
 /* the celebrating person */
-.art-party{display:block;filter:drop-shadow(0 0 12px rgba(150,190,255,.7))}
+.art-party{display:block;filter:drop-shadow(0 0 10px rgba(110,160,255,.45))}
 .art-party .pt-man{animation:ptJump 1.1s ease-in-out infinite;transform-origin:90px 144px}
 .art-party .pt-cf>*{transform-box:fill-box;transform-origin:center;animation:ptCf 1.6s ease-in-out infinite}
 .art-party .pt-cf>*:nth-child(2n){animation-delay:.4s}.art-party .pt-cf>*:nth-child(3n){animation-delay:.9s}
@@ -3136,7 +3148,7 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 
 /* text buttons: no underline, no background */
 .ob-text{text-decoration:none;background:none}
-.ob-edit{display:inline-flex;align-items:center;gap:6px;margin-top:10px}
+.ob-edit{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:-2px;align-self:center}
 
 /* the star: soft rounded points, and a thicker body for real depth */
 .art-star .sl{clip-path:none;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='60,9 73,42 111,45 82,69 91,108 60,87 29,108 38,69 9,45 47,42' fill='black' stroke='black' stroke-width='14' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='60,9 73,42 111,45 82,69 91,108 60,87 29,108 38,69 9,45 47,42' fill='black' stroke='black' stroke-width='14' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;background:#E08A00}
@@ -3151,6 +3163,13 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 @keyframes armWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
 @keyframes bellRing{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
 @media (prefers-reduced-motion:reduce){.art-star .arm-l,.art-star .bell{animation:none}}
+/* real 3D art (art3d.js): the canvas takes over from the flat art */
+.art-gl{display:block;pointer-events:none}
+.art-star .art-gl{position:absolute;inset:0;width:170px;height:170px}
+.art-star.gl .s3d{display:none}
+.art-party{position:relative}
+.art-party.gl>svg{display:none}
+.art-party .art-gl{width:190px;height:180px}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -3911,8 +3930,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <div class="ob-art"><span class="art-target" aria-hidden="true"><i class="board"></i><i class="dart"></i></span></div>
         <div class="card3d ob-quote" data-tilt3d><p data-tw-html data-quote></p></div>
-        <button type="button" class="ob-text ob-edit ob-late" data-ob-go="will"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit</button>
-        <div class="ob-foot ob-late"><button class="btn ob-cta tall" type="button" data-ob-next="quote"><span class="face"><span>Looks good!<br>Now let's make sure I win.</span></span></button></div>
+        <div class="ob-foot ob-late"><button class="btn ob-cta tall" type="button" data-ob-next="quote"><span class="face"><span>Looks good!<br>Now let's make sure I win.</span></span></button><button type="button" class="ob-text ob-edit" data-ob-go="will"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit</button></div>
       </div>
 
       <!-- leverage: pain > pleasure -->
@@ -4275,7 +4293,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // the bar: Home on the left, a long Create key in the middle, Settings on the right (progress lives on Home now)
   const TABBAR = `
     <button class="tab on" type="button" data-tab="home" aria-current="page"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.3 2.6a1 1 0 0 1 1.4 0l8.8 8.1a1 1 0 0 1-.7 1.7H19V20a1 1 0 0 1-1 1h-3.5v-5.5h-5V21H6a1 1 0 0 1-1-1v-7.6H3.2a1 1 0 0 1-.7-1.7z"/></svg>Home</button>
-    <div class="fab-slot"><button class="fab wide" type="button" aria-label="Create a commitment"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Create</span></button></div>
+    <div class="fab-slot"><button class="fab wide" type="button" aria-label="Commit to something"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Commit to something</span></button></div>
     <button class="tab" type="button" data-tab="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>`;
   $$('.tabbar').forEach(n => { n.innerHTML = TABBAR; });
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -5478,8 +5496,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       const st = `left:${VERT ? pos[i].x.toFixed(1) + '%' : pos[i].x + 'px'};top:${pos[i].y}px`;
       if (s.k === 'start') return `<button class="pnode start" type="button" data-stop="${i}" style="${st}" aria-label="Commitment set, ${fmt(dateOf(S0))}">${VERT ? `<span class="pstart"><i class="ps-i">${FLAG(15)}</i><em class="st-l" data-start-l>${B(active).started ? 'Commitment set' : 'Get started'}</em></span>` : `<span class="pstart"><i class="ps-i">${FLAG(18)}</i></span><i class="wd">Start</i>`}</button>`;
       if (s.k === 'day') return `<button class="pnode day${s.due ? ' due' : ''}" type="button" data-stop="${i}" style="${st}" aria-label="${dayName(s)}, ${fmt(dateOf(s.d))}">${doseOf(active) > 1 ? doseRing(doseOf(active)) : ''}<span class="coin3d"></span><i class="wd">${DAYS[dateOf(s.d).getDay()]} ${dateOf(s.d).getDate()}</i></button>`;
-      if (s.k === 'mark') return `<button class="pnode week mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="wk"><b>${togo(s, 1)}</b><i>to go</i></span></button>`;
-      if (s.k === 'pace') return `<button class="pnode week pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="wk"><b data-pace-n></b><i>Pace</i></span></button>`;
+      if (s.k === 'mark') return `<button class="pnode day mark" type="button" data-stop="${i}" style="${st}" aria-label="${togo(s)}, ${fmt(dateOf(s.d))}"><span class="coin3d mk"><b>${togo(s, 1)}</b><small>to go</small></span><i class="wd">${DAYS[dateOf(s.d).getDay()]} ${dateOf(s.d).getDate()}</i></button>`;
+      if (s.k === 'pace') return `<button class="pnode day pace" type="button" data-stop="${i}" style="${st}" aria-label="Pace check, ${fmt(s.to)}"><span class="coin3d mk"><b data-pace-n></b><small>pace</small></span><i class="wd">${DAYS[s.to.getDay()]} ${s.to.getDate()}</i></button>`;
       if (s.k === 'week') return `<button class="pnode week" type="button" data-stop="${i}" style="${st}" aria-label="${pName(s.pi)} starts, ${fmt(s.from)}"><span class="wk"><b data-wk-n="${s.pi}"></b><i>${pName(s.pi)}</i></span></button>`;
       if (s.k === 'deadline') return `<button class="pnode milestone" type="button" data-stop="${i}" style="${st}" aria-label="Deadline, ${fmt(s.to)}"><span class="medal">${STAR(22)}</span></button>`;
       return `<button class="pnode goal" type="button" data-stop="${i}" style="${st}" aria-label="Finish line"><span class="gl" data-gl="${blue ? 'trophy-blue' : 'trophy'}" style="display:block"></span></button>`;
@@ -5489,7 +5507,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (VERT) {
       const ws = STOPS.map((s, i) => (s.k === 'week' ? i : -1)).filter(i => i >= 0), cuts = [0, ...ws, LAST + 1];
       for (let k = 0; k < cuts.length - 1; k++) {
-        const top = cuts[k + 1] > LAST ? 0 : pos[cuts[k + 1]].y, bot = k === 0 ? H : pos[cuts[k]].y;
+        const top = cuts[k + 1] > LAST ? -900 : pos[cuts[k + 1]].y, bot = k === 0 ? H + 900 : pos[cuts[k]].y;   // the ends run on past the road, so a zoomed-out camera never finds an edge
         bands += `<span class="pband w${k % 2}" aria-hidden="true" style="top:${top}px;height:${bot - top}px"></span>`;
       }
     }
@@ -6068,6 +6086,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   }, true);
   function gateTo(s) {
     const v = gateView(); if (!v.classList.contains('pp-gate')) return false;
+    if (s === 'card' && v.dataset.gate === 'map' && POD) { v.dataset.gate = 'full'; v.classList.remove('pp-gate'); v.classList.add('pp-set'); coachOff(); gateBar(false); qa('.nudge').forEach(n => n.classList.remove('nudge')); return true; }   // no card under the road any more: opening a day ends the lesson
     if (s === 'card' && v.dataset.gate === 'map') {                      // 2nd: the question, right under the map
       v.dataset.gate = 'card'; coachOff(); qa('.nudge').forEach(n => n.classList.remove('nudge'));
       setTimeout(() => reveal(0), 350); setTimeout(() => reveal(0), 900);
@@ -6083,18 +6102,34 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (gv && (gv.classList.contains('pp-gate') || gv.classList.contains('pp-intro')) && !introActive) whenIdle(() => { gv.classList.remove('pp-gate', 'pp-intro'); gv.classList.add('pp-set'); gv.dataset.gate = 'full'; coachOff(); gateBar(false); });
   }));
   // the opening fly-over: pull back from the start, glide up the road a week or two ahead, and come back to today
-  function camTo(i, z, frac, ms) {
-    const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[i].y, px = pos[i].x / 100 * mw, sx = mw / 2 + (px - mw / 2) * z, ez = 'cubic-bezier(.45,0,.2,1)';
+  function camAt(y, xp, z, frac, ms) {
+    const mh = map.clientHeight || 316, mw = map.clientWidth || 366, px = xp / 100 * mw, sx = mw / 2 + (px - mw / 2) * z, ez = 'cubic-bezier(.45,0,.2,1)';
     plane.style.transition = ['--cam', '--oy', '--camx', '--z'].map(v => `${v} ${ms}ms ${ez}`).join(',');
-    plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * frac - py).toFixed(1) + 'px');
-    plane.style.setProperty('--z', z); plane.style.setProperty('--camx', ((mw / 2 - sx) * .5).toFixed(1) + 'px');
+    plane.style.setProperty('--oy', y + 'px'); plane.style.setProperty('--cam', (mh * frac - y).toFixed(1) + 'px');
+    plane.style.setProperty('--z', z); plane.style.setProperty('--camx', ((mw / 2 - sx) * .8).toFixed(1) + 'px');
   }
+  const camTo = (i, z, frac, ms) => camAt(pos[i].y, pos[i].x, z, frac, ms);
+  // light the stops up one after another, like a finger running along the road
+  const peekRun = (a, b, ms) => { const n = Math.max(1, b - a); for (let i = a; i <= b; i++) setTimeout(() => pop(q(`[data-stop="${i}"]`), 'peek', 900), (i - a) * ms / n); };
+  // the opening fly-over, shaped by the road itself:
+  //  a short road (one deadline and the trophy, a few dates) is shown whole in one look, each stop lighting up in turn;
+  //  a long one pulls back, glides a week or two up the road and comes back to today
   async function preview() {
     camHold = true; map.classList.add('previewing');
-    const t = Math.max(1, dayStop(TODAY)), far = Math.max(t, (() => { let k = t; while (k < LAST && !(STOPS[k + 1].d != null && STOPS[k + 1].d > TODAY + 13)) k++; return k; })());
-    camTo(0, .8, .7, 900); await sleep(950);                                // pull back: the start, and the road ahead of it
-    camTo(far, .78, .3, 2300); await sleep(2400);                           // up the road, a week or two ahead
-    camTo(t, .9, .62, 1700); await sleep(1750);                             // and back down to today
+    const mh = map.clientHeight || 316, t = Math.max(1, dayStop(TODAY) >= 0 ? dayStop(TODAY) : 1);
+    let far = t; while (far < LAST && !(STOPS[far + 1].d != null && STOPS[far + 1].d > TODAY + 13)) far++;
+    const whole = pos[0].y - pos[LAST].y;
+    if (whole <= mh * 1.25) {
+      const z = Math.max(.72, Math.min(1.05, mh * .78 / (whole + GAP))), y = (pos[0].y + pos[LAST].y) / 2;
+      camAt(y, 50, z, .5, 1100); await sleep(1000);
+      peekRun(0, LAST, Math.min(1800, LAST * 380)); await sleep(Math.min(1800, LAST * 380) + 900);
+      camTo(t, .95, .6, 1200); await sleep(1250);
+    } else {
+      const zf = Math.max(.74, Math.min(.9, mh * .9 / (pos[t].y - pos[far].y + GAP))), glide = Math.max(1500, Math.min(2600, (far - t) * 260));
+      camTo(0, .86, .7, 900); await sleep(950);                              // pull back: the start, and the road ahead of it
+      peekRun(t, far, glide); camTo(far, zf, .3, glide); await sleep(glide + 150);   // up the road, a week or two ahead
+      camTo(t, .92, .62, 1500); await sleep(1550);                           // and back down to today
+    }
     plane.style.transition = ''; camHold = false; map.classList.remove('previewing');
   }
   function introRun(j) {
@@ -6113,6 +6148,8 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       await sleep(1100);
       if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
+      const walk = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // he only steps onto a day that's already open
+      if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; land(); return; }
       sel = 1; render(false);                                              // the camera follows him up the road
       fig.classList.replace('stand', 'walking'); flow(1, 'yes');
       const t0 = performance.now();
@@ -7093,7 +7130,7 @@ void main(){
   let spot = null;
   const DOWN = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>';
   function spotlight(card) {
-    if (!card || spot) return;
+    if (!card || spot || card.closest('.mc-wrap.open')) return;            // already opened it: nothing to point at
     const mk2 = cls => { const e = document.createElement('div'); e.className = cls; scr.appendChild(e); return e; };
     spot = { card, dim: mk2('spot'), ring: mk2('spot-ring'), tip: mk2('spot-tip') };
     spot.dim.setAttribute('aria-hidden', 'true'); spot.ring.setAttribute('aria-hidden', 'true');
@@ -8328,7 +8365,7 @@ void main(){
   const calPlan = makeCal(q('[data-cal="plan"]'), {
     min: () => (PLN.pick === 'start' ? now() + 1 : startDay() + 1),
     isSel: n => (PLN.pick === 'start' ? n === ob.start : n === ob.until),
-    pick: n => { if (PLN.pick === 'start') { ob.start = n; PLN.touched = false; if (ob.until != null && ob.until <= n) ob.until = null; } else ob.until = n; PLN.pick = null; paintPlan(); } });
+    pick: n => { if (PLN.pick === 'start') { ob.start = n; PLN.touched = false; if (ob.until != null && ob.until <= n) ob.until = null; } else { ob.until = n; setTimeout(planAuto, 360); } PLN.pick = null; paintPlan(); } });
   // the steps of this goal's plan, one at a time. Each answer is its own page; what depends on an answer is worked out when you reach it.
   function planSteps() {
     const k = ob.kind, st = [];
@@ -8400,12 +8437,18 @@ void main(){
     if (needShort()) { const s = startDay(), [, pe] = perSpan(ob.per, s), full = s <= perSpan(ob.per, s)[0]; if (full) ob.short = 0; else if (ob.short === 0) ob.start = pe + 1; }
     go('why');
   };
+  // Ending answered and nothing else to ask on this page: move on by itself
+  function planAuto() {
+    if (cur !== 'short' || PLN.pick || PLN.ph !== 'until' || !PLN.a.until) return;
+    if (q('[data-pl-q]').classList.contains('in') || q('[data-ob-next="short"]').classList.contains('dim')) return;
+    planNext();
+  }
   function planPick(el) {
     const w = el.dataset.pl, v = el.dataset.v;
     if (w === 'freq') { ob.nfreq = v; paintPlan(); setTimeout(planNext, 260); return; }
     if (w === 'start' || w === 'until') PLN.a[w] = true;
     if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; paintPlan(); setTimeout(() => contPlan(), 280); return; } /* Now: straight on to Ending */ PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); }
-    else if (v === 'end') { ob.until = null; PLN.pick = null; paintPlan(); return; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
+    else if (v === 'end') { ob.until = null; PLN.pick = null; paintPlan(); setTimeout(planAuto, 320); return; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
     paintPlan();
   }
   shortIn.addEventListener('input', () => { shortIn.value = shortIn.value.replace(/\D/g, ''); if (shortIn.value) setShort(+shortIn.value, true); });
@@ -8751,6 +8794,149 @@ void main(){
 })();
 </script>
 <script>
+/* Onboarding art in real 3D (three.js): the smiling star and the cheering stick person.
+   The flat CSS/SVG art stays underneath as the fallback and is hidden once a 3D scene is drawing. */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hosts = [...document.querySelectorAll('.art-star, .art-party')];
+  if (!hosts.length) return;
+  const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  const load = () => new Promise((res, rej) => {
+    if (window.THREE) return res();
+    let s = [...document.scripts].find(x => x.src === SRC);
+    if (!s) { s = document.createElement('script'); s.src = SRC; document.head.appendChild(s); }
+    s.addEventListener('load', () => res()); s.addEventListener('error', rej);
+    let n = 0; const t = setInterval(() => { if (window.THREE) { clearInterval(t); res(); } else if (++n > 150) { clearInterval(t); rej(); } }, 100);
+  });
+
+  function studio(T3, renderer, warm) {
+    const env = new T3.Scene(), sky = new T3.SphereGeometry(10, 32, 16);
+    const cols = [], pos = sky.attributes.position, c = new T3.Color(), lo = new T3.Color(0x060d24), hi = new T3.Color(warm ? 0xfff0c8 : 0xcfe0ff);
+    for (let i = 0; i < pos.count; i++) { c.copy(lo).lerp(hi, (pos.getY(i) / 10 + 1) / 2); cols.push(c.r, c.g, c.b); }
+    sky.setAttribute('color', new T3.Float32BufferAttribute(cols, 3));
+    env.add(new T3.Mesh(sky, new T3.MeshBasicMaterial({ vertexColors: true, side: T3.BackSide })));
+    [[0, 6, 4, 8, 3, 0xffffff], [-6, 2, 3, 2.5, 6, 0x9cc4ff], [6, 1, 2, 2.5, 5, 0xffe2a8], [0, 1.5, 7, 10, .6, 0xffffff]].forEach(([x, y, z, w, h, col]) => {
+      const m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: col, side: T3.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
+    });
+    return new T3.PMREMGenerator(renderer).fromScene(env, .02).texture;
+  }
+
+  function setup(T3, host, W, H, warm) {
+    const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(W, H);
+    renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
+    const cv = renderer.domElement; cv.className = 'art-gl'; cv.setAttribute('aria-hidden', 'true');
+    const scene = new T3.Scene(); scene.environment = studio(T3, renderer, warm);
+    scene.add(new T3.HemisphereLight(0xdfeaff, 0x101a3a, .55));
+    const key = new T3.DirectionalLight(0xffffff, 1.6); key.position.set(2.5, 3.5, 4); scene.add(key);
+    const rim = new T3.DirectionalLight(warm ? 0xffd27a : 0x7fb0ff, 1.4); rim.position.set(-3, 1.5, -3); scene.add(rim);
+    const fill = new T3.DirectionalLight(0x9fc0ff, .5); fill.position.set(-3, -1, 3); scene.add(fill);
+    return { renderer, scene, cv };
+  }
+  const col = (T3, h) => new T3.Color(h).convertSRGBToLinear();
+
+  // a five-point star with soft, rounded points and a deep puffy bevel
+  function starShape(T3) {
+    const pts = []; for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .47 : 1; pts.push(new T3.Vector2(Math.cos(a) * r, Math.sin(a) * r)); }
+    const sh = new T3.Shape();
+    pts.forEach((v, i) => {
+      const p = pts[(i + 9) % 10], n = pts[(i + 1) % 10], rad = i % 2 ? .1 : .2;
+      const a = v.clone().add(p.clone().sub(v).normalize().multiplyScalar(rad)), b = v.clone().add(n.clone().sub(v).normalize().multiplyScalar(rad));
+      if (i === 0) sh.moveTo(a.x, a.y); else sh.lineTo(a.x, a.y);
+      sh.quadraticCurveTo(v.x, v.y, b.x, b.y);
+    });
+    sh.closePath(); return sh;
+  }
+
+  function star(T3, host) {
+    const W = 170, H = 170, { renderer, scene, cv } = setup(T3, host, W, H, true);
+    const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, 0, 5.4); camera.lookAt(0, 0, 0);
+    const depth = .3, bt = .2;
+    const g = new T3.ExtrudeGeometry(starShape(T3), { depth, bevelEnabled: true, bevelThickness: bt, bevelSize: .13, bevelSegments: 10, curveSegments: 14 });
+    g.translate(0, 0, -depth / 2); g.computeVertexNormals();
+    const gold = new T3.MeshPhysicalMaterial({ color: col(T3, 0xffa800), roughness: .34, metalness: .1, clearcoat: 1, clearcoatRoughness: .1, emissive: col(T3, 0x7a3000), emissiveIntensity: .12, envMapIntensity: .55 });
+    const root = new T3.Group(); scene.add(root);
+    root.add(new T3.Mesh(g, gold));
+    const zf = depth / 2 + bt + .005, face = new T3.Group(); face.position.z = zf; root.add(face);
+    const ink = new T3.MeshStandardMaterial({ color: col(T3, 0x2b1a05), roughness: .25 }), white = new T3.MeshBasicMaterial({ color: 0xffffff });
+    [-1, 1].forEach(s => {
+      const e = new T3.Mesh(new T3.SphereGeometry(.075, 20, 14), ink); e.scale.set(1, 1.45, .45); e.position.set(s * .19, .0, 0); face.add(e);
+      const hl = new T3.Mesh(new T3.SphereGeometry(.026, 10, 8), white); hl.position.set(s * .19 + .025, .04, .035); face.add(hl);
+      const ck = new T3.Mesh(new T3.CircleGeometry(.075, 24), new T3.MeshBasicMaterial({ color: 0xff8a5b, transparent: true, opacity: .5 })); ck.position.set(s * .33, -.14, .006); face.add(ck);
+    });
+    const smile = new T3.Mesh(new T3.TorusGeometry(.085, .022, 10, 28, Math.PI), ink); smile.rotation.z = Math.PI; smile.position.set(0, -.12, .01); face.add(smile);
+    root.scale.setScalar(.95);
+    const step = t => { root.rotation.y = -.42 + Math.sin(t * 1.1) * .38; root.rotation.x = -.14 + Math.sin(t * .8) * .07; root.rotation.z = Math.sin(t * .9) * .04; };
+    return { renderer, scene, camera, cv, step };
+  }
+
+  function stickman(T3, host) {
+    const W = 190, H = 180, { renderer, scene, cv } = setup(T3, host, W, H, false);
+    const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(.4, .9, 8.2); camera.lookAt(0, .35, 0);
+    const skin = new T3.MeshPhysicalMaterial({ color: col(T3, 0x6f9dff), roughness: .3, metalness: .05, clearcoat: .8, clearcoatRoughness: .1, emissive: col(T3, 0x1d4ed8), emissiveIntensity: .06, envMapIntensity: .45 });
+    const up = new T3.Vector3(0, 1, 0);
+    const limb = (a, b, r, parent) => {                       // a capsule from a to b
+      const d = b.clone().sub(a), L = d.length();
+      const c = new T3.Mesh(new T3.CylinderGeometry(r, r, L, 20, 1, true), skin);
+      c.position.copy(a).add(b).multiplyScalar(.5); c.quaternion.setFromUnitVectors(up, d.normalize()); parent.add(c);
+      [a, b].forEach(p => { const s = new T3.Mesh(new T3.SphereGeometry(r, 20, 14), skin); s.position.copy(p); parent.add(s); });
+    };
+    const V = (x, y, z) => new T3.Vector3(x, y, z || 0);
+    const man = new T3.Group(); scene.add(man);
+    const head = new T3.Mesh(new T3.SphereGeometry(.3, 36, 24), skin); head.position.set(0, 1.28, 0); man.add(head);
+    limb(V(0, .9), V(0, .02), .1, man);                                     // body
+    const arms = [-1, 1].map(s => {
+      const g = new T3.Group(); g.position.set(0, .78, 0); man.add(g);
+      limb(V(0, 0), V(s * .34, .3, .06), .085, g); limb(V(s * .34, .3, .06), V(s * .6, .7, .1), .085, g);
+      const hand = new T3.Mesh(new T3.SphereGeometry(.13, 20, 14), skin); hand.position.set(s * .6, .7, .1); g.add(hand);
+      return g;
+    });
+    const legs = [-1, 1].map(s => {
+      const g = new T3.Group(); g.position.set(0, .02, 0); man.add(g);
+      limb(V(0, 0), V(s * .2, -.45, .04), .095, g); limb(V(s * .2, -.45, .04), V(s * .4, -.92), .095, g);
+      return g;
+    });
+    // confetti: little cards tumbling down around them
+    const COL = [0x60a5fa, 0xfbbf24, 0xf472b6, 0x4ade80, 0xa78bfa, 0xffffff, 0x8db8ff];
+    const bits = Array.from({ length: 22 }, (_, i) => {
+      const m = new T3.Mesh(new T3.BoxGeometry(.2, .1, .02), new T3.MeshStandardMaterial({ color: col(T3, COL[i % COL.length]), roughness: .4, metalness: .2, emissive: col(T3, COL[i % COL.length]), emissiveIntensity: .25, side: T3.DoubleSide }));
+      const a = (i / 22) * Math.PI * 2, r = 1 + Math.random() * .6;
+      m.userData = { x: Math.cos(a) * r, z: Math.sin(a) * .7 - .2, y0: Math.random() * 3, v: .45 + Math.random() * .35, rs: [Math.random() * 4, Math.random() * 4, Math.random() * 3] };
+      scene.add(m); return m;
+    });
+    const step = (t, dt) => {
+      const j = Math.abs(Math.sin(t * 2.6));
+      man.position.y = j * .22; man.rotation.y = Math.sin(t * .9) * .55; man.rotation.z = Math.sin(t * 2.6) * .03;
+      arms.forEach((g, i) => { g.rotation.z = (i ? -1 : 1) * (.08 + Math.sin(t * 5.2 + i * Math.PI) * .16); });
+      legs.forEach((g, i) => { g.rotation.z = (i ? 1 : -1) * j * .12; });
+      head.rotation.y = Math.sin(t * 1.3) * .2;
+      bits.forEach(b => { const u = b.userData, y = 2.2 - ((u.y0 + t * u.v) % 3.4); b.position.set(u.x + Math.sin(t * 1.4 + u.y0) * .12, y, u.z); b.rotation.set(t * u.rs[0], t * u.rs[1], t * u.rs[2]); });
+    };
+    return { renderer, scene, camera, cv, step };
+  }
+
+  load().then(() => {
+    const T3 = window.THREE, scenes = [];
+    hosts.forEach(host => {
+      try {
+        const isStar = host.classList.contains('art-star'), s = isStar ? star(T3, host) : stickman(T3, host);
+        if (isStar) host.insertBefore(s.cv, host.querySelector('.s3d')); else host.appendChild(s.cv);
+        host.classList.add('gl'); s.host = host; s.step(0, 0); s.renderer.render(s.scene, s.camera); scenes.push(s);
+      } catch (e) { /* keep the flat art */ }
+    });
+    if (reduce || !scenes.length) return;
+    let last = performance.now();
+    const seen = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && !el.closest('[hidden]'); };
+    const tick = now => {
+      const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now;
+      scenes.forEach(s => { if (!seen(s.host)) return; s.step(t, dt); s.renderer.render(s.scene, s.camera); });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }).catch(() => {});
+})();
+</script>
+<script>
 /* Progress and Settings: the other two tabs.
    Progress: your level, this week, your streaks and achievements, and how it all works.
    Settings: account, actions, your data (history, deadlines, money moved, archive), preferences and support.
@@ -9085,7 +9271,8 @@ void main(){
   scr.__moTab = setTab; scr.__achHTML = achHTML;
 
   /* ---------- Achievements live on Home now, right under your plant: a row of badges, tap to see them all ---------- */
-  const hero = q('[data-view="home"] .hero');
+  /* (moved into the Level sheet: the home card is off) */
+  const hero = null;
   if (hero) {
     const ah = document.createElement('section'); ah.className = 'card3d ach-home'; ah.setAttribute('aria-label', 'Achievements');
     hero.after(ah);
