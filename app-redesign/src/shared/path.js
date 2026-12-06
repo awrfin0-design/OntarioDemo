@@ -585,7 +585,7 @@
     else if (VERT) {
       // before you commit, the camera sits close on the Commitment set button
       const g0 = gateView(), intro0 = !pod && !introActive && !B(active).started && g0 && g0.classList.contains('pp-intro'), fs = intro0 ? 0 : sel;
-      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[fs].y, px = pos[fs].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : intro0 ? 1.45 : 1.1;
+      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[fs].y, px = pos[fs].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : intro0 ? 1.75 : 1.1;
       plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : intro0 ? .52 : .6) - py + panY).toFixed(1) + 'px');
       plane.style.setProperty('--z', z); const sx = mw / 2 + (px - mw / 2) * z;    // where the day lands across, once scaled about the middle
       plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : intro0 ? mw / 2 - sx : 0).toFixed(1) + 'px');
@@ -827,7 +827,7 @@
     if (!v || !scr.contains(v) || !(v.classList.contains('pp-intro') || v.classList.contains('pp-gate'))) { gateOn = false; return; }
     if (!v.closest('.mc-wrap.open')) return;                          // the lesson only holds taps while its folder is open
     const t = e.target; if (!t.closest || !scr.contains(t)) return;
-    if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
+    if (t.closest('.pp-info,.warn-sheet,.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
     const g = v.dataset.gate; let ok = null;
     if (t.closest('.pp-ask, .pod-back, .pod-nav')) return;                      // the question can always be answered, and a zoom always backed out of
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
@@ -883,6 +883,31 @@
     }
     plane.style.transition = ''; camHold = false; map.classList.remove('previewing');
   }
+  // before the first step: an i bubble (like the info signs on a fly-over). Tap it for the rules; Acknowledge sends him off.
+  function infoGate(j) {
+    return new Promise(res => {
+      const bub = document.createElement('div'); bub.className = 'pp-info';
+      bub.innerHTML = '<button type="button" class="ib" data-info-open aria-label="Read this before you start"><i>i</i></button><span class="ib-t"><b>Before you start</b><small>Tap the i</small></span>';
+      map.appendChild(bub); requestAnimationFrame(() => bub.classList.add('on'));
+      bub.addEventListener('click', e => { e.stopPropagation(); openWarn(j, () => { bub.classList.remove('on'); bub.classList.add('out'); setTimeout(() => bub.remove(), 450); setTimeout(res, 300); }); });
+    });
+  }
+  function openWarn(j, done) {
+    const c = (scr.__commits && scr.__commits()[j]) || {}; let g = c.grace || 7;
+    const sh = document.createElement('div'); sh.className = 'warn-sheet';
+    sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-labelledby="ws-h"><span class="ws-i" aria-hidden="true"><i>i</i></span><h2 id="ws-h">Warning</h2>
+      <p>You must tap <b>"Success"</b> or <b>"Missed"</b> no later than <b class="u" data-ws-g>${g}</b> days after <b>EACH</b> deadline. If not, the commitment is considered missed and you'll be requested to release funds.</p>
+      <div class="ws-adj"><b>Adjust to...</b><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><span>days</span></div>
+      <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Acknowledge</span></button></div>`;
+    scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
+    const paint = () => { sh.querySelector('[data-ws-g]').textContent = g; sh.querySelector('[data-ws-n]').textContent = g; };
+    sh.addEventListener('click', e => {
+      e.stopPropagation(); const b = e.target.closest('[data-wsg]');
+      if (b) { g = Math.max(1, Math.min(14, g + +b.dataset.wsg)); paint(); return; }
+      if (e.target.closest('[data-ws-ok]')) { scr.__setGrace && scr.__setGrace(j, g); sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); done(); }
+    });
+    setTimeout(() => { const ok = sh.querySelector('[data-ws-ok]'); ok && ok.focus({ preventScroll: true }); }, 300);
+  }
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
     if (!seg || !st) { B(j).started = true; render(false); land(); return; }
@@ -899,6 +924,7 @@
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       await sleep(1100);
       if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
+      await infoGate(j);                                                   // the i: read the rules, acknowledge, then he sets off
       const walk = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // he only steps onto a day that's already open
       if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; land(); return; }
       sel = 1; render(false);                                              // the camera follows him up the road

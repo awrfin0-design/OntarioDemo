@@ -55,20 +55,33 @@
   function star(T3, host) {
     const W = 170, H = 170, { renderer, scene, cv } = setup(T3, host, W, H, true);
     const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, 0, 5.4); camera.lookAt(0, 0, 0);
-    const depth = .3, bt = .2;
-    const g = new T3.ExtrudeGeometry(starShape(T3), { depth, bevelEnabled: true, bevelThickness: bt, bevelSize: .13, bevelSegments: 10, curveSegments: 14 });
-    g.translate(0, 0, -depth / 2); g.computeVertexNormals();
-    const gold = new T3.MeshPhysicalMaterial({ color: col(T3, 0xffa800), roughness: .34, metalness: .1, clearcoat: 1, clearcoatRoughness: .1, emissive: col(T3, 0x7a3000), emissiveIntensity: .12, envMapIntensity: .55 });
+    // a tapered star: thick in the middle, thinning to soft rounded points (not a flat pancake)
+    const ol = starShape(T3).getSpacedPoints(200); ol.pop();
+    const N = ol.length, RG = 16, KR = 8, Hc = .36, E = .045;
+    const prof = t => E + (Hc - E) * Math.pow(Math.max(0, 1 - Math.pow(t, 2.4)), .5);
+    const rows = [];
+    for (let i = 1; i <= RG; i++) { const t = i / RG; rows.push(ol.map(p => [p.x * t, p.y * t, prof(t)])); }
+    for (let k = 1; k < KR; k++) { const f = k / KR * Math.PI, b = 1 + .045 * Math.sin(f); rows.push(ol.map(p => [p.x * b, p.y * b, E * Math.cos(f)])); }
+    for (let i = RG; i >= 1; i--) { const t = i / RG; rows.push(ol.map(p => [p.x * t, p.y * t, -prof(t)])); }
+    const P = [0, 0, Hc]; rows.forEach(r => r.forEach(v => P.push(...v))); P.push(0, 0, -Hc);
+    const idx = [], last = 1 + rows.length * N, at = (r, k) => 1 + r * N + (k % N);
+    for (let k = 0; k < N; k++) idx.push(0, at(0, k), at(0, k + 1));
+    for (let r = 0; r < rows.length - 1; r++) for (let k = 0; k < N; k++) { const a = at(r, k), b = at(r, k + 1), c = at(r + 1, k), d = at(r + 1, k + 1); idx.push(a, c, b, b, c, d); }
+    for (let k = 0; k < N; k++) idx.push(last, at(rows.length - 1, k + 1), at(rows.length - 1, k));
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const rAt = (x, y) => { const a = Math.atan2(y, x); let best = ol[0], bd = 9; ol.forEach(p => { let d = Math.abs(Math.atan2(p.y, p.x) - a); d = Math.min(d, Math.PI * 2 - d); if (d < bd) { bd = d; best = p; } }); return Math.hypot(best.x, best.y); };
+    const zAt = (x, y) => prof(Math.min(1, Math.hypot(x, y) / rAt(x, y))) + .012;
+    const gold = new T3.MeshPhysicalMaterial({ color: col(T3, 0xffa800), roughness: .3, metalness: .1, clearcoat: 1, clearcoatRoughness: .08, emissive: col(T3, 0x7a3000), emissiveIntensity: .12, envMapIntensity: .6 });
     const root = new T3.Group(); scene.add(root);
     root.add(new T3.Mesh(g, gold));
-    const zf = depth / 2 + bt + .005, face = new T3.Group(); face.position.z = zf; root.add(face);
+    const face = new T3.Group(); root.add(face);
     const ink = new T3.MeshStandardMaterial({ color: col(T3, 0x2b1a05), roughness: .25 }), white = new T3.MeshBasicMaterial({ color: 0xffffff });
     [-1, 1].forEach(s => {
-      const e = new T3.Mesh(new T3.SphereGeometry(.075, 20, 14), ink); e.scale.set(1, 1.45, .45); e.position.set(s * .19, .0, 0); face.add(e);
-      const hl = new T3.Mesh(new T3.SphereGeometry(.026, 10, 8), white); hl.position.set(s * .19 + .025, .04, .035); face.add(hl);
-      const ck = new T3.Mesh(new T3.CircleGeometry(.075, 24), new T3.MeshBasicMaterial({ color: 0xff8a5b, transparent: true, opacity: .5 })); ck.position.set(s * .33, -.14, .006); face.add(ck);
+      const e = new T3.Mesh(new T3.SphereGeometry(.075, 20, 14), ink); e.scale.set(1, 1.45, .45); e.position.set(s * .19, .0, zAt(s * .19, 0)); face.add(e);
+      const hl = new T3.Mesh(new T3.SphereGeometry(.026, 10, 8), white); hl.position.set(s * .19 + .025, .04, zAt(s * .19, 0) + .035); face.add(hl);
+      const ck = new T3.Mesh(new T3.CircleGeometry(.075, 24), new T3.MeshBasicMaterial({ color: 0xff8a5b, transparent: true, opacity: .5 })); ck.position.set(s * .33, -.14, zAt(s * .33, -.14) - .006); ck.rotation.y = s * .25; face.add(ck);
     });
-    const smile = new T3.Mesh(new T3.TorusGeometry(.085, .022, 10, 28, Math.PI), ink); smile.rotation.z = Math.PI; smile.position.set(0, -.12, .01); face.add(smile);
+    const smile = new T3.Mesh(new T3.TorusGeometry(.085, .022, 10, 28, Math.PI), ink); smile.rotation.z = Math.PI; smile.position.set(0, -.12, zAt(0, -.12) - .004); face.add(smile);
     root.scale.setScalar(.95);
     const step = t => { root.rotation.y = -.42 + Math.sin(t * 1.1) * .38; root.rotation.x = -.14 + Math.sin(t * .8) * .07; root.rotation.z = Math.sin(t * .9) * .04; };
     return { renderer, scene, camera, cv, step };
@@ -76,7 +89,7 @@
 
   function stickman(T3, host) {
     const W = 190, H = 180, { renderer, scene, cv } = setup(T3, host, W, H, false);
-    const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(.4, .9, 8.2); camera.lookAt(0, .35, 0);
+    const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, .5, 8.2); camera.lookAt(0, .35, 0);
     const skin = new T3.MeshPhysicalMaterial({ color: col(T3, 0x6f9dff), roughness: .3, metalness: .05, clearcoat: .8, clearcoatRoughness: .1, emissive: col(T3, 0x1d4ed8), emissiveIntensity: .06, envMapIntensity: .45 });
     const up = new T3.Vector3(0, 1, 0);
     const limb = (a, b, r, parent) => {                       // a capsule from a to b
@@ -108,13 +121,13 @@
       m.userData = { x: Math.cos(a) * r, z: Math.sin(a) * .7 - .2, y0: Math.random() * 3, v: .45 + Math.random() * .35, rs: [Math.random() * 4, Math.random() * 4, Math.random() * 3] };
       scene.add(m); return m;
     });
-    const step = (t, dt) => {
-      const j = Math.abs(Math.sin(t * 2.6));
-      man.position.y = j * .22; man.rotation.y = Math.sin(t * .9) * .55; man.rotation.z = Math.sin(t * 2.6) * .03;
-      arms.forEach((g, i) => { g.rotation.z = (i ? -1 : 1) * (.08 + Math.sin(t * 5.2 + i * Math.PI) * .16); });
-      legs.forEach((g, i) => { g.rotation.z = (i ? 1 : -1) * j * .12; });
-      head.rotation.y = Math.sin(t * 1.3) * .2;
-      bits.forEach(b => { const u = b.userData, y = 2.2 - ((u.y0 + t * u.v) % 3.4); b.position.set(u.x + Math.sin(t * 1.4 + u.y0) * .12, y, u.z); b.rotation.set(t * u.rs[0], t * u.rs[1], t * u.rs[2]); });
+    // the confetti hangs still around them, as in the drawing; only the person moves, a little
+    bits.forEach((b, i) => { const u = b.userData, a = (i / bits.length) * Math.PI * 2; const top = Math.sin(a) > .5 && Math.abs(Math.cos(a)) < .5, jx = ((i * 37) % 11) / 11 - .5; b.position.set(Math.cos(a) * (1.35 + (i % 3) * .18) + (top ? Math.sign(Math.cos(a) || 1) * .75 : 0) + jx * .25, .5 + Math.sin(a) * 1.15 + jx * .2, -.3); b.rotation.set(u.rs[0], u.rs[1], u.rs[2]); });
+    const step = t => {
+      man.rotation.y = 0; man.position.y = Math.max(0, Math.sin(t * 2.2)) * .06;          // a small, happy bounce, facing you
+      arms.forEach((g, i) => { g.rotation.z = (i ? -1 : 1) * Math.sin(t * 2.2) * .05; });
+      head.rotation.y = 0;
+      bits.forEach((b, i) => { b.rotation.z = b.userData.rs[2] + Math.sin(t * 1.2 + i) * .08; });
     };
     return { renderer, scene, camera, cv, step };
   }

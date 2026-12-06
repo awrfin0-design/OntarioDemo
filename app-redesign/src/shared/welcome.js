@@ -99,6 +99,7 @@
   }
   const commitText = c => c.kind !== 'times' ? `You committed to ${c.goal.replace(/^./, x => x.toLowerCase())} ${often(c).replace(/^./, x => x.toLowerCase())}` : `You committed to ${c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day, every day` : 'every day') : c.times + ' ' + noun(c.times, c) + (c.per === 'fortnight' ? ' every 2 weeks' : ' a ' + c.per)}`;
   // what the road, the Today list and the cards read
+  scr.__setGrace = (j, g) => { const c = commits[j]; if (c) c.grace = g; if (j === 0) state.grace = g; };
   scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, short: c.short, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, dose: c.dose || 1, kind: c.kind, days: c.days, by: c.by, on: c.on, until: c.until, names: c.names, ask: askFor(c), commit: commitText(c) }));
   // the short first week's number, picked on the road when it wasn't asked at sign-up
   scr.__setShort = (j, n) => { const c = commits[j]; if (c && c.per === 'week') c.short = Math.max(1, n | 0); };
@@ -421,7 +422,8 @@
 
   /* ---------- Your name ---------- */
   const nameIn = q('[data-name]');
-  const cleanName = v => v.trim().replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
+  const NAME_MAX = 12;   // a name always fits on one line
+  const cleanName = v => v.trim().replace(/\s+/g, ' ').slice(0, NAME_MAX).trim().replace(/^./, c => c.toUpperCase());
   const syncName = () => { const b = q('[data-name-next]'), has = !!cleanName(nameIn.value), was = !b.hidden; b.hidden = !has; if (has && !was) { b.classList.remove('rise'); void b.offsetWidth; b.classList.add('rise'); nameIn.closest('.name-card').scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); } };
   const fitName = () => { nameIn.style.width = Math.max(3, nameIn.value.length + 1) + 'ch'; };
   nameIn.addEventListener('input', () => { syncName(); fitName(); });
@@ -443,7 +445,7 @@
   function paintHello() { const h = q('[data-hello]'); h.innerHTML = ''; h.append('Hi, '); const b = document.createElement('button'); b.type = 'button'; b.className = 'hello-name'; b.dataset.nameEdit = ''; b.setAttribute('aria-label', `Your name, ${state.name}. Tap to edit`); b.textContent = state.name; h.append(b); }
   scr.addEventListener('click', e => {
     const b = e.target.closest('[data-name-edit]'); if (!b) return;
-    const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'hello-in'; inp.value = state.name; inp.maxLength = 20; inp.setAttribute('aria-label', 'Your first name'); inp.enterKeyHint = 'done';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'hello-in'; inp.value = state.name; inp.maxLength = NAME_MAX; inp.setAttribute('aria-label', 'Your first name'); inp.enterKeyHint = 'done';
     inp.style.width = Math.max(3, inp.value.length + 1) + 'ch';
     b.replaceWith(inp); inp.focus(); inp.select();
     let done = false;

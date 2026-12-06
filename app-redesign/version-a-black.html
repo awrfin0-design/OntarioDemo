@@ -1700,6 +1700,38 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pnode.day .coin3d.mk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
 .pnode.day .coin3d.mk b{font-size:13px;font-weight:900;letter-spacing:-.01em}
 .pnode.day .coin3d.mk small{font-size:7.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-top:1px}
+/* the i bubble before the first step, and the rules it opens */
+.pp-info{position:absolute;left:50%;top:16%;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(226,236,255,.92));box-shadow:0 10px 24px -8px rgba(0,0,30,.6),inset 0 -3px 0 rgba(120,150,210,.35);
+  color:#0E2A78;transform:translate(-50%,10px) scale(.8);opacity:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s;cursor:pointer}
+.pp-info.on{opacity:1;transform:translate(-50%,0) scale(1);animation:ibFloat 2.6s ease-in-out infinite .6s}
+.pp-info.out{opacity:0;transform:translate(-50%,-10px) scale(.85)}
+@keyframes ibFloat{50%{transform:translate(-50%,-5px) scale(1)}}
+.pp-info .ib{width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(circle at 35% 28%,#fff 0,#DCEAFF 30%,#5E94FA 72%,#1D4ED8);box-shadow:inset 0 -4px 6px rgba(10,30,100,.35),inset 0 2px 2px rgba(255,255,255,.9),0 0 0 3px #fff,0 0 0 5px rgba(94,148,250,.55),0 0 18px rgba(94,148,250,.8);animation:ibPulse 1.6s ease-in-out infinite}
+.pp-info .ib i,.warn-sheet .ws-i i{font:italic 900 26px/1 Georgia,'Times New Roman',serif;color:#fff;text-shadow:0 2px 0 #1B3FA0,0 0 6px rgba(255,255,255,.6)}
+@keyframes ibPulse{50%{box-shadow:inset 0 -4px 6px rgba(10,30,100,.35),inset 0 2px 2px rgba(255,255,255,.9),0 0 0 3px #fff,0 0 0 9px rgba(94,148,250,.25),0 0 26px rgba(94,148,250,.95)}}
+.pp-info .ib-t{display:flex;flex-direction:column;line-height:1.15;text-align:left}
+.pp-info .ib-t b{font-size:15px;font-weight:900}.pp-info .ib-t small{font-size:12px;font-weight:700;opacity:.65}
+.warn-sheet{position:absolute;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(2,6,20,0);transition:background .35s}
+.warn-sheet.on{background:rgba(2,6,20,.62)}
+.warn-sheet .ws-card{width:100%;max-width:420px;margin-bottom:12px;padding:30px 20px 18px;border-radius:28px;position:relative;text-align:center;color:#EAF1FF;
+  background:linear-gradient(180deg,#1B2D63,#0E1A44);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 48px -16px rgba(0,0,0,.7);transform:translateY(110%);transition:transform .45s cubic-bezier(.3,1.25,.5,1)}
+.warn-sheet.on .ws-card{transform:none}
+.warn-sheet .ws-i{position:absolute;left:50%;top:-28px;margin-left:-28px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 28%,#fff 0,#DCEAFF 30%,#5E94FA 72%,#1D4ED8);box-shadow:0 0 0 4px #fff,0 0 22px rgba(94,148,250,.9)}
+.warn-sheet h2{margin:8px 0 8px;font-size:24px;font-weight:900}
+.warn-sheet p{margin:0 0 14px;font-size:15px;line-height:1.5;color:#C7D6F5}
+.warn-sheet p b{color:#fff}.warn-sheet p .u{text-decoration:underline;text-underline-offset:3px}
+.warn-sheet .ws-adj{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;font-size:14px;color:#C7D6F5}
+.warn-sheet .ws-adj b{color:#fff}
+.warn-sheet .ws-num{display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.08)}
+.warn-sheet .ws-num button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;font-weight:800;cursor:pointer}
+.warn-sheet .ws-num output{min-width:26px;font-size:18px;font-weight:900;color:#fff}
+.warn-sheet .ws-ok{width:100%}
+@media (prefers-reduced-motion:reduce){.pp-info,.pp-info .ib{animation:none!important}}
+.pp-map .pp-info{width:max-content;white-space:nowrap;flex-direction:row}
+.pp-map .pp-info .ib-t b{color:#0E2A78}.pp-map .pp-info .ib-t small{color:#3B5BA8;opacity:1}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2595,6 +2627,10 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .hello-in{font:inherit;color:inherit;letter-spacing:inherit;background:rgba(141,184,255,.12);border:0;border-radius:8px;padding:0 4px;outline:2px solid rgba(141,184,255,.6);min-width:3ch;max-width:62%}
 /* the plant stands on its own: no pale halo behind it */
 .hero-glow{background:radial-gradient(closest-side,rgba(40,180,80,.16),rgba(47,111,237,.06) 60%,transparent);animation:none}
+/* the greeting is always one line: the name has a limit, and never wraps */
+[data-hello]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hello-name{white-space:nowrap}
+div:has(>[data-hello]){min-width:0;flex:1 1 auto}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -3034,8 +3070,8 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 @keyframes ptJump{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes ptCf{0%,100%{transform:translateY(0) rotate(0);opacity:1}50%{transform:translateY(7px) rotate(25deg);opacity:.5}}
 /* slide 3: the picture, then the three no's, and "100% Free" sits at the bottom */
-.car-slide[data-slide="2"]{justify-content:space-between;padding-top:92px;padding-bottom:10px}
-.car-slide[data-slide="2"] .s2-free{margin-bottom:64px!important}
+.car-slide[data-slide="2"]{justify-content:center;gap:18px;padding-top:40px;padding-bottom:10px}
+.car-slide[data-slide="2"] .s2-free{margin-bottom:0!important}
 .car-slide[data-slide="2"] .ob-lines{margin:0}
 .car-slide[data-slide="2"] .ob-art{margin:0}
 .car-slide[data-slide="2"] .s2-free{margin:0 0 6px}
@@ -3170,6 +3206,11 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .art-party{position:relative}
 .art-party.gl>svg{display:none}
 .art-party .art-gl{width:190px;height:180px}
+/* share: the iPhone share sign, in 3D, the arrow lifting out of its box */
+.art-ios{display:block;filter:drop-shadow(0 0 16px rgba(110,160,255,.45)) drop-shadow(0 14px 14px rgba(0,0,40,.5))}
+.art-ios .ios-arrow{animation:iosUp 2.2s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes iosUp{0%,100%{transform:translateY(4px)}45%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.art-ios .ios-arrow{animation:none}}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -3726,6 +3767,78 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 .scr .rp-d.off i{opacity:.45}
 .scr.light .pnode.early .wd{color:#2F6FED}
 </style>
+<style>
+/* ============ Colour systems (built as theme-*.html): the same app, four looks ============
+   data-skin="sky"    : sky blue, light, clouds, soft jelly buttons that squish and blow bubbles
+   data-skin="zap"    : black, white, one orange; a low sun; buttons ignite with sparks and an ember ripple
+   data-skin="orange" : an orange page, black and white do the talking; a turning sunburst; sticker buttons with a hard shadow */
+[data-force-theme] [data-theme-tg]{display:none!important}
+.th-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.hero>.th-fx{border-radius:inherit}
+.th-bit{position:absolute;pointer-events:none;z-index:200;left:0;top:0}
+
+/* ---------- SKY ---------- */
+[data-skin="sky"] .scr{background:linear-gradient(180deg,#63BFF7 0%,#3FA4EC 45%,#2A8BD8 100%)}
+.th-cloud{position:absolute;left:0;width:var(--w,120px);height:calc(var(--w,120px) * .34);border-radius:999px;background:#fff;opacity:var(--o,.85);
+  filter:blur(1.5px) drop-shadow(0 8px 10px rgba(60,140,210,.18));animation:thCloud var(--t,46s) linear infinite;animation-delay:var(--d,0s)}
+.th-cloud::before,.th-cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.th-cloud::before{width:50%;height:150%;left:14%;bottom:20%}
+.th-cloud::after{width:38%;height:120%;left:46%;bottom:26%}
+@keyframes thCloud{from{transform:translateX(-160px)}to{transform:translateX(460px)}}
+[data-skin="sky"] .btn .face::after,[data-skin="sky"] .fab.wide::before{display:none}
+[data-skin="sky"] .btn .face{background:linear-gradient(180deg,#6B9BFF 0%,#2F6FED 100%)!important;color:#fff;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -4px 0 rgba(10,40,140,.25)!important;border-radius:999px}
+[data-skin="sky"] .btn{border-radius:999px;background:#1B43A8;box-shadow:0 14px 22px -12px rgba(15,50,140,.6)}
+[data-skin="sky"] .fab.wide{border-radius:999px;background:linear-gradient(180deg,#6B9BFF,#2F6FED)!important}
+[data-skin="sky"] .btn.th-go .face,[data-skin="sky"] .fab.wide.th-go{animation:thJelly .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thJelly{0%{scale:1 1}25%{scale:1.1 .86}50%{scale:.95 1.07}75%{scale:1.03 .97}100%{scale:1 1}}
+.th-bub{width:var(--s,10px);height:var(--s,10px);border-radius:50%;border:1.5px solid rgba(255,255,255,.95);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 18%,rgba(180,230,255,.35) 40%,rgba(255,255,255,.08) 70%);
+  box-shadow:0 0 6px rgba(120,200,255,.6);animation:thBub var(--t,.9s) cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes thBub{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1);opacity:0}}
+[data-skin="sky"] .hero-glow{opacity:0}
+
+/* ---------- ZAP (black, white, orange) ---------- */
+[data-skin="zap"] .scr{background:radial-gradient(120% 60% at 80% 0%,rgba(255,79,0,.16),transparent 60%),#0B0A09}
+.th-sun{position:absolute;right:14%;top:12%;width:86px;height:86px;border-radius:50%;
+  background:radial-gradient(circle at 40% 38%,#FFE2B8 0%,#FFA54A 34%,#FF4F00 70%,rgba(255,79,0,0) 72%);
+  box-shadow:0 0 40px 14px rgba(255,100,20,.45),0 0 120px 40px rgba(255,79,0,.22);animation:thSun 6s ease-in-out infinite}
+.th-sun::before{content:"";position:absolute;inset:-46px;border-radius:50%;background:repeating-conic-gradient(rgba(255,140,40,.28) 0 6deg,transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(circle,transparent 42%,#000 46%,transparent 72%);mask:radial-gradient(circle,transparent 42%,#000 46%,transparent 72%);animation:thSpin 40s linear infinite}
+@keyframes thSun{50%{transform:translateY(-6px) scale(1.04);box-shadow:0 0 52px 18px rgba(255,100,20,.55),0 0 140px 50px rgba(255,79,0,.26)}}
+@keyframes thSpin{to{transform:rotate(360deg)}}
+[data-skin="zap"] .btn .face::after{background:linear-gradient(100deg,transparent,rgba(255,220,170,.6),transparent);animation-duration:3.2s}
+[data-skin="zap"] .btn .face{background:#FF4F00!important;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important}
+[data-skin="zap"] .btn{background:#A83200;box-shadow:0 0 0 1px rgba(255,120,50,.4),0 14px 26px -10px rgba(255,79,0,.75)}
+[data-skin="zap"] .fab.wide{background:#FF4F00!important;box-shadow:0 0 0 1px rgba(255,140,70,.5),0 6px 0 #A83200,0 14px 26px -10px rgba(255,79,0,.8)!important}
+[data-skin="zap"] .btn.ob-cta .face,[data-skin="zap"] .fab.wide{animation:thEmber 2.8s ease-in-out infinite}
+@keyframes thEmber{50%{filter:brightness(1.12) drop-shadow(0 0 10px rgba(255,110,30,.7))}}
+.th-ripple{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,220,.85),rgba(255,120,40,.5) 45%,rgba(255,79,0,0) 70%);transform:translate(-50%,-50%) scale(.2);animation:thRip .55s ease-out forwards}
+@keyframes thRip{to{transform:translate(-50%,-50%) scale(9);opacity:0}}
+.th-spark{width:3px;height:12px;border-radius:2px;background:linear-gradient(#FFF3D6,#FF7A1A);box-shadow:0 0 6px #FF6A00;transform-origin:50% 0;
+  animation:thSpark .5s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes thSpark{0%{transform:translate(-50%,0) rotate(var(--a)) translateY(4px) scaleY(.4);opacity:1}100%{transform:translate(-50%,0) rotate(var(--a)) translateY(var(--r)) scaleY(1);opacity:0}}
+
+/* ---------- ORANGE (orange page, black and white) ---------- */
+[data-skin="orange"] .scr{background:#FF4F00}
+.th-burst{position:absolute;left:50%;top:42%;width:720px;height:720px;margin:-360px 0 0 -360px;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,255,255,.13) 0 7.5deg,transparent 7.5deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:thSpin 60s linear infinite}
+.th-osun{position:absolute;left:50%;top:40%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,#FFE8C2 0,#FFB066 50%,rgba(255,140,60,0) 72%);opacity:.75;animation:thSun 5s ease-in-out infinite}
+[data-skin="orange"] .btn .face::after,[data-skin="orange"] .fab.wide::before{display:none}
+[data-skin="orange"] .btn{background:#000;border-radius:16px;box-shadow:none}
+[data-skin="orange"] .btn .face{background:#111!important;color:#fff;border:2.5px solid #000;border-radius:16px;box-shadow:inset 0 0 0 2px #fff!important;transform:translate(-4px,-5px)}
+[data-skin="orange"] .btn:hover .face{transform:translate(-5px,-7px)}
+[data-skin="orange"] .btn:active .face,[data-skin="orange"] .btn.press .face{transform:translate(0,0)}
+[data-skin="orange"] .fab.wide{background:#111!important;border:2.5px solid #000!important;box-shadow:inset 0 0 0 2px #fff,5px 6px 0 #000!important;border-radius:16px}
+[data-skin="orange"] .fab.wide:active,[data-skin="orange"] .fab.wide.press{transform:translate(4px,5px);box-shadow:inset 0 0 0 2px #fff,0 0 0 #000!important}
+[data-skin="orange"] .btn.th-go .face,[data-skin="orange"] .fab.wide.th-go{animation:thWob .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thWob{30%{rotate:-2.5deg}60%{rotate:1.5deg}100%{rotate:0deg}}
+.th-star{font-size:var(--s,16px);line-height:1;color:var(--c,#fff);text-shadow:2px 2px 0 #000;animation:thStar .6s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes thStar{0%{transform:translate(-50%,-50%) scale(.2) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--rot));opacity:0}}
+[data-skin="orange"] .hero-glow{opacity:0}
+@media (prefers-reduced-motion:reduce){.th-cloud,.th-sun,.th-sun::before,.th-burst,.th-osun{animation:none!important}}
+.hero .th-sun{right:7%;top:6%;width:62px;height:62px}
+</style>
 </head>
 <body>
 <!-- Shared gradients -->
@@ -3772,7 +3885,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
             <ul class="ob-lines"><li data-tw><b>Results. Faster.</b></li><li data-tw>Backed by Science</li><li data-tw class="sm">Made with Love in the U.S.</li></ul>
           </div>
           <div class="car-slide" data-slide="2">
-            <ul class="ob-lines"><li data-tw>No Fees</li><li data-tw>No Subscriptions</li><li data-tw>No Ads</li></ul>
+            <ul class="ob-lines"><li data-tw><b>No</b> Fees</li><li data-tw><b>No</b> Subscriptions</li><li data-tw><b>No</b> Ads</li></ul>
               <div class="ob-art"><span class="art-party" aria-hidden="true"><svg viewBox="0 0 180 170" width="190" height="180" fill="none" stroke-linecap="round" stroke-linejoin="round">
               <defs><filter id="cfD" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="1.4" dy="2" stdDeviation="0" flood-color="#0A1F5C" flood-opacity=".85"/></filter><linearGradient id="ptFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#E4EEFF"/><stop offset="1" stop-color="#B9D0FF"/></linearGradient></defs><g class="pt-man" stroke-width="7"><g class="pt-depth"><g transform="translate(5.4 7.8)" stroke="#0E2A78" color="#0E2A78"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g><g transform="translate(4.5 6.5)" stroke="#13348C" color="#13348C"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g><g transform="translate(3.6 5.2)" stroke="#173EA0" color="#173EA0"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g><g transform="translate(2.7 3.9)" stroke="#1C49B3" color="#1C49B3"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g><g transform="translate(1.8 2.6)" stroke="#2254C4" color="#2254C4"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g><g transform="translate(0.9 1.3)" stroke="#2A60D2" color="#2A60D2"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="currentColor"/><circle cx="122" cy="41" r="3.5" fill="currentColor"/></g></g><g stroke="url(#ptFace)"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="#fff"/><circle cx="122" cy="41" r="3.5" fill="#fff"/></g><g class="pt-hi" stroke="#fff" stroke-width="2" opacity=".85"><path d="M86 40a9 9 0 0 1 8-5"/></g></g>
               <g class="pt-cf" filter="url(#cfD)"><rect x="28" y="30" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-24 32 32)"/><rect x="148" y="26" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(30 152 28)"/><circle cx="20" cy="82" r="4" fill="#22C55E"/><circle cx="162" cy="84" r="4" fill="#FF6B8B"/><rect x="40" y="10" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(40 44 12)"/><rect x="132" y="8" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-36 136 10)"/><circle cx="102" cy="14" r="3.5" fill="#fff"/><circle cx="72" cy="12" r="3" fill="#22C55E"/><rect x="14" y="52" width="9" height="5" rx="2" fill="#FF6B8B" transform="rotate(20 18 54)"/><rect x="158" y="56" width="9" height="5" rx="2" fill="#22C55E" transform="rotate(-18 162 58)"/></g></svg></span></div>
@@ -3930,7 +4043,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <div class="ob-art"><span class="art-target" aria-hidden="true"><i class="board"></i><i class="dart"></i></span></div>
         <div class="card3d ob-quote" data-tilt3d><p data-tw-html data-quote></p></div>
-        <div class="ob-foot ob-late"><button class="btn ob-cta tall" type="button" data-ob-next="quote"><span class="face"><span>Looks good!<br>Now let's make sure I win.</span></span></button><button type="button" class="ob-text ob-edit" data-ob-go="will"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Edit</button></div>
+        <div class="ob-foot ob-late"><button class="btn ob-cta tall" type="button" data-ob-next="quote"><span class="face"><span>Looks good!<br>Now let's make sure I win.</span></span></button><button type="button" class="ob-text ob-edit" data-ob-go="will">Edit</button></div>
       </div>
 
       <!-- leverage: pain > pleasure -->
@@ -3987,10 +4100,14 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 
       <!-- share -->
       <div class="ob-scr center" data-ob="share">
-        <div class="ob-art"><span class="art-share" aria-hidden="true"><i class="ln a"></i><i class="ln b"></i><i class="nd n1"></i><i class="nd n2"></i><i class="nd n3"></i></span></div>
+        <div class="ob-art"><span class="art-ios" aria-hidden="true"><svg viewBox="0 0 160 170" width="160" height="170" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="shF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFD5FF"/></linearGradient></defs>
+<g class="ios-box"><path d="M54 66H40a10 10 0 0 0-10 10v66a10 10 0 0 0 10 10h80a10 10 0 0 0 10-10V76a10 10 0 0 0-10-10h-14" stroke="#0E2A78" stroke-width="15" transform="translate(5 7)"/>
+<path d="M54 66H40a10 10 0 0 0-10 10v66a10 10 0 0 0 10 10h80a10 10 0 0 0 10-10V76a10 10 0 0 0-10-10h-14" stroke="url(#shF)" stroke-width="13"/></g>
+<g class="ios-arrow"><path d="M80 104V20M56 42l24-24 24 24" stroke="#0E2A78" stroke-width="15" transform="translate(5 7)"/><path d="M80 104V20M56 42l24-24 24 24" stroke="url(#shF)" stroke-width="13"/></g></svg></span></div>
         <h1 class="ob-h big"><span data-tw>Share your</span><br><span data-tw><em>commitment</em></span></h1>
         <p class="ob-p" data-tw>Sharing is fun and you will be more likely to keep it.</p>
-        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="share"><span class="face"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></svg>Yes, share!</span></button><button type="button" class="ob-text" data-ob-skip="share">Skip</button></div>
+        <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="share"><span class="face"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg>Yes, share!</span></button><button type="button" class="ob-text" data-ob-skip="share">Skip</button></div>
       </div>
 
       <!-- the phone's own permission prompts -->
@@ -4029,7 +4146,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       </section>
       <section class="card3d name-card" data-name-card data-tilt3d aria-label="Your name" hidden>
         <h2 class="nc-title">Congratulations, you have a sprout!</h2>
-        <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="&hellip;" autocomplete="given-name" maxlength="20" enterkeyhint="done" aria-label="Your first name"></span></label>
+        <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="&hellip;" autocomplete="given-name" maxlength="12" enterkeyhint="done" aria-label="Your first name"></span></label>
         <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue</span></button>
       </section>
       <section class="card3d steps-card" data-steps-card aria-label="Your next steps" hidden>
@@ -4293,7 +4410,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
   // the bar: Home on the left, a long Create key in the middle, Settings on the right (progress lives on Home now)
   const TABBAR = `
     <button class="tab on" type="button" data-tab="home" aria-current="page"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.3 2.6a1 1 0 0 1 1.4 0l8.8 8.1a1 1 0 0 1-.7 1.7H19V20a1 1 0 0 1-1 1h-3.5v-5.5h-5V21H6a1 1 0 0 1-1-1v-7.6H3.2a1 1 0 0 1-.7-1.7z"/></svg>Home</button>
-    <div class="fab-slot"><button class="fab wide" type="button" aria-label="Commit to something"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Commit to something</span></button></div>
+    <div class="fab-slot"><button class="fab wide" type="button" aria-label="Commit to something new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Commit…</span></button></div>
     <button class="tab" type="button" data-tab="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>`;
   $$('.tabbar').forEach(n => { n.innerHTML = TABBAR; });
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -5834,7 +5951,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     else if (VERT) {
       // before you commit, the camera sits close on the Commitment set button
       const g0 = gateView(), intro0 = !pod && !introActive && !B(active).started && g0 && g0.classList.contains('pp-intro'), fs = intro0 ? 0 : sel;
-      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[fs].y, px = pos[fs].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : intro0 ? 1.45 : 1.1;
+      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[fs].y, px = pos[fs].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : intro0 ? 1.75 : 1.1;
       plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : intro0 ? .52 : .6) - py + panY).toFixed(1) + 'px');
       plane.style.setProperty('--z', z); const sx = mw / 2 + (px - mw / 2) * z;    // where the day lands across, once scaled about the middle
       plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : intro0 ? mw / 2 - sx : 0).toFixed(1) + 'px');
@@ -6076,7 +6193,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     if (!v || !scr.contains(v) || !(v.classList.contains('pp-intro') || v.classList.contains('pp-gate'))) { gateOn = false; return; }
     if (!v.closest('.mc-wrap.open')) return;                          // the lesson only holds taps while its folder is open
     const t = e.target; if (!t.closest || !scr.contains(t)) return;
-    if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
+    if (t.closest('.pp-info,.warn-sheet,.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
     const g = v.dataset.gate; let ok = null;
     if (t.closest('.pp-ask, .pod-back, .pod-nav')) return;                      // the question can always be answered, and a zoom always backed out of
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
@@ -6132,6 +6249,31 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
     }
     plane.style.transition = ''; camHold = false; map.classList.remove('previewing');
   }
+  // before the first step: an i bubble (like the info signs on a fly-over). Tap it for the rules; Acknowledge sends him off.
+  function infoGate(j) {
+    return new Promise(res => {
+      const bub = document.createElement('div'); bub.className = 'pp-info';
+      bub.innerHTML = '<button type="button" class="ib" data-info-open aria-label="Read this before you start"><i>i</i></button><span class="ib-t"><b>Before you start</b><small>Tap the i</small></span>';
+      map.appendChild(bub); requestAnimationFrame(() => bub.classList.add('on'));
+      bub.addEventListener('click', e => { e.stopPropagation(); openWarn(j, () => { bub.classList.remove('on'); bub.classList.add('out'); setTimeout(() => bub.remove(), 450); setTimeout(res, 300); }); });
+    });
+  }
+  function openWarn(j, done) {
+    const c = (scr.__commits && scr.__commits()[j]) || {}; let g = c.grace || 7;
+    const sh = document.createElement('div'); sh.className = 'warn-sheet';
+    sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-labelledby="ws-h"><span class="ws-i" aria-hidden="true"><i>i</i></span><h2 id="ws-h">Warning</h2>
+      <p>You must tap <b>"Success"</b> or <b>"Missed"</b> no later than <b class="u" data-ws-g>${g}</b> days after <b>EACH</b> deadline. If not, the commitment is considered missed and you'll be requested to release funds.</p>
+      <div class="ws-adj"><b>Adjust to...</b><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><span>days</span></div>
+      <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Acknowledge</span></button></div>`;
+    scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
+    const paint = () => { sh.querySelector('[data-ws-g]').textContent = g; sh.querySelector('[data-ws-n]').textContent = g; };
+    sh.addEventListener('click', e => {
+      e.stopPropagation(); const b = e.target.closest('[data-wsg]');
+      if (b) { g = Math.max(1, Math.min(14, g + +b.dataset.wsg)); paint(); return; }
+      if (e.target.closest('[data-ws-ok]')) { scr.__setGrace && scr.__setGrace(j, g); sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); done(); }
+    });
+    setTimeout(() => { const ok = sh.querySelector('[data-ws-ok]'); ok && ok.focus({ preventScroll: true }); }, 300);
+  }
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
     if (!seg || !st) { B(j).started = true; render(false); land(); return; }
@@ -6148,6 +6290,7 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       await sleep(1100);
       if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
+      await infoGate(j);                                                   // the i: read the rules, acknowledge, then he sets off
       const walk = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // he only steps onto a day that's already open
       if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; land(); return; }
       sel = 1; render(false);                                              // the camera follows him up the road
@@ -6680,6 +6823,7 @@ void main(){
   }
   const commitText = c => c.kind !== 'times' ? `You committed to ${c.goal.replace(/^./, x => x.toLowerCase())} ${often(c).replace(/^./, x => x.toLowerCase())}` : `You committed to ${c.per === 'day' ? (c.dose > 1 ? `${c.dose} times a day, every day` : 'every day') : c.times + ' ' + noun(c.times, c) + (c.per === 'fortnight' ? ' every 2 weeks' : ' a ' + c.per)}`;
   // what the road, the Today list and the cards read
+  scr.__setGrace = (j, g) => { const c = commits[j]; if (c) c.grace = g; if (j === 0) state.grace = g; };
   scr.__commits = () => commits.map(c => ({ goal: c.goal, per: c.per, times: c.times, short: c.short, start: c.start, pledge: c.pledge, grace: c.grace, why: c.why, quick: c.quick, dose: c.dose || 1, kind: c.kind, days: c.days, by: c.by, on: c.on, until: c.until, names: c.names, ask: askFor(c), commit: commitText(c) }));
   // the short first week's number, picked on the road when it wasn't asked at sign-up
   scr.__setShort = (j, n) => { const c = commits[j]; if (c && c.per === 'week') c.short = Math.max(1, n | 0); };
@@ -7002,7 +7146,8 @@ void main(){
 
   /* ---------- Your name ---------- */
   const nameIn = q('[data-name]');
-  const cleanName = v => v.trim().replace(/\s+/g, ' ').replace(/^./, c => c.toUpperCase());
+  const NAME_MAX = 12;   // a name always fits on one line
+  const cleanName = v => v.trim().replace(/\s+/g, ' ').slice(0, NAME_MAX).trim().replace(/^./, c => c.toUpperCase());
   const syncName = () => { const b = q('[data-name-next]'), has = !!cleanName(nameIn.value), was = !b.hidden; b.hidden = !has; if (has && !was) { b.classList.remove('rise'); void b.offsetWidth; b.classList.add('rise'); nameIn.closest('.name-card').scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); } };
   const fitName = () => { nameIn.style.width = Math.max(3, nameIn.value.length + 1) + 'ch'; };
   nameIn.addEventListener('input', () => { syncName(); fitName(); });
@@ -7024,7 +7169,7 @@ void main(){
   function paintHello() { const h = q('[data-hello]'); h.innerHTML = ''; h.append('Hi, '); const b = document.createElement('button'); b.type = 'button'; b.className = 'hello-name'; b.dataset.nameEdit = ''; b.setAttribute('aria-label', `Your name, ${state.name}. Tap to edit`); b.textContent = state.name; h.append(b); }
   scr.addEventListener('click', e => {
     const b = e.target.closest('[data-name-edit]'); if (!b) return;
-    const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'hello-in'; inp.value = state.name; inp.maxLength = 20; inp.setAttribute('aria-label', 'Your first name'); inp.enterKeyHint = 'done';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'hello-in'; inp.value = state.name; inp.maxLength = NAME_MAX; inp.setAttribute('aria-label', 'Your first name'); inp.enterKeyHint = 'done';
     inp.style.width = Math.max(3, inp.value.length + 1) + 'ch';
     b.replaceWith(inp); inp.focus(); inp.select();
     let done = false;
@@ -8164,6 +8309,7 @@ void main(){
   let stored = null;
   try { stored = localStorage.getItem('lev-theme'); } catch (e) {}
   try { const t = new URLSearchParams(location.search).get('theme'); if (/^(light|dark)$/.test(t)) stored = t; } catch (e) {}
+  const forced = document.documentElement.dataset.forceTheme; if (forced) stored = forced;   // a colour system that only has one mode
   const sys = matchMedia('(prefers-color-scheme: light)');
   function setTheme(t, save) {
     const light = t === 'light';
@@ -8617,7 +8763,7 @@ void main(){
     if (sl.classList.contains('ok')) return;
     slAt(slMax()); sl.classList.add('ok'); q('.sl-lbl', sl).textContent = 'Agreed';
     UI.burst && UI.burst(sl, 26, 7);
-    setTimeout(() => (mode === 'add' ? finishAdd() : go('warn')), reduce ? 0 : 700);
+    setTimeout(() => (mode === 'add' ? finishAdd() : go('share')), reduce ? 0 : 700);   // the warning now waits on the road, behind an i
   }
   knob.addEventListener('pointerdown', e => { if (sl.classList.contains('ok')) return; sd = { x: e.clientX, k: scr.getBoundingClientRect().width / scr.offsetWidth || 1 }; sl.classList.remove('snap'); knob.setPointerCapture(e.pointerId); });
   knob.addEventListener('pointermove', e => { if (sd) slAt(Math.max(0, Math.min(slMax(), (e.clientX - sd.x) / sd.k))); });
@@ -8851,20 +8997,33 @@ void main(){
   function star(T3, host) {
     const W = 170, H = 170, { renderer, scene, cv } = setup(T3, host, W, H, true);
     const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, 0, 5.4); camera.lookAt(0, 0, 0);
-    const depth = .3, bt = .2;
-    const g = new T3.ExtrudeGeometry(starShape(T3), { depth, bevelEnabled: true, bevelThickness: bt, bevelSize: .13, bevelSegments: 10, curveSegments: 14 });
-    g.translate(0, 0, -depth / 2); g.computeVertexNormals();
-    const gold = new T3.MeshPhysicalMaterial({ color: col(T3, 0xffa800), roughness: .34, metalness: .1, clearcoat: 1, clearcoatRoughness: .1, emissive: col(T3, 0x7a3000), emissiveIntensity: .12, envMapIntensity: .55 });
+    // a tapered star: thick in the middle, thinning to soft rounded points (not a flat pancake)
+    const ol = starShape(T3).getSpacedPoints(200); ol.pop();
+    const N = ol.length, RG = 16, KR = 8, Hc = .36, E = .045;
+    const prof = t => E + (Hc - E) * Math.pow(Math.max(0, 1 - Math.pow(t, 2.4)), .5);
+    const rows = [];
+    for (let i = 1; i <= RG; i++) { const t = i / RG; rows.push(ol.map(p => [p.x * t, p.y * t, prof(t)])); }
+    for (let k = 1; k < KR; k++) { const f = k / KR * Math.PI, b = 1 + .045 * Math.sin(f); rows.push(ol.map(p => [p.x * b, p.y * b, E * Math.cos(f)])); }
+    for (let i = RG; i >= 1; i--) { const t = i / RG; rows.push(ol.map(p => [p.x * t, p.y * t, -prof(t)])); }
+    const P = [0, 0, Hc]; rows.forEach(r => r.forEach(v => P.push(...v))); P.push(0, 0, -Hc);
+    const idx = [], last = 1 + rows.length * N, at = (r, k) => 1 + r * N + (k % N);
+    for (let k = 0; k < N; k++) idx.push(0, at(0, k), at(0, k + 1));
+    for (let r = 0; r < rows.length - 1; r++) for (let k = 0; k < N; k++) { const a = at(r, k), b = at(r, k + 1), c = at(r + 1, k), d = at(r + 1, k + 1); idx.push(a, c, b, b, c, d); }
+    for (let k = 0; k < N; k++) idx.push(last, at(rows.length - 1, k + 1), at(rows.length - 1, k));
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const rAt = (x, y) => { const a = Math.atan2(y, x); let best = ol[0], bd = 9; ol.forEach(p => { let d = Math.abs(Math.atan2(p.y, p.x) - a); d = Math.min(d, Math.PI * 2 - d); if (d < bd) { bd = d; best = p; } }); return Math.hypot(best.x, best.y); };
+    const zAt = (x, y) => prof(Math.min(1, Math.hypot(x, y) / rAt(x, y))) + .012;
+    const gold = new T3.MeshPhysicalMaterial({ color: col(T3, 0xffa800), roughness: .3, metalness: .1, clearcoat: 1, clearcoatRoughness: .08, emissive: col(T3, 0x7a3000), emissiveIntensity: .12, envMapIntensity: .6 });
     const root = new T3.Group(); scene.add(root);
     root.add(new T3.Mesh(g, gold));
-    const zf = depth / 2 + bt + .005, face = new T3.Group(); face.position.z = zf; root.add(face);
+    const face = new T3.Group(); root.add(face);
     const ink = new T3.MeshStandardMaterial({ color: col(T3, 0x2b1a05), roughness: .25 }), white = new T3.MeshBasicMaterial({ color: 0xffffff });
     [-1, 1].forEach(s => {
-      const e = new T3.Mesh(new T3.SphereGeometry(.075, 20, 14), ink); e.scale.set(1, 1.45, .45); e.position.set(s * .19, .0, 0); face.add(e);
-      const hl = new T3.Mesh(new T3.SphereGeometry(.026, 10, 8), white); hl.position.set(s * .19 + .025, .04, .035); face.add(hl);
-      const ck = new T3.Mesh(new T3.CircleGeometry(.075, 24), new T3.MeshBasicMaterial({ color: 0xff8a5b, transparent: true, opacity: .5 })); ck.position.set(s * .33, -.14, .006); face.add(ck);
+      const e = new T3.Mesh(new T3.SphereGeometry(.075, 20, 14), ink); e.scale.set(1, 1.45, .45); e.position.set(s * .19, .0, zAt(s * .19, 0)); face.add(e);
+      const hl = new T3.Mesh(new T3.SphereGeometry(.026, 10, 8), white); hl.position.set(s * .19 + .025, .04, zAt(s * .19, 0) + .035); face.add(hl);
+      const ck = new T3.Mesh(new T3.CircleGeometry(.075, 24), new T3.MeshBasicMaterial({ color: 0xff8a5b, transparent: true, opacity: .5 })); ck.position.set(s * .33, -.14, zAt(s * .33, -.14) - .006); ck.rotation.y = s * .25; face.add(ck);
     });
-    const smile = new T3.Mesh(new T3.TorusGeometry(.085, .022, 10, 28, Math.PI), ink); smile.rotation.z = Math.PI; smile.position.set(0, -.12, .01); face.add(smile);
+    const smile = new T3.Mesh(new T3.TorusGeometry(.085, .022, 10, 28, Math.PI), ink); smile.rotation.z = Math.PI; smile.position.set(0, -.12, zAt(0, -.12) - .004); face.add(smile);
     root.scale.setScalar(.95);
     const step = t => { root.rotation.y = -.42 + Math.sin(t * 1.1) * .38; root.rotation.x = -.14 + Math.sin(t * .8) * .07; root.rotation.z = Math.sin(t * .9) * .04; };
     return { renderer, scene, camera, cv, step };
@@ -8872,7 +9031,7 @@ void main(){
 
   function stickman(T3, host) {
     const W = 190, H = 180, { renderer, scene, cv } = setup(T3, host, W, H, false);
-    const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(.4, .9, 8.2); camera.lookAt(0, .35, 0);
+    const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, .5, 8.2); camera.lookAt(0, .35, 0);
     const skin = new T3.MeshPhysicalMaterial({ color: col(T3, 0x6f9dff), roughness: .3, metalness: .05, clearcoat: .8, clearcoatRoughness: .1, emissive: col(T3, 0x1d4ed8), emissiveIntensity: .06, envMapIntensity: .45 });
     const up = new T3.Vector3(0, 1, 0);
     const limb = (a, b, r, parent) => {                       // a capsule from a to b
@@ -8904,13 +9063,13 @@ void main(){
       m.userData = { x: Math.cos(a) * r, z: Math.sin(a) * .7 - .2, y0: Math.random() * 3, v: .45 + Math.random() * .35, rs: [Math.random() * 4, Math.random() * 4, Math.random() * 3] };
       scene.add(m); return m;
     });
-    const step = (t, dt) => {
-      const j = Math.abs(Math.sin(t * 2.6));
-      man.position.y = j * .22; man.rotation.y = Math.sin(t * .9) * .55; man.rotation.z = Math.sin(t * 2.6) * .03;
-      arms.forEach((g, i) => { g.rotation.z = (i ? -1 : 1) * (.08 + Math.sin(t * 5.2 + i * Math.PI) * .16); });
-      legs.forEach((g, i) => { g.rotation.z = (i ? 1 : -1) * j * .12; });
-      head.rotation.y = Math.sin(t * 1.3) * .2;
-      bits.forEach(b => { const u = b.userData, y = 2.2 - ((u.y0 + t * u.v) % 3.4); b.position.set(u.x + Math.sin(t * 1.4 + u.y0) * .12, y, u.z); b.rotation.set(t * u.rs[0], t * u.rs[1], t * u.rs[2]); });
+    // the confetti hangs still around them, as in the drawing; only the person moves, a little
+    bits.forEach((b, i) => { const u = b.userData, a = (i / bits.length) * Math.PI * 2; const top = Math.sin(a) > .5 && Math.abs(Math.cos(a)) < .5, jx = ((i * 37) % 11) / 11 - .5; b.position.set(Math.cos(a) * (1.35 + (i % 3) * .18) + (top ? Math.sign(Math.cos(a) || 1) * .75 : 0) + jx * .25, .5 + Math.sin(a) * 1.15 + jx * .2, -.3); b.rotation.set(u.rs[0], u.rs[1], u.rs[2]); });
+    const step = t => {
+      man.rotation.y = 0; man.position.y = Math.max(0, Math.sin(t * 2.2)) * .06;          // a small, happy bounce, facing you
+      arms.forEach((g, i) => { g.rotation.z = (i ? -1 : 1) * Math.sin(t * 2.2) * .05; });
+      head.rotation.y = 0;
+      bits.forEach((b, i) => { b.rotation.z = b.userData.rs[2] + Math.sin(t * 1.2 + i) * .08; });
     };
     return { renderer, scene, camera, cv, step };
   }
@@ -8934,6 +9093,39 @@ void main(){
     };
     requestAnimationFrame(tick);
   }).catch(() => {});
+})();
+</script>
+<script>
+/* Colour-system extras (see themes.css): the sky's clouds, the low sun, the turning sunburst,
+   and each theme's own button press: bubbles (sky), sparks and an ember ripple (zap), stars and a wobble (orange). */
+(() => {
+  const skin = document.documentElement.dataset.skin;
+  if (!/^(sky|zap|orange)$/.test(skin || '')) return;
+  const scr = document.getElementById('wscr'); if (!scr) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const decor = host => {
+    if (!host || host.querySelector(':scope > .th-fx')) return;
+    const fx = document.createElement('div'); fx.className = 'th-fx'; fx.setAttribute('aria-hidden', 'true');
+    if (skin === 'sky') fx.innerHTML = [[110, 8, 34, 0, .9], [70, 26, 48, -18, .7], [140, 2, 60, -36, .8], [90, 40, 40, -9, .6], [60, 16, 54, -27, .55]]
+      .map(([w, y, t, d, o]) => `<i class="th-cloud" style="--w:${w}px;top:${y}%;--t:${t}s;--d:${d}s;--o:${o}"></i>`).join('');
+    else if (skin === 'zap') fx.innerHTML = '<i class="th-sun"></i>';
+    else fx.innerHTML = '<i class="th-burst"></i><i class="th-osun"></i>';
+    host.prepend(fx);
+  };
+  const decorate = () => { decor(scr.querySelector('.hero')); decor(scr.querySelector('.onb')); };
+  decorate(); setTimeout(decorate, 1500); setTimeout(decorate, 5000);
+  const hero = scr.querySelector('.hero'); if (hero && getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
+
+  // each theme's press
+  const bit = (cls, x, y, css) => { const e = document.createElement('i'); e.className = 'th-bit ' + cls; e.style.cssText = `left:${x}px;top:${y}px;` + css; scr.appendChild(e); setTimeout(() => e.remove(), 1000); return e; };
+  scr.addEventListener('pointerdown', ev => {
+    const b = ev.target.closest('.btn, .fab.wide, .pod-go, .pod-back'); if (!b || reduce) return;
+    const r = scr.getBoundingClientRect(), k = r.width / scr.offsetWidth || 1, x = (ev.clientX - r.left) / k, y = (ev.clientY - r.top) / k;
+    b.classList.remove('th-go'); void b.offsetWidth; b.classList.add('th-go'); setTimeout(() => b.classList.remove('th-go'), 600);
+    if (skin === 'sky') for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 2.2, d = 30 + Math.random() * 46; bit('th-bub', x, y, `--s:${6 + Math.random() * 10}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 20}px;--t:${.7 + Math.random() * .5}s`); }
+    else if (skin === 'zap') { bit('th-ripple', x, y, ''); for (let i = 0; i < 12; i++) bit('th-spark', x, y, `--a:${i * 30 + Math.random() * 14}deg;--r:${26 + Math.random() * 22}px`); }
+    else { const C = ['#fff', '#000', '#FFE2B8']; for (let i = 0; i < 8; i++) { const a = Math.random() * Math.PI * 2, d = 34 + Math.random() * 30; const e = bit('th-star', x, y, `--s:${12 + Math.random() * 10}px;--c:${C[i % 3]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;--rot:${(Math.random() - .5) * 240}deg`); e.textContent = '✦'; } }
+  }, true);
 })();
 </script>
 <script>

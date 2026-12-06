@@ -435,8 +435,8 @@
 @keyframes ptJump{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes ptCf{0%,100%{transform:translateY(0) rotate(0);opacity:1}50%{transform:translateY(7px) rotate(25deg);opacity:.5}}
 /* slide 3: the picture, then the three no's, and "100% Free" sits at the bottom */
-.car-slide[data-slide="2"]{justify-content:space-between;padding-top:92px;padding-bottom:10px}
-.car-slide[data-slide="2"] .s2-free{margin-bottom:64px!important}
+.car-slide[data-slide="2"]{justify-content:center;gap:18px;padding-top:40px;padding-bottom:10px}
+.car-slide[data-slide="2"] .s2-free{margin-bottom:0!important}
 .car-slide[data-slide="2"] .ob-lines{margin:0}
 .car-slide[data-slide="2"] .ob-art{margin:0}
 .car-slide[data-slide="2"] .s2-free{margin:0 0 6px}
@@ -571,3 +571,8 @@
 .art-party{position:relative}
 .art-party.gl>svg{display:none}
 .art-party .art-gl{width:190px;height:180px}
+/* share: the iPhone share sign, in 3D, the arrow lifting out of its box */
+.art-ios{display:block;filter:drop-shadow(0 0 16px rgba(110,160,255,.45)) drop-shadow(0 14px 14px rgba(0,0,40,.5))}
+.art-ios .ios-arrow{animation:iosUp 2.2s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes iosUp{0%,100%{transform:translateY(4px)}45%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.art-ios .ios-arrow{animation:none}}

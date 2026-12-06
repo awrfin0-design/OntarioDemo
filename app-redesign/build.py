@@ -19,12 +19,29 @@ def inline(html):
 def remap(r, g, b, skin):
     h, l, sat = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
     deg = h * 360
-    if skin != 'blackglass' and (sat < .12 or not (185 <= deg <= 250)): return None
+    if skin not in ('blackglass', 'sky', 'zap', 'orange') and (sat < .12 or not (185 <= deg <= 250)): return None
     if skin == 'blackglass':                                # black version: purple accents become black glass (dark) or silver (light); blues stay
         if not (250 <= deg <= 310) or sat < .15: return None
         if l < .8: sat, l = .14, .06 + l * .22
         else: sat = .1
         h = 222 / 360
+    elif skin in ('sky', 'zap', 'orange'):
+        if sat < .12 or not (185 <= deg <= 310): return None
+        if skin == 'sky':                                   # sky: the night-blue grounds become a sky; the accents stay as they are
+            if l >= .36: return None
+            if l < .14: h, sat, l = 204 / 360, .78, .5 + l * .4
+            else: h, sat, l = 206 / 360, .72, .44 - (l - .14) * .35
+        elif skin == 'zap':                                 # black, white and one orange
+            if l < .34: h, sat, l = 30 / 360, .06, l * .5
+            elif l > .74: h, sat = 30 / 360, .12
+            else: h, sat, l = 18 / 360, 1, .5 + (l - .5) * .35
+        else:                                               # orange: the page is orange, black and white do the talking
+            if l < .14: h, sat, l = 18 / 360, 1, .5
+            elif l < .36: h, sat, l = 16 / 360, .9, .42 + (l - .14) * .3
+            elif l > .74: h, sat = 30 / 360, .2
+            else: h, sat, l = 0, 0, .07 + (l - .4) * .15
+        r2, g2, b2 = colorsys.hls_to_rgb(h, max(0, min(1, l)), max(0, min(1, sat)))
+        return round(r2 * 255), round(g2 * 255), round(b2 * 255)
     elif skin == 'purple':
         h = (deg + 50) / 360                               # navy -> deep violet, sky blue -> lilac
     else:                                                   # black: dark blues go neutral near-black, bright blues become the purple accent
@@ -48,6 +65,13 @@ def skin(html, name):
         o = remap(int(m.group(2)), int(m.group(3)), int(m.group(4)), name)
         return m.group(0) if not o else f'{m.group(1)}({o[0]},{o[1]},{o[2]}{m.group(5)}'
     html = re.sub(r'\b(rgba?)\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*([,)])', rg, html)
+    if name in ('sky', 'zap', 'orange'):                    # the glass bubbles' shader colours too
+        def v3(m):
+            vs = [float(x) for x in m.groups()]
+            if max(vs) > 1: return m.group(0)
+            o = remap(round(vs[0] * 255), round(vs[1] * 255), round(vs[2] * 255), name)
+            return m.group(0) if not o else 'vec3(%.3f,%.3f,%.3f)' % tuple(x / 255 for x in o)
+        html = re.sub(r'vec3\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)', v3, html)
     return re.sub(r'<html\b', f'<html data-skin="{name}"', html, count=1)
 
 for page in sorted(SRC.glob('*.html')):
@@ -72,3 +96,7 @@ for page in sorted(SRC.glob('*.html')):
                 sv = skin(pv, 'purple'); (ROOT / 'version-a-purple.html').write_text(sv); print('built version-a-purple.html', len(sv))
                 # black: the app stays blue, only the road and its bubbles go black (see path.css, data-skin="black")
                 sv = re.sub(r'<html\b', '<html data-skin="black"', pv, count=1); (ROOT / 'version-a-black.html').write_text(sv); print('built version-a-black.html', len(sv))
+                # four colour systems, same app: dark blue (index), sky blue, black + orange, orange
+                for nm, th in (('sky', 'dark'), ('zap', 'dark'), ('orange', 'dark')):
+                    sv = skin(pv, nm); sv = re.sub(r'<html\b', f'<html data-force-theme="{th}"', sv, count=1)
+                    (ROOT / f'theme-{nm}.html').write_text(sv); print(f'built theme-{nm}.html', len(sv))

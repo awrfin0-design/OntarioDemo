@@ -1700,6 +1700,38 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pnode.day .coin3d.mk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
 .pnode.day .coin3d.mk b{font-size:13px;font-weight:900;letter-spacing:-.01em}
 .pnode.day .coin3d.mk small{font-size:7.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-top:1px}
+/* the i bubble before the first step, and the rules it opens */
+.pp-info{position:absolute;left:50%;top:16%;z-index:30;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(226,236,255,.92));box-shadow:0 10px 24px -8px rgba(0,0,30,.6),inset 0 -3px 0 rgba(120,150,210,.35);
+  color:#0E2A78;transform:translate(-50%,10px) scale(.8);opacity:0;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .3s;cursor:pointer}
+.pp-info.on{opacity:1;transform:translate(-50%,0) scale(1);animation:ibFloat 2.6s ease-in-out infinite .6s}
+.pp-info.out{opacity:0;transform:translate(-50%,-10px) scale(.85)}
+@keyframes ibFloat{50%{transform:translate(-50%,-5px) scale(1)}}
+.pp-info .ib{width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(circle at 35% 28%,#fff 0,#DCEAFF 30%,#5E94FA 72%,#1D4ED8);box-shadow:inset 0 -4px 6px rgba(10,30,100,.35),inset 0 2px 2px rgba(255,255,255,.9),0 0 0 3px #fff,0 0 0 5px rgba(94,148,250,.55),0 0 18px rgba(94,148,250,.8);animation:ibPulse 1.6s ease-in-out infinite}
+.pp-info .ib i,.warn-sheet .ws-i i{font:italic 900 26px/1 Georgia,'Times New Roman',serif;color:#fff;text-shadow:0 2px 0 #1B3FA0,0 0 6px rgba(255,255,255,.6)}
+@keyframes ibPulse{50%{box-shadow:inset 0 -4px 6px rgba(10,30,100,.35),inset 0 2px 2px rgba(255,255,255,.9),0 0 0 3px #fff,0 0 0 9px rgba(94,148,250,.25),0 0 26px rgba(94,148,250,.95)}}
+.pp-info .ib-t{display:flex;flex-direction:column;line-height:1.15;text-align:left}
+.pp-info .ib-t b{font-size:15px;font-weight:900}.pp-info .ib-t small{font-size:12px;font-weight:700;opacity:.65}
+.warn-sheet{position:absolute;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(2,6,20,0);transition:background .35s}
+.warn-sheet.on{background:rgba(2,6,20,.62)}
+.warn-sheet .ws-card{width:100%;max-width:420px;margin-bottom:12px;padding:30px 20px 18px;border-radius:28px;position:relative;text-align:center;color:#EAF1FF;
+  background:linear-gradient(180deg,#1B2D63,#0E1A44);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 48px -16px rgba(0,0,0,.7);transform:translateY(110%);transition:transform .45s cubic-bezier(.3,1.25,.5,1)}
+.warn-sheet.on .ws-card{transform:none}
+.warn-sheet .ws-i{position:absolute;left:50%;top:-28px;margin-left:-28px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 28%,#fff 0,#DCEAFF 30%,#5E94FA 72%,#1D4ED8);box-shadow:0 0 0 4px #fff,0 0 22px rgba(94,148,250,.9)}
+.warn-sheet h2{margin:8px 0 8px;font-size:24px;font-weight:900}
+.warn-sheet p{margin:0 0 14px;font-size:15px;line-height:1.5;color:#C7D6F5}
+.warn-sheet p b{color:#fff}.warn-sheet p .u{text-decoration:underline;text-underline-offset:3px}
+.warn-sheet .ws-adj{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;font-size:14px;color:#C7D6F5}
+.warn-sheet .ws-adj b{color:#fff}
+.warn-sheet .ws-num{display:inline-flex;align-items:center;gap:6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.08)}
+.warn-sheet .ws-num button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;font-weight:800;cursor:pointer}
+.warn-sheet .ws-num output{min-width:26px;font-size:18px;font-weight:900;color:#fff}
+.warn-sheet .ws-ok{width:100%}
+@media (prefers-reduced-motion:reduce){.pp-info,.pp-info .ib{animation:none!important}}
+.pp-map .pp-info{width:max-content;white-space:nowrap;flex-direction:row}
+.pp-map .pp-info .ib-t b{color:#0E2A78}.pp-map .pp-info .ib-t small{color:#3B5BA8;opacity:1}
 </style>
 </head>
 <body>
@@ -1871,7 +1903,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   // the bar: Home on the left, a long Create key in the middle, Settings on the right (progress lives on Home now)
   const TABBAR = `
     <button class="tab on" type="button" data-tab="home" aria-current="page"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.3 2.6a1 1 0 0 1 1.4 0l8.8 8.1a1 1 0 0 1-.7 1.7H19V20a1 1 0 0 1-1 1h-3.5v-5.5h-5V21H6a1 1 0 0 1-1-1v-7.6H3.2a1 1 0 0 1-.7-1.7z"/></svg>Home</button>
-    <div class="fab-slot"><button class="fab wide" type="button" aria-label="Commit to something"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Commit to something</span></button></div>
+    <div class="fab-slot"><button class="fab wide" type="button" aria-label="Commit to something new"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Commit…</span></button></div>
     <button class="tab" type="button" data-tab="settings"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>`;
   $$('.tabbar').forEach(n => { n.innerHTML = TABBAR; });
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -3412,7 +3444,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     else if (VERT) {
       // before you commit, the camera sits close on the Commitment set button
       const g0 = gateView(), intro0 = !pod && !introActive && !B(active).started && g0 && g0.classList.contains('pp-intro'), fs = intro0 ? 0 : sel;
-      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[fs].y, px = pos[fs].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : intro0 ? 1.45 : 1.1;
+      const mh = map.clientHeight || 316, mw = map.clientWidth || 366, py = pos[fs].y, px = pos[fs].x / 100 * mw, z = pod ? (POD === 'zoom' ? 1.6 : 1.25) : intro0 ? 1.75 : 1.1;
       plane.style.setProperty('--oy', py + 'px'); plane.style.setProperty('--cam', (mh * (pod ? (POD === 'zoom' ? .3 : .48) : intro0 ? .52 : .6) - py + panY).toFixed(1) + 'px');
       plane.style.setProperty('--z', z); const sx = mw / 2 + (px - mw / 2) * z;    // where the day lands across, once scaled about the middle
       plane.style.setProperty('--camx', (pod ? (POD === 'zoom' ? mw / 2 - sx : mw * .2 - sx) : intro0 ? mw / 2 - sx : 0).toFixed(1) + 'px');
@@ -3654,7 +3686,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     if (!v || !scr.contains(v) || !(v.classList.contains('pp-intro') || v.classList.contains('pp-gate'))) { gateOn = false; return; }
     if (!v.closest('.mc-wrap.open')) return;                          // the lesson only holds taps while its folder is open
     const t = e.target; if (!t.closest || !scr.contains(t)) return;
-    if (t.closest('.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
+    if (t.closest('.pp-info,.warn-sheet,.eod,[data-lvlup],[data-streakfx],.cel,[data-release],[data-reward],.coach,[data-levels-sheet],[data-today-sheet],[data-stake-sheet],.sys,.map-card,.c-stake,.kin-sheet')) return;
     const g = v.dataset.gate; let ok = null;
     if (t.closest('.pp-ask, .pod-back, .pod-nav')) return;                      // the question can always be answered, and a zoom always backed out of
     if (v.classList.contains('pp-intro')) { if (!introActive) ok = t.closest('[data-stop="0"]'); }
@@ -3710,6 +3742,31 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     }
     plane.style.transition = ''; camHold = false; map.classList.remove('previewing');
   }
+  // before the first step: an i bubble (like the info signs on a fly-over). Tap it for the rules; Acknowledge sends him off.
+  function infoGate(j) {
+    return new Promise(res => {
+      const bub = document.createElement('div'); bub.className = 'pp-info';
+      bub.innerHTML = '<button type="button" class="ib" data-info-open aria-label="Read this before you start"><i>i</i></button><span class="ib-t"><b>Before you start</b><small>Tap the i</small></span>';
+      map.appendChild(bub); requestAnimationFrame(() => bub.classList.add('on'));
+      bub.addEventListener('click', e => { e.stopPropagation(); openWarn(j, () => { bub.classList.remove('on'); bub.classList.add('out'); setTimeout(() => bub.remove(), 450); setTimeout(res, 300); }); });
+    });
+  }
+  function openWarn(j, done) {
+    const c = (scr.__commits && scr.__commits()[j]) || {}; let g = c.grace || 7;
+    const sh = document.createElement('div'); sh.className = 'warn-sheet';
+    sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-labelledby="ws-h"><span class="ws-i" aria-hidden="true"><i>i</i></span><h2 id="ws-h">Warning</h2>
+      <p>You must tap <b>"Success"</b> or <b>"Missed"</b> no later than <b class="u" data-ws-g>${g}</b> days after <b>EACH</b> deadline. If not, the commitment is considered missed and you'll be requested to release funds.</p>
+      <div class="ws-adj"><b>Adjust to...</b><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><span>days</span></div>
+      <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Acknowledge</span></button></div>`;
+    scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
+    const paint = () => { sh.querySelector('[data-ws-g]').textContent = g; sh.querySelector('[data-ws-n]').textContent = g; };
+    sh.addEventListener('click', e => {
+      e.stopPropagation(); const b = e.target.closest('[data-wsg]');
+      if (b) { g = Math.max(1, Math.min(14, g + +b.dataset.wsg)); paint(); return; }
+      if (e.target.closest('[data-ws-ok]')) { scr.__setGrace && scr.__setGrace(j, g); sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); done(); }
+    });
+    setTimeout(() => { const ok = sh.querySelector('[data-ws-ok]'); ok && ok.focus({ preventScroll: true }); }, 300);
+  }
   function introRun(j) {
     const view = map.closest('.content'), st = q('[data-stop="0"]'), seg = q('[data-seg="1"]');
     if (!seg || !st) { B(j).started = true; render(false); land(); return; }
@@ -3726,6 +3783,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       await sleep(1100);
       if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
+      await infoGate(j);                                                   // the i: read the rules, acknowledge, then he sets off
       const walk = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // he only steps onto a day that's already open
       if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; land(); return; }
       sel = 1; render(false);                                              // the camera follows him up the road

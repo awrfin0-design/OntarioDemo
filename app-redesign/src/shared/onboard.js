@@ -19,6 +19,7 @@
   let stored = null;
   try { stored = localStorage.getItem('lev-theme'); } catch (e) {}
   try { const t = new URLSearchParams(location.search).get('theme'); if (/^(light|dark)$/.test(t)) stored = t; } catch (e) {}
+  const forced = document.documentElement.dataset.forceTheme; if (forced) stored = forced;   // a colour system that only has one mode
   const sys = matchMedia('(prefers-color-scheme: light)');
   function setTheme(t, save) {
     const light = t === 'light';
@@ -472,7 +473,7 @@
     if (sl.classList.contains('ok')) return;
     slAt(slMax()); sl.classList.add('ok'); q('.sl-lbl', sl).textContent = 'Agreed';
     UI.burst && UI.burst(sl, 26, 7);
-    setTimeout(() => (mode === 'add' ? finishAdd() : go('warn')), reduce ? 0 : 700);
+    setTimeout(() => (mode === 'add' ? finishAdd() : go('share')), reduce ? 0 : 700);   // the warning now waits on the road, behind an i
   }
   knob.addEventListener('pointerdown', e => { if (sl.classList.contains('ok')) return; sd = { x: e.clientX, k: scr.getBoundingClientRect().width / scr.offsetWidth || 1 }; sl.classList.remove('snap'); knob.setPointerCapture(e.pointerId); });
   knob.addEventListener('pointermove', e => { if (sd) slAt(Math.max(0, Math.min(slMax(), (e.clientX - sd.x) / sd.k))); });

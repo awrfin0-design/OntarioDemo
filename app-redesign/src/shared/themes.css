@@ -1,0 +1,70 @@
+/* ============ Colour systems (built as theme-*.html): the same app, four looks ============
+   data-skin="sky"    : sky blue, light, clouds, soft jelly buttons that squish and blow bubbles
+   data-skin="zap"    : black, white, one orange; a low sun; buttons ignite with sparks and an ember ripple
+   data-skin="orange" : an orange page, black and white do the talking; a turning sunburst; sticker buttons with a hard shadow */
+[data-force-theme] [data-theme-tg]{display:none!important}
+.th-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.hero>.th-fx{border-radius:inherit}
+.th-bit{position:absolute;pointer-events:none;z-index:200;left:0;top:0}
+
+/* ---------- SKY ---------- */
+[data-skin="sky"] .scr{background:linear-gradient(180deg,#63BFF7 0%,#3FA4EC 45%,#2A8BD8 100%)}
+.th-cloud{position:absolute;left:0;width:var(--w,120px);height:calc(var(--w,120px) * .34);border-radius:999px;background:#fff;opacity:var(--o,.85);
+  filter:blur(1.5px) drop-shadow(0 8px 10px rgba(60,140,210,.18));animation:thCloud var(--t,46s) linear infinite;animation-delay:var(--d,0s)}
+.th-cloud::before,.th-cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.th-cloud::before{width:50%;height:150%;left:14%;bottom:20%}
+.th-cloud::after{width:38%;height:120%;left:46%;bottom:26%}
+@keyframes thCloud{from{transform:translateX(-160px)}to{transform:translateX(460px)}}
+[data-skin="sky"] .btn .face::after,[data-skin="sky"] .fab.wide::before{display:none}
+[data-skin="sky"] .btn .face{background:linear-gradient(180deg,#6B9BFF 0%,#2F6FED 100%)!important;color:#fff;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -4px 0 rgba(10,40,140,.25)!important;border-radius:999px}
+[data-skin="sky"] .btn{border-radius:999px;background:#1B43A8;box-shadow:0 14px 22px -12px rgba(15,50,140,.6)}
+[data-skin="sky"] .fab.wide{border-radius:999px;background:linear-gradient(180deg,#6B9BFF,#2F6FED)!important}
+[data-skin="sky"] .btn.th-go .face,[data-skin="sky"] .fab.wide.th-go{animation:thJelly .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thJelly{0%{scale:1 1}25%{scale:1.1 .86}50%{scale:.95 1.07}75%{scale:1.03 .97}100%{scale:1 1}}
+.th-bub{width:var(--s,10px);height:var(--s,10px);border-radius:50%;border:1.5px solid rgba(255,255,255,.95);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95) 0 18%,rgba(180,230,255,.35) 40%,rgba(255,255,255,.08) 70%);
+  box-shadow:0 0 6px rgba(120,200,255,.6);animation:thBub var(--t,.9s) cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes thBub{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1);opacity:0}}
+[data-skin="sky"] .hero-glow{opacity:0}
+
+/* ---------- ZAP (black, white, orange) ---------- */
+[data-skin="zap"] .scr{background:radial-gradient(120% 60% at 80% 0%,rgba(255,79,0,.16),transparent 60%),#0B0A09}
+.th-sun{position:absolute;right:14%;top:12%;width:86px;height:86px;border-radius:50%;
+  background:radial-gradient(circle at 40% 38%,#FFE2B8 0%,#FFA54A 34%,#FF4F00 70%,rgba(255,79,0,0) 72%);
+  box-shadow:0 0 40px 14px rgba(255,100,20,.45),0 0 120px 40px rgba(255,79,0,.22);animation:thSun 6s ease-in-out infinite}
+.th-sun::before{content:"";position:absolute;inset:-46px;border-radius:50%;background:repeating-conic-gradient(rgba(255,140,40,.28) 0 6deg,transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(circle,transparent 42%,#000 46%,transparent 72%);mask:radial-gradient(circle,transparent 42%,#000 46%,transparent 72%);animation:thSpin 40s linear infinite}
+@keyframes thSun{50%{transform:translateY(-6px) scale(1.04);box-shadow:0 0 52px 18px rgba(255,100,20,.55),0 0 140px 50px rgba(255,79,0,.26)}}
+@keyframes thSpin{to{transform:rotate(360deg)}}
+[data-skin="zap"] .btn .face::after{background:linear-gradient(100deg,transparent,rgba(255,220,170,.6),transparent);animation-duration:3.2s}
+[data-skin="zap"] .btn .face{background:#FF4F00!important;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important}
+[data-skin="zap"] .btn{background:#A83200;box-shadow:0 0 0 1px rgba(255,120,50,.4),0 14px 26px -10px rgba(255,79,0,.75)}
+[data-skin="zap"] .fab.wide{background:#FF4F00!important;box-shadow:0 0 0 1px rgba(255,140,70,.5),0 6px 0 #A83200,0 14px 26px -10px rgba(255,79,0,.8)!important}
+[data-skin="zap"] .btn.ob-cta .face,[data-skin="zap"] .fab.wide{animation:thEmber 2.8s ease-in-out infinite}
+@keyframes thEmber{50%{filter:brightness(1.12) drop-shadow(0 0 10px rgba(255,110,30,.7))}}
+.th-ripple{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,220,.85),rgba(255,120,40,.5) 45%,rgba(255,79,0,0) 70%);transform:translate(-50%,-50%) scale(.2);animation:thRip .55s ease-out forwards}
+@keyframes thRip{to{transform:translate(-50%,-50%) scale(9);opacity:0}}
+.th-spark{width:3px;height:12px;border-radius:2px;background:linear-gradient(#FFF3D6,#FF7A1A);box-shadow:0 0 6px #FF6A00;transform-origin:50% 0;
+  animation:thSpark .5s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes thSpark{0%{transform:translate(-50%,0) rotate(var(--a)) translateY(4px) scaleY(.4);opacity:1}100%{transform:translate(-50%,0) rotate(var(--a)) translateY(var(--r)) scaleY(1);opacity:0}}
+
+/* ---------- ORANGE (orange page, black and white) ---------- */
+[data-skin="orange"] .scr{background:#FF4F00}
+.th-burst{position:absolute;left:50%;top:42%;width:720px;height:720px;margin:-360px 0 0 -360px;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,255,255,.13) 0 7.5deg,transparent 7.5deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:thSpin 60s linear infinite}
+.th-osun{position:absolute;left:50%;top:40%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,#FFE8C2 0,#FFB066 50%,rgba(255,140,60,0) 72%);opacity:.75;animation:thSun 5s ease-in-out infinite}
+[data-skin="orange"] .btn .face::after,[data-skin="orange"] .fab.wide::before{display:none}
+[data-skin="orange"] .btn{background:#000;border-radius:16px;box-shadow:none}
+[data-skin="orange"] .btn .face{background:#111!important;color:#fff;border:2.5px solid #000;border-radius:16px;box-shadow:inset 0 0 0 2px #fff!important;transform:translate(-4px,-5px)}
+[data-skin="orange"] .btn:hover .face{transform:translate(-5px,-7px)}
+[data-skin="orange"] .btn:active .face,[data-skin="orange"] .btn.press .face{transform:translate(0,0)}
+[data-skin="orange"] .fab.wide{background:#111!important;border:2.5px solid #000!important;box-shadow:inset 0 0 0 2px #fff,5px 6px 0 #000!important;border-radius:16px}
+[data-skin="orange"] .fab.wide:active,[data-skin="orange"] .fab.wide.press{transform:translate(4px,5px);box-shadow:inset 0 0 0 2px #fff,0 0 0 #000!important}
+[data-skin="orange"] .btn.th-go .face,[data-skin="orange"] .fab.wide.th-go{animation:thWob .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thWob{30%{rotate:-2.5deg}60%{rotate:1.5deg}100%{rotate:0deg}}
+.th-star{font-size:var(--s,16px);line-height:1;color:var(--c,#fff);text-shadow:2px 2px 0 #000;animation:thStar .6s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes thStar{0%{transform:translate(-50%,-50%) scale(.2) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--rot));opacity:0}}
+[data-skin="orange"] .hero-glow{opacity:0}
+@media (prefers-reduced-motion:reduce){.th-cloud,.th-sun,.th-sun::before,.th-burst,.th-osun{animation:none!important}}
+.hero .th-sun{right:7%;top:6%;width:62px;height:62px}

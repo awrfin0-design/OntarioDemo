@@ -891,3 +891,7 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 .hello-in{font:inherit;color:inherit;letter-spacing:inherit;background:rgba(141,184,255,.12);border:0;border-radius:8px;padding:0 4px;outline:2px solid rgba(141,184,255,.6);min-width:3ch;max-width:62%}
 /* the plant stands on its own: no pale halo behind it */
 .hero-glow{background:radial-gradient(closest-side,rgba(40,180,80,.16),rgba(47,111,237,.06) 60%,transparent);animation:none}
+/* the greeting is always one line: the name has a limit, and never wraps */
+[data-hello]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hello-name{white-space:nowrap}
+div:has(>[data-hello]){min-width:0;flex:1 1 auto}
