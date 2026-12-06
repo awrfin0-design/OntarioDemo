@@ -966,7 +966,7 @@
       if (!alive()) return all(); els[e].classList.remove('ty-wait'); els[e].classList.add('ty-on');
       for (const [n, full] of nodes[e]) {
         if (UI.reduce) { n.textContent = full; continue; }
-        for (let c = 1; c <= full.length; c++) { if (!alive()) return all(); n.textContent = full.slice(0, c); await sleep(full[c - 1] === ' ' ? 14 : 30); }
+        for (let c = 1; c <= full.length; c++) { if (!alive()) return all(); n.textContent = full.slice(0, c); if (c % 2 && full[c - 1] !== ' ') window.SFX && SFX('tick'); await sleep(full[c - 1] === ' ' ? 14 : 30); }
       }
       els[e].classList.remove('ty-on'); await sleep(UI.reduce ? 0 : 260);
       if (gate && els[e].tagName === 'P' && e < els.length - 1) { await gate(); if (!alive()) return all(); }   // one sentence at a time: tap to go on
