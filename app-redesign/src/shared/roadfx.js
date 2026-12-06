@@ -153,7 +153,7 @@
         df.innerHTML = '<svg viewBox="0 0 60 60" width="34" height="34"><g class="wg"><ellipse cx="19" cy="24" rx="15" ry="4.2" transform="rotate(-18 30 26)"/><ellipse cx="41" cy="24" rx="15" ry="4.2" transform="rotate(18 30 26)"/><ellipse cx="19" cy="32" rx="13" ry="3.6" transform="rotate(14 30 30)"/><ellipse cx="41" cy="32" rx="13" ry="3.6" transform="rotate(-14 30 30)"/></g><rect x="28.6" y="22" width="2.8" height="30" rx="1.4" fill="#2E8C9A"/><circle cx="30" cy="21" r="3.2" fill="#3FB6C4"/></svg>';
         const wc = m.querySelector('.rf-water'); wc ? wc.after(df) : m.prepend(df);
         const flyBy = () => {
-          if (!reduce && m.offsetParent && !m.classList.contains('pod') && !m.querySelector('.pdl.nudge') && !m.closest('.pp-intro')) {
+          if (!reduce && m.offsetParent) {
             const W = m.clientWidth, H = m.clientHeight, fromL = Math.random() < .5, y0 = H * (.15 + Math.random() * .7), y1 = H * (.15 + Math.random() * .7);
             const a = [fromL ? -40 : W + 40, y0], b = [W * (.3 + Math.random() * .4), (y0 + y1) / 2 + (Math.random() - .5) * 80], c = [fromL ? W + 40 : -40, y1];
             const ang = Math.atan2(c[1] - a[1], c[0] - a[0]) * 180 / Math.PI + 90;
@@ -171,21 +171,25 @@
           <circle cx="15" cy="14" r="1.8" fill="#1a1a1a"/><circle cx="25" cy="14" r="1.8" fill="#1a1a1a"/></svg>`;
         const fish = [KOI('#F2772E', '<path d="M14 30 C20 26 27 30 26 38 C22 42 15 40 14 30Z" fill="#FFD9B0" opacity=".7"/>'),
           KOI('#F4F1EA', '<path d="M12 22 C18 18 27 22 28 30 C22 34 14 32 12 22Z M16 46 C22 42 27 48 24 56 C19 58 15 54 16 46Z" fill="#E8612A"/>')].map(h => {
-          const f = document.createElement('i'); f.className = 'rf-koi'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = h; (wc || m.firstChild).after ? (wc ? wc.after(f) : m.prepend(f)) : m.prepend(f); return f; });
+          const f = document.createElement('i'); f.className = 'rf-koi'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = h; return f; });
+        // the koi live in the world (on the road's plane): they swim long, slow lines up or down the pond, through what you see, and on past it
         const swim = k => {
           const f = fish[k];
-          if (!reduce && m.offsetParent && !m.classList.contains('pod') && !m.querySelector('.pdl.nudge') && !m.closest('.pp-intro')) {
-            const W = m.clientWidth, H = m.clientHeight, down = Math.random() < .5, x0 = W * (.15 + Math.random() * .7), x1 = W * (.15 + Math.random() * .7);
-            const a = [x0, down ? -60 : H + 60], c = [x1, down ? H + 60 : -60], b = [(x0 + x1) / 2 + (Math.random() - .5) * W * .5, H / 2];
-            const ang = p => Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]) * 180 / Math.PI + 90;
-            const A1 = ang([a, b]), A2 = ang([b, c]);
-            f.animate([{ transform: `translate(${a[0]}px,${a[1]}px) rotate(${A1}deg)`, opacity: 0 }, { opacity: .42, offset: .12 },
-              { transform: `translate(${b[0]}px,${b[1]}px) rotate(${(A1 + A2) / 2}deg)`, offset: .5 }, { opacity: .42, offset: .88 },
-              { transform: `translate(${c[0]}px,${c[1]}px) rotate(${A2}deg)`, opacity: 0 }], { duration: 15000 + Math.random() * 6000, easing: 'ease-in-out' });
+          if (!f.isConnected || f.parentNode !== plane) { const pb = plane.querySelector('.rf-pads'); pb ? plane.insertBefore(f, pb) : plane.prepend(f); }
+          if (!reduce && m.offsetParent) {
+            const W = plane.clientWidth, mr = m.getBoundingClientRect();
+            const seen = [...plane.querySelectorAll('.pnode')].filter(n => { const r = n.getBoundingClientRect(); return r.bottom > mr.top && r.top < mr.bottom; }).map(n => parseFloat(n.style.top)).filter(v => !isNaN(v));
+            const cy = seen.length ? seen.reduce((a, b) => a + b, 0) / seen.length : plane.clientHeight / 2;
+            const down = Math.random() < .5, span = 520 + Math.random() * 260;
+            const P = [0, .33, .66, 1].map(t => [W * (.12 + Math.random() * .76), cy + (down ? -1 : 1) * span * (1 - 2 * t)]);
+            const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90;
+            const kf = P.map((pt, n) => ({ transform: `translate(${pt[0].toFixed(0)}px,${pt[1].toFixed(0)}px) rotate(${ang(P[Math.max(0, n - 1)], P[Math.max(1, n)]).toFixed(0)}deg)`, offset: n / 3 }));
+            kf[0].opacity = 0; kf[1].opacity = .45; kf[2].opacity = .45; kf[3].opacity = 0;
+            f.animate(kf, { duration: 32000 + Math.random() * 14000, easing: 'linear' });
           }
-          setTimeout(() => swim(k), 22000 + Math.random() * 20000);
+          setTimeout(() => swim(k), 36000 + Math.random() * 24000);
         };
-        setTimeout(() => swim(0), 3000); setTimeout(() => swim(1), 16000);
+        setTimeout(() => swim(0), 1500); setTimeout(() => swim(1), 9000);
         // touch the water near a pad and it rocks
         m.addEventListener('pointerdown', e => { plane.querySelectorAll('.rf-pad').forEach(p => { const r = p.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) < 110) { p.classList.remove('rock'); void p.offsetWidth; p.classList.add('rock'); } }); }, true);
       }

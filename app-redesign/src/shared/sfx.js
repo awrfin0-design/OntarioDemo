@@ -87,6 +87,15 @@
     back: () => whoosh(0, .06, false),
     // brand
     sting: () => sting(false),
+    intro: () => {
+      noise(1.5, { vol: .09, f: 300, to: 5000, q: 1.4, att: 1.3 });                                   // a rising air
+      for (let i = 0; i < 12; i++) bell(hz([72, 76, 79, 84, 88, 91][i % 6] + (i > 5 ? 12 : 0)), .15 + i * .11, .035 + i * .004, .5);   // the lines drawing, a run of glints
+      tone(55, 1.6, { vol: .5, to: 38, glide: 1.2, at: 1.5 }); timpani(82, 1.5, .7); noise(.4, { vol: .25, f: 160, q: .5, type: 'lowpass', at: 1.5 });   // the boom as it lands
+      [60, 64, 67, 72, 76].forEach((n, i) => { brass(hz(n), 1.6, 1.52 + i * .01, .05); bell(hz(n + 24), 1.53, .05, 2.4); });   // a big bright chord
+      sparkle(1.7, 14, .06);
+      const t0 = 2.9; timpani(98, t0, .5); brass(hz(67), .11, t0 + .02, .1); brass(hz(72), .11, t0 + .17, .1); brass(hz(76), .11, t0 + .32, .1);
+      brass(hz(79), 1.1, t0 + .47, .13); brass(hz(72), 1.1, t0 + .47, .07); timpani(65, t0 + .47, .6); bell(hz(96), t0 + .5, .1, 2.2); sparkle(t0 + .65, 10, .05); coin(t0 + 1.1, .08);
+    },
     // onboarding art
     twinkle: () => { sparkle(0, 9, .09); tone(hz(96), 1.2, { vol: .04, at: .1, vib: 6 }); },
     bullseye: () => { noise(.22, { vol: .1, f: 5000, to: 900, q: 2, att: .15 }); thud(.24, .55); noise(.04, { vol: .3, f: 1800, q: 1.5, at: .24 });
@@ -121,6 +130,19 @@
     trophy: () => { timpani(110, 0); timpani(110, .14); sting(true); sparkle(1.4, 14, .07); },
     cheer: () => { brass(hz(67), .12, 0); brass(hz(72), .12, .13); brass(hz(76), .5, .26, .13); sparkle(.4, 8, .06); },
     fire: () => noise(.9, { vol: .1, f: 380, q: .5, att: .15 }),
+    // the gift: it shakes (rattles), the lid pops, a reveal chord and sparkles
+    gift: () => { for (let i = 0; i < 5; i++) { noise(.05, { vol: .14, f: R(900, 1500), q: 2, at: i * .09 }); tone(R(180, 240), .06, { type: 'triangle', vol: .1, at: i * .09 }); }
+      noise(.12, { vol: .2, f: 2600, q: .8, at: .55 }); tone(300, .1, { vol: .25, to: 900, at: .55 }); brass(hz(60), .5, .62, .1); brass(hz(64), .5, .62, .08); brass(hz(67), .9, .62, .1); bell(hz(91), .65, .12, 1.6); sparkle(.7, 12, .07); coin(1); },
+    claim: () => { whoosh(0, .1, false); thud(.32, .35); coin(.36, .1); },
+    // releasing a pledge: a gem's cold shimmer, then coins slipping away down the scale
+    release: () => { bell(hz(76), 0, .08, 1.6); bell(hz(83), .12, .06, 1.6); tone(hz(64), 1.2, { vol: .05, at: .1, vib: 5 }); },
+    coinsOut: () => { for (let i = 0; i < 9; i++) coin(i * .07, .07 * (1 - i / 12)); tone(hz(67), .8, { type: 'triangle', vol: .08, to: hz(55), glide: .7, at: .1 }); },
+    // the letter: paper slides out, the wax seal pops, a cheer
+    letter: () => { noise(.45, { vol: .06, f: 3000, q: .6, att: .2 }); noise(.04, { vol: .25, f: 1500, at: .5 }); tone(220, .12, { vol: .2, to: 110, at: .5 }); S.cheer && setTimeout(() => S.cheer(), 650); sparkle(.7, 8, .06); },
+    streak: () => { noise(.5, { vol: .14, f: 300, to: 2200, q: .8, att: .2 }); for (let i = 0; i < 10; i++) noise(.02, { vol: R(.05, .12), f: R(1500, 4000), q: 3, at: .3 + i * R(.05, .12) }); bell(hz(84), .5, .08, 1); brass(hz(67), .5, .55, .08); },
+    kintsugi: () => { for (let i = 0; i < 5; i++) bell(hz([79, 83, 86, 91, 95][i]), i * .1, .07, 1.6); tone(hz(55), 1.6, { vol: .05, at: .2, vib: 4 }); },
+    toast: () => tone(R(880, 990), .12, { vol: .05, to: 1200, glide: .08 }),
+    popin: () => { tone(400, .09, { vol: .18, to: 900, glide: .06 }); noise(.02, { vol: .1, f: 3000 }); },
     critter: () => tone(R(1800, 2400), .05, { vol: .04, to: 2600 })
   };
   // haptics where the device has them (Android; iOS Safari has none)
@@ -138,6 +160,8 @@
   window.SFX.vol = v => { vol = Math.max(0, Math.min(1, +v)); lw('lev-sfxv', vol); apply(); };
   window.SFX.music = v => { mvol = Math.max(0, Math.min(1, +v)); lw('lev-musv', mvol); apply(); music(); };
   window.SFX.state = () => ({ muted, vol, mvol });
+  window.SFX.ready = () => { const a = ctx(); return !!a && a.state === 'running'; };
+  window.SFX.unlock = () => { const a = ctx(); if (a && a.state !== 'running') a.resume().catch(() => {}); };
   window.SFX._check = () => { ctx(); const bad = []; Object.keys(S).forEach(k => { try { S[k](); } catch (e) { bad.push(k + ': ' + e.message); } }); return { n: Object.keys(S).length, bad }; };
   // a plain button press: a "tok", unless the tap sets off a sound of its own within a moment
   const tok = () => { if (pendTok) clearTimeout(pendTok); const t0 = performance.now(); pendTok = setTimeout(() => { pendTok = 0; if (lastSound < t0) play('tok'); }, 45); };
@@ -175,7 +199,7 @@
   const splash = scr.querySelector('[data-splash]');
   const tryStart = first => {
     const a = ctx(); if (!a) return;
-    const go = () => { if (!stung && splash && !splash.hidden) { stung = true; play('sting'); } music(); };
+    const go = () => { music(); };
     if (a.state === 'running') go(); else if (first) a.resume().then(go).catch(() => {});
   };
   setTimeout(() => { try { tryStart(false); } catch (e) {} }, 300);
@@ -213,7 +237,7 @@
   }, true);
 
   // ---------- things that appear: each onboarding page by its picture, celebrations, cards ----------
-  const seen = new WeakSet();
+  const seen = new WeakSet(), marks = new Map();
   const ART = [[/art-star.*with-arms|with-arms.*art-star|art-bell/, 'bellring'], [/art-star/, 'twinkle'], [/art-target/, 'bullseye'], [/art-saw/, 'lever'], [/art-party/, 'party'], [/art-cookie/, 'crunch'], [/art-seed/, 'seed'], [/art-ios/, 'swoosh']];
   const watch = () => {
     scr.querySelectorAll('.ob-scr.on,.car-slide.on').forEach(el => {
@@ -222,10 +246,12 @@
       setTimeout(() => play(hit ? hit[1] : 'page'), 160);
     });
     scr.querySelectorAll('.ob-scr:not(.on),.car-slide:not(.on)').forEach(el => seen.delete(el));
-    for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'cheer'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'fire'], ['.pnode.won', 'cheer']]) {
-      scr.querySelectorAll(sel).forEach(el => { if (!seen.has(el) && el.offsetParent !== null) { seen.add(el); play(n); } });
+    for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'letter'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'streak'], ['.pnode.won', 'cheer'],
+      ['.reward.on:not(.pull)', 'gift'], ['.reward.pull', 'claim'], ['.release.on:not(.done)', 'release'], ['.release.done', 'coinsOut'], ['.kin-sheet', 'kintsugi'],
+      ['[data-levels-sheet].on', 'sheet'], ['[data-today-sheet].on', 'sheet'], ['[data-stake-sheet].on', 'sheet'], ['.moment:not([hidden])', 'pour'], ['.toast.on,.toast.show', 'toast'], ['[data-name-card].in', 'popin'], ['.fin-cab,.cabinet.on', 'coin']]) {
+      const now = new Set([...scr.querySelectorAll(sel)].filter(el => el.getClientRects().length));
+      const was = marks.get(sel) || new Set(); now.forEach(el => { if (!was.has(el)) play(n); }); marks.set(sel, now);
     }
-    scr.querySelectorAll('.lvlup:not(.on),.streakfx:not(.on)').forEach(el => seen.delete(el));
   };
   new MutationObserver(() => requestAnimationFrame(watch)).observe(scr, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 

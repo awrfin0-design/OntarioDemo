@@ -1902,7 +1902,10 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 @media (prefers-reduced-motion:reduce){:root[data-roadfx="spatial"] .rf-pad{animation:none}}
 :root[data-roadfx="spatial"] .rf-lily{display:none!important}
 /* one thing at a time: while a button waits for its tap (Get started, Next steps, a zoomed day), nothing else crowds it */
-:root[data-roadfx="spatial"] .hm-drop.pp-intro .rf-pads,:root[data-roadfx="spatial"] .pp-map:has(.pdl.nudge) .rf-pads,:root[data-roadfx="spatial"] .pp-map.pod .rf-pads{opacity:0}
+:root[data-roadfx="spatial"] .rf-koi,:root[data-roadfx="spatial"] .rf-fly{transition:visibility 0s .45s}
+/* zoomed in (Get started, Next steps, a day): the pond's life steps away; the overview and the walkthrough keep it */
+:root[data-roadfx="spatial"] .hm-drop.pp-intro .pp-map:not(.going) .rf-pads,:root[data-roadfx="spatial"] .pp-map:has(.pdl.nudge) .rf-pads,:root[data-roadfx="spatial"] .pp-map.pod .rf-pads{opacity:0}
+:root[data-roadfx="spatial"] .hm-drop.pp-intro .pp-map:not(.going) :is(.rf-koi,.rf-fly),:root[data-roadfx="spatial"] .pp-map:has(.pdl.nudge) :is(.rf-koi,.rf-fly),:root[data-roadfx="spatial"] .pp-map.pod :is(.rf-koi,.rf-fly){opacity:0!important;visibility:hidden!important}
 .pdl.nudge::before{display:none!important}
 .pp-map:has(.pdl.nudge) .rf-bub,.pp-map.pod .rf-bub{display:none}
 :root[data-roadfx="spatial"] .rf-fly{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:0;pointer-events:none;opacity:0;filter:saturate(.8)}
@@ -3444,6 +3447,12 @@ div:has(>[data-hello]){min-width:0;flex:1 1 auto}
 .snd-mute.off{color:#FF5911}
 .snd-mute:active{transform:scale(.92)}
 .scr.light .snd-mute{color:#FC4B00;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(255,84,10,.25)}
+/* the splash waits for a tap when sound needs one: everything holds, "Tap to start" breathes */
+.splash.wait *,.splash.wait *::before,.splash.wait *::after{animation-play-state:paused!important}
+.splash::after{content:"Tap to start";position:absolute;left:0;right:0;bottom:16%;text-align:center;font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#CDC6BF;opacity:0;pointer-events:none;transition:opacity .3s}
+.splash.wait{cursor:pointer}
+.splash.wait::after{opacity:1;animation:tapBreath 1.6s ease-in-out infinite}
+@keyframes tapBreath{0%,100%{opacity:.35}50%{opacity:1}}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -9429,9 +9438,22 @@ void main(){
   const splash = q('[data-splash]');
   if (!skip) {
     cta.classList.add('hold'); screens.car.classList.add('wait');
-    const sp = wait(6600);
-    sp.then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
-    splash.addEventListener('pointerdown', () => { /* tapping does not skip it: it is short enough */ });
+    // the loading screen has a sound, and a browser only plays sound after a tap: if sound is not allowed yet,
+    // the splash waits on "Tap to start" (as games do), then the mark draws itself in time with the intro
+    let started = false;
+    const begin = () => {
+      if (started) return; started = true; splash.classList.remove('wait');
+      window.SFX && SFX('intro');
+      wait(6600).then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
+    };
+    const ready = () => window.SFX && SFX.ready && SFX.ready();
+    if (ready() || reduce) begin();
+    else {
+      splash.classList.add('wait');
+      setTimeout(() => { if (ready()) begin(); }, 350);                  // sfx.js may load after this file
+      splash.addEventListener('pointerdown', () => { window.SFX && SFX.unlock && SFX.unlock(); begin(); });
+      splash.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') begin(); });
+    }
   } else splash.hidden = true;
 })();
 </script>
@@ -10151,7 +10173,7 @@ void main(){
         df.innerHTML = '<svg viewBox="0 0 60 60" width="34" height="34"><g class="wg"><ellipse cx="19" cy="24" rx="15" ry="4.2" transform="rotate(-18 30 26)"/><ellipse cx="41" cy="24" rx="15" ry="4.2" transform="rotate(18 30 26)"/><ellipse cx="19" cy="32" rx="13" ry="3.6" transform="rotate(14 30 30)"/><ellipse cx="41" cy="32" rx="13" ry="3.6" transform="rotate(-14 30 30)"/></g><rect x="28.6" y="22" width="2.8" height="30" rx="1.4" fill="#EC4700"/><circle cx="30" cy="21" r="3.2" fill="#FF4D01"/></svg>';
         const wc = m.querySelector('.rf-water'); wc ? wc.after(df) : m.prepend(df);
         const flyBy = () => {
-          if (!reduce && m.offsetParent && !m.classList.contains('pod') && !m.querySelector('.pdl.nudge') && !m.closest('.pp-intro')) {
+          if (!reduce && m.offsetParent) {
             const W = m.clientWidth, H = m.clientHeight, fromL = Math.random() < .5, y0 = H * (.15 + Math.random() * .7), y1 = H * (.15 + Math.random() * .7);
             const a = [fromL ? -40 : W + 40, y0], b = [W * (.3 + Math.random() * .4), (y0 + y1) / 2 + (Math.random() - .5) * 80], c = [fromL ? W + 40 : -40, y1];
             const ang = Math.atan2(c[1] - a[1], c[0] - a[0]) * 180 / Math.PI + 90;
@@ -10169,21 +10191,25 @@ void main(){
           <circle cx="15" cy="14" r="1.8" fill="#1a1a1a"/><circle cx="25" cy="14" r="1.8" fill="#1a1a1a"/></svg>`;
         const fish = [KOI('#F2772E', '<path d="M14 30 C20 26 27 30 26 38 C22 42 15 40 14 30Z" fill="#FFD9B0" opacity=".7"/>'),
           KOI('#F4F1EA', '<path d="M12 22 C18 18 27 22 28 30 C22 34 14 32 12 22Z M16 46 C22 42 27 48 24 56 C19 58 15 54 16 46Z" fill="#E8612A"/>')].map(h => {
-          const f = document.createElement('i'); f.className = 'rf-koi'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = h; (wc || m.firstChild).after ? (wc ? wc.after(f) : m.prepend(f)) : m.prepend(f); return f; });
+          const f = document.createElement('i'); f.className = 'rf-koi'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = h; return f; });
+        // the koi live in the world (on the road's plane): they swim long, slow lines up or down the pond, through what you see, and on past it
         const swim = k => {
           const f = fish[k];
-          if (!reduce && m.offsetParent && !m.classList.contains('pod') && !m.querySelector('.pdl.nudge') && !m.closest('.pp-intro')) {
-            const W = m.clientWidth, H = m.clientHeight, down = Math.random() < .5, x0 = W * (.15 + Math.random() * .7), x1 = W * (.15 + Math.random() * .7);
-            const a = [x0, down ? -60 : H + 60], c = [x1, down ? H + 60 : -60], b = [(x0 + x1) / 2 + (Math.random() - .5) * W * .5, H / 2];
-            const ang = p => Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]) * 180 / Math.PI + 90;
-            const A1 = ang([a, b]), A2 = ang([b, c]);
-            f.animate([{ transform: `translate(${a[0]}px,${a[1]}px) rotate(${A1}deg)`, opacity: 0 }, { opacity: .42, offset: .12 },
-              { transform: `translate(${b[0]}px,${b[1]}px) rotate(${(A1 + A2) / 2}deg)`, offset: .5 }, { opacity: .42, offset: .88 },
-              { transform: `translate(${c[0]}px,${c[1]}px) rotate(${A2}deg)`, opacity: 0 }], { duration: 15000 + Math.random() * 6000, easing: 'ease-in-out' });
+          if (!f.isConnected || f.parentNode !== plane) { const pb = plane.querySelector('.rf-pads'); pb ? plane.insertBefore(f, pb) : plane.prepend(f); }
+          if (!reduce && m.offsetParent) {
+            const W = plane.clientWidth, mr = m.getBoundingClientRect();
+            const seen = [...plane.querySelectorAll('.pnode')].filter(n => { const r = n.getBoundingClientRect(); return r.bottom > mr.top && r.top < mr.bottom; }).map(n => parseFloat(n.style.top)).filter(v => !isNaN(v));
+            const cy = seen.length ? seen.reduce((a, b) => a + b, 0) / seen.length : plane.clientHeight / 2;
+            const down = Math.random() < .5, span = 520 + Math.random() * 260;
+            const P = [0, .33, .66, 1].map(t => [W * (.12 + Math.random() * .76), cy + (down ? -1 : 1) * span * (1 - 2 * t)]);
+            const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90;
+            const kf = P.map((pt, n) => ({ transform: `translate(${pt[0].toFixed(0)}px,${pt[1].toFixed(0)}px) rotate(${ang(P[Math.max(0, n - 1)], P[Math.max(1, n)]).toFixed(0)}deg)`, offset: n / 3 }));
+            kf[0].opacity = 0; kf[1].opacity = .45; kf[2].opacity = .45; kf[3].opacity = 0;
+            f.animate(kf, { duration: 32000 + Math.random() * 14000, easing: 'linear' });
           }
-          setTimeout(() => swim(k), 22000 + Math.random() * 20000);
+          setTimeout(() => swim(k), 36000 + Math.random() * 24000);
         };
-        setTimeout(() => swim(0), 3000); setTimeout(() => swim(1), 16000);
+        setTimeout(() => swim(0), 1500); setTimeout(() => swim(1), 9000);
         // touch the water near a pad and it rocks
         m.addEventListener('pointerdown', e => { plane.querySelectorAll('.rf-pad').forEach(p => { const r = p.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) < 110) { p.classList.remove('rock'); void p.offsetWidth; p.classList.add('rock'); } }); }, true);
       }
@@ -10349,6 +10375,15 @@ void main(){
     back: () => whoosh(0, .06, false),
     // brand
     sting: () => sting(false),
+    intro: () => {
+      noise(1.5, { vol: .09, f: 300, to: 5000, q: 1.4, att: 1.3 });                                   // a rising air
+      for (let i = 0; i < 12; i++) bell(hz([72, 76, 79, 84, 88, 91][i % 6] + (i > 5 ? 12 : 0)), .15 + i * .11, .035 + i * .004, .5);   // the lines drawing, a run of glints
+      tone(55, 1.6, { vol: .5, to: 38, glide: 1.2, at: 1.5 }); timpani(82, 1.5, .7); noise(.4, { vol: .25, f: 160, q: .5, type: 'lowpass', at: 1.5 });   // the boom as it lands
+      [60, 64, 67, 72, 76].forEach((n, i) => { brass(hz(n), 1.6, 1.52 + i * .01, .05); bell(hz(n + 24), 1.53, .05, 2.4); });   // a big bright chord
+      sparkle(1.7, 14, .06);
+      const t0 = 2.9; timpani(98, t0, .5); brass(hz(67), .11, t0 + .02, .1); brass(hz(72), .11, t0 + .17, .1); brass(hz(76), .11, t0 + .32, .1);
+      brass(hz(79), 1.1, t0 + .47, .13); brass(hz(72), 1.1, t0 + .47, .07); timpani(65, t0 + .47, .6); bell(hz(96), t0 + .5, .1, 2.2); sparkle(t0 + .65, 10, .05); coin(t0 + 1.1, .08);
+    },
     // onboarding art
     twinkle: () => { sparkle(0, 9, .09); tone(hz(96), 1.2, { vol: .04, at: .1, vib: 6 }); },
     bullseye: () => { noise(.22, { vol: .1, f: 5000, to: 900, q: 2, att: .15 }); thud(.24, .55); noise(.04, { vol: .3, f: 1800, q: 1.5, at: .24 });
@@ -10383,6 +10418,19 @@ void main(){
     trophy: () => { timpani(110, 0); timpani(110, .14); sting(true); sparkle(1.4, 14, .07); },
     cheer: () => { brass(hz(67), .12, 0); brass(hz(72), .12, .13); brass(hz(76), .5, .26, .13); sparkle(.4, 8, .06); },
     fire: () => noise(.9, { vol: .1, f: 380, q: .5, att: .15 }),
+    // the gift: it shakes (rattles), the lid pops, a reveal chord and sparkles
+    gift: () => { for (let i = 0; i < 5; i++) { noise(.05, { vol: .14, f: R(900, 1500), q: 2, at: i * .09 }); tone(R(180, 240), .06, { type: 'triangle', vol: .1, at: i * .09 }); }
+      noise(.12, { vol: .2, f: 2600, q: .8, at: .55 }); tone(300, .1, { vol: .25, to: 900, at: .55 }); brass(hz(60), .5, .62, .1); brass(hz(64), .5, .62, .08); brass(hz(67), .9, .62, .1); bell(hz(91), .65, .12, 1.6); sparkle(.7, 12, .07); coin(1); },
+    claim: () => { whoosh(0, .1, false); thud(.32, .35); coin(.36, .1); },
+    // releasing a pledge: a gem's cold shimmer, then coins slipping away down the scale
+    release: () => { bell(hz(76), 0, .08, 1.6); bell(hz(83), .12, .06, 1.6); tone(hz(64), 1.2, { vol: .05, at: .1, vib: 5 }); },
+    coinsOut: () => { for (let i = 0; i < 9; i++) coin(i * .07, .07 * (1 - i / 12)); tone(hz(67), .8, { type: 'triangle', vol: .08, to: hz(55), glide: .7, at: .1 }); },
+    // the letter: paper slides out, the wax seal pops, a cheer
+    letter: () => { noise(.45, { vol: .06, f: 3000, q: .6, att: .2 }); noise(.04, { vol: .25, f: 1500, at: .5 }); tone(220, .12, { vol: .2, to: 110, at: .5 }); S.cheer && setTimeout(() => S.cheer(), 650); sparkle(.7, 8, .06); },
+    streak: () => { noise(.5, { vol: .14, f: 300, to: 2200, q: .8, att: .2 }); for (let i = 0; i < 10; i++) noise(.02, { vol: R(.05, .12), f: R(1500, 4000), q: 3, at: .3 + i * R(.05, .12) }); bell(hz(84), .5, .08, 1); brass(hz(67), .5, .55, .08); },
+    kintsugi: () => { for (let i = 0; i < 5; i++) bell(hz([79, 83, 86, 91, 95][i]), i * .1, .07, 1.6); tone(hz(55), 1.6, { vol: .05, at: .2, vib: 4 }); },
+    toast: () => tone(R(880, 990), .12, { vol: .05, to: 1200, glide: .08 }),
+    popin: () => { tone(400, .09, { vol: .18, to: 900, glide: .06 }); noise(.02, { vol: .1, f: 3000 }); },
     critter: () => tone(R(1800, 2400), .05, { vol: .04, to: 2600 })
   };
   // haptics where the device has them (Android; iOS Safari has none)
@@ -10400,6 +10448,8 @@ void main(){
   window.SFX.vol = v => { vol = Math.max(0, Math.min(1, +v)); lw('lev-sfxv', vol); apply(); };
   window.SFX.music = v => { mvol = Math.max(0, Math.min(1, +v)); lw('lev-musv', mvol); apply(); music(); };
   window.SFX.state = () => ({ muted, vol, mvol });
+  window.SFX.ready = () => { const a = ctx(); return !!a && a.state === 'running'; };
+  window.SFX.unlock = () => { const a = ctx(); if (a && a.state !== 'running') a.resume().catch(() => {}); };
   window.SFX._check = () => { ctx(); const bad = []; Object.keys(S).forEach(k => { try { S[k](); } catch (e) { bad.push(k + ': ' + e.message); } }); return { n: Object.keys(S).length, bad }; };
   // a plain button press: a "tok", unless the tap sets off a sound of its own within a moment
   const tok = () => { if (pendTok) clearTimeout(pendTok); const t0 = performance.now(); pendTok = setTimeout(() => { pendTok = 0; if (lastSound < t0) play('tok'); }, 45); };
@@ -10437,7 +10487,7 @@ void main(){
   const splash = scr.querySelector('[data-splash]');
   const tryStart = first => {
     const a = ctx(); if (!a) return;
-    const go = () => { if (!stung && splash && !splash.hidden) { stung = true; play('sting'); } music(); };
+    const go = () => { music(); };
     if (a.state === 'running') go(); else if (first) a.resume().then(go).catch(() => {});
   };
   setTimeout(() => { try { tryStart(false); } catch (e) {} }, 300);
@@ -10475,7 +10525,7 @@ void main(){
   }, true);
 
   // ---------- things that appear: each onboarding page by its picture, celebrations, cards ----------
-  const seen = new WeakSet();
+  const seen = new WeakSet(), marks = new Map();
   const ART = [[/art-star.*with-arms|with-arms.*art-star|art-bell/, 'bellring'], [/art-star/, 'twinkle'], [/art-target/, 'bullseye'], [/art-saw/, 'lever'], [/art-party/, 'party'], [/art-cookie/, 'crunch'], [/art-seed/, 'seed'], [/art-ios/, 'swoosh']];
   const watch = () => {
     scr.querySelectorAll('.ob-scr.on,.car-slide.on').forEach(el => {
@@ -10484,10 +10534,12 @@ void main(){
       setTimeout(() => play(hit ? hit[1] : 'page'), 160);
     });
     scr.querySelectorAll('.ob-scr:not(.on),.car-slide:not(.on)').forEach(el => seen.delete(el));
-    for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'cheer'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'fire'], ['.pnode.won', 'cheer']]) {
-      scr.querySelectorAll(sel).forEach(el => { if (!seen.has(el) && el.offsetParent !== null) { seen.add(el); play(n); } });
+    for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'letter'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'streak'], ['.pnode.won', 'cheer'],
+      ['.reward.on:not(.pull)', 'gift'], ['.reward.pull', 'claim'], ['.release.on:not(.done)', 'release'], ['.release.done', 'coinsOut'], ['.kin-sheet', 'kintsugi'],
+      ['[data-levels-sheet].on', 'sheet'], ['[data-today-sheet].on', 'sheet'], ['[data-stake-sheet].on', 'sheet'], ['.moment:not([hidden])', 'pour'], ['.toast.on,.toast.show', 'toast'], ['[data-name-card].in', 'popin'], ['.fin-cab,.cabinet.on', 'coin']]) {
+      const now = new Set([...scr.querySelectorAll(sel)].filter(el => el.getClientRects().length));
+      const was = marks.get(sel) || new Set(); now.forEach(el => { if (!was.has(el)) play(n); }); marks.set(sel, now);
     }
-    scr.querySelectorAll('.lvlup:not(.on),.streakfx:not(.on)').forEach(el => seen.delete(el));
   };
   new MutationObserver(() => requestAnimationFrame(watch)).observe(scr, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 

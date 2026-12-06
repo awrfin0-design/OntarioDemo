@@ -1902,7 +1902,10 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 @media (prefers-reduced-motion:reduce){:root[data-roadfx="spatial"] .rf-pad{animation:none}}
 :root[data-roadfx="spatial"] .rf-lily{display:none!important}
 /* one thing at a time: while a button waits for its tap (Get started, Next steps, a zoomed day), nothing else crowds it */
-:root[data-roadfx="spatial"] .hm-drop.pp-intro .rf-pads,:root[data-roadfx="spatial"] .pp-map:has(.pdl.nudge) .rf-pads,:root[data-roadfx="spatial"] .pp-map.pod .rf-pads{opacity:0}
+:root[data-roadfx="spatial"] .rf-koi,:root[data-roadfx="spatial"] .rf-fly{transition:visibility 0s .45s}
+/* zoomed in (Get started, Next steps, a day): the pond's life steps away; the overview and the walkthrough keep it */
+:root[data-roadfx="spatial"] .hm-drop.pp-intro .pp-map:not(.going) .rf-pads,:root[data-roadfx="spatial"] .pp-map:has(.pdl.nudge) .rf-pads,:root[data-roadfx="spatial"] .pp-map.pod .rf-pads{opacity:0}
+:root[data-roadfx="spatial"] .hm-drop.pp-intro .pp-map:not(.going) :is(.rf-koi,.rf-fly),:root[data-roadfx="spatial"] .pp-map:has(.pdl.nudge) :is(.rf-koi,.rf-fly),:root[data-roadfx="spatial"] .pp-map.pod :is(.rf-koi,.rf-fly){opacity:0!important;visibility:hidden!important}
 .pdl.nudge::before{display:none!important}
 .pp-map:has(.pdl.nudge) .rf-bub,.pp-map.pod .rf-bub{display:none}
 :root[data-roadfx="spatial"] .rf-fly{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:0;pointer-events:none;opacity:0;filter:saturate(.8)}
