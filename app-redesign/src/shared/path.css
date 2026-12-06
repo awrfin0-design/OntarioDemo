@@ -1090,3 +1090,27 @@
 :root[data-roadfx="ground"] .trail path.seg{opacity:.75}
 :root[data-roadfx="ground"] .pp-map::before,:root[data-roadfx="ground"] .pp-plane .pgrid,:root[data-roadfx="ground"] .pband{display:none!important}
 :root[data-roadfx="ground"] .pp-map{background:#2f6a34!important}
+.warn-sheet.ns .ns-body{text-align:center}
+.warn-sheet.ns .ws-adj{justify-content:center}
+.warn-sheet.ns .ns-tap{display:block;text-align:center;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8DB8FF;opacity:0;transition:opacity .3s;margin-bottom:10px}
+.warn-sheet.ns.ns-tapwait .ns-tap{opacity:1;animation:nsTap 1.4s ease-in-out infinite}
+.warn-sheet.ns.ns-tapwait .ws-card{cursor:pointer}
+@keyframes nsTap{50%{opacity:.4}}
+/* spatial: no rings at all, the bubble itself breathes */
+:root[data-roadfx="spatial"] .pnode.day::before,:root[data-roadfx="spatial"] .pnode.day::after,:root[data-roadfx="spatial"] .day-spot-ring{display:none!important;content:none!important}
+:root[data-roadfx="spatial"] .pnode.day .coin3d{box-shadow:0 8px 14px -6px rgba(0,0,0,.5)!important;animation:rfBreathe 3.4s ease-in-out infinite!important}
+:root[data-roadfx="spatial"] .pnode.day.today .coin3d,:root[data-roadfx="spatial"] .pnode.day.nudge .coin3d{animation:rfBreatheBig 2.2s ease-in-out infinite!important}
+@keyframes rfBreatheBig{0%,100%{scale:.84}50%{scale:1.18}}
+@keyframes rfBreathe{0%,100%{scale:.9}50%{scale:1.1}}
+:root[data-roadfx="spatial"] .pnode.rf-splash .coin3d{animation:rfSplash .42s cubic-bezier(.3,1.6,.5,1) both!important}
+/* Get started: only the button, nothing else on the road */
+.pp-intro .pp-map .trail,.pp-intro .pp-map .pgrid,.pp-intro .pp-map .pnode:not(.start),.pp-intro .pp-map .ptag,.pp-intro .pp-map .pdl,.pp-intro .pp-map .pband,.pp-intro .pp-map .pp-calbtn,.pp-intro .pp-map::before{opacity:0!important;transition:opacity .4s}
+/* spatial level up: water, not a beam */
+:root[data-roadfx="spatial"] .lu-stream,:root[data-roadfx="spatial"] .lu-halo{display:none!important}
+:root[data-roadfx="spatial"] .lu-bubbles i.rf-lb{position:absolute;bottom:-40px;border-radius:50%;opacity:0;background:radial-gradient(circle at 32% 28%,#fff 0 12%,rgba(191,225,255,.55) 30%,rgba(120,180,255,.15) 70%);box-shadow:inset 0 0 0 1.5px rgba(220,240,255,.7),0 0 10px rgba(140,200,255,.4)}
+:root[data-roadfx="spatial"] .lvlup.on .lu-bubbles i.rf-lb{animation:rfLvB var(--t) cubic-bezier(.3,.1,.5,1) var(--d) infinite}
+@keyframes rfLvB{0%{transform:translate(0,0) scale(.5);opacity:0}10%{opacity:1}60%{transform:translate(var(--w),-60vh) scale(1)}100%{transform:translate(calc(var(--w) * -1),-115vh) scale(1.15);opacity:0}}
+:root[data-roadfx="spatial"] .lvlup.on .lu-fill{transition-delay:.15s}
+/* zoomed in: only the thing you're on, nothing else (every variation) */
+.pp-map.pod .pnode:not(.sel),.pp-map.pod .pdl,.pp-map.pod .ptag,.pp-map.pod .pp-calbtn,.pp-map.pod .pp-man,.pp-map.pod .wd,.pp-map.pod .pnode.sel .st-l{opacity:0!important;pointer-events:none!important;transition:opacity .35s}
+.pp-map:has(.pdl.nudge:not(.read)) .pnode,.pp-map:has(.pdl.nudge:not(.read)) .ptag,.pp-map:has(.pdl.nudge:not(.read)) .pp-calbtn,.pp-map:has(.pdl.nudge:not(.read)) .wd{opacity:0!important;pointer-events:none!important;transition:opacity .35s}

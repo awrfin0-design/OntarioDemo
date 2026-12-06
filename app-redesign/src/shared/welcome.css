@@ -913,3 +913,4 @@ div:has(>[data-hello]){min-width:0;flex:1 1 auto}
 .cab-t b{font-size:12px;line-height:1.2;color:#fff}.cab-t small{font-size:11px;opacity:.7}
 .cab-none{margin:0;font-size:13px;opacity:.75}
 @keyframes cabIn{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+.map-card .t .why{padding:0 4px 2px 0!important;margin-left:0!important;text-indent:0}

@@ -957,7 +957,7 @@
   function dlOpen() { const w = dlWait; openWarn(active, () => { if (w) { dlWait = null; setTimeout(w, 300); } }); }
   // Next steps: a full-height card, two slides, each line typed out in turn. Slide 1 is the intro, slide 2 the deadline rule.
   const NS_INTRO = ['Check in daily to water your plant.', 'Check-ins keep your commitment top of mind.', 'Missing a check-in doesn’t hurt your progress.'];
-  async function typeIn(box, alive) {
+  async function typeIn(box, alive, gate) {
     const els = [...box.querySelectorAll('[data-ty]')];
     const nodes = els.map(el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), list = []; let n; while ((n = w.nextNode())) { list.push([n, n.textContent]); n.textContent = ''; } return list; });
     els.forEach(el => el.classList.add('ty-wait'));
@@ -966,25 +966,27 @@
       if (!alive()) return all(); els[e].classList.remove('ty-wait'); els[e].classList.add('ty-on');
       for (const [n, full] of nodes[e]) {
         if (UI.reduce) { n.textContent = full; continue; }
-        for (let c = 1; c <= full.length; c++) { if (!alive()) return all(); n.textContent = full.slice(0, c); await sleep(full[c - 1] === ' ' ? 6 : 14); }
+        for (let c = 1; c <= full.length; c++) { if (!alive()) return all(); n.textContent = full.slice(0, c); await sleep(full[c - 1] === ' ' ? 14 : 30); }
       }
-      els[e].classList.remove('ty-on'); await sleep(UI.reduce ? 0 : 160);
+      els[e].classList.remove('ty-on'); await sleep(UI.reduce ? 0 : 260);
+      if (gate && els[e].tagName === 'P' && e < els.length - 1) { await gate(); if (!alive()) return all(); }   // one sentence at a time: tap to go on
     }
   }
   function openWarn(j, done) {
     const c = (scr.__commits && scr.__commits()[j]) || {}; let g = c.grace || 7, slide = 0, run = 0;
     const sh = document.createElement('div'); sh.className = 'warn-sheet ns';
-    const S1 = `<div class="ns-slide" data-ns="0"><span class="ns-k" data-ty>Next steps · 1 of 2</span><h2 data-ty>Check-ins</h2>${NS_INTRO.map(t => `<p data-ty>${t}</p>`).join('')}<span class="ns-chip" data-ty aria-hidden="true">Check-in</span></div>`;
+    const S1 = `<div class="ns-slide" data-ns="0"><span class="ns-k" data-ty>Next steps · 1 of 2</span><h2 data-ty>Check-ins</h2>${NS_INTRO.map(t => `<p data-ty>${t}</p>`).join('')}</div>`;
     const S2 = `<div class="ns-slide" data-ns="1"><span class="ns-k" data-ty>Next steps · 2 of 2</span><h2 data-ty>Deadlines</h2>
       <p data-ty>Deadlines are mandatory.</p>
       <p data-ty>If you miss a deadline, you’ll have</p>
       <div class="ws-adj ty-wait" data-ty-box><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
       <p data-ty>to tap <b>“Success”</b> or <b>“Missed.”</b></p>
       <p data-ty>After that, the commitment is considered <b>“Missed”</b> and you’ll be requested to release your pledge amount.</p></div>`;
-    sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-label="Next steps"><div class="ns-dots"><i class="on"></i><i></i></div><div class="ns-body">${S1}</div>
+    sh.innerHTML = `<div class="ws-card" role="dialog" aria-modal="true" aria-label="Next steps"><div class="ns-dots"><i class="on"></i><i></i></div><div class="ns-body">${S1}</div><span class="ns-tap" aria-hidden="true">Tap to continue</span>
       <button class="btn ws-ok" type="button" data-ws-ok><span class="face">Next</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
     const body = sh.querySelector('.ns-body'), ok = sh.querySelector('[data-ws-ok]');
+    let tapGo = null; const gate = () => new Promise(res => { sh.classList.add('ns-tapwait'); tapGo = () => { tapGo = null; sh.classList.remove('ns-tapwait'); res(); }; });
     const show = async n => {
       slide = n; const me = ++run; body.innerHTML = n ? S2 : S1;
       sh.querySelectorAll('.ns-dots i').forEach((d, i) => d.classList.toggle('on', i === n));
@@ -996,7 +998,7 @@
         mo.observe(ps[at], { attributes: true, attributeFilter: ['class'] });
       }
       await sleep(UI.reduce ? 0 : 380);
-      await typeIn(body, () => run === me);
+      await typeIn(body, () => run === me, gate);
       if (run === me) { ok.classList.remove('ns-wait'); if (box) { box.classList.remove('ty-wait'); } }
     };
     show(0);
@@ -1004,8 +1006,9 @@
     sh.addEventListener('click', e => {
       e.stopPropagation(); const b = e.target.closest('[data-wsg]');
       if (b) { g = Math.max(1, Math.min(14, g + +b.dataset.wsg)); paint(); return; }
+      if (tapGo && !e.target.closest('[data-ws-ok]')) { tapGo(); return; }
       if (e.target.closest('[data-ws-ok]')) {
-        if (ok.classList.contains('ns-wait')) { run++; body.querySelectorAll('[data-ty]').forEach(el => el.classList.remove('ty-wait', 'ty-on')); const bx = body.querySelector('[data-ty-box]'); bx && bx.classList.remove('ty-wait'); ok.classList.remove('ns-wait'); return; }   // a tap while it types: show it all
+        if (ok.classList.contains('ns-wait')) { run++; tapGo && tapGo(); body.querySelectorAll('[data-ty]').forEach(el => el.classList.remove('ty-wait', 'ty-on')); const bx = body.querySelector('[data-ty-box]'); bx && bx.classList.remove('ty-wait'); ok.classList.remove('ns-wait'); return; }   // a tap while it types: show it all
         if (slide === 0) { show(1); return; }
         scr.__setGrace && scr.__setGrace(j, g); sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); done();
       }

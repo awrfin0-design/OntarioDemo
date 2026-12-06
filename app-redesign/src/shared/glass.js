@@ -66,7 +66,7 @@ void main(){
   }
   gl_FragColor=o;
 }`;
-  const sh = (t, s) => { if (document.documentElement.dataset.roadfx === 'spatial') s = s.replace('max(rimR,rimB)*.75', 'max(rimR,rimB)*.12');   // spatial road: bubbles breathe instead of shining at the rim
+  const sh = (t, s) => { if (document.documentElement.dataset.roadfx === 'spatial') s = s.replace('max(rimR,rimB)*.75', '0.').replaceAll('fr*.55', 'fr*.12').replace('edge*mix(vec3(1.),tc,.35)*.85', 'edge*0.');   // spatial road: bubbles breathe instead of shining at the rim
      const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(x)); return null; } return x; };
   const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS); if (!vs || !fs) { cv.remove(); map.classList.remove('glass-on'); return; }
   const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); gl.useProgram(pr);
