@@ -1858,6 +1858,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 :root[data-roadfx="spatial"] .lvlup.on .lu-fill{transition-delay:.15s}
 /* zoomed in: only the thing you're on, nothing else (every variation) */
 .pp-map.pod .pnode:not(.sel),.pp-map.pod .pdl,.pp-map.pod .ptag,.pp-map.pod .pp-calbtn,.pp-map.pod .pp-man,.pp-map.pod .wd,.pp-map.pod .pnode.sel .st-l{opacity:0!important;pointer-events:none!important;transition:opacity .35s}
+/* zoomed on Next steps: only that button */
+.pp-map:has(.pdl.nudge) .pnode,.pp-map:has(.pdl.nudge) .ptag,.pp-map:has(.pdl.nudge) .pp-calbtn,.pp-map:has(.pdl.nudge) .pp-man,.pp-map:has(.pdl.nudge) .wd,.pp-map:has(.pdl.nudge) .st-l{opacity:0!important;pointer-events:none!important;transition:opacity .35s}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -6975,7 +6977,7 @@ void main(){
     let n = 0; nodes = [];
     for (const b of map.querySelectorAll('.pnode.day')) {
       if (n >= N) break;
-      const c = b.querySelector('.coin3d'); if (!c) continue;
+      const c = b.querySelector('.coin3d'); if (!c || +getComputedStyle(b).opacity < .1) continue;   // hidden bubbles get no glass
       const r = c.getBoundingClientRect(); if (!r.width) continue;
       const x = (r.left + r.width / 2 - m.left) / k, y = (r.top + r.height / 2 - m.top) / k, rr = Math.min(r.width, r.height) / 2 / k;
       if (x < -rr * 2 || y < -rr * 2 || x > W + rr * 2 || y > H + rr * 2) continue;

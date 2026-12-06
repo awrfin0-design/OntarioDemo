@@ -87,7 +87,7 @@ void main(){
     let n = 0; nodes = [];
     for (const b of map.querySelectorAll('.pnode.day')) {
       if (n >= N) break;
-      const c = b.querySelector('.coin3d'); if (!c) continue;
+      const c = b.querySelector('.coin3d'); if (!c || +getComputedStyle(b).opacity < .1) continue;   // hidden bubbles get no glass
       const r = c.getBoundingClientRect(); if (!r.width) continue;
       const x = (r.left + r.width / 2 - m.left) / k, y = (r.top + r.height / 2 - m.top) / k, rr = Math.min(r.width, r.height) / 2 / k;
       if (x < -rr * 2 || y < -rr * 2 || x > W + rr * 2 || y > H + rr * 2) continue;
