@@ -256,23 +256,26 @@
     q('[data-pl-cont]').hidden = !(cs === 'when' && ph === 'start' && sF && startDone);
     // the count waits for you: it shows only once every question above it is answered
     const answered = cs !== 'when' || ((!sS || PLN.a.start) && (!sF || (PLN.a.until && ph === 'until'))) && !PLN.pick;
-    const showQ = cs === 'when' && answered && catchOn();
-    qa('[data-pl-s]', screens.short).forEach(e => { const k = e.dataset.plS; e.hidden = k === 'count' ? !showQ : k !== cs || (cs === 'when' && ((e.dataset.plP === 'start' && !sS) || (e.dataset.plP === 'until' && (!sF || ph !== 'until')))); });
+    // the facts (today, the days left) always follow Ending; the count question only when you join part-way through a period
+    const showF = cs === 'when' && answered && sF, showQ = showF && catchOn(), ackMax = PLN.ackMax = showQ ? 2 : 1;
+    const fp = needShort() ? per : 'week', [, fb] = perSpan(fp, s), fl = fb - s + 1, fw = PW[fp] || 'week';
+    qa('[data-pl-s]', screens.short).forEach(e => { const k = e.dataset.plS; e.hidden = k === 'count' ? !showF : k !== cs || (cs === 'when' && ((e.dataset.plP === 'start' && !sS) || (e.dataset.plP === 'until' && (!sF || ph !== 'until')))); });
     // then one short fact at a time, each waiting for your tap: today, the days left, and only then the question
     const qq = q('[data-pl-q]');
-    if (PLN.ackK !== s) { PLN.ackK = s; if (PLN.ack < 2 || !showQ) PLN.ack = 0; }   // the facts only change with the start day
+    if (PLN.ackK !== s) { PLN.ackK = s; if (PLN.ack < 2 || !showQ) PLN.ack = 0; }
+    PLN.ack = Math.min(PLN.ack, ackMax); qq.classList.toggle('nq', !showQ);   // the facts only change with the start day
     qq.dataset.ack = PLN.ack;
     q('[data-ln="0"]').innerHTML = now0 ? `Today is <b>${WDL[dOf(s).getDay()]}</b>.` : `You start <b>${WD[dOf(s).getDay()]}, ${md(s)}</b>.`;
     q('[data-pl-qt]').textContent = `How many times will you ${g} in ${now0 ? 'those' : 'that'} ${left === 1 ? 'day' : left + ' days'}?`;
     const dots = q('[data-pl-dots]'), dk = PLN.max + ':' + ob.short + ':' + PLN.touched;
     if (dots.dataset.k !== dk) { dots.dataset.k = dk; dots.innerHTML = Array.from({ length: PLN.max }, (_, n) => `<button type="button" class="pl-dot${PLN.touched && n + 1 === ob.short ? ' on' : ''}" data-pl-n="${n + 1}" role="radio" aria-checked="${PLN.touched && n + 1 === ob.short}">${n + 1}</button>`).join('') + `<button type="button" class="pl-zero${PLN.touched && ob.short === 0 ? ' on' : ''}" data-pl-n="0" role="radio" aria-checked="${PLN.touched && ob.short === 0}">None, start next ${w === 'two-week period' ? 'period' : w}</button>`; }
-    q('[data-ln="1"]').innerHTML = `<b>${left} day${left === 1 ? '' : 's'}</b> left in ${now0 ? 'this' : 'that'} ${w}.`;
-    if (showQ && !qq.classList.contains('in')) { qq.classList.add('in'); setTimeout(() => qq.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); }
-    if (!showQ) qq.classList.remove('in');
+    q('[data-ln="1"]').innerHTML = `<b>${fl} day${fl === 1 ? '' : 's'}</b> left in ${now0 ? 'this' : 'that'} ${fw}.`;
+    if (showF && !qq.classList.contains('in')) { qq.classList.add('in'); setTimeout(() => qq.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); }
+    if (!showF) qq.classList.remove('in');
     q('[data-short-of]').textContent = `0–${PLN.max}`;
     const hint = q('[data-short-hint]'); hint.classList.toggle('ok', PLN.touched); hint.hidden = !PLN.touched;
     hint.innerHTML = !PLN.touched ? '' : ob.short === 0 ? `✓ Got it. You start ${WDL[dOf(b + 1).getDay()]}, ${md(b + 1)}, with the next ${w}.` : `✓ Got it: <b>${ob.short} ${ob.short === 1 ? 'time' : 'times'}</b> by ${WD[dOf(b).getDay()]}, ${md(b)}. Then ${ob.times} ${ob.times === 1 ? 'time' : 'times'} ${per === 'fortnight' ? 'every two weeks' : per === 'month' ? 'a month' : 'a week'}.`;
-    q('[data-ob-next="short"]').classList.toggle('dim', !answered || (showQ && (PLN.ack < 2 || !PLN.touched)));
+    q('[data-ob-next="short"]').classList.toggle('dim', !answered || (showF && PLN.ack < ackMax) || (showQ && !PLN.touched));
   }
   screens.short.__enter = () => {
     const back = onb.classList.contains('rev');
@@ -303,8 +306,8 @@
     const w = el.dataset.pl, v = el.dataset.v;
     if (w === 'freq') { ob.nfreq = v; paintPlan(); setTimeout(planNext, 260); return; }
     if (w === 'start' || w === 'until') PLN.a[w] = true;
-    if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; paintPlan(); setTimeout(() => contPlan(), 280); return; } /* Now: straight on to Ending */ PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); }
-    else if (v === 'end') { ob.until = null; PLN.pick = null; paintPlan(); setTimeout(planAuto, 320); return; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
+    if (w === 'start') { if (v === 'now') { ob.start = null; PLN.pick = null; PLN.touched = false; paintPlan(); setTimeout(() => contPlan(), 140); return; } /* Now: straight on to Ending */ PLN.pick = 'start'; calPlan.view(ob.start == null ? now() + 1 : ob.start); }
+    else if (v === 'end') { ob.until = null; PLN.pick = null; paintPlan(); setTimeout(planAuto, 180); return; } else { PLN.pick = 'until'; calPlan.view(ob.until == null ? startDay() + 7 : ob.until); }
     paintPlan();
   }
   shortIn.addEventListener('input', () => { shortIn.value = shortIn.value.replace(/\D/g, ''); if (shortIn.value) setShort(+shortIn.value, true); });
@@ -530,7 +533,7 @@
     if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn, true); return; }
     if ((el = t.closest('[data-pl]'))) { planPick(el); return; }
     if (cur === 'short' && t.closest('.ob-scr[data-ob="short"]') && !t.closest('[data-ob-back],.ob-echo,.ob-cal,[data-ob-next]') && contPlan()) return;
-    if (cur === 'short' && PLN.ack < 2 && t.closest('.ob-scr[data-ob="short"]') && q('[data-pl-q]').classList.contains('in') && !t.closest('[data-ob-back],.ob-echo')) { PLN.ack++; paintPlan(); const l = q(`[data-ln="${PLN.ack}"]`); if (PLN.ack === 2) q('[data-pl-qt]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    if (cur === 'short' && PLN.ack < (PLN.ackMax || 2) && t.closest('.ob-scr[data-ob="short"]') && q('[data-pl-q]').classList.contains('in') && !t.closest('[data-ob-back],.ob-echo')) { PLN.ack++; paintPlan(); const l = q(`[data-ln="${PLN.ack}"]`); if (PLN.ack === 2) q('[data-pl-qt]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if ((el = t.closest('[data-g]'))) { setGrace(ob.grace + +el.dataset.g); return; }
     if ((el = t.closest('[data-coin]'))) {
       if (el.dataset.coin === 'other') { setPledge(+amtIn.value || 0, 'other'); amtIn.focus(); amtIn.select(); }

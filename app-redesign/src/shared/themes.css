@@ -68,3 +68,14 @@
 [data-skin="orange"] .hero-glow{opacity:0}
 @media (prefers-reduced-motion:reduce){.th-cloud,.th-sun,.th-sun::before,.th-burst,.th-osun{animation:none!important}}
 .hero .th-sun{right:7%;top:6%;width:62px;height:62px}
+
+/* ---------- around the phone: neutral. Black (dark blue, black + orange) or white (sky, orange), a graphite phone edge ---------- */
+html body{background:#000;background-attachment:scroll}
+html[data-skin="sky"] body,html[data-skin="orange"] body{background:#F4F4F5}
+html body .ph{background:linear-gradient(160deg,#3A3A3C,#1C1C1E 45%,#0E0E10)!important;
+  box-shadow:0 0 0 1.5px #5A5A5E inset,0 0 0 1px #000,0 0 0 2.5px #48484A,0 40px 80px -30px rgba(0,0,0,.55)!important}
+html[data-skin="sky"] body .ph,html[data-skin="orange"] body .ph{box-shadow:0 0 0 1.5px #5A5A5E inset,0 0 0 1px #000,0 40px 80px -30px rgba(0,0,0,.35)!important}
+html:not([data-skin="sky"]):not([data-skin="orange"]) body .label,html:not([data-skin="sky"]):not([data-skin="orange"]) body .label *{color:#D4D4D8}
+html[data-skin="sky"] body .label,html[data-skin="orange"] body .label,html[data-skin="sky"] body .label *,html[data-skin="orange"] body .label *{color:#27272A}
+html[data-theme] body{background:#000}
+html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-theme][data-skin="orange"] body{background:#F4F4F5}

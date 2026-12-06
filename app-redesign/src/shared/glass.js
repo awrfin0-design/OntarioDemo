@@ -78,6 +78,7 @@ void main(){
   const stOf = b => b.classList.contains('yes') ? 2 : b.classList.contains('no') ? (b.classList.contains('lost') ? 4 : 3) : (b.classList.contains('today') || b.classList.contains('late') || b.classList.contains('sel')) ? 1 : 0;
   function frame() {
     raf = 0; if (!live) return;
+    if (map.closest('[data-phase="onb"]')) { raf = requestAnimationFrame(frame); return; }   // hidden behind onboarding: no drawing
     const W = map.clientWidth, H = map.clientHeight; if (!W || !H) { raf = requestAnimationFrame(frame); return; }
     const dpr = Math.min(2, devicePixelRatio || 1), m = map.getBoundingClientRect(), k = m.width / W || 1;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }

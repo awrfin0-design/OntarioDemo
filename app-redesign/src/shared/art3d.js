@@ -143,7 +143,14 @@
     });
     if (reduce || !scenes.length) return;
     let last = performance.now();
-    const seen = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && !el.closest('[hidden]'); };
+    // draw only what is on screen: the onboarding screen in front, and the carousel slide in view (hidden ones cost nothing)
+    const seen = el => {
+      if (document.hidden || el.closest('[hidden]')) return false;
+      const sc = el.closest('.ob-scr'); if (sc && !sc.classList.contains('on')) return false;
+      const r = el.getBoundingClientRect(); if (!(r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth)) return false;
+      const sl = el.closest('.car-slide'); if (sl) { const q = sl.getBoundingClientRect(), v = (sl.closest('.ob-scr') || document.body).getBoundingClientRect(); if (q.right <= v.left + 4 || q.left >= v.right - 4) return false; }
+      return true;
+    };
     const tick = now => {
       const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now;
       scenes.forEach(s => { if (!seen(s.host)) return; s.step(t, dt); s.renderer.render(s.scene, s.camera); });
