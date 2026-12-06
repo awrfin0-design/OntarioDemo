@@ -1911,9 +1911,16 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 :root[data-roadfx="spatial"] .rf-fly{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:0;pointer-events:none;opacity:0;filter:saturate(.8)}
 :root[data-roadfx="spatial"] .rf-fly .wg{fill:rgba(210,235,255,.42);stroke:rgba(230,245,255,.5);stroke-width:.6;transform-origin:30px 27px;animation:flyWing .06s linear infinite alternate}
 @keyframes flyWing{to{transform:scaleX(.82)}}
-:root[data-roadfx="spatial"] .rf-koi{position:absolute;left:0;top:0;width:26px;height:72px;margin:-36px 0 0 -13px;z-index:0;pointer-events:none;opacity:0;filter:blur(1.1px) saturate(.8) brightness(.85)}
-:root[data-roadfx="spatial"] .rf-koi .kt{transform-origin:20px 80px;animation:koiTail 1.1s ease-in-out infinite alternate}
-@keyframes koiTail{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+:root[data-roadfx="spatial"] .rf-koi{position:absolute;left:0;top:0;width:30px;height:72px;margin:-36px 0 0 -15px;z-index:0;pointer-events:none;opacity:0;filter:blur(1.1px) saturate(.8) brightness(.85)}
+:root[data-roadfx="spatial"] .rf-koi svg{overflow:visible}
+/* it swims: the body sways from the head, the tail sweeps against it, the side fins paddle in turn */
+:root[data-roadfx="spatial"] .rf-koi .kw{transform-box:view-box;transform-origin:20px 14px;animation:koiBody 1.3s ease-in-out infinite alternate}
+:root[data-roadfx="spatial"] .rf-koi .kt{transform-box:view-box;transform-origin:20px 76px;animation:koiTail 1.3s ease-in-out -.35s infinite alternate}
+:root[data-roadfx="spatial"] .rf-koi .kfl{transform-box:view-box;transform-origin:11px 37px;animation:koiFin 1.6s ease-in-out infinite alternate}
+:root[data-roadfx="spatial"] .rf-koi .kfr{transform-box:view-box;transform-origin:29px 37px;animation:koiFin 1.6s ease-in-out -.8s infinite alternate}
+@keyframes koiBody{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes koiTail{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes koiFin{from{transform:rotate(-22deg) scaleX(.7)}to{transform:rotate(14deg) scaleX(1.05)}}
 </style>
 </head>
 <body>
@@ -4225,9 +4232,12 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     return true;
   }
   let wheelT = 0, wheelAt = 0;
+  // zoomed onto a button that waits for its tap (Get started / Commitment set, Next steps): the map holds still
+  const camLocked = () => !!map.querySelector('.pdl.nudge') || !!map.closest('.pp-intro');
   map.addEventListener('wheel', e => {
     if (!VERT) return;
     e.preventDefault();
+    if (camLocked()) return;
     const dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
     // zoomed into a day: the wheel steps to the day before or after
     if (POD && podOn) { const now = Date.now(); if (now - wheelAt > 450 && Math.abs(dy) > 4) { wheelAt = now; podGo(dy > 0 ? -1 : 1); } return; }
@@ -4236,7 +4246,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   }, { passive: false });
   // swipe along the path: up or left goes forward, down or right goes back (on the vertical road a finger pans it)
   let drag = null;
-  map.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY }; swiped = false; drag = VERT && !(POD && podOn) ? { y: e.clientY, on: false } : null; });
+  map.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY }; swiped = false; drag = VERT && !(POD && podOn) && !camLocked() ? { y: e.clientY, on: false } : null; });
   map.addEventListener('pointermove', e => {
     if (!drag || !p0) return;
     const dy = e.clientY - drag.y;

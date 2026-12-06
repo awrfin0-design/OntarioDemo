@@ -57,6 +57,14 @@
   // a bell: inharmonic partials, each fading at its own rate
   const bell = (f, at = 0, v = .2, len = 1.6) => [[.5, .5], [1, 1], [1.19, .4], [1.56, .3], [2, .25], [2.51, .15], [3.01, .1], [4.17, .06]]
     .forEach(([r, a], i) => tone(f * r, len / (1 + i * .35), { vol: v * a, at, att: .002 }));
+  // an airy voice that floats across the stereo field into a long space: slow in, slow out
+  function airy(f, at = 0, d = 2, pan = 0, v = .05) {
+    const a = ac; if (!a) return; const t = a.currentTime + at, g = a.createGain(), p = a.createStereoPanner ? a.createStereoPanner() : null, wet = a.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .35); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    [[1, 'sine', 0], [2.001, 'sine', .25], [1.003, 'triangle', .4]].forEach(([r, ty, lv], k) => { const o = a.createOscillator(), og = a.createGain(); o.type = ty; o.frequency.value = f * r; og.gain.value = k ? lv : 1; o.connect(og); og.connect(g); o.start(t); o.stop(t + d + .1); });
+    let n = g; if (p) { p.pan.setValueAtTime(pan, t); p.pan.linearRampToValueAtTime(-pan * .8, t + d); g.connect(p); n = p; }
+    n.connect(out); wet.gain.value = 1.2; n.connect(wet); wet.connect(verb);
+  }
   // brass: three detuned saws through a filter that opens, "bwaaa"
   function brass(f, d, at = 0, v = .12) {
     const a = ac; if (!a) return; const t = a.currentTime + at, fl = a.createBiquadFilter(), g = a.createGain();
@@ -87,17 +95,16 @@
     back: () => whoosh(0, .06, false),
     // brand
     sting: () => sting(false),
+    // the loading screen: light. Air rising, soft glints as each line of the mark draws, a warm swell as the name lands
     intro: () => {
-      noise(1.5, { vol: .09, f: 300, to: 5000, q: 1.4, att: 1.3 });                                   // a rising air
-      for (let i = 0; i < 12; i++) bell(hz([72, 76, 79, 84, 88, 91][i % 6] + (i > 5 ? 12 : 0)), .15 + i * .11, .035 + i * .004, .5);   // the lines drawing, a run of glints
-      tone(55, 1.6, { vol: .5, to: 38, glide: 1.2, at: 1.5 }); timpani(82, 1.5, .7); noise(.4, { vol: .25, f: 160, q: .5, type: 'lowpass', at: 1.5 });   // the boom as it lands
-      [60, 64, 67, 72, 76].forEach((n, i) => { brass(hz(n), 1.6, 1.52 + i * .01, .05); bell(hz(n + 24), 1.53, .05, 2.4); });   // a big bright chord
-      sparkle(1.7, 14, .06);
-      const t0 = 2.9; timpani(98, t0, .5); brass(hz(67), .11, t0 + .02, .1); brass(hz(72), .11, t0 + .17, .1); brass(hz(76), .11, t0 + .32, .1);
-      brass(hz(79), 1.1, t0 + .47, .13); brass(hz(72), 1.1, t0 + .47, .07); timpani(65, t0 + .47, .6); bell(hz(96), t0 + .5, .1, 2.2); sparkle(t0 + .65, 10, .05); coin(t0 + 1.1, .08);
+      noise(2.2, { vol: .035, f: 600, to: 3800, q: .8, att: 1.6 });
+      [79, 84, 86, 91, 88].forEach((n, i) => airy(hz(n), .2 + i * .26, 1.6, (i % 2 ? .5 : -.5), .045));
+      [60, 67, 72, 76].forEach((n, i) => airy(hz(n), 1.7 + i * .04, 3, (i - 1.5) * .3, .035));
+      sparkle(2, 6, .03);
     },
     // onboarding art
-    twinkle: () => { sparkle(0, 9, .09); tone(hz(96), 1.2, { vol: .04, at: .1, vib: 6 }); },
+    // the star: barely there. A whole-tone shimmer drifting left and right, a thread of wind, a low hum underneath
+    twinkle: () => { [86, 90, 94, 98, 92].forEach((n, i) => airy(hz(n), i * .42, 2.4, i % 2 ? .7 : -.7, .03)); noise(3, { vol: .018, f: 5200, q: .5, type: 'highpass', att: 1.4 }); airy(hz(50), 0, 3.2, 0, .03); },
     bullseye: () => { noise(.22, { vol: .1, f: 5000, to: 900, q: 2, att: .15 }); thud(.24, .55); noise(.04, { vol: .3, f: 1800, q: 1.5, at: .24 });
       tone(190, .5, { type: 'triangle', vol: .16, at: .25, vib: 22 }); tone(380, .35, { type: 'sine', vol: .05, at: .25, vib: 22 }); },
     bellring: () => { bell(hz(81), 0, .16, 2); bell(hz(81), .38, .13, 2); bell(hz(81), .76, .1, 2.2); },

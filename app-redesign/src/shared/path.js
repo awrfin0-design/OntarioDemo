@@ -1181,9 +1181,12 @@
     return true;
   }
   let wheelT = 0, wheelAt = 0;
+  // zoomed onto a button that waits for its tap (Get started / Commitment set, Next steps): the map holds still
+  const camLocked = () => !!map.querySelector('.pdl.nudge') || !!map.closest('.pp-intro');
   map.addEventListener('wheel', e => {
     if (!VERT) return;
     e.preventDefault();
+    if (camLocked()) return;
     const dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
     // zoomed into a day: the wheel steps to the day before or after
     if (POD && podOn) { const now = Date.now(); if (now - wheelAt > 450 && Math.abs(dy) > 4) { wheelAt = now; podGo(dy > 0 ? -1 : 1); } return; }
@@ -1192,7 +1195,7 @@
   }, { passive: false });
   // swipe along the path: up or left goes forward, down or right goes back (on the vertical road a finger pans it)
   let drag = null;
-  map.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY }; swiped = false; drag = VERT && !(POD && podOn) ? { y: e.clientY, on: false } : null; });
+  map.addEventListener('pointerdown', e => { p0 = { x: e.clientX, y: e.clientY }; swiped = false; drag = VERT && !(POD && podOn) && !camLocked() ? { y: e.clientY, on: false } : null; });
   map.addEventListener('pointermove', e => {
     if (!drag || !p0) return;
     const dy = e.clientY - drag.y;

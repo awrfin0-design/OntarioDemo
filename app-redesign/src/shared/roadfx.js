@@ -140,7 +140,7 @@
               const x = W * (.05 + rnd() * .9), yy = y + (rnd() - .5) * 30;
               if (!clear(x, yy, sz / 2) || placed.some(p => Math.hypot(p.x - x, p.y - yy) < (p.s + sz) / 2 + 14)) continue;
               placed.push({ x, y: yy, s: sz }); const v = (placed.length - 1) % SP.length;
-              html.push(`<i class="rf-pad" style="left:${x.toFixed(0)}px;top:${yy.toFixed(0)}px;width:${sz.toFixed(0)}px;--d:${(-rnd() * 100).toFixed(2)}s;--dx:${((rnd() - .5) * 140).toFixed(0)}px;--dy:${((rnd() - .5) * 110).toFixed(0)}px;--t:${(70 + rnd() * 40).toFixed(0)}s;--r:${(rnd() * 360).toFixed(0)}deg"><img src="${SP[v]}" alt=""></i>`);
+              html.push(`<i class="rf-pad" style="left:${x.toFixed(0)}px;top:${yy.toFixed(0)}px;width:${sz.toFixed(0)}px;--d:${(-rnd() * 100).toFixed(2)}s;--dx:${((rnd() - .5) * 220).toFixed(0)}px;--dy:${((rnd() - .5) * 180).toFixed(0)}px;--t:${(80 + rnd() * 50).toFixed(0)}s;--r:${(rnd() * 360).toFixed(0)}deg"><img src="${SP[v]}" alt=""></i>`);
               break;
             }
           }
@@ -165,10 +165,11 @@
         };
         setTimeout(flyBy, 5000);
         // koi glide beneath the water now and then: an orange one, and a white one with orange patches
-        const KOI = (body, spots) => `<svg viewBox="0 0 40 110" width="26" height="72"><g class="kt"><path d="M20 78 C10 86 6 98 9 108 C14 100 18 96 20 92 C22 96 26 100 31 108 C34 98 30 86 20 78Z" fill="${body}" opacity=".8"/></g>
-          <path d="M8 34 C0 38 -1 46 2 50 C6 46 9 42 11 40Z M32 34 C40 38 41 46 38 50 C34 46 31 42 29 40Z" fill="${body}" opacity=".75"/>
-          <path d="M20 4 C30 6 33 20 32 36 C31 54 26 70 20 82 C14 70 9 54 8 36 C7 20 10 6 20 4Z" fill="${body}"/>${spots}
-          <circle cx="15" cy="14" r="1.8" fill="#1a1a1a"/><circle cx="25" cy="14" r="1.8" fill="#1a1a1a"/></svg>`;
+        const KOI = (body, spots) => `<svg viewBox="-6 0 52 112" width="30" height="72"><g class="kw">
+          <g class="kt"><path d="M20 74 C12 84 7 97 9 109 C14 101 17 96 20 90 C23 96 26 101 31 109 C33 97 28 84 20 74Z" fill="${body}" opacity=".85"/></g>
+          <path class="kfl" d="M10 34 C2 37 -2 45 0 50 C5 47 9 43 12 39Z" fill="${body}" opacity=".7"/><path class="kfr" d="M30 34 C38 37 42 45 40 50 C35 47 31 43 28 39Z" fill="${body}" opacity=".7"/>
+          <path d="M20 4 C30 6 33 20 32 36 C31 54 26 70 20 80 C14 70 9 54 8 36 C7 20 10 6 20 4Z" fill="${body}"/>${spots}
+          <circle cx="15" cy="14" r="1.8" fill="#1a1a1a"/><circle cx="25" cy="14" r="1.8" fill="#1a1a1a"/></g></svg>`;
         const fish = [KOI('#F2772E', '<path d="M14 30 C20 26 27 30 26 38 C22 42 15 40 14 30Z" fill="#FFD9B0" opacity=".7"/>'),
           KOI('#F4F1EA', '<path d="M12 22 C18 18 27 22 28 30 C22 34 14 32 12 22Z M16 46 C22 42 27 48 24 56 C19 58 15 54 16 46Z" fill="#E8612A"/>')].map(h => {
           const f = document.createElement('i'); f.className = 'rf-koi'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = h; return f; });

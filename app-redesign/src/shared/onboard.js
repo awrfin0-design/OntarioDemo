@@ -672,21 +672,12 @@
   const splash = q('[data-splash]');
   if (!skip) {
     cta.classList.add('hold'); screens.car.classList.add('wait');
-    // the loading screen has a sound, and a browser only plays sound after a tap: if sound is not allowed yet,
-    // the splash waits on "Tap to start" (as games do), then the mark draws itself in time with the intro
-    let started = false;
-    const begin = () => {
-      if (started) return; started = true; splash.classList.remove('wait');
-      window.SFX && SFX('intro');
-      wait(6600).then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
-    };
-    const ready = () => window.SFX && SFX.ready && SFX.ready();
-    if (ready() || reduce) begin();
-    else {
-      splash.classList.add('wait');
-      setTimeout(() => { if (ready()) begin(); }, 350);                  // sfx.js may load after this file
-      splash.addEventListener('pointerdown', () => { window.SFX && SFX.unlock && SFX.unlock(); begin(); });
-      splash.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') begin(); });
-    }
+    // the loading screen runs on its own; a light sound plays with it where the browser allows sound before a tap,
+    // and otherwise starts from the first touch while it is still showing
+    let heard = false;
+    const hear = () => { if (heard || splash.hidden) return; heard = true; window.SFX && SFX('intro'); };
+    setTimeout(() => { if (window.SFX && SFX.ready && SFX.ready()) hear(); }, 120);
+    splash.addEventListener('pointerdown', () => { window.SFX && SFX.unlock && SFX.unlock(); hear(); });
+    wait(6600).then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
   } else splash.hidden = true;
 })();
