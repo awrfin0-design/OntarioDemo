@@ -71,3 +71,40 @@
 .zg-toast.on{opacity:1;transform:translate(-50%,0)}
 .scr.light .zg-pick-card{background:#fff}.scr.light .zg-pick-card h2{color:#0B1A45}.scr.light .zg-sp{color:#0B1A45;background:#F1F5FB}.scr.light .zg-note,.scr.light .zg-sub{color:#475569}
 @media (prefers-reduced-motion:reduce){.zg,.zg-pick-card,.zg-unl-card{transition:none}}
+
+/* the garden opens up at home once onboarding is over */
+.scr:not([data-ob="done"]) .zg-open{display:none}
+/* name tags over the plants */
+.zg-tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.zg-tag{position:absolute;left:0;top:0;display:none;flex-direction:column;align-items:center;max-width:120px;padding:4px 9px 5px;border:0;border-radius:12px;font:inherit;color:#fff;background:rgba(8,19,45,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 10px -4px rgba(0,0,20,.5);pointer-events:auto;cursor:pointer;white-space:nowrap}
+.zg-tag::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:rgba(8,19,45,.62)}
+.zg-tag.on{display:flex}
+.zg-tag b{font-size:11px;font-weight:900;line-height:1.2}
+.zg-tag span{max-width:104px;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-weight:600;color:#C9D4EC;line-height:1.2}
+.zg-tag.gold{background:rgba(120,84,0,.7)}.zg-tag.gold::after{border-top-color:rgba(120,84,0,.7)}.zg-tag.gold b{color:#FFE08A}
+.zg.walking .zg-tags{z-index:1}
+/* your plants at home: the sprout first, then a small arrow to the rest */
+.hv{position:absolute;inset:0;pointer-events:none}
+.hv[hidden]{display:none}
+.hv-stage{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;cursor:pointer}
+.hero.hv-on .hv-stage{opacity:1;visibility:visible;pointer-events:auto}
+.hv-stage.in{animation:hvIn .45s var(--ease,ease) both}
+@keyframes hvIn{from{opacity:0;transform:translateX(calc(var(--dir,1) * 46px))}}
+.hero-slot{transition:opacity .3s,transform .4s var(--ease,ease)}
+.hero.hv-on .hero-slot{opacity:0;transform:translateX(-46px);pointer-events:none;visibility:hidden}
+.hv-arr{position:absolute;top:50%;margin-top:-17px;width:34px;height:34px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;pointer-events:auto;z-index:4;
+  background:linear-gradient(180deg,rgba(176,128,255,.55),rgba(168,120,255,0) 50%),linear-gradient(180deg,#6FA0FF,#2F6FED 58%,#2459D6);box-shadow:inset 0 1.5px 0 rgba(205,170,255,.85),0 3px 0 #1B43A8,0 6px 12px -6px rgba(0,0,10,.6)}
+.hv-arr:active{transform:translateY(2px);box-shadow:0 1px 0 #1B43A8}
+.hv-arr[hidden]{display:none}
+.hv-arr.r{right:28px}.hv-arr.l{left:28px}
+.hv-lbl{position:absolute;left:0;right:0;bottom:26px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;pointer-events:none}
+.hv-lbl:empty{display:none}
+.hv-lbl b{font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 6px rgba(0,0,30,.5)}
+.hv-lbl span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;color:#A9B8D8}
+.hv-dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.hv-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28)}
+.hv-dots i.on{background:#fff;transform:scale(1.25)}.hv-dots i.gold.on{background:#FFD24A}
+.hero.hv-on .zg-open{z-index:5}
+.scr.light .hv-lbl b{color:#0B1A45;text-shadow:none}.scr.light .hv-lbl span{color:#475569}.scr.light .hv-dots i{background:rgba(15,23,42,.18)}.scr.light .hv-dots i.on{background:#2F6FED}
+.hv-dots b{font-size:11px;font-weight:800;color:#A9B8D8}
+.hv-lbl{left:50%;right:auto;width:180px;margin-left:-90px}.hv-lbl b{white-space:nowrap;font-size:13px}.hv-lbl span{max-width:170px;font-size:11px}

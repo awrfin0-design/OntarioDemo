@@ -363,7 +363,10 @@
     const flies = []; for (let i = 0; i < 3; i++) { const f = new T.Group(); [-1, 1].forEach(s => { const w = mesh(new T.CircleGeometry(.12, 6), [0xF2C94C, 0xF7A8C8, 0xFFFFFF][i], { side: T.DoubleSide }); w.position.x = s * .1; w.userData.s = s; f.add(w); }); f.userData.p = rr() * 10; flies.push(f); S.add(f); }
 
     /* the plants */
-    let plants = [];
+    let plants = [], tags = [];
+    const tagBox = document.createElement('div'); tagBox.className = 'zg-tags'; stage.after(tagBox);
+    tagBox.addEventListener('click', e => { const b = e.target.closest('[data-zg-tag]'); if (b) setFocus(+b.dataset.zgTag); });
+    const pv = new T.Vector3();
     const SLOT = i => { if (i === 0) return [0, 0]; const a = i * 2.39996 + .6, d = 4.3 + Math.sqrt(i) * 1.7; return [Math.cos(a) * d, Math.sin(a) * d]; };
     const honestySlot = [-5.2, -3.8];
     function place() {
@@ -376,6 +379,8 @@
         obj.traverse(m => { m.userData.idx = plants.length; });
         S.add(obj); plants.push({ o, obj });
       });
+      tagBox.innerHTML = plants.map(({ o }, i) => `<button type="button" class="zg-tag${o.sp === 'honesty' ? ' gold' : ''}" data-zg-tag="${i}"><b>${esc(SP[o.sp].name)}</b>${o.goal ? `<span data-no-tc>${esc(o.goal)}</span>` : ''}</button>`).join('');
+      tags = [...tagBox.children];
       el.querySelector('[data-zg-count]').textContent = `${plants.length} plant${plants.length > 1 ? 's' : ''}`;
     }
     place();
@@ -489,13 +494,97 @@
       flies.forEach((f, i) => { const p = f.userData.p + t * .35; f.position.set(Math.cos(p) * (5 + i * 2.5), 1.2 + Math.sin(p * 3) * .35, Math.sin(p * 1.3) * (5 + i * 2)); f.rotation.y = -p; f.children.forEach(w => { w.rotation.y = w.userData.s * (.4 + Math.sin(t * 18 + i) * .7); }); });
       clouds.forEach((c, i) => { c.position.x += dt * (.6 + i * .1); if (c.position.x > 100) c.position.x = -100; });
       water.emissiveIntensity = .22 + Math.sin(t * 1.4) * .06;
+      // the name tags follow their plants; up close you have the card instead, and walking you only see the ones nearby
+      const W = stage.clientWidth, H = stage.clientHeight;
+      plants.forEach(({ obj }, i) => {
+        const tg = tags[i]; if (!tg) return;
+        pv.set(obj.position.x, obj.userData.h + .35, obj.position.z);
+        const near = walking ? Math.hypot(obj.position.x - me.x, obj.position.z - me.z) < 8 : focus < 0;
+        pv.project(cam);
+        const on = near && pv.z < 1 && Math.abs(pv.x) < 1.1 && pv.y < 1.05 && pv.y > -1;
+        tg.classList.toggle('on', on);
+        if (on) tg.style.transform = `translate(${(pv.x * .5 + .5) * W}px,${(-pv.y * .5 + .5) * H}px) translate(-50%,-100%)`;
+      });
       R.render(S, cam);
     };
     raf = requestAnimationFrame(loop);
     view.stop = () => { cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); R.dispose(); };
     view.goto = i => setFocus(i);
   }
-  scr.__garden = { mock: list => { G.mock = list; if (view) view.refresh(); }, open: openGarden, close: closeGarden, roster, unlock, avail, openFor, honesty: () => G.honesty, focus: i => view && view.goto && view.goto(i) };
+  scr.__garden = { mock: list => { G.mock = list; if (view) view.refresh(); }, open: openGarden, close: closeGarden, roster, unlock, avail, openFor, honesty: () => G.honesty, focus: i => view && view.goto && view.goto(i), hero: () => hero, done: () => { scr.dataset.ob = 'done'; hero.sync(); } };
+
+  /* onboarding is over once the first day is answered: then the garden opens up at home */
+  ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => { if (scr.dataset.ob !== 'done') { scr.dataset.ob = 'done'; hero.sync(); } }));
+
+  /* ---------- at home: your sprout first, then a small arrow walks you along the rest of your plants ---------- */
+  const hero = (() => {
+    let idx = 0, box = null, R = null, S = null, cam = null, cur = null, raf = 0, slides = [];
+    const H = () => document.querySelector('#wscr .hero');
+    function list() { const all = roster(); return [all[0], all[all.length - 1], ...all.slice(1, -1)]; }   // sprout, Honesty Tree, then one per commitment
+    function mount() {
+      const h = H(); if (!h || box) return !!box;
+      box = document.createElement('div'); box.className = 'hv';
+      box.innerHTML = `<div class="hv-stage" data-hv-stage role="button" tabindex="-1" aria-label="Open this plant in your garden"></div>
+        <div class="hv-lbl" data-hv-lbl></div>
+        <button type="button" class="hv-arr l" data-hv="-1" aria-label="Previous plant"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="hv-arr r" data-hv="1" aria-label="Next plant"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="hv-dots" data-hv-dots></div>`;
+      h.appendChild(box);
+      box.addEventListener('click', e => {
+        const a = e.target.closest('[data-hv]'); if (a) { e.stopPropagation(); go(idx + +a.dataset.hv); return; }
+        if (e.target.closest('[data-hv-stage]') && idx > 0) { e.stopPropagation(); const o = slides[idx], i = roster().findIndex(x => x.j === o.j); openGarden(i); }
+      });
+      return true;
+    }
+    async function draw() {
+      const o = slides[idx], st = box.querySelector('[data-hv-stage]');
+      await three(); T = T || THREE;
+      if (!R) {
+        R = new T.WebGLRenderer({ antialias: true, alpha: true }); R.setClearColor(0, 0); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+        S = new T.Scene(); S.add(new T.HemisphereLight(0xEAF4FF, 0x40503A, 1)); const d = new T.DirectionalLight(0xFFF1D6, .9); d.position.set(3, 6, 4); S.add(d);
+        const soil = cyl(.95, 1.15, .2, 0x4A3526, 14); soil.position.y = -.1; S.add(soil); S.add(at(mesh(new T.CircleGeometry(.95, 14), 0x5FA54E), 0, .105, 0)).children.slice(-1)[0].rotation.x = -Math.PI / 2;   // a little patch of ground to stand in
+        cam = new T.PerspectiveCamera(30, 1, .1, 100);
+      }
+      if (!st.contains(R.domElement)) st.appendChild(R.domElement);
+      if (cur) S.remove(cur);
+      const gr = o.sp === 'honesty' ? (o.lv < 1 ? .05 : Math.min(1, .2 + o.lv * .12)) : growth(o.lv);
+      cur = plant(o.sp, gr, idx + 3); cur.userData.born = performance.now(); S.add(cur);
+      const w = st.clientWidth || 300, hh = st.clientHeight || 230; R.setSize(w, hh, false); R.domElement.style.width = '100%'; R.domElement.style.height = '100%'; cam.aspect = w / hh; cam.updateProjectionMatrix();
+      const h = Math.max(1.1, cur.userData.h), dist = h * 2.3 + 1.6; cam.position.set(0, h * .7, dist); cam.lookAt(0, h * .36, 0);
+      if (!raf) raf = requestAnimationFrame(spin);
+    }
+    function spin(now) {
+      raf = 0; if (!cur || idx === 0 || !box || !box.isConnected) return;
+      const t = now / 1000, a = Math.min(1, (now - cur.userData.born) / 450);
+      cur.rotation.y = t * .35; cur.scale.setScalar(.6 + .4 * (1 - Math.pow(1 - a, 3)));
+      cur.traverse(m => { if (m.userData.spark) m.children.forEach((s, n) => s.scale.setScalar(.6 + Math.sin(t * 3 + n) * .4)); if (m.userData.petals) m.children.forEach(p => { p.position.y -= p.userData.v * .016; if (p.position.y < 0) p.position.y = p.userData.top; }); });
+      R.render(S, cam); raf = requestAnimationFrame(spin);
+    }
+    function paint() {
+      const h = H(); if (!h) return;
+      const o = slides[idx];
+      h.classList.toggle('hv-on', idx > 0);
+      box.querySelector('.hv-arr.l').hidden = idx === 0; box.querySelector('.hv-arr.r').hidden = idx >= slides.length - 1;
+      box.querySelector('[data-hv-dots]').innerHTML = slides.length > 8 ? `<b>${idx + 1} / ${slides.length}</b>` : slides.map((x, i) => `<i class="${i === idx ? 'on' : ''}${x.sp === 'honesty' ? ' gold' : ''}"></i>`).join('');   // a long row of dots becomes a count
+      const lb = box.querySelector('[data-hv-lbl]');
+      lb.innerHTML = idx === 0 ? '' : o.sp === 'honesty' ? `<b>Honesty Tree · Level ${o.lv}</b><span>Grows with released pledges</span>` : `<b>${esc(SP[o.sp].name)} · Level ${o.lv}</b><span data-no-tc>${esc(o.goal || '')}</span>`;
+    }
+    function go(i) {
+      slides = list(); i = Math.max(0, Math.min(slides.length - 1, i)); if (i === idx) return;
+      const dir = i > idx ? 1 : -1; idx = i; SFX('soft');
+      const st = box.querySelector('[data-hv-stage]'); st.style.setProperty('--dir', dir); st.classList.remove('in'); void st.offsetWidth; st.classList.add('in');
+      paint(); if (idx > 0) draw();
+    }
+    function sync() {
+      if (!mount()) return;
+      slides = list(); if (idx >= slides.length) idx = 0;
+      box.hidden = scr.dataset.ob !== 'done'; paint(); if (idx > 0) draw();
+    }
+    // XP always lands on the sprout, so come back to it when XP is on its way
+    scr.addEventListener('lv:xp', () => { if (idx > 0 && box) { idx = 0; paint(); } });
+    return { sync, go, idx: () => idx };
+  })();
+  setInterval(() => { if (scr.dataset.ob === 'done' && scr.dataset.phase === 'home' && !view) { const n = roster().length; if (hero.n !== n) { hero.n = n; hero.sync(); } } }, 1000);
 
   /* the way in: a Garden button on your plant at home */
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-zg-open]')) { e.stopPropagation(); e.preventDefault(); openGarden(); } }, true);
