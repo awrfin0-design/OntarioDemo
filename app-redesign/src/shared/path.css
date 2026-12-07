@@ -1176,3 +1176,8 @@
 @keyframes koiBody{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 @keyframes koiTail{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
 @keyframes koiFin{from{transform:rotate(-22deg) scaleX(.7)}to{transform:rotate(14deg) scaleX(1.05)}}
+
+/* Next steps: a little air between the step count and the title */
+.warn-sheet.ns .ns-k{margin-bottom:12px}
+.fin-card h2{font-weight:900}
+.fin-card p{margin-bottom:18px!important}

@@ -928,3 +928,29 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 .steps-card .s-t{padding-left:14px;font-size:15px;letter-spacing:-.01em}
 .steps-card .step3 .ack .face{justify-content:flex-start!important;text-align:left!important;padding-left:14px!important}
 .steps-card .step3 .ack .face>span{text-align:left}
+
+/* the two first steps: the same pill, the same place, the same text; only the second one is a button */
+.steps-card:not(.settled) .step3 .s-body{justify-content:center}
+.st-pill{position:relative;display:flex;align-items:center;justify-content:center;min-height:60px;padding:10px 44px;border-radius:999px;font-size:16px;font-weight:800;line-height:1.22;text-align:center;color:#9FB3DA;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.18)}
+.st-pill .st-ck{position:absolute;right:12px;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#4ADE80,#16A34A);box-shadow:0 0 0 3px rgba(34,197,94,.22)}
+.st-pill .st-ck svg{width:15px;height:15px}
+.steps-card.fx .st-ck{animation:ckPop .6s var(--spring) both;animation-delay:.9s}
+.scr.light .st-pill{color:#5B6B8C;background:rgba(11,26,69,.05);box-shadow:inset 0 0 0 1.5px rgba(11,26,69,.12)}
+.steps-card:not(.settled) .step3 .ack{min-height:66px}
+.steps-card:not(.settled) .step3 .ack .face{min-height:60px!important;padding:10px 44px!important;font-size:16px!important;line-height:1.22;justify-content:center!important;text-align:center!important}
+.steps-card:not(.settled) .step3 .ack .face>span{text-align:center}
+
+/* the project folder spotlight: no tag, no white rim. The screen dims and the folder itself shines */
+.spot-tip{display:none!important}
+.spot-ring{box-shadow:0 0 22px 2px rgba(150,120,255,.55),0 0 60px rgba(94,148,250,.35)!important;overflow:hidden;animation:spotIn .5s ease both,spotGlow 2s ease-in-out .5s infinite!important}
+.spot-ring::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28) 45%,rgba(214,190,255,.38) 50%,rgba(255,255,255,.28) 55%,transparent);transform:skewX(-14deg);animation:spotSheen 2.4s ease-in-out .6s infinite}
+@keyframes spotGlow{0%,100%{box-shadow:0 0 18px 1px rgba(150,120,255,.45),0 0 50px rgba(94,148,250,.25)}50%{box-shadow:0 0 30px 6px rgba(170,135,255,.75),0 0 80px rgba(94,148,250,.45)}}
+@keyframes spotSheen{0%{left:-60%}55%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.spot-ring::after{animation:none;display:none}}
+
+/* the pledge sits beside how often, in the same tag, and stays a button */
+.map-card .t .kind{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+.map-card .t .kind .c-stake{box-sizing:border-box;border:0!important;display:inline-flex!important;align-items:center;flex-shrink:0;height:24px!important;padding:0 10px!important;border-radius:99px!important;font-size:12px!important;font-weight:800!important;font-style:normal;color:#E2EAFF!important;background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important;cursor:pointer;text-shadow:none!important;text-transform:none!important;transform:none;margin:0}
+.map-card .t .kind .c-stake:active{background:rgba(255,255,255,.14)!important}
+.scr.light .map-card .t .kind .c-stake{color:#334155!important;background:#F1F5F9!important;box-shadow:inset 0 0 0 1px rgba(15,23,42,.08)!important}
+.map-card .t .kind .c-due{height:24px!important;padding:0 10px!important;font-size:12px!important;flex-shrink:0}

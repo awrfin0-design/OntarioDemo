@@ -497,7 +497,7 @@
       const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><span>Take me to the project folder</span></span></button>' : '';
       return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
         <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
-        <div class="s-body">${go || `<b class="s-t">${esc(o.text)}</b>`}</div>${o.done ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
+        <div class="s-body">${go || (stepsMode === 'intro' ? `<span class="st-pill${o.done ? ' done' : ''}"><span>${esc(o.text)}</span>${o.done ? `<i class="st-ck" aria-label="Done">${TICK}</i>` : ''}</span>` : `<b class="s-t">${esc(o.text)}</b>`)}</div>${o.done && stepsMode !== 'intro' ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
     }).join('');
   }
   function showSteps() {
@@ -642,8 +642,8 @@
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
     return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}${c.done ? ' gold' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        <span class="t">${c.done ? '<i class="gold-k">🏆 Completed</i>' : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
-        <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
+        <span class="t">${c.done ? '<i class="gold-k">🏆 Completed</i>' : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span></span>
+        <span class="r">${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
   }
   const open = new Set();                                                  // folders you've opened

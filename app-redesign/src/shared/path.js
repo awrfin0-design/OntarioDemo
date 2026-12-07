@@ -808,10 +808,9 @@
     scr.__complete && scr.__complete(j);
     const c = commits()[j] || {};
     const sh = document.createElement('div'); sh.className = 'fin-sheet';
-    sh.innerHTML = `<div class="fin-card" role="dialog" aria-modal="true" aria-labelledby="fin-h"><div class="fin-glow"></div>${TROPHY}<span class="fin-k">Commitment complete</span><h2 id="fin-h">Congrats, you got it!</h2>
-      <p><b>${String(c.goal || 'Your goal').replace(/[&<>]/g, '')}</b> is done. Your trophy is in your cabinet.</p>
-      <button class="btn" type="button" data-fin-new><span class="face">Create more goals</span></button>
-      <div class="fin-row"><button type="button" class="fin-ghost" data-fin-hide>Move to Completed</button><button type="button" class="fin-ghost" data-fin-ok>Keep it here</button></div></div>`;
+    sh.innerHTML = `<div class="fin-card" role="dialog" aria-modal="true" aria-labelledby="fin-h"><div class="fin-glow"></div>${TROPHY}<h2 id="fin-h">Commitment complete</h2>
+      <p><b>${String(c.goal || 'Your goal').replace(/[&<>]/g, '')}</b> is done.</p>
+      <button class="btn" type="button" data-fin-ok><span class="face">Claim trophy</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
     setTimeout(() => { const cup = sh.querySelector('.fin-cup'); UI.burst && cup && UI.burst(cup, 48, 12); }, 450);
     const close = () => { sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); };
@@ -819,7 +818,7 @@
       e.stopPropagation();
       if (e.target.closest('[data-fin-new]')) { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 420); }
       else if (e.target.closest('[data-fin-hide]')) { close(); setTimeout(() => scr.__hideDone && scr.__hideDone(j), 300); }
-      else if (e.target.closest('[data-fin-ok]')) close();
+      else if (e.target.closest('[data-fin-ok]')) { window.SFX && SFX('claim'); close(); }
     });
   }
   /* once he's on the day: everything else dims, only that bubble stays lit until it's tapped */
@@ -977,7 +976,6 @@
     const sh = document.createElement('div'); sh.className = 'warn-sheet ns';
     const S1 = `<div class="ns-slide" data-ns="0"><span class="ns-k" data-ty>Next steps · 1 of 2</span><h2 data-ty>Check-ins</h2>${NS_INTRO.map(t => `<p data-ty>${t}</p>`).join('')}</div>`;
     const S2 = `<div class="ns-slide" data-ns="1"><span class="ns-k" data-ty>Next steps · 2 of 2</span><h2 data-ty>Deadlines</h2>
-      <p data-ty>Deadlines are mandatory.</p>
       <p data-ty>If you miss a deadline that you set for yourself, you’ll have</p>
       <div class="ns-grp ty-wait" data-ty-box><div class="ws-adj"><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
       <p>to tap <b>“Success”</b> or <b>“Missed.”</b></p></div>

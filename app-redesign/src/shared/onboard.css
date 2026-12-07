@@ -617,3 +617,19 @@
 .scr.light .sp-mark.sp-scene svg{color:#0B1A45;filter:none}.scr.light .sp-scene .sc-tree{stroke:#0B1A45}
 .scr.light .sp-scene .sc-sprout,.scr.light .sp-scene .sc-can circle{stroke:#16A34A}.scr.light .sp-scene .sc-dust circle{fill:#0B1A45}
 .splash .sp-name{animation-delay:4.9s}.splash .sp-sub{animation-delay:5.5s}
+
+/* the pledge, choreographed: "I pledge..." writes itself, then the amount, then the goal, then the amounts slide in */
+.ob-goalline{margin:4px 0 16px;font-size:20px;font-weight:800;line-height:1.25;color:#fff}
+.scr.light .ob-goalline{color:#0B1A45}
+[data-ob="pledge"] .pl-ch{opacity:0;transform:translateY(16px) scale(.96)}
+[data-ob="pledge"].typed .pl-ch{animation:plIn .6s var(--spring) both;animation-delay:calc(var(--d) * .45s)}
+[data-ob="pledge"] .ob-amt.pl-ch{transform:scale(.7)}
+@keyframes plIn{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
+[data-ob="pledge"] .pl-steps.ob-late{transition-delay:1.3s}
+[data-ob="pledge"] .pl-coins .ob-link{opacity:0}
+[data-ob="pledge"].typed .pl-coins.in .ob-link{animation:plIn .5s var(--ease) both 1.4s}
+[data-ob="pledge"] .ob-coin{opacity:0}
+[data-ob="pledge"].typed .pl-coins.in .ob-coin{animation:coinSlide .55s var(--spring) both;animation-delay:calc(1.55s + var(--i) * .07s)}
+@keyframes coinSlide{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}
+[data-ob="pledge"] .pl-coins[data-pst]{transform:none}
+@media (prefers-reduced-motion:reduce){[data-ob="pledge"] .pl-ch,[data-ob="pledge"] .ob-coin,[data-ob="pledge"] .pl-coins .ob-link{animation:none!important;opacity:1;transform:none}}

@@ -494,7 +494,7 @@
   knob.addEventListener('pointerup', release); knob.addEventListener('pointercancel', release);
   knob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); agreed(); } });
   // the pledge, one thing at a time: a sentence, tap to continue, the next thing, tap to continue...
-  let plStep = 0; const PL_MAX = 7;
+  let plStep = 0; const PL_MAX = 6;
   const plPaint = () => { qa('[data-pst]', screens.pledge).forEach(el => el.classList.toggle('in', +el.dataset.pst <= plStep)); screens.pledge.classList.toggle('pl-more', plStep < PL_MAX); const sh = q('[data-pst="' + plStep + '"]', screens.pledge); if (sh && plStep > 1 && screens.pledge.classList.contains('scroll')) setTimeout(() => sh.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }), 60); };
   screens.pledge.addEventListener('click', e => {
     if (!screens.pledge.classList.contains('typed') || plStep >= PL_MAX) return;
@@ -503,7 +503,8 @@
   });
   screens.pledge.__enter = () => {
     sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0);
-    const gq = q('[data-mygoal-q]'); if (gq) gq.textContent = `“${lower(ob.goal || 'my goal')} ${freq()}”`;
+    const gq = q('[data-mygoal-q]'); if (gq) gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`;
+    qa('.ob-coin', screens.pledge).forEach((c, i) => c.style.setProperty('--i', i));
     plStep = mode === 'add' ? PL_MAX : 1; plPaint();
   };
 

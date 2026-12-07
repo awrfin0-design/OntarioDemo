@@ -1921,6 +1921,11 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 @keyframes koiBody{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 @keyframes koiTail{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
 @keyframes koiFin{from{transform:rotate(-22deg) scaleX(.7)}to{transform:rotate(14deg) scaleX(1.05)}}
+
+/* Next steps: a little air between the step count and the title */
+.warn-sheet.ns .ns-k{margin-bottom:12px}
+.fin-card h2{font-weight:900}
+.fin-card p{margin-bottom:18px!important}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2853,6 +2858,32 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 .steps-card .s-t{padding-left:14px;font-size:15px;letter-spacing:-.01em}
 .steps-card .step3 .ack .face{justify-content:flex-start!important;text-align:left!important;padding-left:14px!important}
 .steps-card .step3 .ack .face>span{text-align:left}
+
+/* the two first steps: the same pill, the same place, the same text; only the second one is a button */
+.steps-card:not(.settled) .step3 .s-body{justify-content:center}
+.st-pill{position:relative;display:flex;align-items:center;justify-content:center;min-height:60px;padding:10px 44px;border-radius:999px;font-size:16px;font-weight:800;line-height:1.22;text-align:center;color:#BC9FDA;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(193,141,255,.18)}
+.st-pill .st-ck{position:absolute;right:12px;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#4ADE80,#16A34A);box-shadow:0 0 0 3px rgba(34,197,94,.22)}
+.st-pill .st-ck svg{width:15px;height:15px}
+.steps-card.fx .st-ck{animation:ckPop .6s var(--spring) both;animation-delay:.9s}
+.scr.light .st-pill{color:#745B8C;background:rgba(44,11,69,.05);box-shadow:inset 0 0 0 1.5px rgba(44,11,69,.12)}
+.steps-card:not(.settled) .step3 .ack{min-height:66px}
+.steps-card:not(.settled) .step3 .ack .face{min-height:60px!important;padding:10px 44px!important;font-size:16px!important;line-height:1.22;justify-content:center!important;text-align:center!important}
+.steps-card:not(.settled) .step3 .ack .face>span{text-align:center}
+
+/* the project folder spotlight: no tag, no white rim. The screen dims and the folder itself shines */
+.spot-tip{display:none!important}
+.spot-ring{box-shadow:0 0 22px 2px rgba(150,120,255,.55),0 0 60px rgba(170,94,250,.35)!important;overflow:hidden;animation:spotIn .5s ease both,spotGlow 2s ease-in-out .5s infinite!important}
+.spot-ring::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28) 45%,rgba(214,190,255,.38) 50%,rgba(255,255,255,.28) 55%,transparent);transform:skewX(-14deg);animation:spotSheen 2.4s ease-in-out .6s infinite}
+@keyframes spotGlow{0%,100%{box-shadow:0 0 18px 1px rgba(150,120,255,.45),0 0 50px rgba(170,94,250,.25)}50%{box-shadow:0 0 30px 6px rgba(170,135,255,.75),0 0 80px rgba(170,94,250,.45)}}
+@keyframes spotSheen{0%{left:-60%}55%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.spot-ring::after{animation:none;display:none}}
+
+/* the pledge sits beside how often, in the same tag, and stays a button */
+.map-card .t .kind{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+.map-card .t .kind .c-stake{box-sizing:border-box;border:0!important;display:inline-flex!important;align-items:center;flex-shrink:0;height:24px!important;padding:0 10px!important;border-radius:99px!important;font-size:12px!important;font-weight:800!important;font-style:normal;color:#F2E2FF!important;background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important;cursor:pointer;text-shadow:none!important;text-transform:none!important;transform:none;margin:0}
+.map-card .t .kind .c-stake:active{background:rgba(255,255,255,.14)!important}
+.scr.light .map-card .t .kind .c-stake{color:#413355!important;background:#F4F1F9!important;box-shadow:inset 0 0 0 1px rgba(30,15,42,.08)!important}
+.map-card .t .kind .c-due{height:24px!important;padding:0 10px!important;font-size:12px!important;flex-shrink:0}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -3474,6 +3505,22 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 .scr.light .sp-mark.sp-scene svg{color:#2C0B45;filter:none}.scr.light .sp-scene .sc-tree{stroke:#2C0B45}
 .scr.light .sp-scene .sc-sprout,.scr.light .sp-scene .sc-can circle{stroke:#16A34A}.scr.light .sp-scene .sc-dust circle{fill:#2C0B45}
 .splash .sp-name{animation-delay:4.9s}.splash .sp-sub{animation-delay:5.5s}
+
+/* the pledge, choreographed: "I pledge..." writes itself, then the amount, then the goal, then the amounts slide in */
+.ob-goalline{margin:4px 0 16px;font-size:20px;font-weight:800;line-height:1.25;color:#fff}
+.scr.light .ob-goalline{color:#2C0B45}
+[data-ob="pledge"] .pl-ch{opacity:0;transform:translateY(16px) scale(.96)}
+[data-ob="pledge"].typed .pl-ch{animation:plIn .6s var(--spring) both;animation-delay:calc(var(--d) * .45s)}
+[data-ob="pledge"] .ob-amt.pl-ch{transform:scale(.7)}
+@keyframes plIn{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
+[data-ob="pledge"] .pl-steps.ob-late{transition-delay:1.3s}
+[data-ob="pledge"] .pl-coins .ob-link{opacity:0}
+[data-ob="pledge"].typed .pl-coins.in .ob-link{animation:plIn .5s var(--ease) both 1.4s}
+[data-ob="pledge"] .ob-coin{opacity:0}
+[data-ob="pledge"].typed .pl-coins.in .ob-coin{animation:coinSlide .55s var(--spring) both;animation-delay:calc(1.55s + var(--i) * .07s)}
+@keyframes coinSlide{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}
+[data-ob="pledge"] .pl-coins[data-pst]{transform:none}
+@media (prefers-reduced-motion:reduce){[data-ob="pledge"] .pl-ch,[data-ob="pledge"] .ob-coin,[data-ob="pledge"] .pl-coins .ob-link{animation:none!important;opacity:1;transform:none}}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -4122,19 +4169,19 @@ html[data-theme="light"] body,html[data-theme][data-skin="sky"] body,html[data-t
 <style>
 /* One button for the whole app: a 3D pill. Every action uses it, on the map, at home, in the cards, in settings.
    Blue is the default, green says yes, yellow / red say no (by how much a miss costs), grey waits. */
-:root{--bt-t:#B66FFF;--bt-m:#8D2FED;--bt-b:#8324D6;--bt-e:#681BA8}
+:root{--bt-t:#B66FFF;--bt-m:#8D2FED;--bt-b:#8324D6;--bt-e:#681BA8;--bt-gl:rgba(176,128,255,.55);--bt-gl2:rgba(186,140,255,.7);--bt-hl:rgba(205,170,255,.85)}
 .fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x{
   border:0!important;border-radius:999px!important;color:#fff!important;
-  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 50%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 58%,var(--bt-b))!important;
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.14),0 5px 0 var(--bt-e),0 10px 16px -8px rgba(8,0,10,.65)!important;
+  background:linear-gradient(180deg,var(--bt-gl),rgba(168,120,255,0) 50%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 58%,var(--bt-b))!important;
+  box-shadow:inset 0 1.5px 0 var(--bt-hl),inset 0 -2px 0 rgba(0,0,0,.14),0 5px 0 var(--bt-e),0 10px 16px -8px rgba(8,0,10,.65)!important;
   transition:transform .12s var(--ease,ease),box-shadow .12s!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .fab.wide:active,.pod-go:active,.pod-back:active,.pdl:active .dls,.pnode.start:active .pstart,.org-btn:active,.today-btn:active,.eod-ok:active,.td-addb:active,.fin-ghost:active,.pp-calbtn:active,.fold-more:active,.mo-help:active,.lv-x:active,.sheet-x:active,.onb-x:active,.kin-x:active{
   transform:translateY(4px)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.14),0 1px 0 var(--bt-e)!important}
 /* tags that do something ($5, Level, streak) wear the same pill, a size down */
 .c-stake,.c-due,.lvl-chip,.streak-chip{border:0!important;border-radius:999px!important;color:#fff!important;
-  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 50%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 58%,var(--bt-b))!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 var(--bt-e),0 6px 10px -6px rgba(8,0,10,.6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.c-due{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 50%),linear-gradient(180deg,#FCD34D,#F59E0B)!important;color:#3B2A00!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #B45309!important}
+  background:linear-gradient(180deg,var(--bt-gl),rgba(168,120,255,0) 50%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 58%,var(--bt-b))!important;
+  box-shadow:inset 0 1px 0 var(--bt-hl),0 3px 0 var(--bt-e),0 6px 10px -6px rgba(8,0,10,.6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.c-due{background:linear-gradient(180deg,var(--bt-gl),rgba(168,120,255,0) 50%),linear-gradient(180deg,#FCD34D,#F59E0B)!important;color:#3B2A00!important;box-shadow:inset 0 1px 0 var(--bt-hl),0 3px 0 #B45309!important}
 .c-stake:active,.c-due:active,.lvl-chip:active,.streak-chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--bt-e)!important}
 /* the buttons with a face on top (.btn, the yes / no) become pills too */
 .btn,.btn .face,.act,.act .face{border-radius:999px!important}
@@ -4150,15 +4197,15 @@ html[data-btn="clash"] :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .p
   border-radius:14px!important;text-transform:uppercase;letter-spacing:.03em;font-weight:900!important;
   text-shadow:0 2px 0 rgba(42,10,60,.85),0 0 1px var(--cl-o),1px 1px 0 var(--cl-o),-1px 1px 0 var(--cl-o),1px -1px 0 var(--cl-o),-1px -1px 0 var(--cl-o)!important}
 html[data-btn="clash"] :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help){
-  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.08) 46%,rgba(0,0,0,0) 47%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 60%,var(--bt-b))!important;
-  box-shadow:0 0 0 2.5px var(--cl-o),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.2),0 6px 0 var(--cl-o),0 12px 16px -8px rgba(0,0,0,.7)!important}
+  background:linear-gradient(180deg,var(--bt-gl2),rgba(168,120,255,.1) 46%,rgba(0,0,0,0) 47%),linear-gradient(180deg,var(--bt-t),var(--bt-m) 60%,var(--bt-b))!important;
+  box-shadow:0 0 0 2.5px var(--cl-o),inset 0 2px 0 var(--bt-hl),inset 0 -4px 0 rgba(0,0,0,.2),0 6px 0 var(--cl-o),0 12px 16px -8px rgba(0,0,0,.7)!important}
 html[data-btn="clash"] :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help):active{
   transform:translateY(5px)!important;box-shadow:0 0 0 2.5px var(--cl-o),inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 var(--cl-o)!important}
 html[data-btn="clash"] :is(.btn,.act){border-radius:16px!important;box-shadow:0 0 0 2.5px var(--cl-o),0 6px 0 var(--cl-o)!important}
 html[data-btn="clash"] :is(.btn .face::before,.act::after){border-radius:14px 14px 40% 40%/14px 14px 60% 60%!important}
 html[data-btn="clash"] :is(.c-stake,.c-due,.lvl-chip,.streak-chip){border-radius:10px!important;font-weight:900!important;text-transform:uppercase;
   text-shadow:0 1.5px 0 rgba(42,10,60,.8),1px 1px 0 var(--cl-o),-1px 1px 0 var(--cl-o),1px -1px 0 var(--cl-o),-1px -1px 0 var(--cl-o)!important;
-  box-shadow:0 0 0 2px var(--cl-o),inset 0 1.5px 0 rgba(255,255,255,.55),0 4px 0 var(--cl-o)!important}
+  box-shadow:0 0 0 2px var(--cl-o),inset 0 1.5px 0 var(--bt-hl),0 4px 0 var(--cl-o)!important}
 /* titles in caps, game-heavy */
 html[data-btn="clash"] :is(h1,h2,h3,.lu-kicker,.lu-name,.ns-k,.fin-k){text-transform:uppercase;letter-spacing:.02em;
   text-shadow:0 3px 0 rgba(25,5,35,.75),1px 1px 0 var(--cl-o),-1px 1px 0 var(--cl-o),1px -1px 0 var(--cl-o),-1px -1px 0 var(--cl-o)}
@@ -4166,6 +4213,12 @@ html[data-btn="clash"] [data-hello]{text-transform:none}
 .fin-sheet .fin-ghost{font-weight:800!important;white-space:nowrap;font-size:15px!important}
 html[data-btn="clash"] .fin-sheet .fin-ghost{font-size:12.5px!important;letter-spacing:0;padding-left:8px!important;padding-right:8px!important}
 html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
+
+/* the shine on the face buttons: purple instead of white */
+.btn .face::before{background:linear-gradient(180deg,rgba(180,134,255,.55),rgba(168,120,255,0))!important}
+
+/* the way out of a zoomed day: red */
+.pod-back{--bt-t:#FB7185;--bt-m:#EF4444;--bt-b:#DC2626;--bt-e:#991B1B}
 </style>
 </head>
 <body>
@@ -4370,7 +4423,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 <g class="arm-l"><path d="M46 96Q30 90 22 70" stroke="#B86E00" stroke-width="9"/><path d="M46 96Q30 90 22 70" stroke="#FFC926" stroke-width="6"/><g transform="translate(-126 -62)"><g class="bell"><g transform="rotate(-18 147 128)"><path d="M147 131c-8.5 0-12.5 7-12.5 15v5.5l-4.5 5.2h34l-4.5-5.2V146c0-8-4-15-12.5-15z" fill="#C18DFF" stroke="#61179E" stroke-width="2.6" stroke-linejoin="round"/><path d="M141 140c.6-3 2.4-5 4.6-5.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><rect x="129" y="155.5" width="36" height="4" rx="2" fill="#AA5EFA" stroke="#61179E" stroke-width="2.2"/><circle cx="147" cy="162.5" r="3.6" fill="#61179E"/><path d="M168 138q4 5 0 11M173 134q7 9 0 19M126 138q-4 5 0 11M121 134q-7 9 0 19" stroke="#DEBFFF" stroke-width="2.4" stroke-linecap="round" class="bell-ring"/></g><circle cx="147" cy="128" r="6.5" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></g></g>
 <g class="arm-r"><path d="M124 96Q140 104 146 120" stroke="#B86E00" stroke-width="9"/><path d="M124 96Q140 104 146 120" stroke="#FFC926" stroke-width="6"/>
 <circle cx="146" cy="122" r="7" fill="#FFD84A" stroke="#B86E00" stroke-width="2.5"/></g></svg><span class="s3d"><i class="sl" style="--z:-24.0px;--b:0.18"></i><i class="sl" style="--z:-22.5px;--b:0.22"></i><i class="sl" style="--z:-21.0px;--b:0.27"></i><i class="sl" style="--z:-19.5px;--b:0.31"></i><i class="sl" style="--z:-18.0px;--b:0.35"></i><i class="sl" style="--z:-16.5px;--b:0.40"></i><i class="sl" style="--z:-15.0px;--b:0.44"></i><i class="sl" style="--z:-13.5px;--b:0.49"></i><i class="sl" style="--z:-12.0px;--b:0.53"></i><i class="sl" style="--z:-10.5px;--b:0.57"></i><i class="sl" style="--z:-9.0px;--b:0.62"></i><i class="sl" style="--z:-7.5px;--b:0.66"></i><i class="sl" style="--z:-6.0px;--b:0.70"></i><i class="sl" style="--z:-4.5px;--b:0.75"></i><i class="sl" style="--z:-3.0px;--b:0.79"></i><i class="sl" style="--z:-1.5px;--b:0.84"></i><i class="sl front"><svg viewBox="0 0 120 120" width="120" height="120"><ellipse cx="48" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><ellipse cx="72" cy="64" rx="4.4" ry="6.6" fill="#2B1A05"/><circle cx="49.5" cy="61.4" r="1.8" fill="#fff"/><circle cx="73.5" cy="61.4" r="1.8" fill="#fff"/><path d="M54 76q6 6 12 0" fill="none" stroke="#2B1A05" stroke-width="2.6" stroke-linecap="round"/><circle cx="39" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/><circle cx="81" cy="74" r="4.2" fill="#FF8A5B" opacity=".55"/></svg></i></span></span></div>
-        <h1 class="ob-h big"><span data-tw>I will</span><br><span data-tw><em>remind you</em></span></h1>
+        <h1 class="ob-h big"><span data-tw>I will</span><br><span data-tw><em>remind you!</em></span></h1>
         <p class="ob-p" data-tw>Allow me to help you stay consistent.</p>
         <div class="ob-foot ob-late"><button class="btn ob-cta" type="button" data-ob-next="remind"><span class="face">Turn on notifications</span></button><button type="button" class="ob-text" data-ob-skip="remind">Maybe later</button></div>
       </div>
@@ -4412,20 +4465,20 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
       <div class="ob-scr scroll" data-ob="pledge">
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h1 class="ob-h" data-tw>I pledge...</h1>
-        <div class="ob-amt"><span>$</span><b data-amt>20</b></div>
-        <p class="ob-p left" data-tw-html>to pay each time if I miss <u class="ob-mygoal">my goal</u>.</p>
+        <div class="ob-amt pl-ch" style="--d:0"><span>$</span><b data-amt>20</b></div>
+        <p class="ob-p left pl-ch" style="--d:1">to pay each time I miss my goal:</p>
+        <p class="ob-goalline pl-ch" style="--d:2" data-mygoal-q></p>
         <div class="ob-late pl-steps">
-          <p class="ob-goalq" data-pst="1" data-mygoal-q></p>
-          <div data-pst="2"><button type="button" class="ob-link sm" data-ob-howmuch>How much should I pledge?</button>
+          <div data-pst="1" class="pl-coins"><button type="button" class="ob-link sm" data-ob-howmuch>How much should I pledge?</button>
           <div class="ob-coins" role="radiogroup" aria-label="Pledge amount" data-coins></div></div>
           <ul class="ob-bul">
-            <li data-pst="3"><b>NOT</b> a fee</li>
-            <li data-pst="4">You are <b>NOT</b> paying anything right now</li>
-            <li data-pst="5"><b>HONOR SYSTEM.</b> You'll only pay if you miss your goal and authorize release of funds at that time.</li>
-            <li data-pst="6">The Leverage app is <b>100% FREE.</b> No upsells or forced fees anywhere.</li>
+            <li data-pst="2"><b>NOT</b> a fee</li>
+            <li data-pst="3">You are <b>NOT</b> paying anything right now</li>
+            <li data-pst="4"><b>HONOR SYSTEM.</b> You'll only pay if you miss your goal and authorize release of funds at that time.</li>
+            <li data-pst="5">The Leverage app is <b>100% FREE.</b> No upsells or forced fees anywhere.</li>
           </ul>
           <p class="ob-taphint" data-pl-tap aria-hidden="true">Tap to continue</p>
-          <div class="ob-slide" data-pst="7" data-slide-agree><span class="sl-track"><i class="sl-fill"></i></span><span class="sl-lbl">Slide to Agree</span><button type="button" class="sl-knob" aria-label="Slide to agree"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+          <div class="ob-slide" data-pst="6" data-slide-agree><span class="sl-track"><i class="sl-fill"></i></span><span class="sl-lbl">Slide to Agree</span><button type="button" class="sl-knob" aria-label="Slide to agree"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
         </div>
       </div>
 
@@ -4486,7 +4539,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
         <div class="hero-slot" data-hero-slot data-sprout></div>
       </section>
       <section class="card3d name-card" data-name-card data-tilt3d aria-label="Your name" hidden>
-        <h2 class="nc-title">Congratulations, you have a sprout!</h2>
+        <h2 class="nc-title" data-no-tc>Congratulations, You Have a Sprout!</h2>
         <label class="myname"><span>My name is</span><span class="mn-blank"><input type="text" data-name placeholder="&hellip;" autocomplete="given-name" maxlength="12" enterkeyhint="done" aria-label="Your first name"></span></label>
         <button class="btn wf-cta" type="button" data-name-next><span class="face">Continue</span></button>
       </section>
@@ -4636,11 +4689,12 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
   function fix(h) {
     if (h.closest('[data-no-tc]')) return;
     const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => (n.nodeType === 1 ? n : n.parentElement).closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-    let prev = ' ', n;
+    let prev = ' ', pp = ' ', n;
     while ((n = w.nextNode())) {
       if (n.nodeType === 1) { if (n.tagName === 'BR' || getComputedStyle(n).display === 'block') prev = ' '; continue; }   // a new line starts a new word
       const t = n.nodeValue; let out = '';
-      for (const ch of t) { out += START.test(prev) && /\p{Ll}/u.test(ch) ? ch.toUpperCase() : ch; prev = ch; }
+      // a letter after an apostrophe inside a word stays small: Let's, not Let'S
+      for (const ch of t) { const inWord = /['’]/.test(prev) && /\p{L}/u.test(pp); out += START.test(prev) && !inWord && /\p{Ll}/u.test(ch) ? ch.toUpperCase() : ch; pp = prev; prev = ch; }
       if (out !== t) n.nodeValue = out;
     }
   }
@@ -6547,10 +6601,9 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     scr.__complete && scr.__complete(j);
     const c = commits()[j] || {};
     const sh = document.createElement('div'); sh.className = 'fin-sheet';
-    sh.innerHTML = `<div class="fin-card" role="dialog" aria-modal="true" aria-labelledby="fin-h"><div class="fin-glow"></div>${TROPHY}<span class="fin-k">Commitment complete</span><h2 id="fin-h">Congrats, you got it!</h2>
-      <p><b>${String(c.goal || 'Your goal').replace(/[&<>]/g, '')}</b> is done. Your trophy is in your cabinet.</p>
-      <button class="btn" type="button" data-fin-new><span class="face">Create more goals</span></button>
-      <div class="fin-row"><button type="button" class="fin-ghost" data-fin-hide>Move to Completed</button><button type="button" class="fin-ghost" data-fin-ok>Keep it here</button></div></div>`;
+    sh.innerHTML = `<div class="fin-card" role="dialog" aria-modal="true" aria-labelledby="fin-h"><div class="fin-glow"></div>${TROPHY}<h2 id="fin-h">Commitment complete</h2>
+      <p><b>${String(c.goal || 'Your goal').replace(/[&<>]/g, '')}</b> is done.</p>
+      <button class="btn" type="button" data-fin-ok><span class="face">Claim trophy</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
     setTimeout(() => { const cup = sh.querySelector('.fin-cup'); UI.burst && cup && UI.burst(cup, 48, 12); }, 450);
     const close = () => { sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); };
@@ -6558,7 +6611,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
       e.stopPropagation();
       if (e.target.closest('[data-fin-new]')) { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 420); }
       else if (e.target.closest('[data-fin-hide]')) { close(); setTimeout(() => scr.__hideDone && scr.__hideDone(j), 300); }
-      else if (e.target.closest('[data-fin-ok]')) close();
+      else if (e.target.closest('[data-fin-ok]')) { window.SFX && SFX('claim'); close(); }
     });
   }
   /* once he's on the day: everything else dims, only that bubble stays lit until it's tapped */
@@ -6716,7 +6769,6 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     const sh = document.createElement('div'); sh.className = 'warn-sheet ns';
     const S1 = `<div class="ns-slide" data-ns="0"><span class="ns-k" data-ty>Next steps · 1 of 2</span><h2 data-ty>Check-ins</h2>${NS_INTRO.map(t => `<p data-ty>${t}</p>`).join('')}</div>`;
     const S2 = `<div class="ns-slide" data-ns="1"><span class="ns-k" data-ty>Next steps · 2 of 2</span><h2 data-ty>Deadlines</h2>
-      <p data-ty>Deadlines are mandatory.</p>
       <p data-ty>If you miss a deadline that you set for yourself, you’ll have</p>
       <div class="ns-grp ty-wait" data-ty-box><div class="ws-adj"><span class="ws-num"><button type="button" data-wsg="-1" aria-label="Fewer days">&minus;</button><output data-ws-n>${g}</output><button type="button" data-wsg="1" aria-label="More days">+</button></span><b>days</b></div>
       <p>to tap <b>“Success”</b> or <b>“Missed.”</b></p></div>
@@ -7717,7 +7769,7 @@ void main(){
       const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><span>Take me to the project folder</span></span></button>' : '';
       return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
         <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
-        <div class="s-body">${go || `<b class="s-t">${esc(o.text)}</b>`}</div>${o.done ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
+        <div class="s-body">${go || (stepsMode === 'intro' ? `<span class="st-pill${o.done ? ' done' : ''}"><span>${esc(o.text)}</span>${o.done ? `<i class="st-ck" aria-label="Done">${TICK}</i>` : ''}</span>` : `<b class="s-t">${esc(o.text)}</b>`)}</div>${o.done && stepsMode !== 'intro' ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
     }).join('');
   }
   function showSteps() {
@@ -7862,8 +7914,8 @@ void main(){
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
     return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}${c.done ? ' gold' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        <span class="t">${c.done ? '<i class="gold-k">🏆 Completed</i>' : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span></span>
-        <span class="r">${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}${CHEV}</span>
+        <span class="t">${c.done ? '<i class="gold-k">🏆 Completed</i>' : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span></span>
+        <span class="r">${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
   }
   const open = new Set();                                                  // folders you've opened
@@ -9294,7 +9346,7 @@ void main(){
   knob.addEventListener('pointerup', release); knob.addEventListener('pointercancel', release);
   knob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); agreed(); } });
   // the pledge, one thing at a time: a sentence, tap to continue, the next thing, tap to continue...
-  let plStep = 0; const PL_MAX = 7;
+  let plStep = 0; const PL_MAX = 6;
   const plPaint = () => { qa('[data-pst]', screens.pledge).forEach(el => el.classList.toggle('in', +el.dataset.pst <= plStep)); screens.pledge.classList.toggle('pl-more', plStep < PL_MAX); const sh = q('[data-pst="' + plStep + '"]', screens.pledge); if (sh && plStep > 1 && screens.pledge.classList.contains('scroll')) setTimeout(() => sh.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }), 60); };
   screens.pledge.addEventListener('click', e => {
     if (!screens.pledge.classList.contains('typed') || plStep >= PL_MAX) return;
@@ -9303,7 +9355,8 @@ void main(){
   });
   screens.pledge.__enter = () => {
     sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0);
-    const gq = q('[data-mygoal-q]'); if (gq) gq.textContent = `“${lower(ob.goal || 'my goal')} ${freq()}”`;
+    const gq = q('[data-mygoal-q]'); if (gq) gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`;
+    qa('.ob-coin', screens.pledge).forEach((c, i) => c.style.setProperty('--i', i));
     plStep = mode === 'add' ? PL_MAX : 1; plPaint();
   };
 
@@ -10139,6 +10192,8 @@ void main(){
       const rip = new Float32Array(24); let ri = 0; const t0 = performance.now(); const now = () => (performance.now() - t0) / 1000;
       m.classList.add('wet');
       m.addEventListener('pointerdown', e => {
+        // a tap on a bubble, a button or anything else you can touch is just that tap; only open water ripples
+        if (e.target.closest && e.target.closest('button,[role="button"],a,input,label,.pnode,.pdl,.pp-ask,.pp-ring,.today-sq,.pod-nav,.pp-cal,.coach')) return;
         const r = cv.getBoundingClientRect(), dpr = cv.width / Math.max(1, r.width);
         rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now(), 1], (ri++ % 6) * 4);
       }, true);
@@ -10641,7 +10696,7 @@ void main(){
     if (t.matches('.pnode.start')) return play('start');
     if (t.matches('[data-dl]')) return play('ding');
     if (t.matches('.pnode.day')) return t.dataset.splashed ? undefined : play('day');
-    if (t.matches('.pnode')) return play(fx === 'spatial' ? 'ripple' : 'soft');
+    if (t.matches('.pnode')) return play('soft');
     if (t.matches('[data-pp="yes"],[data-also-a="yes"]')) return play('yes');
     if (t.matches('[data-pp="no"],[data-also-a="no"]')) return play('no');
     if (t.matches('[data-coin]')) return play('coin');

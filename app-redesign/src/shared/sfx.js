@@ -267,7 +267,7 @@
     if (t.matches('.pnode.start')) return play('start');
     if (t.matches('[data-dl]')) return play('ding');
     if (t.matches('.pnode.day')) return t.dataset.splashed ? undefined : play('day');
-    if (t.matches('.pnode')) return play(fx === 'spatial' ? 'ripple' : 'soft');
+    if (t.matches('.pnode')) return play('soft');
     if (t.matches('[data-pp="yes"],[data-also-a="yes"]')) return play('yes');
     if (t.matches('[data-pp="no"],[data-also-a="no"]')) return play('no');
     if (t.matches('[data-coin]')) return play('coin');

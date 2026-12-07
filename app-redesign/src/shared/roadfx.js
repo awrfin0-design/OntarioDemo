@@ -34,6 +34,8 @@
       const rip = new Float32Array(24); let ri = 0; const t0 = performance.now(); const now = () => (performance.now() - t0) / 1000;
       m.classList.add('wet');
       m.addEventListener('pointerdown', e => {
+        // a tap on a bubble, a button or anything else you can touch is just that tap; only open water ripples
+        if (e.target.closest && e.target.closest('button,[role="button"],a,input,label,.pnode,.pdl,.pp-ask,.pp-ring,.today-sq,.pod-nav,.pp-cal,.coach')) return;
         const r = cv.getBoundingClientRect(), dpr = cv.width / Math.max(1, r.width);
         rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now(), 1], (ri++ % 6) * 4);
       }, true);

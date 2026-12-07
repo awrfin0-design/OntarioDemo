@@ -7,11 +7,12 @@
   function fix(h) {
     if (h.closest('[data-no-tc]')) return;
     const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => (n.nodeType === 1 ? n : n.parentElement).closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-    let prev = ' ', n;
+    let prev = ' ', pp = ' ', n;
     while ((n = w.nextNode())) {
       if (n.nodeType === 1) { if (n.tagName === 'BR' || getComputedStyle(n).display === 'block') prev = ' '; continue; }   // a new line starts a new word
       const t = n.nodeValue; let out = '';
-      for (const ch of t) { out += START.test(prev) && /\p{Ll}/u.test(ch) ? ch.toUpperCase() : ch; prev = ch; }
+      // a letter after an apostrophe inside a word stays small: Let's, not Let'S
+      for (const ch of t) { const inWord = /['’]/.test(prev) && /\p{L}/u.test(pp); out += START.test(prev) && !inWord && /\p{Ll}/u.test(ch) ? ch.toUpperCase() : ch; pp = prev; prev = ch; }
       if (out !== t) n.nodeValue = out;
     }
   }
