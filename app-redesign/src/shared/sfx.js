@@ -19,9 +19,9 @@
   const ctx = () => {
     if (!ac) {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A();
-      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ac.destination);
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 3; comp.attack.value = .01; comp.connect(ac.destination);
       verb = ac.createConvolver(); verb.buffer = impulse(ac, 2.6, 3); const vg = ac.createGain(); vg.gain.value = .9; verb.connect(vg); vg.connect(comp);
-      out = ac.createGain(); out.gain.value = muted ? 0 : vol; out.connect(comp);
+      out = ac.createGain(); out.gain.value = muted ? 0 : vol; const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 6200; soft.Q.value = .5; const trim = ac.createGain(); trim.gain.value = .75; out.connect(soft); soft.connect(trim); trim.connect(comp);
       const send = ac.createGain(); send.gain.value = .16; out.connect(send); send.connect(verb);
       mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .5; const mdry = ac.createGain(); mdry.gain.value = .55; mbus.connect(mdry); mdry.connect(comp);
       const msend = ac.createGain(); msend.gain.value = .7; mbus.connect(msend); msend.connect(verb);
@@ -33,7 +33,7 @@
 
   // ---------- voices ----------
   function env(g, t, peak, att, dec) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + att + dec); }
-  function tone(f, d, { type = 'sine', vol: v = .3, at = 0, to = 0, glide = 0, att = .004, bus = null, lp = 0, vib = 0 } = {}) {
+  function tone(f, d, { type = 'sine', vol: v = .3, at = 0, to = 0, glide = 0, att = .009, bus = null, lp = 0, vib = 0 } = {}) {
     const a = ac; if (!a) return; const t = a.currentTime + at;
     const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
     if (to) o.frequency.exponentialRampToValueAtTime(to, t + (glide || d));
@@ -43,7 +43,7 @@
     n.connect(g); g.connect(bus || out); o.start(t); o.stop(t + att + d + .05);
   }
   let nbuf = null;
-  function noise(d, { vol: v = .2, at = 0, f = 1200, to = 0, q = 1, type = 'bandpass', att = .002, bus = null } = {}) {
+  function noise(d, { vol: v = .2, at = 0, f = 1200, to = 0, q = 1, type = 'bandpass', att = .006, bus = null } = {}) {
     const a = ac; if (!a) return; const t = a.currentTime + at;
     if (!nbuf) { nbuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const c = nbuf.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; }
     const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); s.buffer = nbuf; s.loop = true;
@@ -111,7 +111,13 @@
     spSprout: () => { tone(hz(72), .18, { vol: .09, to: hz(79), glide: .1 }); bell(hz(84), .12, .05, .6); },
     spGrow: () => { [67, 71, 74, 79, 83].forEach((n, i) => bell(hz(n), i * .07, .05, .9)); sparkle(.35, 5, .03); },
     // the signature: short, simple, the same every launch. Three rising plucks and a bright bell
-    spSig: () => { [[79, 0], [74, .13], [86, .26]].forEach(([n, a]) => { tone(hz(n), .5, { vol: .1, at: a }); tone(hz(n) * 3.01, .12, { vol: .025, at: a }); }); bell(hz(91), .4, .08, 1.8); airy(hz(67), .4, 2.4, .3, .03); airy(hz(74), .42, 2.4, -.3, .025); },
+    // the signature, in the spirit of a big mobile-game studio logo: a rolling build, one bold bright hit, a cymbal bloom
+    spSig: () => {
+      for (let i = 0; i < 9; i++) { const a = .5 * (1 - Math.pow(1 - i / 9, 1.6)); tone(150 + i * 4, .12, { vol: .05 + i * .02, to: 90, glide: .1, at: a }); noise(.05, { vol: .03 + i * .01, f: 900, q: .8, at: a, type: 'lowpass' }); }
+      timpani(98, .55, .55); [55, 59, 62, 67].forEach((n, i) => brass(hz(n), .7, .55, i === 3 ? .1 : .075));
+      noise(1.6, { vol: .06, f: 6000, q: .4, type: 'highpass', at: .55, att: .03 });
+      bell(hz(91), .6, .09, 2); sparkle(.75, 7, .045); airy(hz(67), .6, 2.6, .4, .03); airy(hz(74), .62, 2.6, -.4, .025);
+    },
     // onboarding art
     // the star: barely there. A whole-tone shimmer drifting left and right, a thread of wind, a low hum underneath
     twinkle: () => { [86, 90, 94, 98, 92].forEach((n, i) => airy(hz(n), i * .42, 2.4, i % 2 ? .7 : -.7, .03)); noise(3, { vol: .018, f: 5200, q: .5, type: 'highpass', att: 1.4 }); airy(hz(50), 0, 3.2, 0, .03); },
@@ -186,27 +192,44 @@
   // ---------- music: a slow ambient bed (soft pads, a kalimba now and then, a far-off drip on the water road) ----------
   const CH = [[48, 55, 59, 62, 64], [45, 52, 55, 59, 60], [41, 48, 52, 57, 59], [43, 50, 55, 57, 62]];   // Cmaj9, Am9, Fmaj7, G6sus
   const PENT = [72, 74, 76, 79, 81, 84, 86, 88];
-  let mOn = false, mTimer = 0, nextChord = 0, ci = 0, nextNote = 0;
+  let mOn = false, mTimer = 0, nextChord = 0, ci = 0, nextStep = 0, step = 0;
+  const BEAT = 60 / 100, EIGHTH = BEAT / 2, BAR = BEAT * 4, CHLEN = BAR * 2;
   function pad(notes, t0, len) {
     notes.forEach((n, i) => [-5, 5].forEach(dt => {
       const o = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(); o.type = i ? 'triangle' : 'sine'; o.frequency.value = hz(n); o.detune.value = dt;
-      fl.type = 'lowpass'; fl.frequency.value = 900; const pk = (i ? .05 : .09);
-      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(pk, t0 + 2.2); g.gain.setValueAtTime(pk, t0 + len - .4); g.gain.linearRampToValueAtTime(0, t0 + len + 2.4);
-      o.connect(fl); fl.connect(g); g.connect(mbus); o.start(t0); o.stop(t0 + len + 2.6);
+      fl.type = 'lowpass'; fl.frequency.value = 850; const pk = (i ? .04 : .07);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(pk, t0 + 1.6); g.gain.setValueAtTime(pk, t0 + len - .3); g.gain.linearRampToValueAtTime(0, t0 + len + 1.8);
+      o.connect(fl); fl.connect(g); g.connect(mbus); o.start(t0); o.stop(t0 + len + 2);
     }));
   }
-  function kalimba(n, t0, v = .12) { const at = t0 - ac.currentTime; tone(hz(n), 1.4, { vol: v, at, bus: mbus }); tone(hz(n) * 3.01, .25, { vol: v * .18, at, bus: mbus }); }
+  // a soft plucked voice for the pulse: rounded attack, filtered, quick fade
+  function pluck(n, t0, v, dec = .32, f = 1700) {
+    const o = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(); o.type = 'triangle'; o.frequency.value = hz(n);
+    fl.type = 'lowpass'; fl.frequency.setValueAtTime(f, t0); fl.frequency.exponentialRampToValueAtTime(500, t0 + dec);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + .012 + dec);
+    o.connect(fl); fl.connect(g); g.connect(mbus); o.start(t0); o.stop(t0 + dec + .05);
+  }
+  function kalimba(n, t0, v = .1) { const at = t0 - ac.currentTime; tone(hz(n), 1.3, { vol: v, at, bus: mbus, att: .01 }); tone(hz(n) * 3.01, .2, { vol: v * .12, at, bus: mbus, att: .01 }); }
+  const ARP = [0, 2, 4, 1, 3, 2, 4, 3];
   function sched() {
     if (!ac) return; const now = ac.currentTime;
-    if (now + .5 > nextChord) { const t0 = Math.max(nextChord, now + .05); pad(CH[ci % 4], t0, 8); ci++; nextChord = t0 + 8; }
-    if (now + .5 > nextNote) { const t0 = Math.max(nextNote, now + .05);
-      if (Math.random() < .75) { const k = (Math.random() * PENT.length) | 0; kalimba(PENT[k], t0); if (Math.random() < .35) kalimba(PENT[Math.min(PENT.length - 1, k + 2)], t0 + .22, .08); }
-      if (fx === 'spatial' && Math.random() < .15) tone(R(900, 1300), .07, { vol: .04, to: 2400, glide: .05, at: t0 - now + .4, bus: mbus });
-      nextNote = t0 + R(1.1, 2.6); }
+    if (now + .5 > nextChord) { const t0 = Math.max(nextChord, now + .05); pad(CH[ci % 4], t0, CHLEN); nextChord = t0 + CHLEN; nextStep = Math.max(nextStep, t0); step = 0; ci++; }
+    const chord = CH[(ci + 3) % 4];
+    while (nextStep < now + .4) {
+      const t0 = Math.max(nextStep, now + .02), s16 = step % 16, swing = (step % 2) ? EIGHTH * .08 : 0;
+      // the pulse: chord tones an octave up, eighth notes, a little swing and a little give in the touch
+      pluck(chord[ARP[step % 8]] + 12, t0 + swing, (step % 4 === 0 ? .045 : .03) * R(.8, 1.1));
+      // a round, soft low note on beats one and three
+      if (s16 % 4 === 0 && s16 !== 12) pluck(chord[0] - 12, t0, .06, .6, 400);
+      // the kalimba answers now and then, on the grid
+      if (step % 2 === 0 && Math.random() < .18) { const k = (Math.random() * PENT.length) | 0; kalimba(PENT[k], t0 + .01); }
+      if (fx === 'spatial' && step % 16 === 6 && Math.random() < .25) tone(R(900, 1300), .07, { vol: .03, to: 2400, glide: .05, at: t0 - now + .1, bus: mbus });
+      step++; nextStep += EIGHTH;
+    }
   }
   function music() {
     const want = !muted && mvol > 0 && !!ac && ac.state === 'running' && !document.hidden;
-    if (want && !mOn) { mOn = true; nextChord = ac.currentTime + .1; nextNote = ac.currentTime + 1.5; mTimer = setInterval(sched, 200); }
+    if (want && !mOn) { mOn = true; nextChord = ac.currentTime + .1; nextStep = ac.currentTime + .1; step = 0; mTimer = setInterval(sched, 100); }
     if (!want && mOn) { mOn = false; clearInterval(mTimer); }
   }
   document.addEventListener('visibilitychange', music);

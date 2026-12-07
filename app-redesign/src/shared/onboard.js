@@ -691,7 +691,7 @@
     const cl = v => v < 0 ? 0 : v > 1 ? 1 : v, seg = (t, a, b) => cl((t - a) / (b - a));
     const eo = x => 1 - Math.pow(1 - x, 3), ei = x => x * x * x, back = x => { const c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
     const S0 = at(A0, -33, -8), E = [70, 202], C = [118, -130];
-    const beats = [[.1, 'spAir'], [1.0, 'spFall'], [1.55, 'spLand'], [1.6, 'spLaunch'], [2.72, 'spPlant'], [3.05, 'spSprout'], [4.15, 'spGrow'], [4.9, 'spSig']];
+    const beats = [[.1, 'spAir'], [1.0, 'spFall'], [1.55, 'spLand'], [1.6, 'spLaunch'], [2.72, 'spPlant'], [3.05, 'spSprout'], [4.15, 'spGrow'], [4.35, 'spSig']];
     let fired = 0;
     const draw = t => {
       ground.style.strokeDashoffset = 1 - eo(seg(t, 0, .7));
