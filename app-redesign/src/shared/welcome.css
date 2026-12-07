@@ -894,7 +894,8 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 /* the greeting is always one line: the name has a limit, and never wraps */
 [data-hello]{white-space:nowrap;overflow:visible;max-width:100%}
 .hello-name{white-space:nowrap}
-div:has(>[data-hello]){min-width:0;flex:1 1 auto}
+div:has(>[data-hello]){min-width:0;flex:1 1 0}
+div:has(>[data-hello])+.head-chips{flex-shrink:0}
 .levels .lv-sheet{max-height:calc(100% - 64px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;flex:1 1 auto}.levels .lv-sheet::-webkit-scrollbar{display:none}
 .map-card .t{align-items:flex-start!important;text-align:left!important}.map-card .t > b,.map-card .t .why{text-align:left!important;align-self:flex-start}
 /* Next steps: where each one stands, and a No coloured by what it costs: yellow if it can still be made up, red if it can't */

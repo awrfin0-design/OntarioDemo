@@ -446,6 +446,9 @@
   // the name always fits: the greeting steps its size down instead of cutting the name off
   function fitHello() { const h = q('[data-hello]'); if (!h || !h.parentElement) return; h.style.fontSize = ''; let f = parseFloat(getComputedStyle(h).fontSize) || 30; const w = h.parentElement.clientWidth; if (!w) return; while (h.scrollWidth > w && f > 14) { f -= 1; h.style.fontSize = f + 'px'; } }
   addEventListener('resize', () => fitHello());
+  // and again whenever the header changes size (shown, fonts loaded, the level pill grows)
+  if (window.ResizeObserver) { const hh = q('[data-hello]'); if (hh && hh.parentElement) { let fr = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(fr); fr = requestAnimationFrame(fitHello); }); [hh.parentElement, hh.parentElement.parentElement, hh.parentElement.nextElementSibling].forEach(el => el && ro.observe(el)); } }
+  document.fonts && document.fonts.ready.then(() => fitHello());
   function paintHello() { requestAnimationFrame(fitHello); const h = q('[data-hello]'); h.innerHTML = ''; h.append('Hi, '); const b = document.createElement('button'); b.type = 'button'; b.className = 'hello-name'; b.dataset.nameEdit = ''; b.setAttribute('aria-label', `Your name, ${state.name}. Tap to edit`); b.textContent = state.name; h.append(b); }
   scr.addEventListener('click', e => {
     const b = e.target.closest('[data-name-edit]'); if (!b) return;

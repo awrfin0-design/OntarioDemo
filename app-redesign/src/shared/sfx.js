@@ -118,6 +118,10 @@
       noise(1.6, { vol: .06, f: 6000, q: .4, type: 'highpass', at: .55, att: .03 });
       bell(hz(91), .6, .09, 2); sparkle(.75, 7, .045); airy(hz(67), .6, 2.6, .4, .03); airy(hz(74), .62, 2.6, -.4, .025);
     },
+    // the speaker: sound coming on is a little rising blip; dragging a volume slider ticks, higher and louder as it goes up
+    soundOn: () => { tone(520, .09, { vol: .12, to: 780, glide: .06 }); tone(1040, .16, { vol: .08, at: .08, to: 1320, glide: .08 }); },
+    volTick: () => { tone(380 + vol * 900, .05, { type: 'triangle', vol: .05 + vol * .1 }); },
+    musTick: () => { tone(hz(60 + Math.round(mvol * 24)), .18, { vol: .1, bus: mbus, att: .01 }); },
     // onboarding art
     // the star: barely there. A whole-tone shimmer drifting left and right, a thread of wind, a low hum underneath
     twinkle: () => { [86, 90, 94, 98, 92].forEach((n, i) => airy(hz(n), i * .42, 2.4, i % 2 ? .7 : -.7, .03)); noise(3, { vol: .018, f: 5200, q: .5, type: 'highpass', att: 1.4 }); airy(hz(50), 0, 3.2, 0, .03); },
@@ -250,7 +254,7 @@
   const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'snd-mute'; mb.dataset.sndMute = '';
   function paintMute() { mb.innerHTML = SPK + (muted ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>' : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>'); mb.setAttribute('aria-label', muted ? 'Sound off. Tap to turn on' : 'Sound on. Tap to mute'); mb.classList.toggle('off', muted); }
   paintMute(); scr.appendChild(mb);
-  mb.addEventListener('click', e => { e.stopPropagation(); ctx(); SFX.mute(!muted); if (!muted) play('coin'); });
+  mb.addEventListener('click', e => { e.stopPropagation(); ctx(); SFX.mute(!muted); if (!muted) play('soundOn'); });
   const onbShown = () => { const o = scr.querySelector('[data-onb]'); return !!(o && !o.hidden && o.offsetParent !== null); };
   setInterval(() => mb.classList.toggle('on', onbShown()), 400);
 

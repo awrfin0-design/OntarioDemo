@@ -297,7 +297,7 @@
     if (t.closest('[data-mo-levels]')) return scr.__openLevels && scr.__openLevels();
     if (t.closest('[data-mo-ach]')) return openSub('ach');
     if (t.closest('[data-mo-back]')) return closeSub();
-    if ((el = t.closest('[data-snd-tog]'))) { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-checked', on); window.SFX && SFX.mute(!on); el.closest('.mo-ncard').querySelectorAll('.mo-snd').forEach(r => r.classList.toggle('off', !on)); if (on) SFX('coin'); return; }
+    if ((el = t.closest('[data-snd-tog]'))) { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-checked', on); window.SFX && SFX.mute(!on); el.closest('.mo-ncard').querySelectorAll('.mo-snd').forEach(r => r.classList.toggle('off', !on)); if (on) SFX('soundOn'); return; }
     if ((el = t.closest('[data-mo-go]'))) {
       const k = el.dataset.moGo;
       if (k === 'create') { setTab('home'); setTimeout(() => scr.__obAdd && scr.__obAdd(), reduce ? 0 : 280); return; }
@@ -358,6 +358,7 @@
     ['path:log', 'path:day', 'lv:up', 'path:start'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintAch, 80)));
     scr.__achOpen = () => { open = true; paintAch(); ah.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); };
   }
-  scr.addEventListener('input', e => { const r = e.target.closest && e.target.closest('[data-snd-v]'); if (!r || !window.SFX) return; const v = r.value / 100; if (r.dataset.sndV === 'vol') SFX.vol(v); else SFX.music(v); });
-  scr.addEventListener('change', e => { const r = e.target.closest && e.target.closest('[data-snd-v="vol"]'); if (r && window.SFX) SFX('coin'); });
+  let sndT = 0;
+  scr.addEventListener('input', e => { const r = e.target.closest && e.target.closest('[data-snd-v]'); if (!r || !window.SFX) return; const v = r.value / 100, fx = r.dataset.sndV === 'vol'; if (fx) SFX.vol(v); else SFX.music(v);
+    const now = performance.now(); if (now - sndT > 70) { sndT = now; SFX(fx ? 'volTick' : 'musTick'); } });
 })();

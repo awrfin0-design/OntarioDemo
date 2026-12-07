@@ -2819,7 +2819,8 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(94,148,250,.75)}
 /* the greeting is always one line: the name has a limit, and never wraps */
 [data-hello]{white-space:nowrap;overflow:visible;max-width:100%}
 .hello-name{white-space:nowrap}
-div:has(>[data-hello]){min-width:0;flex:1 1 auto}
+div:has(>[data-hello]){min-width:0;flex:1 1 0}
+div:has(>[data-hello])+.head-chips{flex-shrink:0}
 .levels .lv-sheet{max-height:calc(100% - 64px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;flex:1 1 auto}.levels .lv-sheet::-webkit-scrollbar{display:none}
 .map-card .t{align-items:flex-start!important;text-align:left!important}.map-card .t > b,.map-card .t .why{text-align:left!important;align-self:flex-start}
 /* Next steps: where each one stands, and a No coloured by what it costs: yellow if it can still be made up, red if it can't */
@@ -7665,6 +7666,9 @@ void main(){
   // the name always fits: the greeting steps its size down instead of cutting the name off
   function fitHello() { const h = q('[data-hello]'); if (!h || !h.parentElement) return; h.style.fontSize = ''; let f = parseFloat(getComputedStyle(h).fontSize) || 30; const w = h.parentElement.clientWidth; if (!w) return; while (h.scrollWidth > w && f > 14) { f -= 1; h.style.fontSize = f + 'px'; } }
   addEventListener('resize', () => fitHello());
+  // and again whenever the header changes size (shown, fonts loaded, the level pill grows)
+  if (window.ResizeObserver) { const hh = q('[data-hello]'); if (hh && hh.parentElement) { let fr = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(fr); fr = requestAnimationFrame(fitHello); }); [hh.parentElement, hh.parentElement.parentElement, hh.parentElement.nextElementSibling].forEach(el => el && ro.observe(el)); } }
+  document.fonts && document.fonts.ready.then(() => fitHello());
   function paintHello() { requestAnimationFrame(fitHello); const h = q('[data-hello]'); h.innerHTML = ''; h.append('Hi, '); const b = document.createElement('button'); b.type = 'button'; b.className = 'hello-name'; b.dataset.nameEdit = ''; b.setAttribute('aria-label', `Your name, ${state.name}. Tap to edit`); b.textContent = state.name; h.append(b); }
   scr.addEventListener('click', e => {
     const b = e.target.closest('[data-name-edit]'); if (!b) return;
@@ -10032,7 +10036,7 @@ void main(){
     if (t.closest('[data-mo-levels]')) return scr.__openLevels && scr.__openLevels();
     if (t.closest('[data-mo-ach]')) return openSub('ach');
     if (t.closest('[data-mo-back]')) return closeSub();
-    if ((el = t.closest('[data-snd-tog]'))) { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-checked', on); window.SFX && SFX.mute(!on); el.closest('.mo-ncard').querySelectorAll('.mo-snd').forEach(r => r.classList.toggle('off', !on)); if (on) SFX('coin'); return; }
+    if ((el = t.closest('[data-snd-tog]'))) { const on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-checked', on); window.SFX && SFX.mute(!on); el.closest('.mo-ncard').querySelectorAll('.mo-snd').forEach(r => r.classList.toggle('off', !on)); if (on) SFX('soundOn'); return; }
     if ((el = t.closest('[data-mo-go]'))) {
       const k = el.dataset.moGo;
       if (k === 'create') { setTab('home'); setTimeout(() => scr.__obAdd && scr.__obAdd(), reduce ? 0 : 280); return; }
@@ -10093,8 +10097,9 @@ void main(){
     ['path:log', 'path:day', 'lv:up', 'path:start'].forEach(ev => scr.addEventListener(ev, () => setTimeout(paintAch, 80)));
     scr.__achOpen = () => { open = true; paintAch(); ah.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); };
   }
-  scr.addEventListener('input', e => { const r = e.target.closest && e.target.closest('[data-snd-v]'); if (!r || !window.SFX) return; const v = r.value / 100; if (r.dataset.sndV === 'vol') SFX.vol(v); else SFX.music(v); });
-  scr.addEventListener('change', e => { const r = e.target.closest && e.target.closest('[data-snd-v="vol"]'); if (r && window.SFX) SFX('coin'); });
+  let sndT = 0;
+  scr.addEventListener('input', e => { const r = e.target.closest && e.target.closest('[data-snd-v]'); if (!r || !window.SFX) return; const v = r.value / 100, fx = r.dataset.sndV === 'vol'; if (fx) SFX.vol(v); else SFX.music(v);
+    const now = performance.now(); if (now - sndT > 70) { sndT = now; SFX(fx ? 'volTick' : 'musTick'); } });
 })();
 </script>
 <script>
@@ -10487,6 +10492,10 @@ void main(){
       noise(1.6, { vol: .06, f: 6000, q: .4, type: 'highpass', at: .55, att: .03 });
       bell(hz(91), .6, .09, 2); sparkle(.75, 7, .045); airy(hz(67), .6, 2.6, .4, .03); airy(hz(74), .62, 2.6, -.4, .025);
     },
+    // the speaker: sound coming on is a little rising blip; dragging a volume slider ticks, higher and louder as it goes up
+    soundOn: () => { tone(520, .09, { vol: .12, to: 780, glide: .06 }); tone(1040, .16, { vol: .08, at: .08, to: 1320, glide: .08 }); },
+    volTick: () => { tone(380 + vol * 900, .05, { type: 'triangle', vol: .05 + vol * .1 }); },
+    musTick: () => { tone(hz(60 + Math.round(mvol * 24)), .18, { vol: .1, bus: mbus, att: .01 }); },
     // onboarding art
     // the star: barely there. A whole-tone shimmer drifting left and right, a thread of wind, a low hum underneath
     twinkle: () => { [86, 90, 94, 98, 92].forEach((n, i) => airy(hz(n), i * .42, 2.4, i % 2 ? .7 : -.7, .03)); noise(3, { vol: .018, f: 5200, q: .5, type: 'highpass', att: 1.4 }); airy(hz(50), 0, 3.2, 0, .03); },
@@ -10619,7 +10628,7 @@ void main(){
   const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'snd-mute'; mb.dataset.sndMute = '';
   function paintMute() { mb.innerHTML = SPK + (muted ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>' : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>'); mb.setAttribute('aria-label', muted ? 'Sound off. Tap to turn on' : 'Sound on. Tap to mute'); mb.classList.toggle('off', muted); }
   paintMute(); scr.appendChild(mb);
-  mb.addEventListener('click', e => { e.stopPropagation(); ctx(); SFX.mute(!muted); if (!muted) play('coin'); });
+  mb.addEventListener('click', e => { e.stopPropagation(); ctx(); SFX.mute(!muted); if (!muted) play('soundOn'); });
   const onbShown = () => { const o = scr.querySelector('[data-onb]'); return !!(o && !o.hidden && o.offsetParent !== null); };
   setInterval(() => mb.classList.toggle('on', onbShown()), 400);
 
