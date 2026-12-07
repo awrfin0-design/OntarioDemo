@@ -3454,6 +3454,25 @@ div:has(>[data-hello]){min-width:0;flex:1 1 auto}
 .snd-mute.off{color:#7D8DB3}
 .snd-mute:active{transform:scale(.92)}
 .scr.light .snd-mute{color:#1D4ED8;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(47,111,237,.25)}
+
+/* the loading scene: a seed on a seesaw, someone drops onto the far end, the seed flies, lands, and grows into a tree */
+.sp-mark.sp-scene{margin-bottom:14px}
+.sp-mark.sp-scene svg{width:300px;height:230px;overflow:visible;color:#EAF2FF;filter:drop-shadow(0 0 2px rgba(255,255,255,.7)) drop-shadow(0 0 10px rgba(120,170,255,.55))}
+.sp-scene .sc-ground,.sp-scene .sc-trunk,.sp-scene .sc-br{stroke-dasharray:1;stroke-dashoffset:1}
+.sp-scene .sc-trail{stroke-width:2;stroke-dasharray:3 7;opacity:.45}
+.sp-scene .sc-seed{fill:#FFC94A;stroke:#FFE7A3;stroke-width:1.5}
+.sp-scene .sc-man{opacity:0}
+.sp-scene .sc-spd{stroke-width:2.4;opacity:.7}
+.sp-scene .sc-ful{fill:rgba(234,242,255,.08)}
+.sp-scene .sc-sprout,.sp-scene .sc-mound,.sp-scene .sc-can circle,.sp-scene .sc-dust circle{opacity:0}
+.sp-scene .sc-sprout{color:#7CF0A0;stroke:#7CF0A0}.sp-scene .sc-lf{fill:rgba(124,240,160,.25)}
+.sp-scene .sc-tree{stroke:#EAF2FF}
+.sp-scene .sc-can circle{stroke:#7CF0A0;fill:rgba(124,240,160,.18);stroke-width:3.5;transform-box:fill-box;transform-origin:center}
+.sp-scene .sc-mound{stroke-width:3}
+.sp-scene .sc-dust circle{fill:#EAF2FF;stroke:none}
+.scr.light .sp-mark.sp-scene svg{color:#0B1A45;filter:none}.scr.light .sp-scene .sc-tree{stroke:#0B1A45}
+.scr.light .sp-scene .sc-sprout,.scr.light .sp-scene .sc-can circle{stroke:#16A34A}.scr.light .sp-scene .sc-dust circle{fill:#0B1A45}
+.splash .sp-name{animation-delay:4.9s}.splash .sp-sub{animation-delay:5.5s}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -4168,12 +4187,19 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     <section class="onb" data-onb aria-label="Get started">
       <!-- the very first thing: the name and what it promises -->
       <div class="splash" data-splash role="img" aria-label="Leverage. Build habits faster.">
-        <span class="sp-mark" aria-hidden="true"><svg viewBox="0 0 200 200" width="160" height="160" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-          <defs><mask id="spm" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill="#fff"/><rect x="-98" y="-16" width="196" height="32" rx="16" fill="#000" transform="translate(100 120) rotate(-20)"/></mask></defs>
-          <path class="d" style="--i:0" pathLength="1" mask="url(#spm)" d="M72 190h62a6 6 0 0 0 6-6v-4a6 6 0 0 0-6-6h-9v-22a14 14 0 0 0-28 0v22h-9a6 6 0 0 0-6 6v4a6 6 0 0 0 6 6z"/>
-          <rect class="d" style="--i:1" pathLength="1" x="-92" y="-8" width="184" height="16" rx="8" transform="translate(100 120) rotate(-20)"/>
-          <circle class="d" style="--i:2" pathLength="1" cx="46" cy="94" r="28"/><path class="d" style="--i:3" pathLength="1" d="M52 84c-2-4-12-4-12 2s12 4 12 10-10 6-12 2M46 78v-4M46 102v-4" stroke-width="5"/>
-          <path class="d" style="--i:4" pathLength="1" d="M134 44V10a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v34M134 44l-8 14v4a14 14 0 0 0 14 14h26a14 14 0 0 0 14-14v-4l-8-14M144 60v8M153 60v10M162 60v8"/>
+        <span class="sp-mark sp-scene" aria-hidden="true"><svg viewBox="0 0 300 230" width="300" height="230" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path class="sc-ground" pathLength="1" d="M18 206H282"/>
+          <path class="sc-trail" d=""/>
+          <g class="sc-tree"><path class="sc-trunk" pathLength="1" d="M70 206C71 186 68 168 71 150C72 140 70 128 70 118"/>
+            <path class="sc-br" pathLength="1" d="M71 160C62 152 54 148 46 140"/><path class="sc-br" pathLength="1" d="M70 146C80 138 88 134 96 126"/>
+            <g class="sc-can"><circle cx="70" cy="104" r="26"/><circle cx="46" cy="124" r="19"/><circle cx="95" cy="122" r="20"/><circle cx="56" cy="92" r="16"/><circle cx="86" cy="94" r="17"/></g></g>
+          <g class="sc-sprout"><path d="M70 206V190"/><path class="sc-lf" d="M70 192C64 182 56 182 54 186C58 194 66 194 70 192Z"/><path class="sc-lf" d="M70 190C76 180 84 180 86 184C82 192 74 192 70 190Z"/></g>
+          <path class="sc-mound" d="M54 206Q70 196 86 206"/>
+          <g class="sc-saw"><path class="sc-ful" d="M170 182L159 206H181Z"/><g class="sc-plank"><path d="M-42 0H98"/></g></g>
+          <ellipse class="sc-seed" cx="0" cy="0" rx="8" ry="6"/>
+          <g class="sc-man"><circle cx="0" cy="-33" r="6.5"/><path class="sc-bd" d="M0 -26V-11"/><path class="sc-arms" d="M-10 -30L0 -21L10 -30"/><path class="sc-legs" d="M-7 0L0 -11L7 0"/>
+            <g class="sc-spd"><path d="M-9 -54V-64"/><path d="M0 -50V-66"/><path d="M9 -54V-64"/></g></g>
+          <g class="sc-dust"><circle r="3"/><circle r="2.4"/><circle r="2"/><circle r="2.6"/></g>
         </svg></span>
         <h1 class="sp-name">Leverage</h1>
         <p class="sp-sub">Build habits faster</p>
@@ -9444,12 +9470,71 @@ void main(){
     cta.classList.add('hold'); screens.car.classList.add('wait');
     // the loading screen runs on its own; a light sound plays with it where the browser allows sound before a tap,
     // and otherwise starts from the first touch while it is still showing
-    let heard = false;
-    const hear = () => { if (heard || splash.hidden) return; heard = true; window.SFX && SFX('intro'); };
-    setTimeout(() => { if (window.SFX && SFX.ready && SFX.ready()) hear(); }, 120);
-    splash.addEventListener('pointerdown', () => { window.SFX && SFX.unlock && SFX.unlock(); hear(); });
-    wait(6600).then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
+    splash.addEventListener('pointerdown', () => { window.SFX && SFX.unlock && SFX.unlock(); });
+    spScene(splash);
+    wait(7000).then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
   } else splash.hidden = true;
+
+  // the loading scene, played on a clock: a seed rests on the short end of a seesaw, someone drops out of the sky onto the
+  // long end, the seed flies up and over, lands, and grows into a tree. Each beat has its own small sound.
+  function spScene(root) {
+    const svg = root.querySelector('.sp-scene svg'); if (!svg) return;
+    const $ = c => svg.querySelector(c), $$ = c => [...svg.querySelectorAll(c)];
+    const ground = $('.sc-ground'), saw = $('.sc-saw'), plank = $('.sc-plank'), seed = $('.sc-seed'), man = $('.sc-man'), arms = $('.sc-arms'), legs = $('.sc-legs'), spd = $('.sc-spd'),
+      trail = $('.sc-trail'), mound = $('.sc-mound'), sprout = $('.sc-sprout'), trunk = $('.sc-trunk'), brs = $$('.sc-br'), can = $$('.sc-can circle'), dust = $$('.sc-dust circle');
+    const PX = 170, PY = 182, D = Math.PI / 180, A0 = -34.8, A1 = 14.2;
+    const at = (a, lx, ly) => { const r = a * D, c = Math.cos(r), n = Math.sin(r); return [PX + lx * c - ly * n, PY + lx * n + ly * c]; };
+    const cl = v => v < 0 ? 0 : v > 1 ? 1 : v, seg = (t, a, b) => cl((t - a) / (b - a));
+    const eo = x => 1 - Math.pow(1 - x, 3), ei = x => x * x * x, back = x => { const c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+    const S0 = at(A0, -33, -8), E = [70, 202], C = [118, -130];
+    const beats = [[.1, 'spAir'], [1.0, 'spFall'], [1.55, 'spLand'], [1.6, 'spLaunch'], [2.72, 'spPlant'], [3.05, 'spSprout'], [4.15, 'spGrow'], [4.9, 'spSig']];
+    let fired = 0;
+    const draw = t => {
+      ground.style.strokeDashoffset = 1 - eo(seg(t, 0, .7));
+      saw.style.opacity = seed.style.opacity = eo(seg(t, .3, .8));
+      // the plank: resting short-end-down, then slammed the other way with a small bounce
+      const k = eo(seg(t, 1.55, 1.68)), bb = seg(t, 1.68, 2.05), a = (t < 1.55 ? A0 : A0 + (A1 - A0) * k) - 5 * Math.sin(bb * Math.PI) * (1 - bb);
+      plank.setAttribute('transform', `translate(${PX} ${PY}) rotate(${a.toFixed(2)})`);
+      // the person: falls in, rides the end down, hops when the tree is up
+      const land = at(A0, 86, -3);
+      let mx, my, crouch = 0;
+      if (t < 1.55) { const f = ei(seg(t, 1.0, 1.55)); mx = land[0] + 8 * (1 - f); my = land[1] - 230 * (1 - f); }
+      else { const e = at(a, 86, -3); mx = e[0]; my = e[1]; crouch = Math.max(0, 1 - seg(t, 1.55, 2.0)) * Math.sin(seg(t, 1.55, 2.0) * Math.PI); }
+      const hop = seg(t, 4.75, 5.15); my -= Math.sin(hop * Math.PI) * 14;
+      man.style.opacity = t < 1.0 ? 0 : 1;
+      man.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)})`);
+      const up = t < 1.55 || (hop > 0 && hop < 1) || t > 5.15;
+      arms.setAttribute('d', up ? 'M-11 -39L0 -24L11 -39' : 'M-10 -13L0 -24L10 -13');
+      legs.setAttribute('d', crouch > .05 ? `M-9 0L0 ${(-11 + crouch * 5).toFixed(1)}L9 0` : 'M-7 0L0 -11L7 0');
+      spd.style.opacity = t > 1.0 && t < 1.55 ? .7 : 0;
+      // the seed: rides the short end, then flies the arc and plants itself
+      const f = seg(t, 1.6, 2.72);
+      let sx, sy, rot = 0, so = 1, sry = 5;
+      if (t < 1.6) { const p = at(a, -33, -8); sx = p[0]; sy = p[1]; rot = a; }
+      else { const u = f, v = 1 - u; sx = v * v * S0[0] + 2 * v * u * C[0] + u * u * E[0]; sy = v * v * S0[1] + 2 * v * u * C[1] + u * u * E[1]; rot = A0 + u * 540; }
+      const sink = seg(t, 2.72, 3.0); sy += sink * 7; so = 1 - sink; sry = 6 - sink * 2;
+      seed.setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${rot.toFixed(1)})`); seed.setAttribute('ry', sry); if (t > 1) seed.style.opacity = so;
+      let td = ''; for (let i = 0; i <= 40 && i / 40 <= f; i++) { const u = i / 40, v = 1 - u; td += (i ? 'L' : 'M') + (v * v * S0[0] + 2 * v * u * C[0] + u * u * E[0]).toFixed(1) + ' ' + (v * v * S0[1] + 2 * v * u * C[1] + u * u * E[1]).toFixed(1); } trail.setAttribute('d', f > 0 ? td : ''); trail.style.opacity = .45 * (1 - seg(t, 2.8, 3.4));
+      // landing: dust and a small mound
+      const dp = seg(t, 2.72, 3.25);
+      dust.forEach((c, i) => { const ang = [-150, -110, -70, -30][i] * D, r = 6 + eo(dp) * 22; c.setAttribute('cx', (E[0] + Math.cos(ang) * r).toFixed(1)); c.setAttribute('cy', (204 + Math.sin(ang) * r * .6).toFixed(1)); c.style.opacity = dp > 0 && dp < 1 ? (1 - dp) * .8 : 0; });
+      mound.style.opacity = eo(seg(t, 2.75, 3.0));
+      // growth: sprout, then trunk and branches, then the crown pops
+      const sp = seg(t, 3.05, 3.45), spOut = seg(t, 3.7, 4.0);
+      sprout.style.opacity = (sp > 0 ? 1 : 0) * (1 - spOut);
+      sprout.setAttribute('transform', `translate(70 206) scale(${back(sp).toFixed(3)}) translate(-70 -206)`);
+      const tk = eo(seg(t, 3.5, 4.3));
+      trunk.style.strokeDashoffset = 1 - tk; trunk.style.strokeWidth = 4 + tk * 3;
+      brs.forEach((b, i) => { b.style.strokeDashoffset = 1 - eo(seg(t, 3.9 + i * .1, 4.4 + i * .1)); });
+      can.forEach((c, i) => { const p = seg(t, 4.15 + i * .09, 4.6 + i * .09); c.style.opacity = p > 0 ? 1 : 0; c.style.transform = `scale(${back(p).toFixed(3)})`; });
+      while (fired < beats.length && t >= beats[fired][0]) { const n = beats[fired++][1]; if (t - beats[fired - 1][0] < .25 && window.SFX && SFX.ready && SFX.ready()) SFX(n); }
+    };
+    svg.__draw = t => { fired = beats.length; draw(t); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fired = beats.length; draw(6); return; }
+    const t0 = performance.now();
+    const loop = now => { const t = (now - t0) / 1000; draw(t); if (t < 6 && !root.hidden) requestAnimationFrame(loop); };
+    draw(0); requestAnimationFrame(loop);
+  }
 })();
 </script>
 <script>
@@ -10386,6 +10471,16 @@ void main(){
       [60, 67, 72, 76].forEach((n, i) => airy(hz(n), 1.7 + i * .04, 3, (i - 1.5) * .3, .035));
       sparkle(2, 6, .03);
     },
+    // the loading scene, one beat at a time
+    spAir: () => { noise(1.4, { vol: .025, f: 500, to: 2400, q: .7, att: .9 }); airy(hz(67), .1, 1.6, -.4, .03); },
+    spFall: () => { tone(1500, .5, { vol: .05, to: 520, glide: .5, vib: 6 }); noise(.5, { vol: .04, f: 2800, to: 700, q: 1.4, att: .3 }); },
+    spLand: () => { thud(0, .45); tone(180, .28, { type: 'triangle', vol: .12, to: 95, glide: .2, vib: 14 }); },
+    spLaunch: () => { tone(380, .55, { vol: .07, to: 1500, glide: .45 }); whoosh(0, .08, true); },
+    spPlant: () => { thud(0, .3); noise(.18, { vol: .06, f: 700, q: .6, at: .01, type: 'lowpass' }); },
+    spSprout: () => { tone(hz(72), .18, { vol: .09, to: hz(79), glide: .1 }); bell(hz(84), .12, .05, .6); },
+    spGrow: () => { [67, 71, 74, 79, 83].forEach((n, i) => bell(hz(n), i * .07, .05, .9)); sparkle(.35, 5, .03); },
+    // the signature: short, simple, the same every launch. Three rising plucks and a bright bell
+    spSig: () => { [[79, 0], [74, .13], [86, .26]].forEach(([n, a]) => { tone(hz(n), .5, { vol: .1, at: a }); tone(hz(n) * 3.01, .12, { vol: .025, at: a }); }); bell(hz(91), .4, .08, 1.8); airy(hz(67), .4, 2.4, .3, .03); airy(hz(74), .42, 2.4, -.3, .025); },
     // onboarding art
     // the star: barely there. A whole-tone shimmer drifting left and right, a thread of wind, a low hum underneath
     twinkle: () => { [86, 90, 94, 98, 92].forEach((n, i) => airy(hz(n), i * .42, 2.4, i % 2 ? .7 : -.7, .03)); noise(3, { vol: .018, f: 5200, q: .5, type: 'highpass', att: 1.4 }); airy(hz(50), 0, 3.2, 0, .03); },

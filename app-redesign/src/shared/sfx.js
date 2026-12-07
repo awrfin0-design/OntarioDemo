@@ -102,6 +102,16 @@
       [60, 67, 72, 76].forEach((n, i) => airy(hz(n), 1.7 + i * .04, 3, (i - 1.5) * .3, .035));
       sparkle(2, 6, .03);
     },
+    // the loading scene, one beat at a time
+    spAir: () => { noise(1.4, { vol: .025, f: 500, to: 2400, q: .7, att: .9 }); airy(hz(67), .1, 1.6, -.4, .03); },
+    spFall: () => { tone(1500, .5, { vol: .05, to: 520, glide: .5, vib: 6 }); noise(.5, { vol: .04, f: 2800, to: 700, q: 1.4, att: .3 }); },
+    spLand: () => { thud(0, .45); tone(180, .28, { type: 'triangle', vol: .12, to: 95, glide: .2, vib: 14 }); },
+    spLaunch: () => { tone(380, .55, { vol: .07, to: 1500, glide: .45 }); whoosh(0, .08, true); },
+    spPlant: () => { thud(0, .3); noise(.18, { vol: .06, f: 700, q: .6, at: .01, type: 'lowpass' }); },
+    spSprout: () => { tone(hz(72), .18, { vol: .09, to: hz(79), glide: .1 }); bell(hz(84), .12, .05, .6); },
+    spGrow: () => { [67, 71, 74, 79, 83].forEach((n, i) => bell(hz(n), i * .07, .05, .9)); sparkle(.35, 5, .03); },
+    // the signature: short, simple, the same every launch. Three rising plucks and a bright bell
+    spSig: () => { [[79, 0], [74, .13], [86, .26]].forEach(([n, a]) => { tone(hz(n), .5, { vol: .1, at: a }); tone(hz(n) * 3.01, .12, { vol: .025, at: a }); }); bell(hz(91), .4, .08, 1.8); airy(hz(67), .4, 2.4, .3, .03); airy(hz(74), .42, 2.4, -.3, .025); },
     // onboarding art
     // the star: barely there. A whole-tone shimmer drifting left and right, a thread of wind, a low hum underneath
     twinkle: () => { [86, 90, 94, 98, 92].forEach((n, i) => airy(hz(n), i * .42, 2.4, i % 2 ? .7 : -.7, .03)); noise(3, { vol: .018, f: 5200, q: .5, type: 'highpass', att: 1.4 }); airy(hz(50), 0, 3.2, 0, .03); },

@@ -598,3 +598,22 @@
 .snd-mute.off{color:#7D8DB3}
 .snd-mute:active{transform:scale(.92)}
 .scr.light .snd-mute{color:#1D4ED8;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(47,111,237,.25)}
+
+/* the loading scene: a seed on a seesaw, someone drops onto the far end, the seed flies, lands, and grows into a tree */
+.sp-mark.sp-scene{margin-bottom:14px}
+.sp-mark.sp-scene svg{width:300px;height:230px;overflow:visible;color:#EAF2FF;filter:drop-shadow(0 0 2px rgba(255,255,255,.7)) drop-shadow(0 0 10px rgba(120,170,255,.55))}
+.sp-scene .sc-ground,.sp-scene .sc-trunk,.sp-scene .sc-br{stroke-dasharray:1;stroke-dashoffset:1}
+.sp-scene .sc-trail{stroke-width:2;stroke-dasharray:3 7;opacity:.45}
+.sp-scene .sc-seed{fill:#FFC94A;stroke:#FFE7A3;stroke-width:1.5}
+.sp-scene .sc-man{opacity:0}
+.sp-scene .sc-spd{stroke-width:2.4;opacity:.7}
+.sp-scene .sc-ful{fill:rgba(234,242,255,.08)}
+.sp-scene .sc-sprout,.sp-scene .sc-mound,.sp-scene .sc-can circle,.sp-scene .sc-dust circle{opacity:0}
+.sp-scene .sc-sprout{color:#7CF0A0;stroke:#7CF0A0}.sp-scene .sc-lf{fill:rgba(124,240,160,.25)}
+.sp-scene .sc-tree{stroke:#EAF2FF}
+.sp-scene .sc-can circle{stroke:#7CF0A0;fill:rgba(124,240,160,.18);stroke-width:3.5;transform-box:fill-box;transform-origin:center}
+.sp-scene .sc-mound{stroke-width:3}
+.sp-scene .sc-dust circle{fill:#EAF2FF;stroke:none}
+.scr.light .sp-mark.sp-scene svg{color:#0B1A45;filter:none}.scr.light .sp-scene .sc-tree{stroke:#0B1A45}
+.scr.light .sp-scene .sc-sprout,.scr.light .sp-scene .sc-can circle{stroke:#16A34A}.scr.light .sp-scene .sc-dust circle{fill:#0B1A45}
+.splash .sp-name{animation-delay:4.9s}.splash .sp-sub{animation-delay:5.5s}

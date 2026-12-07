@@ -674,10 +674,69 @@
     cta.classList.add('hold'); screens.car.classList.add('wait');
     // the loading screen runs on its own; a light sound plays with it where the browser allows sound before a tap,
     // and otherwise starts from the first touch while it is still showing
-    let heard = false;
-    const hear = () => { if (heard || splash.hidden) return; heard = true; window.SFX && SFX('intro'); };
-    setTimeout(() => { if (window.SFX && SFX.ready && SFX.ready()) hear(); }, 120);
-    splash.addEventListener('pointerdown', () => { window.SFX && SFX.unlock && SFX.unlock(); hear(); });
-    wait(6600).then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
+    splash.addEventListener('pointerdown', () => { window.SFX && SFX.unlock && SFX.unlock(); });
+    spScene(splash);
+    wait(7000).then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
   } else splash.hidden = true;
+
+  // the loading scene, played on a clock: a seed rests on the short end of a seesaw, someone drops out of the sky onto the
+  // long end, the seed flies up and over, lands, and grows into a tree. Each beat has its own small sound.
+  function spScene(root) {
+    const svg = root.querySelector('.sp-scene svg'); if (!svg) return;
+    const $ = c => svg.querySelector(c), $$ = c => [...svg.querySelectorAll(c)];
+    const ground = $('.sc-ground'), saw = $('.sc-saw'), plank = $('.sc-plank'), seed = $('.sc-seed'), man = $('.sc-man'), arms = $('.sc-arms'), legs = $('.sc-legs'), spd = $('.sc-spd'),
+      trail = $('.sc-trail'), mound = $('.sc-mound'), sprout = $('.sc-sprout'), trunk = $('.sc-trunk'), brs = $$('.sc-br'), can = $$('.sc-can circle'), dust = $$('.sc-dust circle');
+    const PX = 170, PY = 182, D = Math.PI / 180, A0 = -34.8, A1 = 14.2;
+    const at = (a, lx, ly) => { const r = a * D, c = Math.cos(r), n = Math.sin(r); return [PX + lx * c - ly * n, PY + lx * n + ly * c]; };
+    const cl = v => v < 0 ? 0 : v > 1 ? 1 : v, seg = (t, a, b) => cl((t - a) / (b - a));
+    const eo = x => 1 - Math.pow(1 - x, 3), ei = x => x * x * x, back = x => { const c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+    const S0 = at(A0, -33, -8), E = [70, 202], C = [118, -130];
+    const beats = [[.1, 'spAir'], [1.0, 'spFall'], [1.55, 'spLand'], [1.6, 'spLaunch'], [2.72, 'spPlant'], [3.05, 'spSprout'], [4.15, 'spGrow'], [4.9, 'spSig']];
+    let fired = 0;
+    const draw = t => {
+      ground.style.strokeDashoffset = 1 - eo(seg(t, 0, .7));
+      saw.style.opacity = seed.style.opacity = eo(seg(t, .3, .8));
+      // the plank: resting short-end-down, then slammed the other way with a small bounce
+      const k = eo(seg(t, 1.55, 1.68)), bb = seg(t, 1.68, 2.05), a = (t < 1.55 ? A0 : A0 + (A1 - A0) * k) - 5 * Math.sin(bb * Math.PI) * (1 - bb);
+      plank.setAttribute('transform', `translate(${PX} ${PY}) rotate(${a.toFixed(2)})`);
+      // the person: falls in, rides the end down, hops when the tree is up
+      const land = at(A0, 86, -3);
+      let mx, my, crouch = 0;
+      if (t < 1.55) { const f = ei(seg(t, 1.0, 1.55)); mx = land[0] + 8 * (1 - f); my = land[1] - 230 * (1 - f); }
+      else { const e = at(a, 86, -3); mx = e[0]; my = e[1]; crouch = Math.max(0, 1 - seg(t, 1.55, 2.0)) * Math.sin(seg(t, 1.55, 2.0) * Math.PI); }
+      const hop = seg(t, 4.75, 5.15); my -= Math.sin(hop * Math.PI) * 14;
+      man.style.opacity = t < 1.0 ? 0 : 1;
+      man.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)})`);
+      const up = t < 1.55 || (hop > 0 && hop < 1) || t > 5.15;
+      arms.setAttribute('d', up ? 'M-11 -39L0 -24L11 -39' : 'M-10 -13L0 -24L10 -13');
+      legs.setAttribute('d', crouch > .05 ? `M-9 0L0 ${(-11 + crouch * 5).toFixed(1)}L9 0` : 'M-7 0L0 -11L7 0');
+      spd.style.opacity = t > 1.0 && t < 1.55 ? .7 : 0;
+      // the seed: rides the short end, then flies the arc and plants itself
+      const f = seg(t, 1.6, 2.72);
+      let sx, sy, rot = 0, so = 1, sry = 5;
+      if (t < 1.6) { const p = at(a, -33, -8); sx = p[0]; sy = p[1]; rot = a; }
+      else { const u = f, v = 1 - u; sx = v * v * S0[0] + 2 * v * u * C[0] + u * u * E[0]; sy = v * v * S0[1] + 2 * v * u * C[1] + u * u * E[1]; rot = A0 + u * 540; }
+      const sink = seg(t, 2.72, 3.0); sy += sink * 7; so = 1 - sink; sry = 6 - sink * 2;
+      seed.setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${rot.toFixed(1)})`); seed.setAttribute('ry', sry); if (t > 1) seed.style.opacity = so;
+      let td = ''; for (let i = 0; i <= 40 && i / 40 <= f; i++) { const u = i / 40, v = 1 - u; td += (i ? 'L' : 'M') + (v * v * S0[0] + 2 * v * u * C[0] + u * u * E[0]).toFixed(1) + ' ' + (v * v * S0[1] + 2 * v * u * C[1] + u * u * E[1]).toFixed(1); } trail.setAttribute('d', f > 0 ? td : ''); trail.style.opacity = .45 * (1 - seg(t, 2.8, 3.4));
+      // landing: dust and a small mound
+      const dp = seg(t, 2.72, 3.25);
+      dust.forEach((c, i) => { const ang = [-150, -110, -70, -30][i] * D, r = 6 + eo(dp) * 22; c.setAttribute('cx', (E[0] + Math.cos(ang) * r).toFixed(1)); c.setAttribute('cy', (204 + Math.sin(ang) * r * .6).toFixed(1)); c.style.opacity = dp > 0 && dp < 1 ? (1 - dp) * .8 : 0; });
+      mound.style.opacity = eo(seg(t, 2.75, 3.0));
+      // growth: sprout, then trunk and branches, then the crown pops
+      const sp = seg(t, 3.05, 3.45), spOut = seg(t, 3.7, 4.0);
+      sprout.style.opacity = (sp > 0 ? 1 : 0) * (1 - spOut);
+      sprout.setAttribute('transform', `translate(70 206) scale(${back(sp).toFixed(3)}) translate(-70 -206)`);
+      const tk = eo(seg(t, 3.5, 4.3));
+      trunk.style.strokeDashoffset = 1 - tk; trunk.style.strokeWidth = 4 + tk * 3;
+      brs.forEach((b, i) => { b.style.strokeDashoffset = 1 - eo(seg(t, 3.9 + i * .1, 4.4 + i * .1)); });
+      can.forEach((c, i) => { const p = seg(t, 4.15 + i * .09, 4.6 + i * .09); c.style.opacity = p > 0 ? 1 : 0; c.style.transform = `scale(${back(p).toFixed(3)})`; });
+      while (fired < beats.length && t >= beats[fired][0]) { const n = beats[fired++][1]; if (t - beats[fired - 1][0] < .25 && window.SFX && SFX.ready && SFX.ready()) SFX(n); }
+    };
+    svg.__draw = t => { fired = beats.length; draw(t); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fired = beats.length; draw(6); return; }
+    const t0 = performance.now();
+    const loop = now => { const t = (now - t0) / 1000; draw(t); if (t < 6 && !root.hidden) requestAnimationFrame(loop); };
+    draw(0); requestAnimationFrame(loop);
+  }
 })();
