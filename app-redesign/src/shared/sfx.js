@@ -194,10 +194,11 @@
   const tok = () => { if (pendTok) clearTimeout(pendTok); const t0 = performance.now(); pendTok = setTimeout(() => { pendTok = 0; if (lastSound < t0) play('tok'); }, 45); };
 
   // ---------- music: a slow ambient bed (soft pads, a kalimba now and then, a far-off drip on the water road) ----------
-  const CH = [[48, 55, 59, 62, 64], [45, 52, 55, 59, 60], [41, 48, 52, 57, 59], [43, 50, 55, 57, 62]];   // Cmaj9, Am9, Fmaj7, G6sus
-  const PENT = [72, 74, 76, 79, 81, 84, 86, 88];
+  // an adventurous loop, one chord a bar: Am9, Fmaj7#11 (the lift), Cadd9, G6, F, G, Em7, Asus2
+  const CH = [[45, 52, 57, 59, 60], [41, 48, 52, 57, 59], [48, 55, 60, 62, 64], [43, 50, 55, 59, 64], [41, 48, 53, 57, 60], [43, 50, 55, 59, 62], [40, 47, 55, 59, 62], [45, 52, 57, 59, 64]];
+  const PENT = [69, 72, 74, 76, 79, 81, 84, 86];
   let mOn = false, mTimer = 0, nextChord = 0, ci = 0, nextStep = 0, step = 0;
-  const BEAT = 60 / 100, EIGHTH = BEAT / 2, BAR = BEAT * 4, CHLEN = BAR * 2;
+  const BEAT = 60 / 116, EIGHTH = BEAT / 2, BAR = BEAT * 4, CHLEN = BAR;
   function pad(notes, t0, len) {
     notes.forEach((n, i) => [-5, 5].forEach(dt => {
       const o = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter(); o.type = i ? 'triangle' : 'sine'; o.frequency.value = hz(n); o.detune.value = dt;
@@ -218,15 +219,23 @@
   function sched() {
     if (!ac) return; const now = ac.currentTime;
     if (now + .5 > nextChord) { const t0 = Math.max(nextChord, now + .05); pad(CH[ci % 4], t0, CHLEN); nextChord = t0 + CHLEN; nextStep = Math.max(nextStep, t0); step = 0; ci++; }
-    const chord = CH[(ci + 3) % 4];
+    const chord = CH[(ci + CH.length - 1) % CH.length];
     while (nextStep < now + .4) {
       const t0 = Math.max(nextStep, now + .02), s16 = step % 16, swing = (step % 2) ? EIGHTH * .08 : 0;
       // the pulse: chord tones an octave up, eighth notes, a little swing and a little give in the touch
       pluck(chord[ARP[step % 8]] + 12, t0 + swing, (step % 4 === 0 ? .045 : .03) * R(.8, 1.1));
       // a round, soft low note on beats one and three
-      if (s16 % 4 === 0 && s16 !== 12) pluck(chord[0] - 12, t0, .06, .6, 400);
+      // the low end walks: root on one, again on the and of two, the fifth on four; a soft round thump under one and three
+      const s8 = step % 8;
+      if (s8 === 0 || s8 === 3) pluck(chord[0] - 12, t0, .06, .45, 420); else if (s8 === 6) pluck(chord[1] - 12, t0, .045, .35, 420);
+      if (s8 === 0 || s8 === 4) tone(110, .16, { vol: .07, to: 48, glide: .12, at: t0 - now, bus: mbus, att: .004 });
+      // a whisper of a shaker on the off-beats, so it moves
+      if (step % 2 === 1) noise(.04, { vol: step % 4 === 3 ? .018 : .01, f: 7000, q: .7, type: 'highpass', at: t0 - now + swing, bus: mbus, att: .003 });
+      // the first chord of every loop gets a far horn swell, the call to go somewhere
+      if (step === 0 && ci % 8 === 1) airy(hz(chord[2] + 12), t0 - now, 3.2, .4, .025);
       // the kalimba answers now and then, on the grid
-      if (step % 2 === 0 && Math.random() < .18) { const k = (Math.random() * PENT.length) | 0; kalimba(PENT[k], t0 + .01); }
+      // the kalimba plays little rising runs now and then, on the grid
+      if (step % 2 === 0 && Math.random() < .2) { const k = (Math.random() * (PENT.length - 2)) | 0; kalimba(PENT[k], t0 + .01, .09); if (Math.random() < .4) { kalimba(PENT[k + 1], t0 + EIGHTH, .07); kalimba(PENT[k + 2], t0 + EIGHTH * 2, .06); } }
       if (fx === 'spatial' && step % 16 === 6 && Math.random() < .25) tone(R(900, 1300), .07, { vol: .03, to: 2400, glide: .05, at: t0 - now + .1, bus: mbus });
       step++; nextStep += EIGHTH;
     }
