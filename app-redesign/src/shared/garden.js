@@ -1,0 +1,502 @@
+/* The Zen garden. Every commitment is a seed, and every seed grows its own plant.
+   - The first seed is always a Giant Sequoia; it grows with your main level (the big level-ups are its).
+   - From the second seed on you choose the species. More unlock as you make more commitments (3, 6, 9, 12, 15),
+     and a few unlock early through achievements.
+   - Every other plant grows quietly with the XP its own commitment earns.
+   - The Honesty Tree has golden leaves and grows one level each time a pledge is released. Nothing else grows it.
+   - The garden is a small 3D world: drag to look around, tap a plant to see what it stands for, the arrows show each
+     plant on its own. "Go in" lets you walk it (left thumb moves, right thumb looks); the wider world is coming soon. */
+(() => {
+  const scr = document.getElementById('wscr'); if (!scr) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  const three = () => new Promise(res => {
+    if (window.THREE) return res();
+    if (![...document.scripts].some(s => s.src === SRC)) { const s = document.createElement('script'); s.src = SRC; document.head.appendChild(s); }
+    const t = setInterval(() => { if (window.THREE) { clearInterval(t); res(); } }, 120);
+  });
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const SFX = n => { try { window.SFX && window.SFX(n); } catch (e) {} };
+
+  /* ---------- the species ---------- */
+  const SP = {
+    sequoia: { name: 'Giant Sequoia', note: 'The largest tree on Earth by trunk mass.', leaf: 0x2F6B3A },
+    cherry: { name: 'Cherry Blossom', note: 'A cloud of pink that never quite stops falling.', leaf: 0xF4A3C4 },
+    oak: { name: 'Oak', note: 'Broad, slow and strong.', leaf: 0x3F8F3A },
+    succulent: { name: 'Succulent', note: 'Small, tough, and keeps its water for later.', leaf: 0x8DBFA8 },
+    pine: { name: 'Pine', note: 'Evergreen and patient.', leaf: 0x3E8E4E },
+    maple: { name: 'Maple', note: 'Turns to fire in the autumn.', leaf: 0xE0532E },
+    cactus: { name: 'Cactus', note: 'Thrives where nothing else will.', leaf: 0x4C9A5A },
+    birch: { name: 'Birch', note: 'White bark, light leaves, always first to grow back.', leaf: 0x9CCF62 },
+    bamboo: { name: 'Bamboo', note: 'Grows faster than anything else.', leaf: 0x86B84E },
+    willow: { name: 'Willow', note: 'Bends and never breaks.', leaf: 0x9CCB62 },
+    fir: { name: 'Fir', note: 'Blue-green and perfectly pointed.', leaf: 0x2E6E62 },
+    palm: { name: 'Palm', note: 'Sways through every storm.', leaf: 0x4E9E3E },
+    jacaranda: { name: 'Jacaranda', note: 'A canopy of violet.', leaf: 0x9B7BE0 },
+    bonsai: { name: 'Bonsai', note: 'Shaped by years of small care.', leaf: 0x2F7A3B },
+    baobab: { name: 'Baobab', note: 'The tree of life. It lives for millennia.', leaf: 0x6E9F45 },
+    ginkgo: { name: 'Ginkgo', note: 'A living fossil with golden fans.', leaf: 0xF2C94C },
+    honesty: { name: 'Honesty Tree', note: 'Grows one level each time you release a pledge.', leaf: 0xF5C542 }
+  };
+  // the order they unlock in, by how many seeds you have planted
+  const ORDER = ['cherry', 'oak', 'succulent', 'pine', 'maple', 'cactus', 'birch', 'bamboo', 'willow', 'fir', 'palm', 'jacaranda', 'bonsai', 'baobab', 'ginkgo'];
+  const openFor = n => n < 2 ? 0 : n < 3 ? 3 : n < 5 ? 6 : n < 7 ? 9 : n < 11 ? 12 : 15;
+  const tierSeed = i => [2, 2, 2, 3, 3, 3, 5, 5, 5, 7, 7, 7, 11, 11, 11][i];
+  // a few come early, through achievements
+  const ACH = { bonsai: 'Reach level 3', jacaranda: 'Complete a commitment', ginkgo: 'Release a pledge' };
+  const G = { honesty: 0, ach: new Set(), seen: new Set() };
+
+  /* ---------- growth ---------- */
+  const need = lv => 100 + (lv - 1) * 35;
+  const growth = lv => lv <= 1 ? .05 : Math.min(1, .14 + (lv - 2) * .075);
+  const commits = () => (scr.__commits ? scr.__commits() : []);
+  const plantOf = (c, j) => c.plant || (j === 0 ? 'sequoia' : 'oak');
+  const pxp = c => c.pxp || (c.pxp = { lv: 1, cur: 0 });
+  // what's in the garden: one plant per commitment, then the Honesty Tree
+  function roster() {
+    const out = commits().map((c, j) => {
+      const sp = plantOf(c, j);
+      if (j === 0) { const x = scr.__xp ? scr.__xp() : { lv: 1, cur: 0, need: 100 }; return { j, sp, goal: c.goal, lv: x.lv, cur: x.cur, need: x.need }; }
+      const p = pxp(c); return { j, sp, goal: c.goal, lv: p.lv, cur: p.cur, need: need(p.lv) };
+    });
+    if (G.mock) G.mock.forEach((m, i) => out.push({ j: 100 + i, sp: m.sp, goal: m.goal, lv: m.lv, cur: 20, need: need(m.lv) }));   // the demo can fill the garden
+    out.push({ j: -1, sp: 'honesty', goal: null, lv: G.honesty, cur: 0, need: 1 });
+    return out;
+  }
+
+  /* ---------- the plants, built from simple shapes (low-poly, flat shaded) ---------- */
+  let T = null;
+  const mats = new Map();
+  const M = (c, o) => { const k = c + JSON.stringify(o || {}); if (!mats.has(k)) mats.set(k, new T.MeshStandardMaterial(Object.assign({ color: c, flatShading: true, roughness: .85 }, o || {}))); return mats.get(k); };
+  const mesh = (g, c, o) => { const m = new T.Mesh(g, M(c, o)); m.castShadow = false; return m; };
+  const cyl = (r0, r1, h, c, seg = 7) => { const g = new T.CylinderGeometry(r0, r1, h, seg); g.translate(0, h / 2, 0); return mesh(g, c); };
+  const cone = (r, h, c, seg = 8) => { const g = new T.ConeGeometry(r, h, seg); g.translate(0, h / 2, 0); return mesh(g, c); };
+  const blob = (r, c, o) => mesh(new T.IcosahedronGeometry(r, 0), c, o);
+  const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+  const rnd = s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+
+  function crown(g, cols, n, cx, cy, cz, spread, r, R, o) {
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2 + R() * .6, d = spread * (.35 + R() * .65);
+      g.add(at(blob(r * (.7 + R() * .5), cols[i % cols.length], o), cx + Math.cos(a) * d, cy + (R() - .3) * r * 1.1, cz + Math.sin(a) * d));
+    }
+    g.add(at(blob(r * 1.15, cols[0], o), cx, cy + r * .5, cz));
+  }
+  function branch(g, x, y, len, ang, rot, c, r = .09) {
+    const b = cyl(r * .6, r, len, c, 5); b.position.set(x, y, 0); b.rotation.z = ang; b.rotation.y = rot;
+    const p = new T.Group(); p.add(b); g.add(p); return p;
+  }
+  const B = {
+    sequoia(g, R) {
+      g.add(cone(.95, .9, 0x7A3E22, 9)); g.add(cyl(.28, .66, 6.6, 0x8B4A2B, 9));
+      for (let i = 0; i < 6; i++) { const c = at(cone(2 - i * .3, 2.1, [0x2F6B3A, 0x2A5E33, 0x356F3E][i % 3], 9), 0, 3.3 + i * 1.05, 0); c.rotation.y = R() * 3; g.add(c); }
+      return 9.6;
+    },
+    pine(g, R) { g.add(cyl(.13, .26, 3.4, 0x7A4B2A)); for (let i = 0; i < 4; i++) g.add(at(cone(1.55 - i * .32, 1.7, 0x3E8E4E), 0, 2 + i * .9, 0)); return 5.8; },
+    fir(g, R) { g.add(cyl(.1, .2, 1.2, 0x6B4526)); for (let i = 0; i < 6; i++) g.add(at(cone(1.35 - i * .2, 1.4, i % 2 ? 0x2E6E62 : 0x2A6459), 0, .7 + i * .72, 0)); return 5.6; },
+    broad(g, R, cols, trunk = 0x6B4226, h = 2.4, spread = 1.3, r = 1.05, n = 7, o) {
+      g.add(cyl(.22, .42, h, trunk)); branch(g, 0, h * .7, 1, .7, 0, trunk); branch(g, 0, h * .6, .9, -.75, 1, trunk);
+      crown(g, cols, n, 0, h + .9, 0, spread, r, R, o); return h + 2.2;
+    },
+    oak(g, R) { return B.broad(g, R, [0x3F8F3A, 0x4FA347, 0x377F33], 0x6B4226, 2.4, 1.45, 1.1, 8); },
+    maple(g, R) { return B.broad(g, R, [0xE0532E, 0xF07A2E, 0xC0392B, 0xF29C38], 0x5E3B26, 2.5, 1.3, 1, 8); },
+    cherry(g, R) {
+      const h = B.broad(g, R, [0xF7A8C8, 0xF4C2D7, 0xEE88B0, 0xFAD1E0], 0x5B3A29, 2.2, 1.55, .95, 9);
+      const pg = new T.Group(); pg.userData.petals = true;
+      for (let i = 0; i < 14; i++) { const p = at(mesh(new T.PlaneGeometry(.12, .09), 0xF7B6CF, { side: T.DoubleSide }), (R() - .5) * 3, R() * h, (R() - .5) * 3); p.userData.v = .25 + R() * .3; p.userData.top = h; pg.add(p); }
+      g.add(pg); return h;
+    },
+    jacaranda(g, R) { return B.broad(g, R, [0x9B7BE0, 0xB59BF0, 0x7E5CC9], 0x5A4033, 2.6, 1.5, .95, 9); },
+    ginkgo(g, R) { g.add(cyl(.16, .3, 3.4, 0x6E5338)); crown(g, [0xF2C94C, 0xF6D86B, 0xE0B43A], 7, 0, 3.7, 0, .8, .8, R); crown(g, [0xF6D86B, 0xF2C94C], 4, 0, 2.6, 0, 1, .65, R); return 5.4; },
+    birch(g, R) {
+      const t = cyl(.1, .18, 4.4, 0xEDEDE6); g.add(t);
+      for (let i = 0; i < 6; i++) { const m = at(mesh(new T.BoxGeometry(.16, .04, .2), 0x2B2B2B), (R() - .5) * .05, .5 + i * .65, 0); m.rotation.y = R() * 3; g.add(m); }
+      crown(g, [0x9CCF62, 0xA6D96A, 0x86BE52], 8, 0, 4.2, 0, .7, .62, R); crown(g, [0xA6D96A], 3, 0, 3.3, 0, .8, .5, R); return 5.4;
+    },
+    willow(g, R) {
+      g.add(cyl(.24, .44, 2.6, 0x6B5A3A)); const top = at(blob(1.6, 0x9CCB62), 0, 3.2, 0); top.scale.y = .6; g.add(top);
+      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, d = 1.25 + R() * .3, l = 1.6 + R() * .9; const s = at(mesh(new T.BoxGeometry(.06, l, .14), i % 2 ? 0x8FC25A : 0xA4D06C), Math.cos(a) * d, 3.1 - l / 2, Math.sin(a) * d); s.rotation.y = -a; g.add(s); }
+      return 4.2;
+    },
+    palm(g, R) {
+      let y = 0, x = 0; for (let i = 0; i < 6; i++) { const s = at(cyl(.15 - i * .01, .18 - i * .01, .75, i % 2 ? 0x9C7B55 : 0x8C6B47, 6), x, y, 0); s.rotation.z = -.06; g.add(s); y += .72; x += .07; }
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * Math.PI * 2, f = mesh(new T.SphereGeometry(1, 6, 4), i % 2 ? 0x4E9E3E : 0x5FB04A); f.scale.set(1.25, .07, .26);
+        const p = new T.Group(); p.position.set(x, y, 0); p.rotation.y = a; f.position.x = 1.05; f.rotation.z = -.35; p.add(f); g.add(p);
+      }
+      for (let i = 0; i < 3; i++) g.add(at(mesh(new T.SphereGeometry(.13, 6, 5), 0x6B4A2A), x + Math.cos(i * 2.1) * .18, y - .12, Math.sin(i * 2.1) * .18));
+      return y + .4;
+    },
+    cactus(g, R) {
+      const body = c => mesh(new T.CylinderGeometry(.34, .36, 1, 8), c), cap = c => mesh(new T.SphereGeometry(.34, 8, 6), c);
+      const col = 0x4C9A5A, b = at(body(col), 0, 1.2, 0); b.scale.y = 2.4; g.add(b); g.add(at(cap(col), 0, 2.4, 0));
+      [[-1, 1.1, .9], [1, 1.5, .7]].forEach(([s, y, h]) => {
+        const hz = at(mesh(new T.CylinderGeometry(.18, .18, .5, 7), col), s * .5, y, 0); hz.rotation.z = Math.PI / 2; g.add(hz);
+        const v = at(mesh(new T.CylinderGeometry(.18, .18, h, 7), col), s * .72, y + h / 2, 0); g.add(v); g.add(at(mesh(new T.SphereGeometry(.18, 7, 5), col), s * .72, y + h, 0));
+      });
+      g.add(at(blob(.17, 0xF06292), 0, 2.72, 0)); return 2.9;
+    },
+    succulent(g, R) {
+      for (let l = 0; l < 3; l++) for (let i = 0; i < 9 - l * 2; i++) {
+        const a = i / (9 - l * 2) * Math.PI * 2 + l * .35, lf = new T.Group(), c = cone(.2 - l * .03, .85 - l * .2, l === 2 ? 0xA9D3BD : l ? 0x8DBFA8 : 0x7FAF9A, 6);
+        c.rotation.z = -(1.25 - l * .35); lf.add(c); lf.rotation.y = a; lf.position.y = .08 + l * .1; g.add(lf);
+        const tip = at(blob(.05, 0xE59AB0), Math.cos(-a) * (.8 - l * .25), .25 + l * .2, Math.sin(-a) * (.8 - l * .25)); g.add(tip);
+      }
+      g.scale.setScalar(1.5); return 1.2;
+    },
+    bamboo(g, R) {
+      for (let i = 0; i < 6; i++) {
+        const x = (R() - .5) * .9, z = (R() - .5) * .9, h = 3.6 + R() * 1.6, st = new T.Group(); st.position.set(x, 0, z);
+        st.add(cyl(.075, .085, h, 0x7FB04A, 6)); for (let k = .7; k < h; k += .75) st.add(at(cyl(.095, .095, .05, 0x5E8A35, 6), 0, k, 0));
+        for (let k = 0; k < 4; k++) { const lf = mesh(new T.SphereGeometry(.3, 5, 3), 0x86B84E); lf.scale.set(1, .08, .25); lf.position.set(.25, h - k * .4, 0); const p = new T.Group(); p.rotation.y = R() * 6; p.add(lf); st.add(p); }
+        g.add(st);
+      }
+      return 5;
+    },
+    bonsai(g, R) {
+      const c = 0x5A3E2B; let p = g; [[.0, .45, .3], [.5, .4, -.45], [-.6, .35, .3]].forEach(([ang, len, nx], i) => { const s = cyl(.12 - i * .025, .16 - i * .02, len * 2.2, c, 6); s.rotation.z = ang; const w = new T.Group(); w.position.y = i ? len * 2 : 0; w.add(s); p.add(w); p = w; });
+      [[.0, 2.2, 0, 1.1], [.9, 1.6, .2, .8], [-.7, 1.3, -.2, .75]].forEach(([x, y, z, r]) => { const pad = at(blob(r, 0x2F7A3B), x, y, z); pad.scale.y = .42; g.add(pad); });
+      return 2.6;
+    },
+    baobab(g, R) {
+      const pts = [[.0, 0], [.95, 0], [.85, .6], [1.0, 1.4], [.8, 2.3], [.5, 3], [.42, 3.2]].map(([x, y]) => new T.Vector2(x, y));
+      g.add(mesh(new T.LatheGeometry(pts, 9), 0x9C7B5B));
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const br = branch(g, 0, 3, .9, .9, a, 0x8A6B4D, .1); br.add(at(blob(.42, 0x6E9F45), Math.cos(0) * .75, 3.6, 0)); }
+      return 4.2;
+    },
+    honesty(g, R) {
+      const gold = { metalness: .55, roughness: .32, emissive: 0x6b4a00, emissiveIntensity: .45 };
+      g.add(cyl(.2, .38, 2.4, 0x8A6A3A)); branch(g, 0, 1.8, 1, .75, 0, 0x8A6A3A); branch(g, 0, 1.6, .9, -.7, 2, 0x8A6A3A);
+      crown(g, [0xF5C542, 0xFFD966, 0xE8B530], 9, 0, 3.2, 0, 1.4, .9, R, gold);
+      const sp = new T.Group(); sp.userData.spark = true;
+      for (let i = 0; i < 16; i++) sp.add(at(mesh(new T.OctahedronGeometry(.05), 0xFFF3B0, { emissive: 0xFFE680, emissiveIntensity: 1 }), (R() - .5) * 3.4, 2 + R() * 2.6, (R() - .5) * 3.4));
+      g.add(sp); return 4.6;
+    }
+  };
+  function sprout(g, sp) {
+    const leaf = SP[sp].leaf;
+    if (sp === 'cactus') { g.add(at(mesh(new T.SphereGeometry(.16, 8, 6), leaf), 0, .14, 0)); return .4; }
+    if (sp === 'succulent') { for (let i = 0; i < 5; i++) { const l = new T.Group(), c = cone(.06, .26, leaf, 5); c.rotation.z = -1.1; l.add(c); l.rotation.y = i * 1.26; g.add(l); } return .3; }
+    g.add(cyl(.025, .035, .42, 0x5DBB4A, 5));
+    [-1, 1].forEach(s => { const l = mesh(new T.SphereGeometry(.15, 7, 4), sp === 'sequoia' || sp === 'pine' || sp === 'fir' ? 0x5DBB4A : leaf); l.scale.set(1, .25, .55); l.position.set(s * .14, .42, 0); l.rotation.z = s * .4; g.add(l); });
+    return .55;
+  }
+  // one plant at a growth between 0 (just sprouted) and 1 (full size)
+  function plant(sp, gr, seed = 7) {
+    const g = new T.Group(), inner = new T.Group(); g.add(inner);
+    let h;
+    if (gr < .1) { h = sprout(inner, sp); inner.scale.setScalar(2.4); h *= 2.4; }
+    else { h = (B[sp] || B.oak)(inner, rnd(seed * 97 + 13)); const s = .22 + .78 * Math.min(1, (gr - .1) / .9); inner.scale.multiplyScalar(s); h *= s; }
+    g.userData = { sp, h, sway: seed * .7 };
+    return g;
+  }
+
+  /* ---------- icons for the picker: each species rendered once ---------- */
+  const icons = {};
+  async function iconsFor(list) {
+    await three(); T = T || THREE;
+    const miss = list.filter(s => !icons[s]); if (!miss.length) return icons;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 200;
+    const r = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setClearColor(0, 0);
+    const sc = new T.Scene(); sc.add(new T.HemisphereLight(0xEAF4FF, 0x40503A, 1)); const d = new T.DirectionalLight(0xFFF1D6, .9); d.position.set(3, 6, 4); sc.add(d);
+    const cam = new T.PerspectiveCamera(30, 1, .1, 100);
+    miss.forEach(s => {
+      const p = plant(s, 1, 3); sc.add(p);
+      const h = p.userData.h, dist = h * 2.1 + 2; cam.position.set(dist * .55, h * .62, dist * .85); cam.lookAt(0, h * .48, 0);
+      r.render(sc, cam); icons[s] = cv.toDataURL('image/png'); sc.remove(p);
+    });
+    r.dispose(); return icons;
+  }
+
+  /* ---------- small things: a toast, and XP that flies to the garden ---------- */
+  function toast(html) {
+    const t = document.createElement('div'); t.className = 'zg-toast'; t.innerHTML = html; scr.appendChild(t);
+    requestAnimationFrame(() => t.classList.add('on'));
+    setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 400); }, 2600);
+  }
+  const rectIn = el => { const r = el.getBoundingClientRect(), s = scr.getBoundingClientRect(), k = s.width / scr.offsetWidth || 1; return { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k }; };
+  function flyLeaf(from, sp) {
+    const to = scr.querySelector('[data-zg-open]'); if (!to || !to.offsetParent || !from || reduce) return;
+    const a = rectIn(from), b = rectIn(to), d = document.createElement('span'); d.className = 'zg-leaf';
+    d.style.background = '#' + SP[sp].leaf.toString(16).padStart(6, '0'); scr.appendChild(d);
+    const x0 = a.x + a.w / 2, y0 = a.y + Math.min(a.h / 2, 60), x1 = b.x + b.w / 2, y1 = b.y + b.h / 2;
+    d.animate([{ transform: `translate(${x0}px,${y0}px) scale(.4)`, opacity: 0 }, { transform: `translate(${x0}px,${y0 - 30}px) scale(1)`, opacity: 1, offset: .2 }, { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 60}px) scale(.9)`, opacity: 1, offset: .6 }, { transform: `translate(${x1}px,${y1}px) scale(.3)`, opacity: .6 }],
+      { duration: 1400, delay: 250, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' }).finished.then(() => { d.remove(); to.classList.remove('gain'); void to.offsetWidth; to.classList.add('gain'); }, () => d.remove());
+  }
+
+  /* ---------- XP for each plant: the same curve as the first, no fanfare ---------- */
+  scr.__plantXP = (j, n, from) => {
+    const c = commits()[j]; if (!c || j < 1 || !(n > 0)) return;
+    const p = pxp(c), sp = plantOf(c, j); flyLeaf(from, sp);
+    p.cur += n; let grew = false;
+    while (p.cur >= need(p.lv) && p.lv < 99) { p.cur -= need(p.lv); p.lv++; grew = true; }
+    if (grew) setTimeout(() => toast(`<b>${esc(SP[sp].name)}</b> grew to level ${p.lv}`), 1700);
+    if (view) view.refresh();
+  };
+  // the Honesty Tree: one level for every pledge released
+  document.addEventListener('leverage:honest', e => {
+    if (!e.detail || e.detail.kind !== 'paid') return;
+    G.honesty++; setTimeout(() => toast(`<b>Honesty Tree</b> grew to level ${G.honesty}`), 2400);
+    unlock('ginkgo'); if (view) view.refresh();
+  });
+
+  /* ---------- unlocks through achievements ---------- */
+  const unq = [];
+  function unlock(id) {
+    if (G.ach.has(id)) return; G.ach.add(id);
+    const n = commits().length + 1;
+    if (ORDER.indexOf(id) < openFor(n)) return;                          // already yours by count: nothing to announce
+    unq.push(id);
+  }
+  setInterval(() => {
+    const x = scr.__xp && scr.__xp(); if (x && x.lv >= 3) unlock('bonsai');
+    if (commits().some(c => c.done)) unlock('jacaranda');
+    if (!unq.length || scr.dataset.phase !== 'home' || document.querySelector('.lvlup.on,.fin-sheet,.zg-pick,.zg-unl,.cel:not([hidden]),.release.on,[data-onb]:not([hidden])')) return;
+    showUnlock(unq.shift());
+  }, 1500);
+  async function showUnlock(id) {
+    await iconsFor([id]);
+    const el = document.createElement('div'); el.className = 'zg-unl';
+    el.innerHTML = `<div class="zg-unl-card" role="dialog" aria-modal="true" aria-labelledby="zgu-h"><span class="zg-k">New plant unlocked</span>
+      <img src="${icons[id]}" alt=""><h2 id="zgu-h">${esc(SP[id].name)}</h2><p>${esc(ACH[id] || '')}. ${esc(SP[id].note)}</p>
+      <button class="btn" type="button" data-zgu-ok><span class="face">Nice</span></button></div>`;
+    scr.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); SFX('gift');
+    el.querySelector('[data-zgu-ok]').addEventListener('click', e => { e.stopPropagation(); el.classList.remove('on'); setTimeout(() => el.remove(), 350); });
+  }
+  const avail = n => { const k = openFor(n); return ORDER.filter((s, i) => i < k || G.ach.has(s)); };
+
+  /* ---------- choosing a seed (the second commitment on) ---------- */
+  scr.__pickSeed = async n => {
+    const can = new Set(avail(n));
+    await iconsFor(ORDER);
+    return new Promise(res => {
+      const el = document.createElement('div'); el.className = 'zg-pick';
+      let sel = ORDER.find(s => can.has(s));
+      el.innerHTML = `<div class="zg-pick-card" role="dialog" aria-modal="true" aria-labelledby="zgp-h">
+        <span class="zg-k">Seed ${n}</span><h2 id="zgp-h">Choose Your Plant</h2><p class="zg-sub">This commitment grows its own plant in your garden.</p>
+        <div class="zg-grid">${ORDER.map((s, i) => { const ok = can.has(s); return `<button type="button" class="zg-sp${ok ? '' : ' lock'}${s === sel ? ' on' : ''}" data-zg-sp="${s}" ${ok ? '' : 'aria-disabled="true"'} aria-label="${esc(SP[s].name)}${ok ? '' : ', locked'}">
+          <img src="${icons[s]}" alt=""><b>${esc(SP[s].name)}</b>${ok ? '' : `<i class="zg-lk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${esc(ACH[s] || `Seed ${tierSeed(i)}`)}</i>`}</button>`; }).join('')}</div>
+        <p class="zg-note" data-zg-note>${esc(SP[sel].note)}</p>
+        <button class="btn" type="button" data-zg-plant><span class="face">Plant it</span></button></div>`;
+      scr.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
+      el.addEventListener('click', e => {
+        e.stopPropagation();
+        const b = e.target.closest('[data-zg-sp]');
+        if (b) { const s = b.dataset.zgSp; if (!can.has(s)) { toast(`Unlocks with: ${esc(ACH[s] || 'more seeds')}`); return; } sel = s; el.querySelectorAll('.zg-sp').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('[data-zg-note]').textContent = SP[s].note; SFX('soft'); return; }
+        if (e.target.closest('[data-zg-plant]')) { SFX('seed'); el.classList.remove('on'); setTimeout(() => el.remove(), 350); res(sel); }
+      });
+    });
+  };
+
+  /* ---------- the garden itself ---------- */
+  let view = null;
+  function openGarden(focus) {
+    if (view) return;
+    const el = document.createElement('div'); el.className = 'zg';
+    el.innerHTML = `<div class="zg-stage" data-zg-stage></div>
+      <div class="zg-top"><button type="button" class="zg-x" data-zg-close aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Zen Garden</h2><span class="zg-count" data-zg-count></span></div>
+      <button type="button" class="zg-arr l" data-zg-prev aria-label="Previous plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="zg-arr r" data-zg-next aria-label="Next plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="zg-info" data-zg-info hidden></div>
+      <div class="zg-hint" data-zg-hint>Drag to look around · Tap a plant</div>
+      <button type="button" class="btn zg-go" data-zg-go><span class="face">Go In</span></button>
+      <div class="zg-walk" data-zg-walk hidden><div class="zg-soon">Explore mode · The wider world is coming soon</div>
+        <button type="button" class="zg-x zg-leave" data-zg-leave aria-label="Leave explore mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="zg-pad l" data-zg-pad="move"><i class="ring"></i><i class="knob"></i><span>Move</span></div><div class="zg-pad r" data-zg-pad="look"><i class="ring"></i><i class="knob"></i><span>Look</span></div></div>`;
+    scr.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
+    SFX('page');
+    view = { el, refresh: () => {} };
+    three().then(() => { T = T || THREE; if (view && view.el === el) build(el, focus); });
+  }
+  function closeGarden() {
+    if (!view) return; const v = view; view = null;
+    v.el.classList.remove('on'); setTimeout(() => { v.stop && v.stop(); v.el.remove(); }, 380);
+  }
+
+  function build(el, focus0) {
+    const stage = el.querySelector('[data-zg-stage]');
+    const R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); stage.appendChild(R.domElement);
+    const S = new T.Scene(); S.background = new T.Color(0xBFE0F7); S.fog = new T.Fog(0xCFE6F5, 34, 120);
+    const cam = new T.PerspectiveCamera(50, 1, .1, 400);
+    S.add(new T.HemisphereLight(0xDDEEFF, 0x3E5E34, .62));
+    const sun = new T.DirectionalLight(0xFFE7C2, .82); sun.position.set(18, 30, 12); S.add(sun);
+    const rr = rnd(42);
+
+    /* the land */
+    const ground = mesh(new T.CircleGeometry(17, 64), 0x5FA54E); ground.rotation.x = -Math.PI / 2; S.add(ground);
+    const far = mesh(new T.CircleGeometry(200, 48), 0x5E9B4E); far.rotation.x = -Math.PI / 2; far.position.y = -.05; S.add(far);
+    for (let i = 0; i < 8; i++) { const a = rr() * 6.28, d = 9 + rr() * 6, h = at(mesh(new T.SphereGeometry(2 + rr() * 2.5, 10, 6), 0x6AAE56), Math.cos(a) * d, -1.4, Math.sin(a) * d); h.scale.y = .45; S.add(h); }
+    // raked sand around the sequoia: a zen circle
+    const sand = mesh(new T.CircleGeometry(2.9, 48), 0xD9CBA6); sand.rotation.x = -Math.PI / 2; sand.position.y = .02; S.add(sand);
+    for (let k = 1; k <= 3; k++) { const t = mesh(new T.TorusGeometry(1.1 + k * .55, .025, 4, 64), 0xC2B28A); t.rotation.x = Math.PI / 2; t.position.y = .03; S.add(t); }
+    // a stream that winds in from the mountains, past the garden, into a pond and away
+    const curve = new T.CatmullRomCurve3([[-90, 0, -70], [-40, 0, -34], [-18, 0, -14], [-12, 0, -2], [-6, 0, 8], [4, 0, 10.5], [9, 0, 7], [30, 0, 22], [90, 0, 60]].map(p => new T.Vector3(...p)));
+    const N = 260, pos = [], idx = [];
+    for (let i = 0; i <= N; i++) { const u = i / N, p = curve.getPointAt(u), t = curve.getTangentAt(u), w = (u > .3 && u < .7 ? 1.1 : 1.8) + Math.sin(u * 40) * .15; pos.push(p.x - t.z * w, .04, p.z + t.x * w, p.x + t.z * w, .04, p.z - t.x * w); if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); sg.setIndex(idx); sg.computeVertexNormals();
+    const water = new T.MeshStandardMaterial({ color: 0x4FA3D9, roughness: .12, metalness: .15, emissive: 0x0b3a5a, emissiveIntensity: .25, side: T.DoubleSide });
+    S.add(new T.Mesh(sg, water));
+    const pond = new T.Mesh(new T.CircleGeometry(2.4, 32), water); pond.rotation.x = -Math.PI / 2; pond.position.set(8.4, .05, 6.4); S.add(pond);
+    for (let i = 0; i < 5; i++) { const lp = mesh(new T.CircleGeometry(.32, 10), 0x4E9E3E); lp.rotation.x = -Math.PI / 2; lp.position.set(8.4 + (rr() - .5) * 3, .07, 6.4 + (rr() - .5) * 3); S.add(lp); }
+    // a little wooden bridge over the stream
+    const br = new T.Group(); for (let i = 0; i < 7; i++) br.add(at(mesh(new T.BoxGeometry(.32, .08, 2.8), 0x9C6B3E), (i - 3) * .36, .3 + Math.sin(i / 6 * Math.PI) * .28, 0)); br.position.set(-6, 0, 8); br.rotation.y = .9; S.add(br);
+    // stepping stones to the centre
+    for (let i = 0; i < 6; i++) { const s = mesh(new T.CylinderGeometry(.36, .4, .08, 9), 0xB8B2A6); s.position.set(-1.6 - i * .85 + Math.sin(i) * .3, .04, 3.4 + i * .7); S.add(s); }
+    // rocks, bushes, flowers, grass
+    const free = (x, z) => Math.hypot(x, z) > 3.2;
+    for (let i = 0; i < 16; i++) { const a = rr() * 6.28, d = 3.5 + rr() * 12; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z)) continue; const r = at(mesh(new T.DodecahedronGeometry(.25 + rr() * .6, 0), [0x9AA0A6, 0x8A9096, 0xB0B4B8][i % 3]), x, .1, z); r.rotation.set(rr(), rr(), rr()); S.add(r); }
+    for (let i = 0; i < 26; i++) { const a = rr() * 6.28, d = 11 + rr() * 5; const b = at(blob(.5 + rr() * .5, [0x4E9A43, 0x5BAA4D, 0x3F8A3A][i % 3]), Math.cos(a) * d, .3, Math.sin(a) * d); S.add(b); }
+    const FL = [0xF7A8C8, 0xFFFFFF, 0xF2C94C, 0xB59BF0, 0xF07A5A];
+    for (let i = 0; i < 70; i++) { const a = rr() * 6.28, d = 3.4 + rr() * 13; const x = Math.cos(a) * d, z = Math.sin(a) * d; S.add(at(blob(.09, FL[i % 5]), x, .12, z)); S.add(at(cyl(.012, .012, .12, 0x4E9A43, 3), x, 0, z)); }
+    for (let i = 0; i < 160; i++) { const a = rr() * 6.28, d = 3 + rr() * 14; const g = at(cone(.06, .28 + rr() * .2, i % 2 ? 0x5FAF4C : 0x6CBB57, 3), Math.cos(a) * d, 0, Math.sin(a) * d); S.add(g); }
+    // the world beyond: forest, then mountains with snow
+    for (let i = 0; i < 70; i++) { const a = rr() * 6.28, d = 22 + rr() * 30; const t = new T.Group(); t.add(cyl(.15, .2, 1, 0x6B4526)); t.add(at(cone(1 + rr() * .6, 3 + rr() * 2, [0x2F6B3A, 0x3E7F45, 0x2A5E33][i % 3]), 0, .9, 0)); t.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); t.scale.setScalar(.8 + rr() * .8); S.add(t); }
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * 6.28 + rr() * .3, d = 75 + rr() * 30, h = 22 + rr() * 26, r = h * (.6 + rr() * .3);
+      const m = new T.Group(); m.add(cone(r, h, i % 2 ? 0x7D8BA3 : 0x6F7F99, 7)); const cap = at(cone(r * .32, h * .32, 0xF4F7FB, 7), 0, h * .68, 0); m.add(cap);
+      m.position.set(Math.cos(a) * d, -1, Math.sin(a) * d); m.rotation.y = rr() * 3; S.add(m);
+    }
+    const sunBall = at(mesh(new T.SphereGeometry(6, 16, 10), 0xFFF4D6, { emissive: 0xFFE9B0, emissiveIntensity: 1 }), 60, 70, -150); S.add(sunBall);
+    // a few clouds
+    const clouds = []; for (let i = 0; i < 7; i++) { const c = new T.Group(); for (let k = 0; k < 4; k++) c.add(at(blob(2 + rr() * 1.5, 0xFFFFFF, { roughness: 1 }), k * 2.2, rr(), rr() * 1.5)); c.position.set(-80 + rr() * 160, 32 + rr() * 12, -60 + rr() * 80); clouds.push(c); S.add(c); }
+    // a pair of butterflies
+    const flies = []; for (let i = 0; i < 3; i++) { const f = new T.Group(); [-1, 1].forEach(s => { const w = mesh(new T.CircleGeometry(.12, 6), [0xF2C94C, 0xF7A8C8, 0xFFFFFF][i], { side: T.DoubleSide }); w.position.x = s * .1; w.userData.s = s; f.add(w); }); f.userData.p = rr() * 10; flies.push(f); S.add(f); }
+
+    /* the plants */
+    let plants = [];
+    const SLOT = i => { if (i === 0) return [0, 0]; const a = i * 2.39996 + .6, d = 4.3 + Math.sqrt(i) * 1.7; return [Math.cos(a) * d, Math.sin(a) * d]; };
+    const honestySlot = [-5.2, -3.8];
+    function place() {
+      plants.forEach(p => S.remove(p.obj)); plants = [];
+      roster().forEach((o, i) => {
+        const gr = o.sp === 'honesty' ? (o.lv < 1 ? .05 : Math.min(1, .2 + o.lv * .12)) : growth(o.lv);
+        const obj = plant(o.sp, gr, i + 3), [x, z] = o.sp === 'honesty' ? honestySlot : SLOT(i);
+        obj.position.set(x, 0, z); obj.rotation.y = i * 1.3;
+        const sh = mesh(new T.CircleGeometry(Math.max(.3, obj.userData.h * .22), 20), 0x000000, { transparent: true, opacity: .1 }); sh.rotation.x = -Math.PI / 2; sh.position.y = .035; obj.add(sh);
+        obj.traverse(m => { m.userData.idx = plants.length; });
+        S.add(obj); plants.push({ o, obj });
+      });
+      el.querySelector('[data-zg-count]').textContent = `${plants.length} plant${plants.length > 1 ? 's' : ''}`;
+    }
+    place();
+
+    /* the camera: orbit the garden, or come close to one plant */
+    const cv = R.domElement, k = { az: .5, pol: .82, rad: 25, tx: 0, ty: 1.4, tz: 0 }, goal = Object.assign({}, k);
+    let focus = -1;
+    const info = el.querySelector('[data-zg-info]'), hint = el.querySelector('[data-zg-hint]'), go = el.querySelector('[data-zg-go]');
+    function paintInfo() {
+      if (focus < 0) { info.hidden = true; go.hidden = false; hint.hidden = false; return; }
+      const { o } = plants[focus], sp = SP[o.sp]; go.hidden = true; hint.hidden = true; info.hidden = false;
+      if (o.sp === 'honesty') info.innerHTML = `<span class="zg-k">Honesty Tree</span><h3>Level ${o.lv}</h3><p>${o.lv ? `${o.lv} pledge${o.lv > 1 ? 's' : ''} released.` : 'No pledges released yet.'} It grows one level each time you release a pledge, and nothing else grows it.</p>`;
+      else info.innerHTML = `<span class="zg-k">${esc(sp.name)}</span><h3 data-no-tc>${esc(o.goal || 'Your commitment')}</h3>
+        <div class="zg-lv"><b>Level ${o.lv}</b><span>${o.need - o.cur} XP to level ${o.lv + 1}</span></div><div class="zg-bar"><i style="width:${Math.min(100, o.cur / o.need * 100)}%"></i></div>`;
+    }
+    function setFocus(i) {
+      focus = i; SFX('soft');
+      if (i < 0) Object.assign(goal, { rad: 25, pol: .82, tx: 0, ty: 1.4, tz: 0 });
+      else { const p = plants[i].obj, h = Math.max(1, p.userData.h); Object.assign(goal, { tx: p.position.x, ty: h * .5, tz: p.position.z, rad: Math.max(3.2, h * 1.9 + 1.5), pol: 1.18 }); }
+      paintInfo();
+    }
+    const cycle = d => { const n = plants.length; setFocus(focus < 0 ? (d > 0 ? 0 : n - 1) : (focus + d < 0 || focus + d >= n ? -1 : focus + d)); };
+    view.refresh = () => { const f = focus; place(); if (f >= 0 && f < plants.length) setFocus(f); else paintInfo(); };
+    if (focus0 != null) setFocus(focus0); else paintInfo();
+
+    /* look around: drag to turn, pinch or wheel to come closer, tap a plant to see it */
+    const ray = new T.Raycaster(), ptr = new Map(); let drag = null, pinch = 0, walking = false;
+    cv.addEventListener('pointerdown', e => { if (walking) return; cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); drag = { x: e.clientX, y: e.clientY, moved: 0 }; if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } });
+    cv.addEventListener('pointermove', e => {
+      if (walking || !ptr.has(e.pointerId)) return; const p = ptr.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) goal.rad = Math.max(3, Math.min(34, goal.rad * pinch / d)); pinch = d; drag && (drag.moved = 99); return; }
+      if (!drag) return; drag.moved += Math.abs(dx) + Math.abs(dy);
+      goal.az -= dx * .008; goal.pol = Math.max(.35, Math.min(1.42, goal.pol - dy * .006));
+    });
+    const up = e => {
+      if (walking) return; ptr.delete(e.pointerId); if (ptr.size < 2) pinch = 0;
+      if (drag && drag.moved < 8 && ptr.size === 0) {
+        const r = cv.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, cam);
+        const hit = ray.intersectObjects(plants.map(p => p.obj), true)[0];
+        if (hit && hit.object.userData.idx != null) setFocus(hit.object.userData.idx); else if (focus >= 0) setFocus(-1);
+      }
+      if (ptr.size === 0) drag = null;
+    };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', e => { e.preventDefault(); if (!walking) goal.rad = Math.max(3, Math.min(34, goal.rad * (1 + Math.sign(e.deltaY) * .1))); }, { passive: false });
+
+    /* Go in: walk the garden. Left thumb moves (a stick appears where you touch), right thumb looks around. */
+    const walkUI = el.querySelector('[data-zg-walk]'), me = { x: 0, z: 13, yaw: Math.PI, pitch: -.05 }, mv = { x: 0, y: 0 }, keys = new Set();
+    const pads = {}; walkUI.querySelectorAll('[data-zg-pad]').forEach(p => { pads[p.dataset.zgPad] = p; });
+    let fenceT = 0;
+    function enterWalk() { walking = true; walkUI.hidden = false; el.classList.add('walking'); Object.assign(me, { x: 0, z: 13, yaw: 0, pitch: -.05 }); SFX('swoosh'); }
+    function leaveWalk() { walking = false; walkUI.hidden = true; el.classList.remove('walking'); setFocus(-1); }
+    const sticks = new Map();
+    walkUI.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return; e.preventDefault();
+      const r = walkUI.getBoundingClientRect(), side = e.clientX - r.left < r.width / 2 ? 'move' : 'look', pad = pads[side];
+      if ([...sticks.values()].some(s => s.side === side)) return;
+      walkUI.setPointerCapture(e.pointerId);
+      sticks.set(e.pointerId, { side, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY });
+      pad.classList.add('on'); pad.style.left = (e.clientX - r.left) + 'px'; pad.style.top = (e.clientY - r.top) + 'px'; pad.querySelector('.knob').style.transform = '';
+    });
+    walkUI.addEventListener('pointermove', e => {
+      const s = sticks.get(e.pointerId); if (!s) return;
+      const dx = e.clientX - s.x0, dy = e.clientY - s.y0, d = Math.min(46, Math.hypot(dx, dy)), a = Math.atan2(dy, dx);
+      pads[s.side].querySelector('.knob').style.transform = `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px)`;
+      if (s.side === 'move') { mv.x = Math.cos(a) * d / 46; mv.y = Math.sin(a) * d / 46; }
+      else { me.yaw -= (e.clientX - s.lx) * .006; me.pitch = Math.max(-.7, Math.min(.5, me.pitch - (e.clientY - s.ly) * .004)); s.lx = e.clientX; s.ly = e.clientY; }
+    });
+    const stickUp = e => { const s = sticks.get(e.pointerId); if (!s) return; sticks.delete(e.pointerId); pads[s.side].classList.remove('on'); if (s.side === 'move') { mv.x = 0; mv.y = 0; } };
+    walkUI.addEventListener('pointerup', stickUp); walkUI.addEventListener('pointercancel', stickUp);
+    const kd = e => { if (!walking) return; keys.add(e.key.toLowerCase()); }, ku = e => keys.delete(e.key.toLowerCase());
+    addEventListener('keydown', kd); addEventListener('keyup', ku);
+
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-zg-close]')) closeGarden();
+      else if (e.target.closest('[data-zg-prev]')) cycle(-1);
+      else if (e.target.closest('[data-zg-next]')) cycle(1);
+      else if (e.target.closest('[data-zg-go]')) enterWalk();
+      else if (e.target.closest('[data-zg-leave]')) leaveWalk();
+    });
+
+    /* the loop */
+    let raf = 0, last = performance.now();
+    const fit = () => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+    const ro = new ResizeObserver(fit); ro.observe(stage); fit();
+    const loop = now => {
+      raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now;
+      if (walking) {
+        let fx = mv.x, fy = mv.y;
+        if (keys.has('w') || keys.has('arrowup')) fy -= 1; if (keys.has('s') || keys.has('arrowdown')) fy += 1; if (keys.has('a') || keys.has('arrowleft')) fx -= 1; if (keys.has('d') || keys.has('arrowright')) fx += 1;
+        const sp = 4.2 * dt, sy = Math.sin(me.yaw), cy = Math.cos(me.yaw);
+        me.x += (fx * cy + fy * sy) * sp; me.z += (-fx * sy + fy * cy) * sp;
+        const d = Math.hypot(me.x, me.z);
+        if (d > 15.5) { me.x *= 15.5 / d; me.z *= 15.5 / d; if (now - fenceT > 2600) { fenceT = now; toast('The wider world is coming soon'); } }
+        const bob = (Math.abs(fx) + Math.abs(fy)) > .1 ? Math.sin(t * 9) * .04 : 0;
+        cam.position.set(me.x, 1.25 + bob, me.z);
+        cam.lookAt(me.x - Math.sin(me.yaw) * Math.cos(me.pitch), 1.25 + Math.sin(me.pitch), me.z - Math.cos(me.yaw) * Math.cos(me.pitch));
+      } else {
+        if (!drag && focus < 0 && !reduce) goal.az += dt * .05;              // the garden turns slowly on its own
+        ['az', 'pol', 'rad', 'tx', 'ty', 'tz'].forEach(n => { k[n] += (goal[n] - k[n]) * Math.min(1, dt * 4); });
+        cam.position.set(k.tx + Math.sin(k.az) * Math.sin(k.pol) * k.rad, k.ty + Math.cos(k.pol) * k.rad, k.tz + Math.cos(k.az) * Math.sin(k.pol) * k.rad);
+        cam.lookAt(k.tx, k.ty, k.tz);
+      }
+      plants.forEach(({ obj }, i) => {
+        obj.children[0].rotation.z = Math.sin(t * .9 + i) * .018; obj.children[0].rotation.x = Math.cos(t * .7 + i) * .012;
+        obj.traverse(m => {
+          if (m.userData.petals) m.children.forEach(p => { p.position.y -= p.userData.v * dt; p.rotation.x += dt * 2; p.rotation.y += dt; if (p.position.y < 0) p.position.y = p.userData.top; });
+          if (m.userData.spark) m.children.forEach((s, n) => { s.scale.setScalar(.6 + Math.sin(t * 3 + n) * .4); s.rotation.y += dt * 2; });
+        });
+      });
+      flies.forEach((f, i) => { const p = f.userData.p + t * .35; f.position.set(Math.cos(p) * (5 + i * 2.5), 1.2 + Math.sin(p * 3) * .35, Math.sin(p * 1.3) * (5 + i * 2)); f.rotation.y = -p; f.children.forEach(w => { w.rotation.y = w.userData.s * (.4 + Math.sin(t * 18 + i) * .7); }); });
+      clouds.forEach((c, i) => { c.position.x += dt * (.6 + i * .1); if (c.position.x > 100) c.position.x = -100; });
+      water.emissiveIntensity = .22 + Math.sin(t * 1.4) * .06;
+      R.render(S, cam);
+    };
+    raf = requestAnimationFrame(loop);
+    view.stop = () => { cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); R.dispose(); };
+    view.goto = i => setFocus(i);
+  }
+  scr.__garden = { mock: list => { G.mock = list; if (view) view.refresh(); }, open: openGarden, close: closeGarden, roster, unlock, avail, openFor, honesty: () => G.honesty, focus: i => view && view.goto && view.goto(i) };
+
+  /* the way in: a Garden button on your plant at home */
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-zg-open]')) { e.stopPropagation(); e.preventDefault(); openGarden(); } }, true);
+})();

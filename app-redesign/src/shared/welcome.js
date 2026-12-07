@@ -63,7 +63,7 @@
     const goal = (o.goal || 'Hit the gym').trim().slice(0, 90).replace(/^./, c => c.toUpperCase());
     const type = classify(goal);
     // "Every...", "By..." and "On..." keep their own calendar; "# times per..." keeps the counts below
-    const kind = /^(every|by|on)$/.test(o.kind) ? o.kind : 'times', s0 = start || 0, extra = { kind };
+    const kind = /^(every|by|on)$/.test(o.kind) ? o.kind : 'times', s0 = start || 0, extra = { kind, plant: o.plant || null };
     if (kind === 'every') extra.days = (o.days && o.days.length ? o.days : [0, 1, 2, 3, 4, 5, 6]).slice();
     if (kind === 'by') extra.by = Math.max(s0, o.by != null ? o.by | 0 : s0 + 29);
     if (kind === 'on') {
@@ -319,6 +319,8 @@
   // the path reports what you did there (a day logged, a week hit)
   scr.addEventListener('lv:xp', e => {
     award(e.detail.xp, e.detail.from, e.detail.label);
+    // the commitment's own plant grows too (the first one is the Giant Sequoia, which grows with the main level)
+    if (e.detail.j > 0 && scr.__plantXP) scr.__plantXP(e.detail.j, e.detail.xp, e.detail.from);
   });
 
   /* ================= 1. Water the seed ================= */
@@ -810,7 +812,10 @@
   const FOLDER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   // a new commitment from the + flow
   scr.__addCommitment = async o => {
+    // every new commitment is a new seed: from the second on, you choose what it grows into
+    if (!o.plant && commits.length >= 1 && scr.__pickSeed) o.plant = await scr.__pickSeed(commits.length + 1);
     const today = scr.__pathDay ? scr.__pathDay() : 0, c = mk(o, o.start != null ? Math.max(today, o.start) : today);
+    if (o.plant) c.plant = o.plant;
     c.fresh = true; commits.push(c);
     closePath();
     const el = buildMapCard(), mine = q(`[data-open-path="${commits.length - 1}"]`) || el;

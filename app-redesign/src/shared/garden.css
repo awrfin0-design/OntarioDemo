@@ -1,0 +1,73 @@
+/* The Zen garden: the way in from home, the garden view, the seed picker, and new-plant moments */
+.hero{position:relative}
+.zg-open{position:absolute;left:14px;bottom:14px;z-index:4;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 11px;border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:800;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,rgba(176,128,255,.55),rgba(168,120,255,0) 50%),linear-gradient(180deg,#4ADE80,#16A34A 58%,#15803D);box-shadow:inset 0 1.5px 0 rgba(205,170,255,.85),0 4px 0 #166534,0 8px 14px -8px rgba(0,0,10,.6);transition:transform .12s}
+.zg-open:active{transform:translateY(3px);box-shadow:0 1px 0 #166534}
+.zg-open.gain{animation:zgGain .6s var(--spring,cubic-bezier(.3,1.6,.5,1))}
+@keyframes zgGain{40%{transform:scale(1.14)}}
+.scr:not([data-phase="home"]) .zg-open{display:none}
+.zg-leaf{position:absolute;left:0;top:0;z-index:90;width:14px;height:14px;border-radius:0 70% 0 70%;pointer-events:none;box-shadow:0 0 10px rgba(255,255,255,.6)}
+
+/* the garden */
+.zg{position:absolute;inset:0;z-index:95;background:#BFE0F7;opacity:0;transform:scale(1.04);transition:opacity .35s,transform .45s var(--ease,ease);overflow:hidden;touch-action:none}
+.zg.on{opacity:1;transform:none}
+.zg-stage{position:absolute;inset:0}.zg-stage canvas{display:block;width:100%;height:100%}
+.zg-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:52px 16px 10px;background:linear-gradient(180deg,rgba(8,19,45,.55),rgba(8,19,45,0));pointer-events:none}
+.zg-top h2{margin:0;flex:1;font-size:22px;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,30,.45)}
+.zg-count{font-size:12px;font-weight:800;color:#fff;background:rgba(8,19,45,.45);padding:5px 10px;border-radius:99px}
+.zg-x{pointer-events:auto;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(8,19,45,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
+.zg-arr{position:absolute;top:46%;width:46px;height:46px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,rgba(176,128,255,.55),rgba(168,120,255,0) 50%),linear-gradient(180deg,#6FA0FF,#2F6FED 58%,#2459D6);box-shadow:inset 0 1.5px 0 rgba(205,170,255,.85),0 4px 0 #1B43A8,0 8px 14px -8px rgba(0,0,10,.6)}
+.zg-arr:active{transform:translateY(3px);box-shadow:0 1px 0 #1B43A8}
+.zg-arr.l{left:12px}.zg-arr.r{right:12px}
+.zg-hint{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:700;color:#fff;background:rgba(8,19,45,.45);padding:6px 12px;border-radius:99px;pointer-events:none}
+.zg-hint[hidden],.zg-go[hidden],.zg-info[hidden],.zg-walk[hidden]{display:none!important}
+.zg-go{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:min(240px,70%)}
+.zg-info{position:absolute;left:14px;right:14px;bottom:22px;padding:16px 18px 18px;border-radius:24px;color:#fff;background:rgba(10,22,54,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 12px 30px -10px rgba(0,0,20,.6);animation:zgUp .4s var(--ease,ease)}
+@keyframes zgUp{from{opacity:0;transform:translateY(16px)}}
+.zg-info h3{margin:4px 0 10px;font-size:19px;font-weight:900;line-height:1.2}
+.zg-info p{margin:0;font-size:14px;line-height:1.45;color:#C9D4EC}
+.zg-k{display:block;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#9FE0A8}
+.zg-lv{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14px}.zg-lv span{color:#A9B8D8;font-weight:700;font-size:13px}
+.zg-bar{margin-top:8px;height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.zg-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4ADE80,#A3E635)}
+/* explore mode */
+.zg.walking .zg-top,.zg.walking .zg-arr,.zg.walking .zg-hint,.zg.walking .zg-go,.zg.walking .zg-info{display:none!important}
+.zg-walk{position:absolute;inset:0;touch-action:none}
+.zg-soon{position:absolute;left:50%;top:56px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:800;color:#fff;background:rgba(8,19,45,.55);padding:7px 14px;border-radius:99px;pointer-events:none}
+.zg-leave{position:absolute;right:14px;top:50px}
+.zg-pad{position:absolute;width:0;height:0;pointer-events:none}
+.zg-pad .ring{position:absolute;left:-56px;top:-56px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.zg-pad .knob{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,30,.35)}
+.zg-pad span{position:absolute;left:-40px;top:64px;width:80px;text-align:center;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 1px 4px rgba(0,0,30,.6)}
+.zg-pad.l{left:22%;top:78%}.zg-pad.r{left:78%;top:78%}
+.zg-pad:not(.on){opacity:.55}.zg-pad:not(.on) .knob{transform:none!important}
+
+/* choosing a seed */
+.zg-pick,.zg-unl{position:absolute;inset:0;z-index:96;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,8,24,.6);opacity:0;transition:opacity .3s}
+.zg-pick.on,.zg-unl.on{opacity:1}
+.zg-pick-card{width:100%;max-height:88%;overflow:auto;padding:22px 16px 24px;border-radius:28px 28px 0 0;background:#0F1E48;box-shadow:0 -10px 40px rgba(0,0,20,.5);transform:translateY(40px);transition:transform .45s var(--spring,ease)}
+.zg-pick.on .zg-pick-card{transform:none}
+.zg-pick-card h2{margin:4px 0 4px;font-size:24px;font-weight:900;color:#fff}
+.zg-sub{margin:0 0 14px;font-size:14px;color:#A9B8D8}
+.zg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.zg-sp{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 9px;border:0;border-radius:18px;font:inherit;color:#fff;cursor:pointer;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.16);transition:transform .15s,box-shadow .2s,background .2s}
+.zg-sp img{width:72px;height:72px;object-fit:contain}
+.zg-sp b{font-size:12px;font-weight:800;line-height:1.15;text-align:center}
+.zg-sp.on{background:rgba(74,222,128,.14);box-shadow:inset 0 0 0 2.5px #4ADE80}
+.zg-sp:active{transform:scale(.95)}
+.zg-sp.lock img{filter:grayscale(1) brightness(.45)}.zg-sp.lock b{color:#7D8CAE}
+.zg-lk{display:flex;align-items:center;gap:3px;margin-top:2px;font-style:normal;font-size:10px;font-weight:700;color:#8796B8;text-align:center;line-height:1.15}
+.zg-lk svg{flex-shrink:0}
+.zg-note{margin:14px 2px 14px;min-height:20px;font-size:14px;color:#C9D4EC;text-align:center}
+.zg-pick-card .btn,.zg-unl-card .btn{width:100%}
+/* a plant unlocked */
+.zg-unl{align-items:center}
+.zg-unl-card{width:min(320px,86%);padding:24px 20px 22px;border-radius:28px;text-align:center;color:#fff;background:linear-gradient(180deg,#173A7A,#0F1E48);box-shadow:0 0 0 1.5px rgba(141,184,255,.25),0 20px 50px rgba(0,0,20,.6);transform:scale(.85);transition:transform .45s var(--spring,ease)}
+.zg-unl.on .zg-unl-card{transform:none}
+.zg-unl-card img{width:150px;height:150px;object-fit:contain;margin:6px auto 0;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+.zg-unl-card h2{margin:4px 0 6px;font-size:24px;font-weight:900}
+.zg-unl-card p{margin:0 0 16px;font-size:14px;line-height:1.45;color:#C9D4EC}
+.zg-toast{position:absolute;left:50%;top:96px;z-index:97;transform:translate(-50%,-10px);opacity:0;white-space:nowrap;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:700;color:#fff;background:rgba(10,22,54,.9);box-shadow:0 8px 20px -8px rgba(0,0,20,.6);transition:opacity .3s,transform .35s;pointer-events:none}
+.zg-toast.on{opacity:1;transform:translate(-50%,0)}
+.scr.light .zg-pick-card{background:#fff}.scr.light .zg-pick-card h2{color:#0B1A45}.scr.light .zg-sp{color:#0B1A45;background:#F1F5FB}.scr.light .zg-note,.scr.light .zg-sub{color:#475569}
+@media (prefers-reduced-motion:reduce){.zg,.zg-pick-card,.zg-unl-card{transition:none}}
