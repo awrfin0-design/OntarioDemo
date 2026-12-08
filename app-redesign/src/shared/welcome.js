@@ -196,7 +196,12 @@
     return an.finished.then(() => chip.remove(), () => chip.remove());
   }
   let xpChain = Promise.resolve();
-  function award(n, from, label) { xpChain = xpChain.then(() => grant(n, from, label)).catch(() => {}); return xpChain; }
+  // XP still on its way in: if it will fill the bar, a level-up is coming, and the week's celebration waits behind it
+  let xpQueued = 0;
+  function award(n, from, label) {
+    xpQueued += n; if (xp.cur + xpQueued >= need(xp.lv) && !xp.celebrated.has(xp.lv + 1)) scr.__luBusy = true;
+    xpChain = xpChain.then(() => grant(n, from, label)).catch(() => {}); return xpChain;
+  }
   /* When you earn XP far down the page (the plant out of sight), a small bar drops in from the top:
      your plant turning, the bar filling. Then it tucks itself away again. */
   let peekEl = null, peekBack = null;
@@ -230,7 +235,7 @@
     let left = n;
     while (left > 0) {
       const add = Math.min(need(xp.lv) - xp.cur, left), was = xp.cur;
-      xp.cur += add; left -= add;
+      xp.cur += add; left -= add; xpQueued = Math.max(0, xpQueued - add);
       paintXP(true); countUp(was, xp.cur); window.SFX && SFX('xp');            // a glass filling up
       const b = peek ? peekEl.querySelector('.xp-bar') : liveBar(); if (b) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
       await wait(750);
@@ -248,8 +253,9 @@
   async function levelUp(lv) {
     if (xp.celebrated.has(lv)) return;
     xp.celebrated.add(lv);
+    // one at a time, in this order: "That's it for today" first, then the level-up, then the week's celebration
     const cel = q('.cel');
-    while (cel && !cel.hidden) await wait(250);                            // let a week's celebration finish first
+    while (scr.__eodDue || q('.eod') || (cel && !cel.hidden)) await wait(250);
     q('[data-lu-num]').textContent = lv;
     q('[data-lu-name]').textContent = nameOf(lv);
     q('[data-lu-mod]').textContent = modText(lv);
@@ -261,14 +267,15 @@
     await wait(900);
     if (gl) { gl._setStage && gl._setStage(stageFor(lv)); gl._poke && gl._poke(true); }
     lvl.classList.add('grown');
-    UI.burst && UI.burst(luStage, 60, 10);
-    setTimeout(() => { UI.rain && UI.rain(scr, 120); }, reduce ? 0 : 200);
+    // rings ripple out from the plant, like a drop landing in still water
+    if (!reduce) [0, .35, .7].forEach(d => { const r = document.createElement('span'); r.className = 'lu-rip'; r.style.setProperty('--d', d + 's'); luStage.appendChild(r); setTimeout(() => r.remove(), 2700); });
     qa('[data-lvl-chip]').forEach(c => { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
     await new Promise(r => { const done = () => { lvl.removeEventListener('click', done); clearTimeout(t); r(); }; const t = setTimeout(done, reduce ? 300 : 3400); lvl.addEventListener('click', done); });
     lvl.classList.add('out');
     await wait(650);
     if (gl) { gl.classList.remove('lu-in'); home.appendChild(gl); gl.classList.remove('settle'); void gl.offsetWidth; gl.classList.add('settle'); }
     lvl.hidden = true; lvl.classList.remove('on', 'out', 'grown');
+    if (xp.cur + xpQueued < need(xp.lv)) scr.__luBusy = false;
     scr.dispatchEvent(new CustomEvent('lv:up', { detail: { lv } }));
   }
 
@@ -538,7 +545,7 @@
   const reward = q('[data-reward]');
   let hubNew = false;
   function openReward() {
-    { const rb = q('[data-reward-body]'); rb.textContent = 'Your whole path for '; const gb = document.createElement('b'); gb.textContent = (state.goal || '').replace(/^(\w)(?![A-Z])/, m => m.toLowerCase()); rb.append(gb, ', one day at a time.'); }
+    { const rb = q('[data-reward-body]'); rb.textContent = 'Your whole path for '; const gb = document.createElement('b'); gb.textContent = (state.goal || '').replace(/^(\w)(?![A-Z])/, m => m.toLowerCase()); rb.append(gb, ', one day at a time'); }
     reward.hidden = false; reward.classList.remove('on', 'out', 'pull'); void reward.offsetWidth; reward.classList.add('on');
     setTimeout(() => { UI.burst && UI.burst(q('.rw-box'), 70, 10); }, reduce ? 0 : 1000);
     setTimeout(() => q('[data-reward-go]').focus({ preventScroll: true }), reduce ? 0 : 600);
@@ -972,7 +979,7 @@
     const hit = w.yes >= w.target, dead = !hit && w.yes + w.left < w.target, daily = w.per === 'day';
     const head = `<div class="rp-h"><span>${esc(w.label)} <i>${esc(w.range)}</i></span><b>${w.yes}/${w.target}</b></div>`;
     const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.off ? 'off' : x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="${x.off ? 'Not one of your days' : `${x.wd} ${x.date}`}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.off ? '' : w.kind === 'times' ? x.n : +x.date.split(' ')[1]}</b></span>`).join('')}</div>`;
-    const status = hit ? `<p class="rp-s ok">${daily ? 'Perfect week' : esc(w.label) + ' hit'}. Your $${w.pledge} stays yours.</p>`
+    const status = hit ? `<p class="rp-s ok">${daily ? 'Perfect week' : esc(w.label) + ' hit'}. Your $${w.pledge} stays yours</p>`
       : dead || w.failed ? `<p class="rp-s bad">${esc(w.label)} can’t reach ${w.target} · ${w.yes} of ${w.target}</p>`
       : `<p class="rp-s"><b>${w.target - w.yes} more</b> to hit ${w.target} · ${w.left} day${w.left === 1 ? '' : 's'} left</p>`;
     const cost = hit || !w.pledge ? '' : `<p class="rp-c"><span class="rp-w" aria-hidden="true">!</span><span><b>$${w.pledge}</b> for each one short of ${w.target}, charged as soon as it can’t be made up.</span></p>`;

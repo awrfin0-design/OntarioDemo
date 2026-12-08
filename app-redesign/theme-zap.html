@@ -1926,6 +1926,16 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .warn-sheet.ns .ns-k{margin-bottom:12px}
 .fin-card h2{font-weight:900}
 .fin-card p{margin-bottom:18px!important}
+/* the first bubble in its spotlight: no ring, no padding round it; the bubble itself is lit up bright instead */
+.day-spot-ring{display:none!important}
+.pnode.spot-lit{filter:brightness(1.35) saturate(1.2)!important;opacity:1!important}
+/* Next steps · Deadlines: it fits, so no scrollbar shows */
+.warn-sheet.ns .ns-body,.warn-sheet.ns .ws-card{scrollbar-width:none}
+.warn-sheet.ns .ns-body::-webkit-scrollbar,.warn-sheet.ns .ws-card::-webkit-scrollbar{display:none}
+/* the first tour stays clean: no fish, no lily pads, no dragonflies until he has walked to 1; then they drift back in */
+:root[data-roadfx="spatial"] .hm-drop.pp-intro .rf-pads,:root[data-roadfx="spatial"] .pp-map.going .rf-pads{opacity:0!important}
+:root[data-roadfx="spatial"] .hm-drop.pp-intro :is(.rf-koi,.rf-fly),:root[data-roadfx="spatial"] .pp-map.going :is(.rf-koi,.rf-fly){opacity:0!important;visibility:hidden!important}
+:root[data-roadfx="spatial"] .rf-pads{transition:opacity 1.2s ease}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2896,6 +2906,20 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 .map-card .r{margin-right:-4px!important;grid-template-columns:26px!important;gap:0!important}
 .map-card .r>svg:last-child{width:26px;height:26px;transform:none!important;transition:transform .35s var(--ease)}
 .mc-wrap.open .map-card .r>svg:last-child{transform:rotate(90deg)!important}
+/* level up, all water: the screen fills with a gentle slosh, two waves roll across its surface, light plays through it,
+   and when the plant grows, rings ripple out from it instead of confetti */
+.lu-stream,.lu-halo,.lu-ring{display:none!important}
+.lu-fill::after{content:"";position:absolute;left:0;right:0;top:-18px;height:22px;opacity:.55;
+  background:radial-gradient(34px 20px at 34px 22px,rgba(205,198,191,.9) 98%,transparent) 0 0/68px 22px repeat-x;animation:wave 2.1s linear infinite reverse}
+.lu-fill{background:radial-gradient(70% 40% at 50% 48%,rgba(205,198,191,.4),transparent 70%),
+  repeating-radial-gradient(60px 26px at 30% 40%,rgba(227,223,219,.07) 0 8px,transparent 8px 26px),
+  linear-gradient(180deg,rgba(255,98,31,.94),rgba(252,75,0,.96) 40%,rgba(18,17,16,.98))}
+.lvlup.on .lu-fill{animation:luSlosh 3.2s ease-in-out 1.4s infinite}
+@keyframes luSlosh{0%,100%{translate:0 0;rotate:0deg}30%{translate:0 -1.2%;rotate:.6deg}70%{translate:0 .8%;rotate:-.5deg}}
+.lu-rip{position:absolute;left:50%;top:var(--y,78%);width:60px;height:18px;margin:-9px 0 0 -30px;border-radius:50%;pointer-events:none;z-index:2;
+  border:2px solid rgba(240,238,235,.75);box-shadow:0 0 12px rgba(213,208,202,.5);opacity:0;animation:luRip 1.8s cubic-bezier(.2,.7,.3,1) var(--d,0s) forwards}
+@keyframes luRip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lvlup.on .lu-fill,.lu-fill::after{animation:none}.lu-rip{display:none}}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -4796,7 +4820,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
           <span class="gift big"><span class="cube"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i></span></span>
         </div>
         <h3>Project folder</h3>
-        <p data-reward-body>Your whole path, one day at a time.</p>
+        <p data-reward-body>Your whole path, one day at a time</p>
         <span class="rw-xp">+10 XP</span>
         <button class="btn" type="button" data-reward-go><span class="face">Let’s go</span></button>
       </div>
@@ -6329,7 +6353,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     whenIdle(() => {
       const m = document.createElement('div');
       m.className = 'ny-tip'; m.setAttribute('role', 'status');
-      m.innerHTML = `<span class="eod-ico ny" aria-hidden="true">${RING(22)}</span><div><b>Yellow is optional</b><p>Tapping yellow O’s is optional but encouraged. You still have time to complete your commitment. This just keeps it top of mind for you every day to help you succeed.</p></div><button type="button" data-ny-ok aria-label="Got it">Got it</button>`;
+      m.innerHTML = `<span class="eod-ico ny" aria-hidden="true">${RING(22)}</span><div><b>Yellow is optional</b><p>Tapping yellow O’s is optional but encouraged. You still have time to complete your commitment. This just keeps it top of mind for you every day to help you succeed</p></div><button type="button" data-ny-ok aria-label="Got it">Got it</button>`;
       scr.appendChild(m);
       const close = () => { clearTimeout(tt); m.classList.add('out'); setTimeout(() => m.remove(), 350); };
       const tt = setTimeout(close, 14000);
@@ -6359,11 +6383,11 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
       return `<div class="pp-short"><p class="pp-sh-t"><b>Short first week</b><span>${DAYS[dateOf(a).getDay()]}–${DAYS[dateOf(b).getDay()]} · how many days?</span></p>
         <div class="pp-sh-row"><button class="pp-sn" type="button" data-pp-sn="-1" aria-label="One fewer"${shortPick <= 1 ? ' disabled' : ''}>−</button><b class="pp-sh-n" aria-live="polite">${shortPick}</b><button class="pp-sn" type="button" data-pp-sn="1" aria-label="One more"${shortPick >= L ? ' disabled' : ''}>+</button></div>
         <button class="act wide" type="button" data-pp="short"><span class="face">Set</span></button>
-        <p class="pp-sh-h">Then ${times()} a week from Monday.</p></div>`;
+        <p class="pp-sh-h">Then ${times()} a week from Monday</p></div>`;
     }
     const day = DAYS[dateOf(S.d).getDay()];
     // a period that can't make its number anymore says so, and what each day still logged is worth
-    const lostN = per === 'week' && KIND(C()) === 'times' && lostIn(S.pi) ? `<p class="pp-note pp-lostn">Out of reach this ${unit()}. Each one still saves ${money()}.</p>` : '';
+    const lostN = per === 'week' && KIND(C()) === 'times' && lostIn(S.pi) ? `<p class="pp-note pp-lostn">Out of reach this ${unit()}. Each one still saves ${money()}</p>` : '';
     if (doseOf(active) > 1) {
       const L = slotsOf(active, S.d), w = slots(doseOf(active))[L.length];
       return `${lostN}${doseStrip(active, S.d)}
@@ -6390,20 +6414,22 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
   // when the day's check-ins are all in: a message in the middle of the screen
   let eodDay = -1, eodT = 0;
   function eodModal() {
-    if (B(active).finished || q('.fin-sheet')) return;
+    if (B(active).finished || q('.fin-sheet')) { scr.__eodDue = false; return; }
     if (q('.eod') || document.querySelector('.kin-sheet')) { setTimeout(eodModal, 1200); return; }   // after the honesty unlock, if it's up               // one at a time
     const no = commits().some((c, j) => B(j).ans[TODAY] === 'no' && !B(j).paid.has('nn:' + TODAY)), m = document.createElement('div');
     m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'That’s it for today');
     m.innerHTML = `<div class="eod-card"><span class="eod-ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg></span>
-      <h3>${no ? 'Thank you for being honest.' : 'Good job.'}</h3><p><b>That’s it for today.</b> Come back tomorrow, or add another commitment. You’re doing beautifully.</p>
-      <button class="btn" type="button" data-eod-add><span class="face">Add a commitment</span></button><button class="eod-ok" type="button" data-eod-ok>See you tomorrow</button></div>`;
-    scr.appendChild(m);
+      <h3>That’s it for today</h3><p>${no ? 'Thank you for being honest. Come back tomorrow, or add another commitment' : 'Come back tomorrow, or add another commitment. You’re doing beautifully'}</p>
+      <button class="btn" type="button" data-eod-ok><span class="face">Got it</span></button></div>`;
+    scr.appendChild(m); scr.__eodDue = false;                              // the card itself now holds the level-up back
     const close = () => { m.classList.add('out'); setTimeout(() => m.remove(), 350); };
     m.querySelector('[data-eod-ok]').addEventListener('click', close);
-    m.querySelector('[data-eod-add]').addEventListener('click', () => { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 300); });
   }
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
-    clearTimeout(eodT); eodT = setTimeout(() => whenIdle(() => { if (!!map.closest('.mc-drop') && allIn(TODAY) && eodDay !== TODAY) { eodDay = TODAY; eodModal(); } }), 900);
+    // "That's it for today" comes first: the level-up and the week's celebration wait for it to be closed
+    const due = () => !!map.closest('.mc-drop') && allIn(TODAY) && eodDay !== TODAY;
+    if (due()) scr.__eodDue = true;
+    clearTimeout(eodT); eodT = setTimeout(() => { if (due()) { eodDay = TODAY; eodModal(); } else scr.__eodDue = false; }, 900);
   }));
   const PLUS = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
   const LOCK = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
@@ -6553,7 +6579,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     } else if (POD && podOn && STOPS[sel].k === 'day' && STOPS[sel].d > TODAY) {
       // zoomed into a day ahead: no question yet, just when it opens
       const d = STOPS[sel].d, n = d - TODAY, k2 = 'fut|' + sel + '|' + TODAY;
-      if (askEl.dataset.k !== k2) { askEl.dataset.k = k2; askEl.innerHTML = `<span class="pod-d">${podDay(d)}</span><span class="pt-q">${n === 1 ? 'Opens tomorrow.' : `Opens in ${n} days.`}</span>`; typeAsk(); }
+      if (askEl.dataset.k !== k2) { askEl.dataset.k = k2; askEl.innerHTML = `<span class="pod-d">${podDay(d)}</span><span class="pt-q">${n === 1 ? 'Opens tomorrow' : `Opens in ${n} days`}</span>`; typeAsk(); }
       askEl.hidden = false; askNode = node; followAsk();
     } else { askEl.hidden = true; askEl.dataset.k = ''; tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
@@ -6723,6 +6749,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     if (nm) nm.textContent = C().goal || goalName();
     if (bd && !deadline) bd.textContent = `One ${per === 'year' ? 'week' : unit()} down. Keep it up all the way to your deadline.`;
     const cel = q('.cel'); if (cel) cel.dataset.toast = per === 'year' ? `${yesAll()} of ${times()} this year. Keep the pace.` : `${pName(pi)} hit: ${target(pi)} of ${target(pi)} for ${C().goal || goalName()}.`;
+    for (let w = 0; w < 240 && (scr.__eodDue || q('.eod') || scr.__luBusy || (() => { const l = document.querySelector('[data-lvlup]'); return !!l && !l.hidden; })()); w++) await sleep(250);   // after "that's it for today" and the level-up
     await app.celebrate(origin);
     xpOut(deadline ? 120 : 60, q(`[data-stop="${sel}"]`) || btn, deadline ? 'Deadline met' : per === 'year' ? 'On pace' : `${pName(pi)} hit`);
     [h, pl, nm, bd].forEach((e, i) => { if (e) e.textContent = was[i]; });
@@ -6805,7 +6832,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     const c = commits()[j] || {};
     const sh = document.createElement('div'); sh.className = 'fin-sheet';
     sh.innerHTML = `<div class="fin-card" role="dialog" aria-modal="true" aria-labelledby="fin-h"><div class="fin-glow"></div>${TROPHY}<h2 id="fin-h">Commitment complete</h2>
-      <p><b>${String(c.goal || 'Your goal').replace(/[&<>]/g, '')}</b> is done.</p>
+      <p><b>${String(c.goal || 'Your goal').replace(/[&<>]/g, '')}</b> is done</p>
       <button class="btn" type="button" data-fin-ok><span class="face">Claim trophy</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
     setTimeout(() => { const cup = sh.querySelector('.fin-cup'); UI.burst && cup && UI.burst(cup, 48, 12); }, 450);
@@ -6825,11 +6852,11 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     const ring = document.createElement('div'); ring.className = 'day-spot-ring'; ring.setAttribute('aria-hidden', 'true');
     scr.appendChild(dim); scr.appendChild(ring);
     dim.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); pop(node, 'peek', 900); });
-    spot = { dim, ring, node, raf: 0 };
+    node.classList.add('spot-lit'); spot = { dim, ring, node, raf: 0 };
     const place = () => {
       if (!spot) return;
       const o = scr.getBoundingClientRect(), k = o.width / scr.offsetWidth || 1, rr = node.querySelector('.coin3d') || node, b = rr.getBoundingClientRect();
-      const cx = (b.left - o.left + b.width / 2) / k, cy = (b.top - o.top + b.height / 2) / k, R = Math.max(b.width, b.height) / k / 2 + 12;
+      const cx = (b.left - o.left + b.width / 2) / k, cy = (b.top - o.top + b.height / 2) / k, R = Math.max(b.width, b.height) / k / 2 + 1;   // the hole hugs the bubble: no halo, no gap
       dim.style.clipPath = `path(evenodd, "M0 0H${scr.offsetWidth}V${scr.offsetHeight}H0Z M${cx - R} ${cy}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0Z")`;
       Object.assign(ring.style, { left: cx - R + 'px', top: cy - R + 'px', width: 2 * R + 'px', height: 2 * R + 'px' });
       spot.raf = requestAnimationFrame(place);
@@ -6837,7 +6864,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     place();
   }
   function spotOff(now) {
-    if (!spot) return; const s0 = spot; spot = null; cancelAnimationFrame(s0.raf);
+    if (!spot) return; const s0 = spot; spot = null; cancelAnimationFrame(s0.raf); s0.node.classList.remove('spot-lit');
     if (now) { s0.dim.remove(); s0.ring.remove(); return; }
     s0.dim.classList.add('out'); s0.ring.classList.add('out'); setTimeout(() => { s0.dim.remove(); s0.ring.remove(); }, 260);
   }
@@ -6939,11 +6966,12 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
   // before the first step: an i bubble (like the info signs on a fly-over). Tap it for the rules; Acknowledge sends him off.
   // the Deadlines stop: the camera closes in on it (as it did on Commitment set); tap it, read, Acknowledge, and he sets off
   let dlWait = null;
-  async function infoGate(j) {
+  async function infoGate(j, before) {
     const dl = q('[data-dl]'); if (!dl) return;
     camHold = true; plane.style.transition = '';
     camAt((pos[0].y + pos[1].y) / 2, (pos[0].x + pos[1].x) / 2, 1.75, .52, UI.reduce ? 0 : 1000);
     await sleep(UI.reduce ? 0 : 1050);
+    if (before) await before();                                          // he walks up to the button and steps inside it
     dl.classList.add('nudge');
     await new Promise(res => { dlWait = res; });
     dl.classList.remove('nudge'); dl.classList.add('read');
@@ -7026,20 +7054,29 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       await sleep(1100);
       if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
-      await infoGate(j);                                                   // the i: read the rules, acknowledge, then he sets off
-      const walk = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // he only steps onto a day that's already open
-      if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; map.classList.remove('going'); land(); return; }
-      sel = 1; render(false);                                              // the camera follows him up the road
-      fig.classList.replace('stand', 'walking'); flow(1, 'yes');
-      const t0 = performance.now();
-      await new Promise(res => {
+      // he walks along the road to the Next steps button and goes in; once it's acknowledged he comes back out and walks on to 1
+      const walkPart = (a, b, ms) => new Promise(res => {
+        if (UI.reduce) { p = seg.getPointAtLength(L * b); at(p.x, p.y); return res(); }
+        const t0 = performance.now();
         const step = now => {
-          const k = Math.min(1, Math.max(0, (now - t0 - 150) / FILL)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-          p = seg.getPointAtLength(L * e); at(p.x, p.y);
+          const k = Math.min(1, Math.max(0, (now - t0) / ms)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          p = seg.getPointAtLength(L * (a + (b - a) * e)); at(p.x, p.y);
           k < 1 ? requestAnimationFrame(step) : res();
         };
         requestAnimationFrame(step);
       });
+      const hasDl = !!q('[data-dl]');
+      await infoGate(j, async () => {
+        fig.classList.remove('stand', 'cheer'); fig.classList.add('walking');
+        await walkPart(0, .5, 1100);
+        fig.classList.replace('walking', 'into'); window.SFX && SFX('ripple');
+        await sleep(UI.reduce ? 0 : 520); fig.style.visibility = 'hidden';
+      });
+      if (hasDl) { fig.style.visibility = ''; fig.classList.remove('into'); fig.classList.add('emerge'); await sleep(UI.reduce ? 0 : 420); fig.classList.remove('emerge'); }
+      const open1 = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // the light only runs onto a day that's already open
+      sel = 1; render(false);                                              // the camera follows him up the road
+      fig.classList.remove('stand'); fig.classList.add('walking'); if (open1) flow(1, 'yes');
+      await walkPart(hasDl ? .5 : 0, 1, hasDl ? FILL * .7 : FILL);
       fig.classList.replace('walking', 'cheer');
       await sleep(850);
       sel = homeSel(); render(false);
@@ -7671,7 +7708,12 @@ void main(){
     return an.finished.then(() => chip.remove(), () => chip.remove());
   }
   let xpChain = Promise.resolve();
-  function award(n, from, label) { xpChain = xpChain.then(() => grant(n, from, label)).catch(() => {}); return xpChain; }
+  // XP still on its way in: if it will fill the bar, a level-up is coming, and the week's celebration waits behind it
+  let xpQueued = 0;
+  function award(n, from, label) {
+    xpQueued += n; if (xp.cur + xpQueued >= need(xp.lv) && !xp.celebrated.has(xp.lv + 1)) scr.__luBusy = true;
+    xpChain = xpChain.then(() => grant(n, from, label)).catch(() => {}); return xpChain;
+  }
   /* When you earn XP far down the page (the plant out of sight), a small bar drops in from the top:
      your plant turning, the bar filling. Then it tucks itself away again. */
   let peekEl = null, peekBack = null;
@@ -7705,7 +7747,7 @@ void main(){
     let left = n;
     while (left > 0) {
       const add = Math.min(need(xp.lv) - xp.cur, left), was = xp.cur;
-      xp.cur += add; left -= add;
+      xp.cur += add; left -= add; xpQueued = Math.max(0, xpQueued - add);
       paintXP(true); countUp(was, xp.cur); window.SFX && SFX('xp');            // a glass filling up
       const b = peek ? peekEl.querySelector('.xp-bar') : liveBar(); if (b) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
       await wait(750);
@@ -7723,8 +7765,9 @@ void main(){
   async function levelUp(lv) {
     if (xp.celebrated.has(lv)) return;
     xp.celebrated.add(lv);
+    // one at a time, in this order: "That's it for today" first, then the level-up, then the week's celebration
     const cel = q('.cel');
-    while (cel && !cel.hidden) await wait(250);                            // let a week's celebration finish first
+    while (scr.__eodDue || q('.eod') || (cel && !cel.hidden)) await wait(250);
     q('[data-lu-num]').textContent = lv;
     q('[data-lu-name]').textContent = nameOf(lv);
     q('[data-lu-mod]').textContent = modText(lv);
@@ -7736,14 +7779,15 @@ void main(){
     await wait(900);
     if (gl) { gl._setStage && gl._setStage(stageFor(lv)); gl._poke && gl._poke(true); }
     lvl.classList.add('grown');
-    UI.burst && UI.burst(luStage, 60, 10);
-    setTimeout(() => { UI.rain && UI.rain(scr, 120); }, reduce ? 0 : 200);
+    // rings ripple out from the plant, like a drop landing in still water
+    if (!reduce) [0, .35, .7].forEach(d => { const r = document.createElement('span'); r.className = 'lu-rip'; r.style.setProperty('--d', d + 's'); luStage.appendChild(r); setTimeout(() => r.remove(), 2700); });
     qa('[data-lvl-chip]').forEach(c => { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
     await new Promise(r => { const done = () => { lvl.removeEventListener('click', done); clearTimeout(t); r(); }; const t = setTimeout(done, reduce ? 300 : 3400); lvl.addEventListener('click', done); });
     lvl.classList.add('out');
     await wait(650);
     if (gl) { gl.classList.remove('lu-in'); home.appendChild(gl); gl.classList.remove('settle'); void gl.offsetWidth; gl.classList.add('settle'); }
     lvl.hidden = true; lvl.classList.remove('on', 'out', 'grown');
+    if (xp.cur + xpQueued < need(xp.lv)) scr.__luBusy = false;
     scr.dispatchEvent(new CustomEvent('lv:up', { detail: { lv } }));
   }
 
@@ -8013,7 +8057,7 @@ void main(){
   const reward = q('[data-reward]');
   let hubNew = false;
   function openReward() {
-    { const rb = q('[data-reward-body]'); rb.textContent = 'Your whole path for '; const gb = document.createElement('b'); gb.textContent = (state.goal || '').replace(/^(\w)(?![A-Z])/, m => m.toLowerCase()); rb.append(gb, ', one day at a time.'); }
+    { const rb = q('[data-reward-body]'); rb.textContent = 'Your whole path for '; const gb = document.createElement('b'); gb.textContent = (state.goal || '').replace(/^(\w)(?![A-Z])/, m => m.toLowerCase()); rb.append(gb, ', one day at a time'); }
     reward.hidden = false; reward.classList.remove('on', 'out', 'pull'); void reward.offsetWidth; reward.classList.add('on');
     setTimeout(() => { UI.burst && UI.burst(q('.rw-box'), 70, 10); }, reduce ? 0 : 1000);
     setTimeout(() => q('[data-reward-go]').focus({ preventScroll: true }), reduce ? 0 : 600);
@@ -8447,7 +8491,7 @@ void main(){
     const hit = w.yes >= w.target, dead = !hit && w.yes + w.left < w.target, daily = w.per === 'day';
     const head = `<div class="rp-h"><span>${esc(w.label)} <i>${esc(w.range)}</i></span><b>${w.yes}/${w.target}</b></div>`;
     const days = `<div class="rp-days${w.days.length > 7 ? ' many' : ''}">${w.days.map(x => `<span class="rp-d ${x.off ? 'off' : x.a || (x.future ? 'fut' : x.today ? 'now' : 'open')}" title="${x.off ? 'Not one of your days' : `${x.wd} ${x.date}`}"><i>${x.wd.slice(0, 2)}</i><b>${x.a === 'yes' ? PCK : x.a === 'no' ? PXX : x.off ? '' : w.kind === 'times' ? x.n : +x.date.split(' ')[1]}</b></span>`).join('')}</div>`;
-    const status = hit ? `<p class="rp-s ok">${daily ? 'Perfect week' : esc(w.label) + ' hit'}. Your $${w.pledge} stays yours.</p>`
+    const status = hit ? `<p class="rp-s ok">${daily ? 'Perfect week' : esc(w.label) + ' hit'}. Your $${w.pledge} stays yours</p>`
       : dead || w.failed ? `<p class="rp-s bad">${esc(w.label)} can’t reach ${w.target} · ${w.yes} of ${w.target}</p>`
       : `<p class="rp-s"><b>${w.target - w.yes} more</b> to hit ${w.target} · ${w.left} day${w.left === 1 ? '' : 's'} left</p>`;
     const cost = hit || !w.pledge ? '' : `<p class="rp-c"><span class="rp-w" aria-hidden="true">!</span><span><b>$${w.pledge}</b> for each one short of ${w.target}, charged as soon as it can’t be made up.</span></p>`;

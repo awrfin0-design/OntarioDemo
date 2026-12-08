@@ -1181,3 +1181,13 @@
 .warn-sheet.ns .ns-k{margin-bottom:12px}
 .fin-card h2{font-weight:900}
 .fin-card p{margin-bottom:18px!important}
+/* the first bubble in its spotlight: no ring, no padding round it; the bubble itself is lit up bright instead */
+.day-spot-ring{display:none!important}
+.pnode.spot-lit{filter:brightness(1.35) saturate(1.2)!important;opacity:1!important}
+/* Next steps · Deadlines: it fits, so no scrollbar shows */
+.warn-sheet.ns .ns-body,.warn-sheet.ns .ws-card{scrollbar-width:none}
+.warn-sheet.ns .ns-body::-webkit-scrollbar,.warn-sheet.ns .ws-card::-webkit-scrollbar{display:none}
+/* the first tour stays clean: no fish, no lily pads, no dragonflies until he has walked to 1; then they drift back in */
+:root[data-roadfx="spatial"] .hm-drop.pp-intro .rf-pads,:root[data-roadfx="spatial"] .pp-map.going .rf-pads{opacity:0!important}
+:root[data-roadfx="spatial"] .hm-drop.pp-intro :is(.rf-koi,.rf-fly),:root[data-roadfx="spatial"] .pp-map.going :is(.rf-koi,.rf-fly){opacity:0!important;visibility:hidden!important}
+:root[data-roadfx="spatial"] .rf-pads{transition:opacity 1.2s ease}

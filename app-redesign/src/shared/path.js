@@ -333,7 +333,7 @@
     whenIdle(() => {
       const m = document.createElement('div');
       m.className = 'ny-tip'; m.setAttribute('role', 'status');
-      m.innerHTML = `<span class="eod-ico ny" aria-hidden="true">${RING(22)}</span><div><b>Yellow is optional</b><p>Tapping yellow O’s is optional but encouraged. You still have time to complete your commitment. This just keeps it top of mind for you every day to help you succeed.</p></div><button type="button" data-ny-ok aria-label="Got it">Got it</button>`;
+      m.innerHTML = `<span class="eod-ico ny" aria-hidden="true">${RING(22)}</span><div><b>Yellow is optional</b><p>Tapping yellow O’s is optional but encouraged. You still have time to complete your commitment. This just keeps it top of mind for you every day to help you succeed</p></div><button type="button" data-ny-ok aria-label="Got it">Got it</button>`;
       scr.appendChild(m);
       const close = () => { clearTimeout(tt); m.classList.add('out'); setTimeout(() => m.remove(), 350); };
       const tt = setTimeout(close, 14000);
@@ -363,11 +363,11 @@
       return `<div class="pp-short"><p class="pp-sh-t"><b>Short first week</b><span>${DAYS[dateOf(a).getDay()]}–${DAYS[dateOf(b).getDay()]} · how many days?</span></p>
         <div class="pp-sh-row"><button class="pp-sn" type="button" data-pp-sn="-1" aria-label="One fewer"${shortPick <= 1 ? ' disabled' : ''}>−</button><b class="pp-sh-n" aria-live="polite">${shortPick}</b><button class="pp-sn" type="button" data-pp-sn="1" aria-label="One more"${shortPick >= L ? ' disabled' : ''}>+</button></div>
         <button class="act wide" type="button" data-pp="short"><span class="face">Set</span></button>
-        <p class="pp-sh-h">Then ${times()} a week from Monday.</p></div>`;
+        <p class="pp-sh-h">Then ${times()} a week from Monday</p></div>`;
     }
     const day = DAYS[dateOf(S.d).getDay()];
     // a period that can't make its number anymore says so, and what each day still logged is worth
-    const lostN = per === 'week' && KIND(C()) === 'times' && lostIn(S.pi) ? `<p class="pp-note pp-lostn">Out of reach this ${unit()}. Each one still saves ${money()}.</p>` : '';
+    const lostN = per === 'week' && KIND(C()) === 'times' && lostIn(S.pi) ? `<p class="pp-note pp-lostn">Out of reach this ${unit()}. Each one still saves ${money()}</p>` : '';
     if (doseOf(active) > 1) {
       const L = slotsOf(active, S.d), w = slots(doseOf(active))[L.length];
       return `${lostN}${doseStrip(active, S.d)}
@@ -394,20 +394,22 @@
   // when the day's check-ins are all in: a message in the middle of the screen
   let eodDay = -1, eodT = 0;
   function eodModal() {
-    if (B(active).finished || q('.fin-sheet')) return;
+    if (B(active).finished || q('.fin-sheet')) { scr.__eodDue = false; return; }
     if (q('.eod') || document.querySelector('.kin-sheet')) { setTimeout(eodModal, 1200); return; }   // after the honesty unlock, if it's up               // one at a time
     const no = commits().some((c, j) => B(j).ans[TODAY] === 'no' && !B(j).paid.has('nn:' + TODAY)), m = document.createElement('div');
     m.className = 'eod'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'That’s it for today');
     m.innerHTML = `<div class="eod-card"><span class="eod-ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg></span>
-      <h3>${no ? 'Thank you for being honest.' : 'Good job.'}</h3><p><b>That’s it for today.</b> Come back tomorrow, or add another commitment. You’re doing beautifully.</p>
-      <button class="btn" type="button" data-eod-add><span class="face">Add a commitment</span></button><button class="eod-ok" type="button" data-eod-ok>See you tomorrow</button></div>`;
-    scr.appendChild(m);
+      <h3>That’s it for today</h3><p>${no ? 'Thank you for being honest. Come back tomorrow, or add another commitment' : 'Come back tomorrow, or add another commitment. You’re doing beautifully'}</p>
+      <button class="btn" type="button" data-eod-ok><span class="face">Got it</span></button></div>`;
+    scr.appendChild(m); scr.__eodDue = false;                              // the card itself now holds the level-up back
     const close = () => { m.classList.add('out'); setTimeout(() => m.remove(), 350); };
     m.querySelector('[data-eod-ok]').addEventListener('click', close);
-    m.querySelector('[data-eod-add]').addEventListener('click', () => { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 300); });
   }
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => {
-    clearTimeout(eodT); eodT = setTimeout(() => whenIdle(() => { if (!!map.closest('.mc-drop') && allIn(TODAY) && eodDay !== TODAY) { eodDay = TODAY; eodModal(); } }), 900);
+    // "That's it for today" comes first: the level-up and the week's celebration wait for it to be closed
+    const due = () => !!map.closest('.mc-drop') && allIn(TODAY) && eodDay !== TODAY;
+    if (due()) scr.__eodDue = true;
+    clearTimeout(eodT); eodT = setTimeout(() => { if (due()) { eodDay = TODAY; eodModal(); } else scr.__eodDue = false; }, 900);
   }));
   const PLUS = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
   const LOCK = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
@@ -557,7 +559,7 @@
     } else if (POD && podOn && STOPS[sel].k === 'day' && STOPS[sel].d > TODAY) {
       // zoomed into a day ahead: no question yet, just when it opens
       const d = STOPS[sel].d, n = d - TODAY, k2 = 'fut|' + sel + '|' + TODAY;
-      if (askEl.dataset.k !== k2) { askEl.dataset.k = k2; askEl.innerHTML = `<span class="pod-d">${podDay(d)}</span><span class="pt-q">${n === 1 ? 'Opens tomorrow.' : `Opens in ${n} days.`}</span>`; typeAsk(); }
+      if (askEl.dataset.k !== k2) { askEl.dataset.k = k2; askEl.innerHTML = `<span class="pod-d">${podDay(d)}</span><span class="pt-q">${n === 1 ? 'Opens tomorrow' : `Opens in ${n} days`}</span>`; typeAsk(); }
       askEl.hidden = false; askNode = node; followAsk();
     } else { askEl.hidden = true; askEl.dataset.k = ''; tag.textContent = tagWord(sel, st) + ' · ' + short(sel); }
     if (moved) { tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop'); }
@@ -727,6 +729,7 @@
     if (nm) nm.textContent = C().goal || goalName();
     if (bd && !deadline) bd.textContent = `One ${per === 'year' ? 'week' : unit()} down. Keep it up all the way to your deadline.`;
     const cel = q('.cel'); if (cel) cel.dataset.toast = per === 'year' ? `${yesAll()} of ${times()} this year. Keep the pace.` : `${pName(pi)} hit: ${target(pi)} of ${target(pi)} for ${C().goal || goalName()}.`;
+    for (let w = 0; w < 240 && (scr.__eodDue || q('.eod') || scr.__luBusy || (() => { const l = document.querySelector('[data-lvlup]'); return !!l && !l.hidden; })()); w++) await sleep(250);   // after "that's it for today" and the level-up
     await app.celebrate(origin);
     xpOut(deadline ? 120 : 60, q(`[data-stop="${sel}"]`) || btn, deadline ? 'Deadline met' : per === 'year' ? 'On pace' : `${pName(pi)} hit`);
     [h, pl, nm, bd].forEach((e, i) => { if (e) e.textContent = was[i]; });
@@ -809,7 +812,7 @@
     const c = commits()[j] || {};
     const sh = document.createElement('div'); sh.className = 'fin-sheet';
     sh.innerHTML = `<div class="fin-card" role="dialog" aria-modal="true" aria-labelledby="fin-h"><div class="fin-glow"></div>${TROPHY}<h2 id="fin-h">Commitment complete</h2>
-      <p><b>${String(c.goal || 'Your goal').replace(/[&<>]/g, '')}</b> is done.</p>
+      <p><b>${String(c.goal || 'Your goal').replace(/[&<>]/g, '')}</b> is done</p>
       <button class="btn" type="button" data-fin-ok><span class="face">Claim trophy</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
     setTimeout(() => { const cup = sh.querySelector('.fin-cup'); UI.burst && cup && UI.burst(cup, 48, 12); }, 450);
@@ -829,11 +832,11 @@
     const ring = document.createElement('div'); ring.className = 'day-spot-ring'; ring.setAttribute('aria-hidden', 'true');
     scr.appendChild(dim); scr.appendChild(ring);
     dim.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); pop(node, 'peek', 900); });
-    spot = { dim, ring, node, raf: 0 };
+    node.classList.add('spot-lit'); spot = { dim, ring, node, raf: 0 };
     const place = () => {
       if (!spot) return;
       const o = scr.getBoundingClientRect(), k = o.width / scr.offsetWidth || 1, rr = node.querySelector('.coin3d') || node, b = rr.getBoundingClientRect();
-      const cx = (b.left - o.left + b.width / 2) / k, cy = (b.top - o.top + b.height / 2) / k, R = Math.max(b.width, b.height) / k / 2 + 12;
+      const cx = (b.left - o.left + b.width / 2) / k, cy = (b.top - o.top + b.height / 2) / k, R = Math.max(b.width, b.height) / k / 2 + 1;   // the hole hugs the bubble: no halo, no gap
       dim.style.clipPath = `path(evenodd, "M0 0H${scr.offsetWidth}V${scr.offsetHeight}H0Z M${cx - R} ${cy}a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0Z")`;
       Object.assign(ring.style, { left: cx - R + 'px', top: cy - R + 'px', width: 2 * R + 'px', height: 2 * R + 'px' });
       spot.raf = requestAnimationFrame(place);
@@ -841,7 +844,7 @@
     place();
   }
   function spotOff(now) {
-    if (!spot) return; const s0 = spot; spot = null; cancelAnimationFrame(s0.raf);
+    if (!spot) return; const s0 = spot; spot = null; cancelAnimationFrame(s0.raf); s0.node.classList.remove('spot-lit');
     if (now) { s0.dim.remove(); s0.ring.remove(); return; }
     s0.dim.classList.add('out'); s0.ring.classList.add('out'); setTimeout(() => { s0.dim.remove(); s0.ring.remove(); }, 260);
   }
@@ -943,11 +946,12 @@
   // before the first step: an i bubble (like the info signs on a fly-over). Tap it for the rules; Acknowledge sends him off.
   // the Deadlines stop: the camera closes in on it (as it did on Commitment set); tap it, read, Acknowledge, and he sets off
   let dlWait = null;
-  async function infoGate(j) {
+  async function infoGate(j, before) {
     const dl = q('[data-dl]'); if (!dl) return;
     camHold = true; plane.style.transition = '';
     camAt((pos[0].y + pos[1].y) / 2, (pos[0].x + pos[1].x) / 2, 1.75, .52, UI.reduce ? 0 : 1000);
     await sleep(UI.reduce ? 0 : 1050);
+    if (before) await before();                                          // he walks up to the button and steps inside it
     dl.classList.add('nudge');
     await new Promise(res => { dlWait = res; });
     dl.classList.remove('nudge'); dl.classList.add('read');
@@ -1030,20 +1034,29 @@
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
       await sleep(1100);
       if (VERT && !UI.reduce) await preview();                             // zoom out and fly the next week or two, then back
-      await infoGate(j);                                                   // the i: read the rules, acknowledge, then he sets off
-      const walk = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // he only steps onto a day that's already open
-      if (!walk) { fig.classList.replace('stand', 'cheer'); await sleep(850); sel = homeSel(); render(false); manAt = 0; man = fig; manEnter(); introActive = false; map.classList.remove('going'); land(); return; }
-      sel = 1; render(false);                                              // the camera follows him up the road
-      fig.classList.replace('stand', 'walking'); flow(1, 'yes');
-      const t0 = performance.now();
-      await new Promise(res => {
+      // he walks along the road to the Next steps button and goes in; once it's acknowledged he comes back out and walks on to 1
+      const walkPart = (a, b, ms) => new Promise(res => {
+        if (UI.reduce) { p = seg.getPointAtLength(L * b); at(p.x, p.y); return res(); }
+        const t0 = performance.now();
         const step = now => {
-          const k = Math.min(1, Math.max(0, (now - t0 - 150) / FILL)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-          p = seg.getPointAtLength(L * e); at(p.x, p.y);
+          const k = Math.min(1, Math.max(0, (now - t0) / ms)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          p = seg.getPointAtLength(L * (a + (b - a) * e)); at(p.x, p.y);
           k < 1 ? requestAnimationFrame(step) : res();
         };
         requestAnimationFrame(step);
       });
+      const hasDl = !!q('[data-dl]');
+      await infoGate(j, async () => {
+        fig.classList.remove('stand', 'cheer'); fig.classList.add('walking');
+        await walkPart(0, .5, 1100);
+        fig.classList.replace('walking', 'into'); window.SFX && SFX('ripple');
+        await sleep(UI.reduce ? 0 : 520); fig.style.visibility = 'hidden';
+      });
+      if (hasDl) { fig.style.visibility = ''; fig.classList.remove('into'); fig.classList.add('emerge'); await sleep(UI.reduce ? 0 : 420); fig.classList.remove('emerge'); }
+      const open1 = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // the light only runs onto a day that's already open
+      sel = 1; render(false);                                              // the camera follows him up the road
+      fig.classList.remove('stand'); fig.classList.add('walking'); if (open1) flow(1, 'yes');
+      await walkPart(hasDl ? .5 : 0, 1, hasDl ? FILL * .7 : FILL);
       fig.classList.replace('walking', 'cheer');
       await sleep(850);
       sel = homeSel(); render(false);
