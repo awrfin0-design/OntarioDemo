@@ -4570,21 +4570,28 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 :is(html,html[data-btn="clash"]) .scr .pp-map .pdl.read .dls.dls.dls{background:linear-gradient(135deg,#E5460C,#E0440C)!important;color:rgba(255,255,255,.6)!important}
 .scr .pp-map .pdl.read .dl-i.dl-i{background:radial-gradient(circle at 35% 28%,#1C1C1C,#131313 70%)!important}
 
-/* ===== Crystal variation (road-spatial-crystal.html only): every button keeps its own colour, made into crystal glass:
-   a dark edge, a clear bright top, a facet glint across it and light gathering at the bottom, like a cut gem ===== */
+/* ===== Crystal variation (road-spatial-crystal.html only): crystal glass buttons. The main ones in a lighter blue
+   running into purple; green / amber / red keep their meaning; tags and chips stay dark blue, in the same glass ===== */
 html[data-btnv="c"]{
-  --cx:linear-gradient(180deg,rgba(30,30,30,.42) 0%,rgba(30,30,30,.14) 40%,rgba(30,30,30,0) 52%),linear-gradient(112deg,rgba(30,30,30,0) 28%,rgba(30,30,30,.2) 36%,rgba(30,30,30,0) 44%),radial-gradient(110% 90% at 50% 118%,rgba(30,30,30,.34),rgba(30,30,30,0) 62%);
-  --b2:var(--cx),linear-gradient(135deg,#131313 0%,#141414 100%);--b2g:var(--cx),linear-gradient(135deg,#16A34A 0%,#12803B 100%);
+  --cx:linear-gradient(180deg,rgba(28,28,28,.42) 0%,rgba(28,28,28,.12) 38%,rgba(30,30,30,0) 50%),
+    linear-gradient(112deg,rgba(30,30,30,0) 22%,rgba(27,27,27,.55) 30%,rgba(30,30,30,0) 37%,rgba(30,30,30,0) 58%,rgba(27,27,27,.35) 63%,rgba(30,30,30,0) 68%),
+    radial-gradient(110% 90% at 50% 120%,rgba(28,28,28,.45),rgba(28,28,28,0) 62%),
+    linear-gradient(180deg,rgba(255,77,0,0) 50%,rgba(255,77,0,.16) 51%,rgba(255,77,0,0) 70%);
+  --b2:var(--cx),linear-gradient(135deg,#1E1E1E 0%,#1B1B1B 55%,#191919 100%);--b2g:var(--cx),linear-gradient(135deg,#16A34A 0%,#12803B 100%);
   --b2r:var(--cx),linear-gradient(135deg,#DC2626 0%,#B91C1C 100%);--b2y:var(--cx),linear-gradient(135deg,#F59E0B 0%,#D97706 100%);
   --b2off:var(--cx),linear-gradient(135deg,#E0440C 0%,#E0440C 100%);
   --bt-fill:var(--cx),var(--ob-coin,linear-gradient(170deg,#E5460C,#DA420B));--bt-rim:var(--cx-sh);
-  --cx-sh:inset 0 0 0 1.5px rgba(255,77,0,.85),inset 0 0 0 2.5px rgba(255,255,255,.16),inset 0 2px 1px -1px rgba(209,198,186,.6),inset 0 -3px 8px -3px rgba(30,30,30,.38),0 8px 18px -10px rgba(0,0,0,.7)}
-html[data-btnv="c"] body .scr :is(.btn .face,.pstart,.dls,.pod-go,.pod-back,.fab.wide,.eod-ok,.act .face,.zg-open,.ob-cta .face,.org-btn,.today-btn,.pp-calbtn,.zgu-ok,[data-zgu-ok],.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button).cx,
+  --cx-sh:inset 0 0 0 1.5px rgba(255,77,0,.85),inset 0 0 0 2.5px rgba(28,28,28,.4),inset 0 2px 1px -1px rgba(30,30,30,.7),inset 0 -3px 9px -3px rgba(27,27,27,.5),0 8px 18px -10px rgba(0,0,0,.7);
+  /* tags: dark blue crystal, quieter than a button */
+  --tx:linear-gradient(180deg,rgba(28,28,28,.32) 0%,rgba(30,30,30,.08) 45%,rgba(30,30,30,0) 52%),linear-gradient(112deg,rgba(30,30,30,0) 25%,rgba(27,27,27,.4) 33%,rgba(30,30,30,0) 41%),radial-gradient(110% 90% at 50% 125%,rgba(30,30,30,.3),rgba(30,30,30,0) 60%),linear-gradient(135deg,#DF440C 0%,#D8420B 100%);
+  --tx-sh:inset 0 0 0 1px rgba(255,77,0,.8),inset 0 0 0 1.8px rgba(28,28,28,.35),inset 0 1.5px 1px -1px rgba(30,30,30,.6),0 4px 10px -6px rgba(0,0,0,.6)}
 html[data-btnv="c"] body .scr .btn.btn .face.face,html[data-btnv="c"] body .scr .pp-map .pnode .pstart.pstart.pstart,html[data-btnv="c"] body .scr .pp-map .pdl .dls.dls.dls,
 html[data-btnv="c"] body .scr .pod-go.pod-go,html[data-btnv="c"] body .scr .pod-back.pod-back.pod-back.pod-back,html[data-btnv="c"] body .scr .fab.wide.wide,html[data-btnv="c"] body .scr .eod-ok.eod-ok,
 html[data-btnv="c"] body .scr .act .face.face,html[data-btnv="c"] body .scr .zg-open.zg-open,
 html[data-btnv="c"] body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button).on.on{box-shadow:var(--cx-sh)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important}
 html[data-btnv="c"] body .scr .pp-map .pnode.start:is(.done,.set) .pstart.pstart.pstart,html[data-btnv="c"] body .scr .pp-map .pdl.read .dls.dls.dls{background:var(--cx),linear-gradient(135deg,#E5460C,#E0440C)!important}
+html[data-btnv="c"] body .scr :is(.kind .kd,.c-stake,.map-card .t .kind .c-stake,.lvl-chip,.streak-chip,.chip:not(.gold),.tag,.zg-tag:not(.gold),.st-pill:not(.done)).x.x,
+html[data-btnv="c"] body .scr :is(.kind .kd,.c-stake,.map-card .t .kind .c-stake,.lvl-chip,.streak-chip,.chip:not(.gold),.tag,.zg-tag:not(.gold),.st-pill:not(.done)){background:var(--tx)!important;box-shadow:var(--tx-sh)!important;color:#F5F2F0!important;border-color:transparent!important}
 </style>
 </head>
 <body>
