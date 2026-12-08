@@ -291,9 +291,14 @@
       return `<li class="tier ${st}" style="--k:${i}"><span class="ti-ico">${tierSvg(i)}</span><b>${n}</b><span class="ti-lv">Level ${a}–${b}</span>${right}</li>`;
     }).join('');
     paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });
-    { const la = q('[data-lv-achs]'); if (la && scr.__achHTML) la.innerHTML = cabinetHTML() + scr.__achHTML(); }   // your achievements, right under the levels
+    { const la = q('[data-lv-achs]'); if (la && scr.__achHTML) la.innerHTML = cabinetHTML() + statsHTML(); }   // your trophies and a few stats, right under the levels (achievements now live in the garden, as seeds)
     sheet.hidden = false; sheet.classList.remove('on'); void sheet.offsetWidth; sheet.classList.add('on'); { const ls = sheet.querySelector('.lv-sheet'); if (ls) ls.scrollTop = 0; }
     setTimeout(() => q('[data-levels-close]').focus({ preventScroll: true }), reduce ? 0 : 350);
+  }
+  function statsHTML() {
+    const st = scr.__streaks ? scr.__streaks() : { check: 0, bestCheck: 0 }, h = scr.__pathHistory ? scr.__pathHistory() : [], days = new Set(h.map(e => e.d)).size, n = scr.__commits ? scr.__commits().length : 0;
+    const row = (l, v) => `<div class="mo-stat"><span>${l}</span><b>${v}</b></div>`, pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+    return `<div class="lv-stats">${row('Check-in streak', pl(st.check || 0, 'day'))}${row('Best streak', pl(st.bestCheck || 0, 'day'))}${row('Days of use', pl(days, 'day'))}${row('Commitments made', n)}${row('Check-ins', h.filter(e => e.a === 'yes').length)}</div>`;
   }
   async function closeLevels() {
     if (sheet.hidden || sheet.classList.contains('out')) return;

@@ -2976,6 +2976,7 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 
 /* no light sweep across the project card */
 .map-card.shine::after,.scr.light .map-card.shine::after{content:none!important;display:none!important;animation:none!important}
+.lv-stats{padding:2px 4px 10px}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -5025,7 +5026,7 @@ html[data-btnv="c"] body .scr:not(.fab-live) .fab.wide.wide{opacity:.8!important
         <div class="lv-head"><div><span class="lv-kick">You're on</span><h3>Level <span data-lv>1</span> &middot; <span data-lv-name>Sprout</span></h3></div><button class="lv-x" type="button" data-levels-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="xp-row"><div class="xp-bar" role="progressbar" aria-label="Experience toward the next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="xp-fill" data-xp-fill></i></div><span class="xp-num"><b data-xp-now>0</b>/<span data-xp-need>100</span> XP</span></div>
         <ol class="tiers" data-tiers></ol>
-        <span class="steps-lbl lv-ach-lbl">Achievements</span>
+        <span class="steps-lbl lv-ach-lbl">Trophies and Stats</span>
         <div class="mo-achs lv-achs" data-lv-achs></div>
         <span class="steps-lbl">How you earn XP</span>
         <ul class="earn"><li><b>+25</b>Log a day</li><li><b>+10</b>An honest no</li><li><b>+60</b>Hit your week</li><li><b>+120</b>Meet a deadline</li></ul>
@@ -8045,9 +8046,14 @@ void main(){
       return `<li class="tier ${st}" style="--k:${i}"><span class="ti-ico">${tierSvg(i)}</span><b>${n}</b><span class="ti-lv">Level ${a}–${b}</span>${right}</li>`;
     }).join('');
     paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });
-    { const la = q('[data-lv-achs]'); if (la && scr.__achHTML) la.innerHTML = cabinetHTML() + scr.__achHTML(); }   // your achievements, right under the levels
+    { const la = q('[data-lv-achs]'); if (la && scr.__achHTML) la.innerHTML = cabinetHTML() + statsHTML(); }   // your trophies and a few stats, right under the levels (achievements now live in the garden, as seeds)
     sheet.hidden = false; sheet.classList.remove('on'); void sheet.offsetWidth; sheet.classList.add('on'); { const ls = sheet.querySelector('.lv-sheet'); if (ls) ls.scrollTop = 0; }
     setTimeout(() => q('[data-levels-close]').focus({ preventScroll: true }), reduce ? 0 : 350);
+  }
+  function statsHTML() {
+    const st = scr.__streaks ? scr.__streaks() : { check: 0, bestCheck: 0 }, h = scr.__pathHistory ? scr.__pathHistory() : [], days = new Set(h.map(e => e.d)).size, n = scr.__commits ? scr.__commits().length : 0;
+    const row = (l, v) => `<div class="mo-stat"><span>${l}</span><b>${v}</b></div>`, pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+    return `<div class="lv-stats">${row('Check-in streak', pl(st.check || 0, 'day'))}${row('Best streak', pl(st.bestCheck || 0, 'day'))}${row('Days of use', pl(days, 'day'))}${row('Commitments made', n)}${row('Check-ins', h.filter(e => e.a === 'yes').length)}</div>`;
   }
   async function closeLevels() {
     if (sheet.hidden || sheet.classList.contains('out')) return;
@@ -9989,6 +9995,7 @@ void main(){
   [scr, onb].forEach(el => el.addEventListener('scroll', () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }));
   function doShare() {
     const txt = `I just committed to ${lower(ob.goal || 'a new goal')} with Leverage. Hold me to it!`;
+    try { (document.getElementById('wscr') || document).dispatchEvent(new CustomEvent('lev:shared')); } catch (e) {}
     if (navigator.share) navigator.share({ title: 'My commitment', text: txt }).catch(() => {});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => app && app.toast('Copied. Paste it anywhere to share.'), () => {});
   }
@@ -10595,7 +10602,7 @@ void main(){
     if (seen) won.filter(id => !seen.includes(id)).forEach((id, i) => { const a = ACH.find(x => x[0] === id); setTimeout(() => toast(`${a[1]} Achievement: ${a[2]}`), 1600 + i * 1800); });
     seen = won;
   }
-  ['path:log', 'path:day'].forEach(ev => scr.addEventListener(ev, () => setTimeout(checkNew, 50)));
+  // (achievement toasts are off: milestones now unlock seeds in the garden instead)
 
   /* ---------- money that moved, and preferences (kept for the session) ---------- */
   const txns = [];
@@ -10809,7 +10816,7 @@ void main(){
     if ((el = t.closest('[data-mo-share]'))) {
       const x = history()[+el.dataset.moShare]; if (!x) return;
       const txt = `${x.goal}: ${x.a === 'yes' ? 'done' : 'an honest no'} on ${fmt(x.date)}. Built with Leverage.`;
-      if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else { try { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); } catch (err) {} toast('Copied to share.'); }
+      scr.dispatchEvent(new CustomEvent('lev:shared')); if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else { try { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); } catch (err) {} toast('Copied to share.'); }
       return;
     }
     if ((el = t.closest('[data-mo-mode]'))) { calMode = el.dataset.moMode; paintSub(); return; }
@@ -10838,7 +10845,7 @@ void main(){
   // the theme can change from elsewhere: keep the row honest
   scr.addEventListener('theme', () => { if (tab === 'settings' && !page.hidden) paintPage(); if (subKey === 'theme') paintSub(); });
   scr.addEventListener('path:day', () => { if (!page.hidden) paintPage(); });
-  scr.__moTab = setTab; scr.__achHTML = achHTML; scr.__achList = achList;
+  scr.__moTab = setTab; scr.__achHTML = achHTML; scr.__achList = achList; scr.__streaks = streaks;
 
   /* ---------- Achievements live on Home now, right under your plant: a row of badges, tap to see them all ---------- */
   /* (moved into the Level sheet: the home card is off) */
@@ -11228,22 +11235,35 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     bonsai: { name: 'Bonsai', note: 'Shaped by years of small care.', leaf: 0x2F7A3B },
     baobab: { name: 'Baobab', note: 'The tree of life. It lives for millennia.', leaf: 0x6E9F45 },
     ginkgo: { name: 'Ginkgo', note: 'A living fossil with golden fans.', leaf: 0xF2C94C },
+    apple: { name: 'Apple', note: 'Plant it once and it feeds you for decades.', leaf: 0x4F9A3A },
+    blackcherry: { name: 'Black Cherry', note: 'Dark, sweet, and worth the wait.', leaf: 0x3E8A3A },
+    orange: { name: 'Orange', note: 'Evergreen, with sunshine you can hold.', leaf: 0x3F8A3A },
+    banana: { name: 'Banana', note: 'Not really a tree: a giant herb that grows astonishingly fast.', leaf: 0x6DB54A },
+    peach: { name: 'Peach', note: 'Soft on the outside, tough at heart.', leaf: 0x5A9E3E },
     honesty: { name: 'Honesty Tree', note: 'Grows one level each time you release a pledge.', leaf: 0xF5C542 }
   };
-  // the order they unlock in, by how many seeds you have planted
-  const ORDER = ['cherry', 'oak', 'sunflower', 'succulent', 'pine', 'cactus', 'maple', 'flytrap', 'birch', 'bamboo', 'willow', 'olive', 'fir', 'palm', 'cypress', 'joshua', 'jacaranda', 'magnolia', 'bonsai', 'baobab', 'ginkgo'];
-  const TIER = [2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 7, 7, 7, 9, 9, 9, 11, 11, 11];          // the seed each one opens with, three at a time
-  const tierSeed = i => TIER[i];
-  const openFor = n => TIER.filter(t => t <= n).length;
-  // a few come early, through achievements
-  const ACH = { bonsai: 'Reach level 3', jacaranda: 'Complete a commitment', ginkgo: 'Release a pledge',
-    cherry: 'First Steps · log 3 check-ins', oak: 'Honesty · be honest about a miss', sunflower: 'Getting Serious · 10 check-ins', succulent: 'All In · make 3 commitments',
-    pine: 'Perfect Week · 7 days without a miss', cactus: 'High Stakes · pledge $20 or more', maple: 'Consistency · 14 days in a row', flytrap: 'Brick by Brick · 50 check-ins',
-    birch: 'Momentum · 100 check-ins', bamboo: 'Reach level 5', willow: 'Diamond · 250 check-ins', olive: 'Reach level 8', fir: 'The Relentless · 90 days in a row',
-    palm: 'The Master · 500 check-ins', cypress: 'Immortal · 1,000 check-ins', joshua: 'Reach level 12', magnolia: 'Reach level 15', baobab: 'Reach level 20' };
-  // every plant opens with an achievement (or, as before, with enough seeds)
-  const PACH = { cherry: 'first', oak: 'honest', sunflower: 'serious', succulent: 'allin', pine: 'week', cactus: 'stakes', maple: 'steady', flytrap: 'brick', birch: 'momentum', willow: 'diamond', fir: 'relentless', palm: 'master', cypress: 'immortal' };
-  const PLV = { bonsai: 3, bamboo: 5, olive: 8, joshua: 12, magnolia: 15, baobab: 20 };
+  // every seed opens with one milestone: commitments made, check-ins in a row, days of use, levels, and a few things you find
+  const UNL = [
+    ['sunflower', 'garden', 1, 'Find the garden'], ['succulent', 'settings', 1, 'Find Settings'], ['flytrap', 'share', 1, 'Share a commitment'],
+    ['oak', 'level', 2, 'Reach level 2'], ['apple', 'streak', 2, 'Check in 2 days in a row'], ['cherry', 'commits', 2, 'Make your 2nd commitment'],
+    ['pine', 'days', 10, 'Use Leverage on 10 days'], ['peach', 'streak', 7, 'Check in a full week in a row'], ['maple', 'level', 5, 'Reach level 5'],
+    ['orange', 'commits', 5, 'Make your 5th commitment'], ['birch', 'days', 30, 'Use Leverage on 30 days'], ['banana', 'streak', 30, 'Check in a month in a row'],
+    ['bamboo', 'level', 10, 'Reach level 10'], ['blackcherry', 'commits', 10, 'Make your 10th commitment'], ['willow', 'days', 60, 'Use Leverage on 60 days'],
+    ['olive', 'days', 90, 'Use Leverage on 90 days'], ['palm', 'streak', 90, 'Check in 3 months in a row'], ['jacaranda', 'level', 15, 'Reach level 15'],
+    ['magnolia', 'commits', 20, 'Make your 20th commitment'], ['fir', 'days', 180, 'Use Leverage on 180 days'], ['cypress', 'streak', 180, 'Check in 6 months in a row'],
+    ['joshua', 'level', 20, 'Reach level 20'], ['bonsai', 'commits', 50, 'Make your 50th commitment'], ['ginkgo', 'days', 365, 'Use Leverage on 365 days'],
+    ['baobab', 'streak', 365, 'Check in a year in a row'], ['cactus', 'commits', 100, 'Make your 100th commitment']];
+  const ORDER = UNL.map(u => u[0]);
+  const ACH = Object.fromEntries(UNL.map(u => [u[0], u[3]]));
+  const KINDOF = Object.fromEntries(UNL.map(u => [u[0], u]));
+  const found = new Set();                                                   // garden, settings, share: things you've done
+  // where you stand on each kind of milestone; n = the seed being chosen (its commitment counts)
+  function standing(n) {
+    const st = scr.__streaks ? scr.__streaks() : { bestCheck: 0 }, h = scr.__pathHistory ? scr.__pathHistory() : [], x = scr.__xp ? scr.__xp() : { lv: 1 };
+    return { commits: Math.max(commits().length, n || 0), streak: st.bestCheck || 0, days: new Set(h.map(e => e.d)).size, level: x.lv, garden: +found.has('garden'), settings: +found.has('settings'), share: +found.has('share') };
+  }
+  const met = (sp, s) => { const u = KINDOF[sp]; return !!u && s[u[1]] >= u[2]; };
+  const openFor = n => avail(n).length;
   const G = { honesty: 0, ach: new Set(), seen: new Set() };
 
   /* ---------- growth ---------- */
@@ -11459,7 +11479,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       const top = tc.getPointAt(1);
       const shaft = at(mesh(new T.SphereGeometry(.2, 20, 14), 0x6F7E3A), top.x, top.y + .02, top.z); shaft.scale.y = 1.3; g.add(shaft);
       // coconuts, tucked under the crown
-      for (let i = 0; i < 5; i++) { const a = i * 1.3 + .4; g.add(at(mesh(new T.SphereGeometry(.13 + R() * .03, 18, 14), i % 2 ? 0x6B4A2A : 0x7A6A2E, { roughness: .5, clearcoat: .3 }), top.x + Math.cos(a) * .19, top.y - .16 - (i % 2) * .08, top.z + Math.sin(a) * .19)); }
+      for (let i = 0; i < 6; i++) { const a = i * 1.05 + .4, c = mesh(new T.SphereGeometry(.26 + R() * .03, 22, 16), i % 3 ? 0x4A2E16 : 0x6E6A22, { roughness: .55, clearcoat: .25 }); c.scale.set(.95, 1.08, .95); g.add(at(c, top.x + Math.cos(a) * .38, top.y - .32 - (i % 2) * .16, top.z + Math.sin(a) * .38)); }
       // fronds: each a long arching midrib, strung on both sides with narrow leaflets that hang a little
       const NF = 12, PER = 30, im = new T.InstancedMesh(tex().leafGeo, leafMat(), NF * PER * 2), m4 = new T.Matrix4(), cc = new T.Color(), tan = new T.Vector3(), sd = new T.Vector3(), xo = new T.Vector3(), yo = new T.Vector3(), sc = new T.Vector3(), q = new T.Quaternion();
       let k = 0;
@@ -11594,6 +11614,43 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
         const a = R() * 6.3, r2 = .6 + R() * 1.1; fl.position.set(Math.cos(a) * r2, h - 1.3 + R() * 1.4, Math.sin(a) * r2); g.add(fl); }
       return h;
     },
+    // fruit trees: a broad crown, then fruit set into its surface, mostly round the sides and underneath where it hangs
+    fruitTree(g, R, cols, trunk, fruit, n, fr, o = {}) {
+      const h = B.broad(g, R, cols, trunk, 2.3, 1.35, 1.0, 8), cy = 3.3;
+      const mat = Object.assign({ roughness: .35, clearcoat: .8, clearcoatRoughness: .15 }, o.m || {});
+      for (let i = 0; i < n; i++) {
+        const a = R() * 6.3, y = -.75 + R() * 1.05, rad = Math.sqrt(1 - y * y), x = Math.cos(a) * rad * 2.1, z = Math.sin(a) * rad * 2.1, py = cy + y * 1.4;
+        const f = new T.Group(); f.position.set(x, py, z);
+        const ball = mesh(new T.SphereGeometry(fr * (.85 + R() * .3), 28, 20), fruit[i % fruit.length], mat); ball.scale.y = o.tall || .95; f.add(ball);
+        if (o.pair) { const b2 = ball.clone(); b2.position.set(fr * 1.6, -fr * .4, 0); f.add(b2); const st = new T.CatmullRomCurve3([new T.Vector3(0, fr, 0), new T.Vector3(fr * .9, fr * 3, 0), new T.Vector3(fr * 1.6, fr * .6, 0)]); f.add(new T.Mesh(new T.TubeGeometry(st, 10, .012, 5), M(0x5E7A2E))); }
+        else { const st = at(cyl(.012, .016, fr * .7, 0x5B4126, 6), 0, fr * .8, 0); f.add(st); const lf = new T.Mesh(tex().leafGeo, leafMat({ color: cols[0] })); lf.scale.setScalar(fr * 1.6); lf.position.set(0, fr * 1.3, 0); lf.rotation.set(.4, a, .5); f.add(lf); }
+        if (o.blush) { const bl = mesh(new T.SphereGeometry(fr * .7, 18, 12), o.blush, mat); bl.position.set(fr * .38, fr * .1, 0); bl.scale.set(.7, .9, .9); f.add(bl); }
+        f.rotation.y = a; g.add(f);
+      }
+      return h;
+    },
+    apple(g, R) { return B.fruitTree(g, R, [0x4F9A3A, 0x5CAA45, 0x427F32], 0x6B4A2E, [0xB80C24, 0xA00A20, 0xC8202E, 0x8DB02A], 22, .21); },
+    blackcherry(g, R) { return B.fruitTree(g, R, [0x3E8A3A, 0x47963F, 0x356F33], 0x4A2E22, [0x4A0A16, 0x5E0B1C, 0x3A0812], 22, .1, { pair: true, m: { roughness: .2, clearcoat: 1, clearcoatRoughness: .05 } }); },
+    orange(g, R) { return B.fruitTree(g, R, [0x2F7A34, 0x3A8A3C, 0x276A2E], 0x5E4632, [0xE8650A, 0xEF7410, 0xD95A06], 20, .21, { m: { roughness: .55, clearcoat: .3, bumpMap: tex().bark, bumpScale: .004 } }); },
+    peach(g, R) { return B.fruitTree(g, R, [0x5A9E3E, 0x66AD47, 0x4C8C35], 0x6A4A36, [0xF08A56, 0xF29A66], 18, .2, { blush: 0xD8453A, m: { roughness: .7, clearcoat: .1 } }); },
+    banana(g, R) {
+      // a soft green pseudostem, huge paddle leaves arching out, and a bunch of bananas with its purple bud hanging below
+      const H = 2.5; g.add(cyl(.17, .26, H, 0x5E7A34));
+      for (let i = 0; i < 9; i++) {
+        const pv = new T.Group(); pv.position.y = H - .05 - (i % 3) * .12; pv.rotation.y = i / 9 * Math.PI * 2 + R() * .3;
+        const st = at(cyl(.035, .05, .5, 0x6E8F3A, 8), 0, 0, 0); st.rotation.z = -.9; pv.add(st);
+        const lf = new T.Mesh(tex().leafGeo, leafMat({ color: [0x5FA83E, 0x6DB54A, 0x4E9636][i % 3] })); const L = 1.7 + R() * .5; lf.scale.set(L * 1.45, L * .6, L * .5); lf.position.set(.36, .3, 0); lf.rotation.set(.75 + R() * .3, 0, i % 3 === 0 ? .7 : -.05 - R() * .3); pv.add(lf);
+        g.add(pv);
+      }
+      const bunch = new T.Group(); bunch.position.set(.32, H - .35, 0);
+      const stalk = new T.CatmullRomCurve3([new T.Vector3(-.2, .3, 0), new T.Vector3(0, 0, 0), new T.Vector3(.05, -.75, 0)]); bunch.add(new T.Mesh(new T.TubeGeometry(stalk, 16, .028, 8), M(0x6E7A3A)));
+      for (let r = 0; r < 4; r++) for (let k = 0; k < 7; k++) {
+        const a = k / 7 * Math.PI * 2, y = -.1 - r * .15, c = new T.CatmullRomCurve3([new T.Vector3(0, 0, 0), new T.Vector3(.12, .02, 0), new T.Vector3(.2, .12, 0), new T.Vector3(.22, .24, 0)]);
+        const b = new T.Mesh(new T.TubeGeometry(c, 10, .036, 8), M(r < 2 ? 0xC9C83A : 0xA9BE3A, { roughness: .5, clearcoat: .3 })); const pv = new T.Group(); pv.position.y = y; pv.rotation.y = a; pv.add(b); bunch.add(pv);
+      }
+      const bud = mesh(new T.ConeGeometry(.08, .26, 18), 0x6B2A4A, { roughness: .4, clearcoat: .4 }); bud.rotation.x = Math.PI; bud.position.set(.05, -.85, 0); bunch.add(bud);
+      g.add(bunch); return H + 1.6;
+    },
     honesty(g, R) {
       const bark = 0x8E6A3E, goldM = { metalness: .45, roughness: .28, clearcoat: .7, clearcoatRoughness: .2, emissive: 0x5a3c00, emissiveIntensity: .35 };
       // the trunk: wide roots that flare into the ground, a gentle S as it rises
@@ -11609,7 +11666,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       });
       ends.push(new T.Vector3(0, 3.55, 0));
       const golds = [0xF5C542, 0xFFD966, 0xE8B530, 0xFBD45A];
-      ends.forEach((e, k) => { for (let i = 0; i < 5; i++) { const r = .42 + R() * .22, a = R() * 6.3, d = R() * .45; g.add(at(blob(r, golds[(i + k) % 4], Object.assign({ leafy: true }, goldM)), e.x + Math.cos(a) * d, e.y + (R() - .2) * .4, e.z + Math.sin(a) * d)); } });
+      ends.forEach((e, k) => { for (let i = 0; i < 5; i++) { const r = .42 + R() * .22, a = R() * 6.3, d = R() * .45, b = blob(r, golds[(i + k) % 4], Object.assign({ leafy: true }, goldM)); b.traverse(m => { if (m.material) m.material = m.material.clone(); }); b.userData.gold = R() * 6.3; g.add(at(b, e.x + Math.cos(a) * d, e.y + (R() - .2) * .4, e.z + Math.sin(a) * d)); } });   // each cloud of gold shimmers on its own beat
       // gold leaves hanging below the crown, and light drifting through it
       for (let i = 0; i < 14; i++) { const e = ends[i % ends.length], lf = mesh(new T.CylinderGeometry(.1, .1, .025, 32), 0xFFD54A, { metalness: .8, roughness: .2, emissive: 0x6b4a00, emissiveIntensity: .4 }); lf.position.set(e.x + (R() - .5) * 1.1, e.y - .55 - R() * .4, e.z + (R() - .5) * 1.1); lf.rotation.set(1.2 + R() * .6, R() * 6, R() * .6); g.add(lf); }
       const sp = new T.Group(); sp.userData.spark = true;
@@ -11626,6 +11683,17 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     const c = sp === 'sequoia' || sp === 'pine' || sp === 'fir' ? 0x5DBB4A : leaf;
     [-1, 1].forEach(sd => { const pv = new T.Group(), m = new T.Mesh(tex().leafGeo, leafMat({ color: c })); m.scale.setScalar(.26); m.rotation.set(.55, sd < 0 ? Math.PI : 0, .38); pv.add(m); pv.position.y = .44; g.add(pv); });
     return .62;
+  }
+  // a plant in flat grey, like a statue waiting for you: its own copies of every material, so nothing shared changes
+  function stone(obj) {
+    const seen = new Map();
+    obj.traverse(m => {
+      if (m.material) { if (!seen.has(m.material)) { const c = m.material.clone(), l = c.color.r * .3 + c.color.g * .55 + c.color.b * .15, g = .05 + l * .3; c.color.setRGB(g, g, g * 1.08); if (c.emissive) c.emissive.setRGB(0, 0, 0); c.map = null; c.metalness = 0; c.needsUpdate = true; seen.set(m.material, c); } m.material = seen.get(m.material); }
+      if (m.instanceColor) { const A = m.instanceColor.array; for (let i = 0; i < A.length; i += 3) { const l = A[i] * .3 + A[i + 1] * .55 + A[i + 2] * .15; A[i] = A[i + 1] = A[i + 2] = .5 + l * .5; } m.instanceColor.needsUpdate = true; }
+      if (m.userData.spark) m.visible = false;
+      if (m.userData.gold != null) m.userData.gold = null;
+    });
+    return obj;
   }
   // one plant at a growth between 0 (just sprouted) and 1 (full size)
   function plant(sp, gr, seed = 7) {
@@ -11693,22 +11761,19 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
   document.addEventListener('leverage:honest', e => {
     if (!e.detail || e.detail.kind !== 'paid') return;
     G.honesty++; setTimeout(() => toast(`<b>Honesty Tree</b> grew to level ${G.honesty}`), 2400);
-    unlock('ginkgo'); if (view) view.refresh();
+    if (view) view.refresh();
   });
 
   /* ---------- unlocks through achievements ---------- */
   const unq = [];
   function unlock(id) {
     if (G.ach.has(id)) return; G.ach.add(id);
-    const n = commits().length + 1;
-    if (ORDER.indexOf(id) < openFor(n)) return;                          // already yours by count: nothing to announce
+    if (KINDOF[id] && KINDOF[id][1] === 'commits') return;                 // it shows up in the seed picker for that very commitment: nothing to announce
     unq.push(id);
   }
   setInterval(() => {
-    const x = scr.__xp && scr.__xp(); if (x) Object.keys(PLV).forEach(sp => { if (x.lv >= PLV[sp]) unlock(sp); });
-    if (scr.__achList && scr.dataset.ob === 'done') { const won = new Set(scr.__achList().filter(a => a.done).map(a => a.id)); Object.keys(PACH).forEach(sp => { if (won.has(PACH[sp])) unlock(sp); }); }
-    if (commits().some(c => c.done)) unlock('jacaranda');
-    if (unlBusy || !unq.length || scr.dataset.phase !== 'home' || document.querySelector('.zg-pick,.release.on,[data-onb]:not([hidden])')) return;
+    if (scr.dataset.ob === 'done') { const st = standing(0); ORDER.forEach(sp => { if (met(sp, st)) unlock(sp); }); }
+    if (unlBusy || !unq.length || view || scr.dataset.phase !== 'home' || scr.dataset.ob !== 'done' || document.querySelector('.zg-pick,.release.on,[data-onb]:not([hidden])')) return;
     unlBusy = true; const id = unq.shift();
     (scr.__fxGate ? scr.__fxGate(() => showUnlock(id)) : showUnlock(id)).then(() => { unlBusy = false; });
   }, 1500);
@@ -11716,13 +11781,13 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
   async function showUnlock(id) {
     await iconsFor([id]);
     const el = document.createElement('div'); el.className = 'zg-unl';
-    el.innerHTML = `<div class="zg-unl-card" role="dialog" aria-modal="true" aria-labelledby="zgu-h"><span class="zg-k">New plant unlocked</span>
+    el.innerHTML = `<div class="zg-unl-card" role="dialog" aria-modal="true" aria-labelledby="zgu-h"><span class="zg-k">New seed unlocked</span>
       <img src="${icons[id]}" alt=""><h2 id="zgu-h">${esc(SP[id].name)}</h2><p>${esc(ACH[id] || '')}. ${esc(SP[id].note)} It waits in your garden for your next commitment</p>
       <button class="btn" type="button" data-zgu-ok><span class="face">Nice</span></button></div>`;
     scr.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); SFX('gift');
     await new Promise(res => el.querySelector('[data-zgu-ok]').addEventListener('click', e => { e.stopPropagation(); el.classList.remove('on'); setTimeout(() => { el.remove(); res(); }, 350); }));
   }
-  const avail = n => { const k = openFor(n); return ORDER.filter((s, i) => i < k || G.ach.has(s)); };
+  const avail = n => { const st = standing(n); return ORDER.filter(s => G.ach.has(s) || met(s, st)); };
 
   /* ---------- the almanac: every plant there is, drawn in 3D, with what it means and how it opens ---------- */
   async function almanac(host) {
@@ -11730,7 +11795,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     SFX('page');
     const all = ['sequoia', ...ORDER, 'honesty'], mine = new Set(roster().filter(o => !o.waiting).map(o => o.sp)), can = new Set(avail(commits().length + 1));
     const el = document.createElement('div'); el.className = 'zg-alm';
-    const how = s => s === 'sequoia' ? 'Your first seed' : s === 'honesty' ? 'Grows with every pledge you release' : ACH[s] ? `Achievement: ${ACH[s]}, or seed ${tierSeed(ORDER.indexOf(s))}` : `Opens with seed ${tierSeed(ORDER.indexOf(s))}`;
+    const how = s => s === 'sequoia' ? 'Your first seed' : s === 'honesty' ? 'Grows with every pledge you release' : `Unlocks: ${ACH[s]}`;
     el.innerHTML = `<div class="zg-alm-card" role="dialog" aria-modal="true" aria-label="Almanac">
       <div class="zg-alm-top"><div><span class="zg-k">The Almanac</span><h2>Every plant</h2></div><button type="button" class="zg-x" data-alm-x aria-label="Close the almanac"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <p class="zg-alm-sub">${all.length} species. ${mine.size} in your garden.</p>
@@ -11751,9 +11816,9 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       const waiting = new Set(roster().filter(o => o.waiting).map(o => o.sp));
       let sel = ORDER.find(s => can.has(s) && waiting.has(s)) || ORDER.find(s => can.has(s));
       el.innerHTML = `<div class="zg-pick-card" role="dialog" aria-modal="true" aria-labelledby="zgp-h">
-        <span class="zg-k">Seed ${n}</span><h2 id="zgp-h">Choose Your Plant</h2><p class="zg-sub">This commitment grows its own plant in your garden.</p>
+        <span class="zg-k">Seed ${n}</span><h2 id="zgp-h">Choose Your Seed</h2><p class="zg-sub">This commitment grows its own plant in your garden.</p>
         <div class="zg-grid">${ORDER.map((s, i) => { const ok = can.has(s); return `<button type="button" class="zg-sp${ok ? '' : ' lock'}${s === sel ? ' on' : ''}" data-zg-sp="${s}" ${ok ? '' : 'aria-disabled="true"'} aria-label="${esc(SP[s].name)}${ok ? '' : ', locked'}">
-          <img src="${icons[s]}" alt=""><b>${esc(SP[s].name)}</b>${ok ? '' : `<i class="zg-lk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${esc(ACH[s] || `Seed ${tierSeed(i)}`)}</i>`}</button>`; }).join('')}</div>
+          <img src="${icons[s]}" alt=""><b>${esc(SP[s].name)}</b>${ok ? '' : `<i class="zg-lk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${esc(ACH[s] || "")}</i>`}</button>`; }).join('')}</div>
         <p class="zg-note" data-zg-note>${esc(SP[sel].note)}</p>
         <button class="btn" type="button" data-zg-plant><span class="face">Plant it</span></button></div>`;
       scr.appendChild(el); requestAnimationFrame(() => { el.classList.add('on'); const on = el.querySelector('.zg-sp.on'); on && on.scrollIntoView({ block: 'nearest' }); });   // the one waiting for you is picked, and in view
@@ -11769,6 +11834,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
   /* ---------- the garden itself ---------- */
   let view = null;
   function openGarden(focus) {
+    found.add('garden');
     if (view) return;
     const el = document.createElement('div'); el.className = 'zg';
     el.innerHTML = `<div class="zg-stage" data-zg-stage></div>
@@ -11848,10 +11914,10 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     return br; };
     [.55, 2.75, 4.7].forEach(an => { const br = bridge(), w = wS(an), rc = rI(an) + w / 2; br.scale.set((w + 1.6) / 2.6, 1, .8); br.position.set(Math.cos(an) * rc, -.12, Math.sin(an) * rc); br.rotation.y = -an; S.add(br); });
     // rocks, mossy on top
-    const free = (x, z) => { const c = chan(x, z); return Math.hypot(x, z) > 3.2 && (c.s < -.25 || c.s > 1.3); };
-    for (let i = 0; i < 26; i++) { const a = rr() * 6.28, d = 3.5 + rr() * 22; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z)) continue; const rg = rockGeo(.3 + rr() * .55, i * 7), P = rg.attributes.position, cols = [], c = new T.Color(); for (let k = 0; k < P.count; k++) { const up = P.getY(k) / (P.getX(k) ** 2 + P.getY(k) ** 2 + P.getZ(k) ** 2) ** .5; c.set([0x4B4F52, 0x414548, 0x55595C][i % 3]); if (up > .55) c.lerp(new T.Color(0x41662A), Math.min(1, (up - .55) * 3)); cols.push(c.r, c.g, c.b); } rg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); const r = new T.Mesh(rg, new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, bumpMap: tex().bark, bumpScale: .02 })); r.position.set(x, ground(x, z) + .08, z); r.rotation.y = rr() * 6; S.add(r); }
+    const free = (x, z) => { const c = chan(x, z); return c.s > 1.3; };   // rocks only beyond the stream: the island is grass and your plants
+    for (let i = 0; i < 40; i++) { const a = rr() * 6.28, d = 18 + rr() * 12; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z)) continue; const rg = rockGeo(.3 + rr() * .55, i * 7), P = rg.attributes.position, cols = [], c = new T.Color(); for (let k = 0; k < P.count; k++) { const up = P.getY(k) / (P.getX(k) ** 2 + P.getY(k) ** 2 + P.getZ(k) ** 2) ** .5; c.set([0x4B4F52, 0x414548, 0x55595C][i % 3]); if (up > .55) c.lerp(new T.Color(0x41662A), Math.min(1, (up - .55) * 3)); cols.push(c.r, c.g, c.b); } rg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); const r = new T.Mesh(rg, new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, bumpMap: tex().bark, bumpScale: .02 })); r.position.set(x, ground(x, z) + .08, z); r.rotation.y = rr() * 6; S.add(r); }
     // stones along both banks of the stream
-    for (let i = 0; i < 70; i++) { const an = i / 70 * 6.28 + rr() * .06, side = i % 2, rd = side ? rI(an) + wS(an) + .15 + rr() * .3 : rI(an) - .15 - rr() * .3, x = Math.cos(an) * rd, z = Math.sin(an) * rd;
+    for (let i = 0; i < 70; i++) { if (i % 2 === 0) continue; const an = i / 70 * 6.28 + rr() * .06, side = i % 2, rd = side ? rI(an) + wS(an) + .15 + rr() * .3 : rI(an) - .15 - rr() * .3, x = Math.cos(an) * rd, z = Math.sin(an) * rd;
       const st = new T.Mesh(rockGeo(.14 + rr() * .2, i * 5 + 3, 2), stoneM([0x4E4B46, 0x44413D, 0x57534D][i % 3])); st.position.set(x, ground(x, z) + .02, z); st.rotation.y = rr() * 6; S.add(st); }
     // grass: thousands of curved blades, gathered in tufts, each its own shade
     { const bg = new T.PlaneGeometry(.05, .4, 1, 4); bg.translate(0, .2, 0); const P = bg.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i) / .4; P.setX(i, P.getX(i) * (1 - y * .85)); P.setZ(i, y * y * .12); } bg.computeVertexNormals();
@@ -11890,8 +11956,8 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     function place() {
       plants.forEach(p => S.remove(p.obj)); plants = [];
       roster().forEach((o, i) => {
-        const gr = o.sp === 'honesty' ? (o.lv < 1 ? .05 : Math.min(1, .2 + o.lv * .12)) : growth(o.lv);
-        const obj = plant(o.sp, gr, i + 3), [x, z] = o.sp === 'honesty' ? honestySlot : SLOT(i);
+        const grey = o.sp === 'honesty' && o.lv < 1, gr = o.sp === 'honesty' ? (grey ? .55 : Math.min(1, .3 + o.lv * .12)) : growth(o.lv);   // the Honesty Tree waits in grey until your first released pledge
+        const obj = plant(o.sp, gr, i + 3), [x, z] = o.sp === 'honesty' ? honestySlot : SLOT(i); if (grey) stone(obj);
         obj.position.set(x, 0, z); obj.rotation.y = i * 1.3;
         const sr = Math.max(.45, obj.userData.h * .32), sh = new T.Mesh(new T.PlaneGeometry(sr * 2, sr * 2), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; obj.add(sh);
         if (o.waiting) { const md = mesh(new T.SphereGeometry(.55, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0x6B4A2E); md.scale.y = .35; obj.add(md); }
@@ -11917,7 +11983,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
         <div class="zg-lv"><b>Level ${o.lv}</b><span>${o.need - o.cur} XP to level ${o.lv + 1}</span></div><div class="zg-bar"><i style="width:${Math.min(100, o.cur / o.need * 100)}%"></i></div>`;
     }
     function setFocus(i) {
-      focus = i; SFX('soft');
+      focus = i; SFX(i >= 0 && plants[i] && plants[i].o.sp === 'honesty' && plants[i].o.lv >= 1 ? 'goldcoin' : 'soft');
       if (i < 0) Object.assign(goal, { rad: 25, pol: .82, tx: 0, ty: 1.4, tz: 0 });
       else { const p = plants[i].obj, h = Math.max(1, p.userData.h); Object.assign(goal, { tx: p.position.x, ty: h * .5, tz: p.position.z, rad: Math.max(3.2, h * 1.9 + 1.5), pol: 1.18 }); }
       paintInfo();
@@ -12011,6 +12077,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
         obj.traverse(m => {
           if (m.userData.petals) m.children.forEach(p => { p.position.y -= p.userData.v * dt; p.rotation.x += dt * 2; p.rotation.y += dt; if (p.position.y < 0) p.position.y = p.userData.top; });
           if (m.userData.spark) m.children.forEach((s, n) => { s.scale.setScalar(.6 + Math.sin(t * 3 + n) * .4); s.rotation.y += dt * 2; });
+          if (m.userData.gold != null) { const k = .25 + .55 * Math.pow(Math.max(0, Math.sin(t * 2.2 + m.userData.gold)), 3); m.traverse(x => { if (x.material && x.material.emissive) x.material.emissiveIntensity = k; }); }
         });
       });
       flies.forEach((f, i) => { const p = f.userData.p + t * .35; f.position.set(Math.cos(p) * (5 + i * 2.5), 1.2 + Math.sin(p * 3) * .35, Math.sin(p * 1.3) * (5 + i * 2)); f.rotation.y = -p; f.children.forEach(w => { w.rotation.y = w.userData.s * (.4 + Math.sin(t * 18 + i) * .7); }); });
@@ -12033,6 +12100,8 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     view.stop = () => { cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); R.dispose(); };
     view.goto = i => setFocus(i);
   }
+  scr.addEventListener('lev:shared', () => found.add('share'));
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-tab="settings"]')) found.add('settings'); }, true);
   scr.__garden = { mock: list => { G.mock = list; if (view) view.refresh(); }, open: openGarden, close: closeGarden, roster, unlock, avail, openFor, honesty: () => G.honesty, focus: i => view && view.goto && view.goto(i), hero: () => hero, done: () => { scr.dataset.ob = 'done'; hero.sync(); } };
 
   /* onboarding is over once the first day is answered: then the garden opens up at home */
@@ -12069,17 +12138,17 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       const o = slides[idx], gl = host(); if (!gl || !gl._swap) return;
       if (idx === 0) { gl._swap(null); return; }
       await three(); T = T || THREE;
-      const gr = o.sp === 'honesty' ? (o.lv < 1 ? .05 : Math.min(1, .2 + o.lv * .12)) : growth(o.lv);
+      const grey = o.locked || (o.sp === 'honesty' && o.lv < 1), gr = o.sp === 'honesty' ? (o.lv < 1 ? .55 : Math.min(1, .3 + o.lv * .12)) : growth(o.lv);
       // the home scene renders in sRGB with soft studio light: give the plant its own copy of each colour, converted, so it isn't washed out
       const obj = plant(o.sp, gr, idx + 3), seen = new Map();
       obj.traverse(m => { if (!m.material) return; if (!seen.has(m.material)) { const c = m.material.clone(); c.color.convertSRGBToLinear(); c.emissive && c.emissive.convertSRGBToLinear(); c.envMapIntensity = .35;
-        if (o.locked) {   // still locked: the plant in flat grey, like a statue waiting for you
+        if (grey) {   // still locked: the plant in flat grey, like a statue waiting for you
           const l = c.color.r * .3 + c.color.g * .55 + c.color.b * .15, g = .05 + l * .3; c.color.setRGB(g, g, g * 1.08); c.emissive && c.emissive.setRGB(0, 0, 0);
           if (c.map) c.map = null; c.needsUpdate = true;
         }
         seen.set(m.material, c); } m.material = seen.get(m.material);
-        if (o.locked && m.instanceColor) { const A = m.instanceColor.array; for (let i = 0; i < A.length; i += 3) { const l = A[i] * .3 + A[i + 1] * .55 + A[i + 2] * .15; A[i] = A[i + 1] = A[i + 2] = .5 + l * .5; } m.instanceColor.needsUpdate = true; }
-        if (o.locked && m.geometry && m.geometry.attributes.color) m.geometry = m.geometry.clone(), (A => { for (let i = 0; i < A.length; i += 3) { const l = A[i] * .3 + A[i + 1] * .55 + A[i + 2] * .15; A[i] = A[i + 1] = A[i + 2] = l; } })(m.geometry.attributes.color.array); });
+        if (grey && m.instanceColor) { const A = m.instanceColor.array; for (let i = 0; i < A.length; i += 3) { const l = A[i] * .3 + A[i + 1] * .55 + A[i + 2] * .15; A[i] = A[i + 1] = A[i + 2] = .5 + l * .5; } m.instanceColor.needsUpdate = true; }
+        if (grey && m.geometry && m.geometry.attributes.color) m.geometry = m.geometry.clone(), (A => { for (let i = 0; i < A.length; i += 3) { const l = A[i] * .3 + A[i + 1] * .55 + A[i + 2] * .15; A[i] = A[i + 1] = A[i + 2] = l; } })(m.geometry.attributes.color.array); });
       gl._swap(obj);
     }
     function paint() {
@@ -12186,6 +12255,8 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     let n = g; if (p) { p.pan.setValueAtTime(pan, t); p.pan.linearRampToValueAtTime(-pan * .8, t + d); g.connect(p); n = p; }
     n.connect(out); wet.gain.value = 1.2; n.connect(wet); wet.connect(verb);
   }
+  // a felt piano: a soft hammer, a couple of quiet overtones, filtered warm
+  const felt = (n, at = 0, v = .03, d = 1.4) => { const f = hz(n); tone(f, d, { vol: v, at, att: .006, lp: 1400 }); tone(f * 2, d * .5, { vol: v * .16, at, att: .006, lp: 1600 }); tone(f * 3, d * .25, { vol: v * .05, at, att: .006, lp: 1800 }); };
   const coin = (at = 0, v = .1) => { tone(R(1950, 2050), .09, { type: 'square', vol: v * .6, at, lp: 6000 }); tone(2637, .5, { vol: v, at: at + .06 }); tone(3951, .35, { vol: v * .5, at: at + .06 }); };
   const sparkle = (at = 0, n = 7, v = .08) => { const P = [84, 86, 88, 91, 93, 96, 98, 100]; for (let i = 0; i < n; i++) bell(hz(P[(Math.random() * P.length) | 0]), at + i * R(.04, .08), v, .6); };
   const thud = (at = 0, v = .5) => { tone(120, .25, { vol: v, to: 42, glide: .18, at }); noise(.06, { vol: v * .5, f: 500, at, type: 'lowpass' }); };
@@ -12214,14 +12285,15 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     sting: () => sting(false),
     intro: () => { [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
     // the loading scene: each beat is soft and natural; one gust of air as the seed flies; far-off chimes at the end
-    spAir: () => {},
-    spFall: () => tone(hz(79), .16, { vol: .018, att: .02 }),
-    spLand: () => { tone(230, .12, { type: 'triangle', vol: .07, to: 160, glide: .1 }); noise(.05, { vol: .04, f: 600, type: 'lowpass' }); },
-    spLaunch: () => { tone(180, .1, { type: 'triangle', vol: .06, to: 120, glide: .08, att: .003 }); tone(hz(74), .22, { vol: .03, to: hz(81), glide: .2, at: .04, att: .01 }); },
-    spPlant: () => { thud(0, .14); noise(.16, { vol: .04, f: 500, q: .6, at: .01, type: 'lowpass' }); },
-    spSprout: () => { bell(hz(84), 0, .025, .8); },
-    spGrow: () => { [72, 76, 79].forEach((n, i) => bell(hz(n), .1 + i * .12, .025, 1)); },
-    spSig: () => { [[88, 0], [91, .3], [96, .62]].forEach(([n, t], i) => chime(hz(n), t, .016 + i * .002, i === 2 ? 2.4 : 1.6)); },
+    // the intro, scored like a film title: a low warm drone, a few felt-piano notes, a soft sub thump, and a wide Dmaj9 that settles
+    spAir: () => { tone(hz(38), 6, { vol: .028, att: 1.6, lp: 500 }); tone(hz(45), 6, { vol: .02, at: .3, att: 1.6, lp: 600 }); tone(hz(50), 5.5, { type: 'triangle', vol: .008, at: .6, att: 1.8, lp: 700 }); },
+    spFall: () => felt(57, 0, .028, 1.3),
+    spLand: () => tone(72, .4, { vol: .09, to: 44, glide: .25, att: .006 }),
+    spLaunch: () => felt(62, .02, .026, 1.4),
+    spPlant: () => { tone(66, .32, { vol: .06, to: 44, glide: .2, att: .006 }); felt(64, .04, .024, 1.4); },
+    spSprout: () => felt(69, 0, .024, 1.8),
+    spGrow: () => { [50, 57, 64, 66, 73].forEach((n, i) => felt(n, i * .07, .018 - i * .001, 2.6)); },
+    spSig: () => { [50, 57, 66, 69].forEach((n, i) => tone(hz(n), 3.6, { vol: .011 - i * .0015, at: .1 + i * .05, att: .9, lp: 1500 })); tone(hz(76), 2.6, { vol: .005, at: .7, att: .6, lp: 2400 }); },
     // the speaker
     soundOn: () => { tone(520, .09, { vol: .06, to: 780, glide: .06 }); tone(1040, .14, { vol: .04, at: .08 }); },
     volTick: () => { tone(380 + vol * 900, .05, { type: 'triangle', vol: .04 + vol * .06 }); },
@@ -12229,7 +12301,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     // onboarding art
     // the star: a light twinkle, nothing under it
     // the star: a celesta glissando that settles, with a breath of air above it
-    twinkle: () => { [[60, 0], [67, .22], [72, .45], [76, .7]].forEach(([n, t], k) => tone(hz(n), 2.6 - k * .2, { vol: .014 - k * .002, at: t, att: .9, lp: 1500 })); airy(hz(79), 1, 2.8, .2, .006); },   // a warm chord that swells in slowly and fades, nothing sharp
+    twinkle: () => { [[50, 0], [57, .22], [62, .45], [66, .7]].forEach(([n, t], k) => tone(hz(n), 2.6 - k * .2, { vol: .014 - k * .002, at: t, att: .9, lp: 1500 })); airy(hz(78), 1, 2.8, .2, .005); },   // a warm chord that swells in slowly and fades, nothing sharp
     // the dart: a short breath of air, a woody thock into the board, then the shaft's soft quiver
     bullseye: () => { noise(.2, { vol: .03, f: 3200, to: 1100, q: 1.2, att: .14 }); noise(.05, { vol: .07, f: 900, q: 1.1, at: .2, att: .002 }); tone(190, .16, { vol: .09, at: .2, to: 120, glide: .12, att: .002 }); tone(330, .5, { type: 'triangle', vol: .022, at: .23, vib: 22, lp: 1200 }); },
     // the reminder bell: a small brass desk bell, struck twice, the second softer
@@ -12242,6 +12314,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     swoosh: () => { noise(.4, { vol: .045, f: 500, to: 3000, q: .9, att: .16 }); bell(hz(88), .25, .025, .8); },
     stamp: () => { noise(.28, { vol: .035, f: 600, to: 2400, q: 1, att: .18 }); thud(.3, .3); drop(700, .34, .08); },
     coin: () => drop(R(700, 900), 0, .1),
+    goldcoin: () => { tone(hz(88), .5, { vol: .03, att: .004 }); tone(hz(95), .9, { vol: .035, at: .07, att: .004 }); tone(hz(95) * 2.01, .4, { vol: .008, at: .07 }); },   // a soft gold coin: two bright notes, no buzz
     // water
     pour: () => { noise(1.1, { vol: .06, f: 1600, to: 900, q: .9, att: .12 }); noise(1.1, { vol: .03, f: 4200, to: 2600, q: 2, att: .1 }); for (let i = 0; i < 12; i++) drop(R(500, 1400), .15 + i * R(.05, .08), R(.04, .08)); },
     // the seed comes up: a soft rising breath and three gentle bells, no hit

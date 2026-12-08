@@ -94,7 +94,7 @@
     if (seen) won.filter(id => !seen.includes(id)).forEach((id, i) => { const a = ACH.find(x => x[0] === id); setTimeout(() => toast(`${a[1]} Achievement: ${a[2]}`), 1600 + i * 1800); });
     seen = won;
   }
-  ['path:log', 'path:day'].forEach(ev => scr.addEventListener(ev, () => setTimeout(checkNew, 50)));
+  // (achievement toasts are off: milestones now unlock seeds in the garden instead)
 
   /* ---------- money that moved, and preferences (kept for the session) ---------- */
   const txns = [];
@@ -308,7 +308,7 @@
     if ((el = t.closest('[data-mo-share]'))) {
       const x = history()[+el.dataset.moShare]; if (!x) return;
       const txt = `${x.goal}: ${x.a === 'yes' ? 'done' : 'an honest no'} on ${fmt(x.date)}. Built with Leverage.`;
-      if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else { try { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); } catch (err) {} toast('Copied to share.'); }
+      scr.dispatchEvent(new CustomEvent('lev:shared')); if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else { try { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); } catch (err) {} toast('Copied to share.'); }
       return;
     }
     if ((el = t.closest('[data-mo-mode]'))) { calMode = el.dataset.moMode; paintSub(); return; }
@@ -337,7 +337,7 @@
   // the theme can change from elsewhere: keep the row honest
   scr.addEventListener('theme', () => { if (tab === 'settings' && !page.hidden) paintPage(); if (subKey === 'theme') paintSub(); });
   scr.addEventListener('path:day', () => { if (!page.hidden) paintPage(); });
-  scr.__moTab = setTab; scr.__achHTML = achHTML; scr.__achList = achList;
+  scr.__moTab = setTab; scr.__achHTML = achHTML; scr.__achList = achList; scr.__streaks = streaks;
 
   /* ---------- Achievements live on Home now, right under your plant: a row of badges, tap to see them all ---------- */
   /* (moved into the Level sheet: the home card is off) */

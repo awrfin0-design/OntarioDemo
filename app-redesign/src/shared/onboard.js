@@ -643,6 +643,7 @@
   [scr, onb].forEach(el => el.addEventListener('scroll', () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }));
   function doShare() {
     const txt = `I just committed to ${lower(ob.goal || 'a new goal')} with Leverage. Hold me to it!`;
+    try { (document.getElementById('wscr') || document).dispatchEvent(new CustomEvent('lev:shared')); } catch (e) {}
     if (navigator.share) navigator.share({ title: 'My commitment', text: txt }).catch(() => {});
     else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => app && app.toast('Copied. Paste it anywhere to share.'), () => {});
   }

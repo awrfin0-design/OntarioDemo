@@ -70,6 +70,8 @@
     let n = g; if (p) { p.pan.setValueAtTime(pan, t); p.pan.linearRampToValueAtTime(-pan * .8, t + d); g.connect(p); n = p; }
     n.connect(out); wet.gain.value = 1.2; n.connect(wet); wet.connect(verb);
   }
+  // a felt piano: a soft hammer, a couple of quiet overtones, filtered warm
+  const felt = (n, at = 0, v = .03, d = 1.4) => { const f = hz(n); tone(f, d, { vol: v, at, att: .006, lp: 1400 }); tone(f * 2, d * .5, { vol: v * .16, at, att: .006, lp: 1600 }); tone(f * 3, d * .25, { vol: v * .05, at, att: .006, lp: 1800 }); };
   const coin = (at = 0, v = .1) => { tone(R(1950, 2050), .09, { type: 'square', vol: v * .6, at, lp: 6000 }); tone(2637, .5, { vol: v, at: at + .06 }); tone(3951, .35, { vol: v * .5, at: at + .06 }); };
   const sparkle = (at = 0, n = 7, v = .08) => { const P = [84, 86, 88, 91, 93, 96, 98, 100]; for (let i = 0; i < n; i++) bell(hz(P[(Math.random() * P.length) | 0]), at + i * R(.04, .08), v, .6); };
   const thud = (at = 0, v = .5) => { tone(120, .25, { vol: v, to: 42, glide: .18, at }); noise(.06, { vol: v * .5, f: 500, at, type: 'lowpass' }); };
@@ -98,14 +100,15 @@
     sting: () => sting(false),
     intro: () => { [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
     // the loading scene: each beat is soft and natural; one gust of air as the seed flies; far-off chimes at the end
-    spAir: () => {},
-    spFall: () => tone(hz(79), .16, { vol: .018, att: .02 }),
-    spLand: () => { tone(230, .12, { type: 'triangle', vol: .07, to: 160, glide: .1 }); noise(.05, { vol: .04, f: 600, type: 'lowpass' }); },
-    spLaunch: () => { tone(180, .1, { type: 'triangle', vol: .06, to: 120, glide: .08, att: .003 }); tone(hz(74), .22, { vol: .03, to: hz(81), glide: .2, at: .04, att: .01 }); },
-    spPlant: () => { thud(0, .14); noise(.16, { vol: .04, f: 500, q: .6, at: .01, type: 'lowpass' }); },
-    spSprout: () => { bell(hz(84), 0, .025, .8); },
-    spGrow: () => { [72, 76, 79].forEach((n, i) => bell(hz(n), .1 + i * .12, .025, 1)); },
-    spSig: () => { [[88, 0], [91, .3], [96, .62]].forEach(([n, t], i) => chime(hz(n), t, .016 + i * .002, i === 2 ? 2.4 : 1.6)); },
+    // the intro, scored like a film title: a low warm drone, a few felt-piano notes, a soft sub thump, and a wide Dmaj9 that settles
+    spAir: () => { tone(hz(38), 6, { vol: .028, att: 1.6, lp: 500 }); tone(hz(45), 6, { vol: .02, at: .3, att: 1.6, lp: 600 }); tone(hz(50), 5.5, { type: 'triangle', vol: .008, at: .6, att: 1.8, lp: 700 }); },
+    spFall: () => felt(57, 0, .028, 1.3),
+    spLand: () => tone(72, .4, { vol: .09, to: 44, glide: .25, att: .006 }),
+    spLaunch: () => felt(62, .02, .026, 1.4),
+    spPlant: () => { tone(66, .32, { vol: .06, to: 44, glide: .2, att: .006 }); felt(64, .04, .024, 1.4); },
+    spSprout: () => felt(69, 0, .024, 1.8),
+    spGrow: () => { [50, 57, 64, 66, 73].forEach((n, i) => felt(n, i * .07, .018 - i * .001, 2.6)); },
+    spSig: () => { [50, 57, 66, 69].forEach((n, i) => tone(hz(n), 3.6, { vol: .011 - i * .0015, at: .1 + i * .05, att: .9, lp: 1500 })); tone(hz(76), 2.6, { vol: .005, at: .7, att: .6, lp: 2400 }); },
     // the speaker
     soundOn: () => { tone(520, .09, { vol: .06, to: 780, glide: .06 }); tone(1040, .14, { vol: .04, at: .08 }); },
     volTick: () => { tone(380 + vol * 900, .05, { type: 'triangle', vol: .04 + vol * .06 }); },
@@ -113,7 +116,7 @@
     // onboarding art
     // the star: a light twinkle, nothing under it
     // the star: a celesta glissando that settles, with a breath of air above it
-    twinkle: () => { [[60, 0], [67, .22], [72, .45], [76, .7]].forEach(([n, t], k) => tone(hz(n), 2.6 - k * .2, { vol: .014 - k * .002, at: t, att: .9, lp: 1500 })); airy(hz(79), 1, 2.8, .2, .006); },   // a warm chord that swells in slowly and fades, nothing sharp
+    twinkle: () => { [[50, 0], [57, .22], [62, .45], [66, .7]].forEach(([n, t], k) => tone(hz(n), 2.6 - k * .2, { vol: .014 - k * .002, at: t, att: .9, lp: 1500 })); airy(hz(78), 1, 2.8, .2, .005); },   // a warm chord that swells in slowly and fades, nothing sharp
     // the dart: a short breath of air, a woody thock into the board, then the shaft's soft quiver
     bullseye: () => { noise(.2, { vol: .03, f: 3200, to: 1100, q: 1.2, att: .14 }); noise(.05, { vol: .07, f: 900, q: 1.1, at: .2, att: .002 }); tone(190, .16, { vol: .09, at: .2, to: 120, glide: .12, att: .002 }); tone(330, .5, { type: 'triangle', vol: .022, at: .23, vib: 22, lp: 1200 }); },
     // the reminder bell: a small brass desk bell, struck twice, the second softer
@@ -126,6 +129,7 @@
     swoosh: () => { noise(.4, { vol: .045, f: 500, to: 3000, q: .9, att: .16 }); bell(hz(88), .25, .025, .8); },
     stamp: () => { noise(.28, { vol: .035, f: 600, to: 2400, q: 1, att: .18 }); thud(.3, .3); drop(700, .34, .08); },
     coin: () => drop(R(700, 900), 0, .1),
+    goldcoin: () => { tone(hz(88), .5, { vol: .03, att: .004 }); tone(hz(95), .9, { vol: .035, at: .07, att: .004 }); tone(hz(95) * 2.01, .4, { vol: .008, at: .07 }); },   // a soft gold coin: two bright notes, no buzz
     // water
     pour: () => { noise(1.1, { vol: .06, f: 1600, to: 900, q: .9, att: .12 }); noise(1.1, { vol: .03, f: 4200, to: 2600, q: 2, att: .1 }); for (let i = 0; i < 12; i++) drop(R(500, 1400), .15 + i * R(.05, .08), R(.04, .08)); },
     // the seed comes up: a soft rising breath and three gentle bells, no hit

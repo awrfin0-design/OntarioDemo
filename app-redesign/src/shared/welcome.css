@@ -1017,3 +1017,4 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 
 /* no light sweep across the project card */
 .map-card.shine::after,.scr.light .map-card.shine::after{content:none!important;display:none!important;animation:none!important}
+.lv-stats{padding:2px 4px 10px}
