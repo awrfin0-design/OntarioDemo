@@ -1014,3 +1014,6 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 .map-card.spot-on:focus-visible{box-shadow:none}
 @keyframes spotBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 @media (prefers-reduced-motion:reduce){.map-card.spot-on{animation:none}}
+
+/* no light sweep across the project card */
+.map-card.shine::after,.scr.light .map-card.shine::after{content:none!important;display:none!important;animation:none!important}

@@ -2973,6 +2973,9 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 .map-card.spot-on:focus-visible{box-shadow:none}
 @keyframes spotBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 @media (prefers-reduced-motion:reduce){.map-card.spot-on{animation:none}}
+
+/* no light sweep across the project card */
+.map-card.shine::after,.scr.light .map-card.shine::after{content:none!important;display:none!important;animation:none!important}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -12123,6 +12126,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
   let muted = ss('lev-mute', '0') === '1', vol = +ls('lev-sfxv', .7), mvol = +ls('lev-musv', .3);
   let ac = null, out = null, mbus = null, verb = null, mlp = null, mduck = null;
   // the loading scene plays alone: only its own sounds, with the music filtering through underneath
+  const inOnb = () => { const ob = scr.querySelector('[data-onb]'); if (!ob || ob.hidden) return false; const cs = getComputedStyle(ob); return cs.visibility !== 'hidden' && +cs.opacity > .5 && !(ob.classList.contains('as-sheet') && !ob.classList.contains('up')); };
   const inSplash = () => { const sp = scr.querySelector('[data-splash]'); return !!(sp && !sp.hidden && !sp.classList.contains('out')); };
 
   // ---------- the graph: sounds -> out (dry) + a little room; music -> its own quiet bus, wetter ----------
@@ -12326,7 +12330,8 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
   let wasSp = null;
   function sched() {
     if (!ac) return; const now = ac.currentTime;
-    const sp = inSplash(); if (sp !== wasSp && mlp) { wasSp = sp; mlp.frequency.setTargetAtTime(sp ? 520 : 18000, now, sp ? .05 : .9); mduck.gain.setTargetAtTime(sp ? 0 : 1, now, sp ? .02 : .9); }
+    const sp = inSplash(), ob = !sp && inOnb(), st = sp ? 's' : ob ? 'o' : 'h';   // onboarding: the music sits low, at 30%
+    if (st !== wasSp && mlp) { wasSp = st; mlp.frequency.setTargetAtTime(sp ? 520 : 18000, now, sp ? .05 : .9); mduck.gain.setTargetAtTime(sp ? 0 : ob ? .3 : 1, now, sp ? .02 : .9); }
     if (sp) { nextChord = now + .3; nextStep = now + .3; return; }   // the loading scene's own sounds only
     if (now + .5 > nextChord) { const t0 = Math.max(nextChord, now + .05); pad(CH[ci % 4], t0, CHLEN); nextChord = t0 + CHLEN; nextStep = Math.max(nextStep, t0); step = 0; ci++; }
     const chord = CH[(ci + CH.length - 1) % CH.length];
@@ -12437,7 +12442,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       bed = { g, stop: () => { clearInterval(drip); const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .8); setTimeout(() => { try { src.stop(); lfo.stop(); } catch (e) {} }, 900); } };
     } else if ((!on || muted) && bed) { bed.stop(); bed = null; }
   }
-  setInterval(() => { const m = scr.querySelector('.pp-map'); const r = m && m.getBoundingClientRect(), o = scr.getBoundingClientRect(); const ob = scr.querySelector('[data-onb]'), obOn = ob && !ob.hidden && getComputedStyle(ob).visibility !== 'hidden' && +getComputedStyle(ob).opacity > .5 && !(ob.classList.contains('as-sheet') && !ob.classList.contains('up'));   // never under the loading scene or onboarding
+  setInterval(() => { const m = scr.querySelector('.pp-map'); const r = m && m.getBoundingClientRect(), o = scr.getBoundingClientRect(); const obOn = inOnb();   // never under the loading scene or onboarding
     waterBed(!!(m && m.offsetParent && r.bottom > o.top + 40 && r.top < o.bottom - 40 && !document.hidden && !inSplash() && !obOn && !document.querySelector('.hs'))); }, 600);
 
   // footsteps while the stick man walks; a thump when he lands
