@@ -144,7 +144,7 @@
     const vc = []; for (let i = 0; i <= SEG; i++) cols.forEach(c => vc.push(c.r, c.g, c.b));
     g.setAttribute('color', new T3.Float32BufferAttribute(vc, 3)); g.rotateX(Math.PI / 2);
     const board = new T3.Mesh(g, new T3.MeshPhysicalMaterial({ vertexColors: true, roughness: .5, clearcoat: .15, clearcoatRoughness: .5, envMapIntensity: .3, side: T3.DoubleSide }));
-    const bg = new T3.Group(); bg.add(board); bg.rotation.set(.1, .78, 0); bg.position.set(-.5, -.2, 0); scene.add(bg);
+    const bg = new T3.Group(); bg.add(board); bg.rotation.set(.16, .82, .22); bg.rotation.order = 'YXZ'; bg.position.set(-.5, -.2, 0); scene.add(bg);
     // the dart, built along +x with its tip at the origin
     const steel = new T3.MeshPhysicalMaterial({ color: col(T3, 0xE3E7EE), metalness: 1, roughness: .18, envMapIntensity: 1.4 });
     const dark = new T3.MeshPhysicalMaterial({ color: col(T3, 0x7A8190), metalness: 1, roughness: .3, envMapIntensity: 1.2 });

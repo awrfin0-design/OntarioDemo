@@ -264,13 +264,23 @@
     // then one short fact at a time, each waiting for your tap: today, the days left, and only then the question
     const qq = q('[data-pl-q]');
     if (PLN.ackK !== s) { PLN.ackK = s; if (PLN.ack < 2 || !showQ) PLN.ack = 0; }
+    if (showF) PLN.ack = ackMax;
     PLN.ack = Math.min(PLN.ack, ackMax); qq.classList.toggle('nq', !showQ);   // the facts only change with the start day
     qq.dataset.ack = PLN.ack;
     q('[data-ln="0"]').innerHTML = now0 ? `Today is <b>${WDL[dOf(s).getDay()]}</b>.` : `You start <b>${WD[dOf(s).getDay()]}, ${md(s)}</b>.`;
     q('[data-pl-qt]').textContent = `How many times will you ${g} in ${now0 ? 'those' : 'that'} ${left === 1 ? 'day' : left + ' days'}?`;
     const dots = q('[data-pl-dots]'), dk = PLN.max + ':' + ob.short + ':' + PLN.touched;
     if (dots.dataset.k !== dk) { dots.dataset.k = dk; dots.innerHTML = Array.from({ length: PLN.max }, (_, n) => `<button type="button" class="pl-dot${PLN.touched && n + 1 === ob.short ? ' on' : ''}" data-pl-n="${n + 1}" role="radio" aria-checked="${PLN.touched && n + 1 === ob.short}">${n + 1}</button>`).join('') + `<button type="button" class="pl-zero${PLN.touched && ob.short === 0 ? ' on' : ''}" data-pl-n="0" role="radio" aria-checked="${PLN.touched && ob.short === 0}">None, start next ${w === 'two-week period' ? 'period' : w}</button>`; }
-    q('[data-ln="1"]').innerHTML = `<b>${fl} day${fl === 1 ? '' : 's'}</b> left in ${now0 ? 'this' : 'that'} ${fw}.`;
+    if (ob.kind === 'every' && ob.days && ob.days.length) {
+      const wk = now0 ? 'this' : 'that', rest = [];
+      for (let d = s; d <= fb; d++) if (ob.days.includes(dOf(d).getDay())) rest.push(d);
+      const names = a => { const n = a.map(d => WD[dOf(d).getDay()]); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; };
+      let nx = fb + 1; while (!ob.days.includes(dOf(nx).getDay())) nx++;
+      const wkDays = ob.days.length;
+      q('[data-ln="1"]').innerHTML = !rest.length ? `None of your days are left ${wk} week. Your first one is <b>${WD[dOf(nx).getDay()]}, ${md(nx)}</b>.`
+        : rest.length === wkDays ? `You can still do ${wkDays === 1 ? 'it' : 'all of them'} ${wk} week: <b>${names(rest)}</b>.`
+        : `You can only do <b>${names(rest)}</b> ${wk} week.`;
+    } else q('[data-ln="1"]').innerHTML = `<b>${fl} day${fl === 1 ? '' : 's'}</b> left in ${now0 ? 'this' : 'that'} ${fw}.`;
     if (showF && !qq.classList.contains('in')) { qq.classList.add('in'); setTimeout(() => qq.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); }
     if (!showF) qq.classList.remove('in');
     q('[data-short-of]').textContent = `0–${PLN.max}`;
@@ -579,7 +589,6 @@
     if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn, true); return; }
     if ((el = t.closest('[data-pl]'))) { planPick(el); return; }
     if (cur === 'short' && t.closest('.ob-scr[data-ob="short"]') && !t.closest('[data-ob-back],.ob-echo,.ob-cal,[data-ob-next]') && contPlan()) return;
-    if (cur === 'short' && PLN.ack >= (PLN.ackMax || 2) && q('[data-pl-q]').classList.contains('nq') && q('[data-pl-q]').classList.contains('in') && t.closest('.ob-scr[data-ob="short"]') && !t.closest('[data-ob-back],.ob-echo,[data-ob-next],[data-pl],.ob-cal')) { planNext(); return; }
     if (cur === 'short' && PLN.ack < (PLN.ackMax || 2) && t.closest('.ob-scr[data-ob="short"]') && q('[data-pl-q]').classList.contains('in') && !t.closest('[data-ob-back],.ob-echo')) { PLN.ack++; paintPlan(); const l = q(`[data-ln="${PLN.ack}"]`); if (PLN.ack === 2) q('[data-pl-qt]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if ((el = t.closest('[data-g]'))) { setGrace(ob.grace + +el.dataset.g); return; }
     if ((el = t.closest('[data-coin]'))) {

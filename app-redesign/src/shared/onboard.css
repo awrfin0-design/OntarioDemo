@@ -674,3 +674,6 @@
 /* the target in 3D: the flat board and dart stay only as the fallback */
 .art-target.gl .board,.art-target.gl .dart{display:none}
 .art-target .art-gl{position:absolute;left:50%;top:50%;width:240px;height:200px;margin:-100px 0 0 -120px}
+
+/* the plan's facts show together; Continue moves on */
+.pl-q .pl-tap{display:none!important}
