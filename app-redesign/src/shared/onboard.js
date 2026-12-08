@@ -774,13 +774,31 @@
     // start the clock on the first painted frame, so a slow load never shows a half-built scene or skips the start
     draw(0);
     const muted = (() => { try { return sessionStorage.getItem('lev-mute') === '1'; } catch (e) { return false; } })();
-    const locked = window.SFX && SFX.ready && !SFX.ready() && !muted && !navigator.webdriver;
-    if (locked) {
-      // browsers keep sound off until the first touch: hold on a quiet prompt, and start the scene, with its sounds, on that touch
-      const tap = document.createElement('button'); tap.type = 'button'; tap.className = 'sp-tap'; tap.textContent = 'Tap to begin'; root.appendChild(tap);
-      const goNow = () => { if (!tap.isConnected) return; root.removeEventListener('pointerdown', goNow); tap.classList.add('out'); setTimeout(() => tap.remove(), 400); setTimeout(begin, 120); };
-      root.addEventListener('pointerdown', goNow); tap.addEventListener('click', goNow);
-      const chk = () => { if (!tap.isConnected) return; if (SFX.ready()) goNow(); else setTimeout(chk, 150); }; setTimeout(chk, 150);
+    // a phone home screen first: tapping the Leverage icon opens the app (that tap is also what lets the browser play sound)
+    if (!navigator.webdriver && !root.__homeShown) {
+      root.__homeShown = true;
+      const G = [['#7AD0FF', '#3B8BEB', 'M7 12h10M12 7v10'], ['#FFD36B', '#F5A524', 'M6 8h12M6 12h12M6 16h8'], ['#8EE6A4', '#2FB46A', 'M5 15l4-4 3 3 5-6'], ['#F7A8C8', '#E0588F', 'M12 6v6l4 2'],
+        ['#C3B2FF', '#7D5CF0', 'M8 6v12M16 6v12'], ['#FFB38A', '#F06A3C', 'M6 18l6-12 6 12'], ['#9FE7E0', '#2AA79B', 'M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0'], ['#D9DEE8', '#8A94A8', 'M7 7h10v10H7z'], ['#A6C8FF', '#4F7BE0', 'M5 8h14v10H5zM9 8l1-2h4l1 2'], ['#FFC2A8', '#E8774E', 'M5 7h14v10H5zM5 7l7 6 7-6'], ['#E6E9F0', '#B4BCCB', 'M6 7h12v11H6zM6 10h12M9 5v3M15 5v3']];
+      const names = ['Clock', 'Notes', 'Health', 'Timer', 'Music', 'Maps', 'Weather', 'Files', 'Camera', 'Mail', 'Calendar'];
+      const ico = (c, i) => `<span class="hs-app"><i style="background:linear-gradient(160deg,${c[0]},${c[1]})"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${c[2]}"/></svg></i><b>${names[i]}</b></span>`;
+      const now = new Date(), tm = now.getHours() % 12 || 12, mm = String(now.getMinutes()).padStart(2, '0');
+      const hs = document.createElement('div'); hs.className = 'hs';
+      hs.innerHTML = `<div class="hs-bar"><b>${tm}:${mm}</b><span><i></i><i></i><i></i><em></em></span></div>
+        <div class="hs-grid">${G.slice(0, 4).map(ico).join('')}<button type="button" class="hs-app hs-lev" aria-label="Open Leverage"><i><svg viewBox="0 0 60 60" width="44" height="44"><path d="M10 38L50 24" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M30 31l-8 14h16z" fill="#8DB8FF"/><circle cx="15" cy="30" r="5" fill="#fff"/><circle cx="45" cy="17" r="6.5" fill="#BFD6FF"/></svg></i><b>Leverage</b></button>${G.slice(4).map((c, i) => ico(c, i + 4)).join('')}</div>
+        <div class="hs-hint">Tap Leverage to open</div>
+        <div class="hs-dock">${[G[0], G[3], G[4], G[6]].map((c, i) => ico(c, [0, 3, 4, 6][i]).replace(/<b>[^<]*<\/b>/, '')).join('')}</div>`;
+      root.appendChild(hs);
+      const lev = hs.querySelector('.hs-lev');
+      lev.addEventListener('click', () => {
+        if (hs.classList.contains('open')) return;
+        try { window.SFX && SFX.ready && !SFX.ready() && SFX('soft'); } catch (e) {}
+        // the icon grows into the screen, the way an app opens
+        const r = lev.querySelector('i').getBoundingClientRect(), R0 = root.getBoundingClientRect(), z = document.createElement('div'); z.className = 'hs-zoom';
+        z.style.cssText = `left:${r.left - R0.left}px;top:${r.top - R0.top}px;width:${r.width}px;height:${r.height}px`; root.appendChild(z);
+        hs.classList.add('open');
+        requestAnimationFrame(() => requestAnimationFrame(() => { z.style.cssText = 'left:0;top:0;width:100%;height:100%;border-radius:0'; }));
+        setTimeout(() => { hs.remove(); z.classList.add('out'); setTimeout(() => z.remove(), 500); begin(); }, 520);
+      });
     } else begin();
     function begin() { requestAnimationFrame(() => requestAnimationFrame(t0 => {
       root.__goAt = t0; svg.parentNode.classList.add('go'); root.classList.add('go');
