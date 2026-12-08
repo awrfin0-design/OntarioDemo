@@ -183,7 +183,12 @@
 /* a sprout in a mound */
 .art-seed{width:190px;height:170px}
 .art-seed .mound{position:absolute;left:10px;right:10px;bottom:6px;height:74px;border-radius:50% 50% 46% 46%/80% 80% 22% 22%;
-  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.16) 0 2px,transparent 3px) 0 0/22px 18px,radial-gradient(120% 90% at 40% 10%,#3A5596,var(--ob-soil) 60%,#0B1638);box-shadow:inset 0 -10px 18px rgba(0,0,0,.35),0 16px 22px -12px rgba(0,0,0,.6)}
+  /* brown earth with a few pebbles: no grid */
+  background:radial-gradient(7px 5px at 22% 40%,#C9C2B6,#8E867A 70%,transparent 75%),radial-gradient(5px 4px at 30% 46%,#B5AC9E,#7C7468 70%,transparent 75%),
+    radial-gradient(8px 6px at 70% 36%,#D2CBBF,#948B7E 70%,transparent 75%),radial-gradient(4px 3px at 78% 52%,#BDB4A6,#7F776B 70%,transparent 75%),
+    radial-gradient(6px 4px at 56% 66%,#C4BBAE,#857C70 70%,transparent 75%),radial-gradient(3px 3px at 40% 62%,#A89F92,#6E675C 70%,transparent 75%),
+    radial-gradient(2px 2px at 35% 30%,rgba(60,38,20,.8),transparent 80%),radial-gradient(2px 2px at 62% 54%,rgba(60,38,20,.8),transparent 80%),radial-gradient(2px 2px at 84% 40%,rgba(60,38,20,.7),transparent 80%),radial-gradient(2px 2px at 16% 58%,rgba(60,38,20,.7),transparent 80%),
+    radial-gradient(120% 90% at 40% 10%,#9A6A42,#6B4428 55%,#3D2513);box-shadow:inset 0 -10px 18px rgba(30,15,5,.45),inset 0 6px 10px rgba(255,220,180,.12),0 16px 22px -12px rgba(0,0,0,.6)}
 .art-seed .stem{position:absolute;left:50%;bottom:62px;width:12px;height:62px;margin-left:-6px;border-radius:8px;background:linear-gradient(90deg,#4CAF50,#9BE07F 45%,#3E9B45);transform-origin:50% 100%}
 .art-seed .lf{position:absolute;bottom:112px;width:76px;height:40px;border-radius:70% 8% 70% 8%;background:radial-gradient(circle at 35% 30%,#C9F5A6,#6FD25A 45%,#2F8F3A);box-shadow:inset -4px -5px 10px rgba(20,80,30,.35);transform-origin:100% 100%}
 .art-seed .lf.l{left:22px;transform:rotate(-14deg)}
@@ -220,8 +225,8 @@
 /* a target, and the dart that hits it */
 .art-target{width:180px;height:170px}
 .art-target .board{position:absolute;left:24px;top:12px;width:140px;height:140px;border-radius:50%;transform:rotateY(-24deg);
-  background:radial-gradient(circle,#1D4ED8 0 11%,#fff 11.5% 24%,#2F6FED 24.5% 38%,#fff 38.5% 52%,#5E94FA 52.5% 66%,#fff 66.5% 100%);
-  box-shadow:inset -6px -6px 14px rgba(10,30,100,.3),10px 0 0 -2px #8DA6D8,10px 8px 18px -4px rgba(0,0,0,.45)}
+  background:radial-gradient(circle,#B91C1C 0 11%,#fff 11.5% 24%,#DC2626 24.5% 38%,#fff 38.5% 52%,#EF4444 52.5% 66%,#fff 66.5% 100%);
+  box-shadow:inset -6px -6px 14px rgba(110,10,10,.28),10px 0 0 -2px #D9A3A3,10px 8px 18px -4px rgba(0,0,0,.45)}
 .art-target .dart{position:absolute;left:92px;top:76px;width:104px;height:6px;transform-origin:0 50%;transform:rotate(-38deg);border-radius:3px;background:linear-gradient(90deg,#DCE8FF,#9DB2DA);animation:dart .7s cubic-bezier(.2,.9,.3,1.2) backwards .6s}
 .art-target .dart::before{content:"";position:absolute;left:-10px;top:-3px;border:6px solid transparent;border-right:10px solid #8DA6D8;border-left:0}
 .art-target .dart::after{content:"";position:absolute;right:-6px;top:-12px;width:34px;height:30px;clip-path:polygon(0 50%,100% 0,78% 50%,100% 100%);background:linear-gradient(180deg,#8DB8FF,#2F6FED)}
@@ -576,20 +581,20 @@
 .art-ios .ios-arrow{animation:iosUp 2.2s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes iosUp{0%,100%{transform:translateY(4px)}45%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.art-ios .ios-arrow{animation:none}}
-.pl-q.nq[data-ack="1"] .pl-tap{display:none}.pl-q.nq[data-ack="1"]{cursor:auto}
+.pl-q.nq[data-ack="1"] .pl-tap{animation:plIn .4s .5s both}
 .art-star .st-arms{overflow:visible}
 .art-star .bell-ring{animation:bellRing 1.2s ease-in-out infinite}
 @keyframes bellRing{0%,100%{opacity:.2}50%{opacity:1}}
-.art-party,.art-party *{filter:none!important}
+.art-party *{filter:none!important}
+/* a soft shadow under the whole drawing gives it a little depth; the pose and the confetti stay exactly as drawn */
+.art-party{filter:drop-shadow(0 10px 12px rgba(0,0,40,.45))!important}
+.scr.light .art-party{filter:drop-shadow(0 8px 10px rgba(11,26,69,.18))!important}
 .art-ios[data-ob-shareicon]{cursor:pointer;display:inline-block}.art-ios[data-ob-shareicon]:active{transform:scale(.94)}
 [data-ob="science"]{text-align:center}[data-ob="science"] .sci-h{margin:2px 0 6px}[data-ob="science"] .sci-p{margin:0 auto 14px;max-width:300px}
 /* pledge choreography */
 .ob-mygoal{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#8DB8FF}
 .ob-goalq{margin:-4px 0 14px;font-size:16px;font-weight:700;font-style:italic;color:#BFD5FF}
-.pl-steps [data-pst]{opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .45s,transform .55s var(--ease)}
-.pl-steps [data-pst].in{opacity:1;transform:none;pointer-events:auto}
 .ob-taphint{display:none;margin:10px 0;text-align:center;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8DB8FF;animation:nsTapOb 1.4s ease-in-out infinite}
-.ob-scr.typed.pl-more .ob-taphint{display:block}
 @keyframes nsTapOb{50%{opacity:.4}}
 .ob-evhint{margin-top:10px;text-align:center}.ob-evgrid .ob-per.on{outline:none}
 /* sound on / off, top right through the onboarding */
@@ -621,15 +626,32 @@
 /* the pledge, choreographed: "I pledge..." writes itself, then the amount, then the goal, then the amounts slide in */
 .ob-goalline{margin:4px 0 16px;font-size:20px;font-weight:800;line-height:1.25;color:#fff}
 .scr.light .ob-goalline{color:#0B1A45}
-[data-ob="pledge"] .pl-ch{opacity:0;transform:translateY(16px) scale(.96)}
-[data-ob="pledge"].typed .pl-ch{animation:plIn .6s var(--spring) both;animation-delay:calc(var(--d) * .45s)}
-[data-ob="pledge"] .ob-amt.pl-ch{transform:scale(.7)}
 @keyframes plIn{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
-[data-ob="pledge"] .pl-steps.ob-late{transition-delay:1.3s}
 [data-ob="pledge"] .pl-coins .ob-link{opacity:0}
-[data-ob="pledge"].typed .pl-coins.in .ob-link{animation:plIn .5s var(--ease) both 1.4s}
 [data-ob="pledge"] .ob-coin{opacity:0}
-[data-ob="pledge"].typed .pl-coins.in .ob-coin{animation:coinSlide .55s var(--spring) both;animation-delay:calc(1.55s + var(--i) * .07s)}
 @keyframes coinSlide{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}
-[data-ob="pledge"] .pl-coins[data-pst]{transform:none}
 @media (prefers-reduced-motion:reduce){[data-ob="pledge"] .pl-ch,[data-ob="pledge"] .ob-coin,[data-ob="pledge"] .pl-coins .ob-link{animation:none!important;opacity:1;transform:none}}
+
+/* nothing of the scene shows until its first frame is drawn, and the name waits for the same clock */
+.sp-scene svg{visibility:hidden}.sp-scene.go svg{visibility:visible}
+.sp-scene .sc-saw,.sp-scene .sc-seed{opacity:0}
+.splash:not(.go) .sp-name,.splash:not(.go) .sp-sub{animation-play-state:paused}
+
+/* the pledge: things wait hidden, then type in (words) or slide in from the side (the amount, the amounts, the slider) */
+[data-ob="pledge"] .pz{opacity:0;pointer-events:none}
+[data-ob="pledge"] .pz.on{opacity:1;pointer-events:auto}
+[data-ob="pledge"] .pz[data-ptw].on{animation:none}
+[data-ob="pledge"] .pslide{transform:translateX(90px)}
+[data-ob="pledge"] .pslide.on{animation:pzSlide .65s var(--spring,cubic-bezier(.3,1.4,.5,1)) both;transform:none}
+[data-ob="pledge"] .pl-coins.on{animation:none}
+[data-ob="pledge"] .pl-coins .ob-coin,[data-ob="pledge"] .pl-coins .ob-link{opacity:0}
+[data-ob="pledge"] .pl-coins.on .ob-link{animation:pzSlide .55s var(--ease) both}
+[data-ob="pledge"] .pl-coins.on .ob-coin{animation:pzSlide .6s var(--spring,cubic-bezier(.3,1.4,.5,1)) both;animation-delay:calc(.12s + var(--i) * .06s)}
+@keyframes pzSlide{from{opacity:0;transform:translateX(110px)}to{opacity:1;transform:none}}
+[data-ob="pledge"] .ob-slide{margin-bottom:28px}
+[data-ob="pledge"] .sl-lbl{padding-right:14px}
+@media (prefers-reduced-motion:reduce){[data-ob="pledge"] .pz,[data-ob="pledge"] .pz *{animation:none!important;opacity:1!important;transform:none!important}}
+
+/* the cookie is real 3D now; the flat one waits underneath until it draws */
+.art-cookie.gl{animation:none}.art-cookie.gl .ck{display:none}
+.art-cookie .art-gl{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px}

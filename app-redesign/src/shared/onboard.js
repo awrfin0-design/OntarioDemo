@@ -1,7 +1,7 @@
 /* Onboarding, before the seed:
    an intro carousel, then "I will... / N times per... / in order to...", two permission asks,
    your commitment in one sentence, why leverage works, your pledge and the rule, and sharing.
-   The words type themselves in (no sound) to lead the way; what you can tap arrives once they're written.
+   The words type themselves in, with the app's soft key tick, to lead the way; what you can tap arrives once they're written.
    Everything you choose here becomes the goal you water next.
    Also here: light and dark mode. */
 (() => {
@@ -80,6 +80,7 @@
         if (me !== run) return;
         if (prev) prev.classList.remove('cur');
         c.classList.add('on', 'cur'); prev = c; n++;
+        if (n % 2 && /\S/.test(c.textContent) && window.SFX) SFX('tick');   // the same soft key tick as every typewriter in the app
         onProgress && onProgress(n / total);
         const ch = c.textContent, big = c.closest('.huge,.mega');
         await new Promise(r => setTimeout(r, /[!?]/.test(ch) ? 140 : ch === '.' ? 70 : ch === ',' ? 90 : big ? 60 : 22));
@@ -278,6 +279,7 @@
     q('[data-ob-next="short"]').classList.toggle('dim', !answered || (showF && PLN.ack < ackMax) || (showQ && !PLN.touched));
   }
   screens.short.__enter = () => {
+    qa('[data-echo-full]').forEach(e => { e.textContent = `${lower(ob.goal)} ${freq()}`; });   // what you just chose, never a stale sentence
     const back = onb.classList.contains('rev');
     PLN.pick = null; PLN.touched = back; PLN.ph = back ? 'until' : 'start'; PLN.a = back ? { start: true, until: true } : {}; PLN.ack = back ? 2 : 0; PLN.ackK = back ? startDay() : null;
     PLN.i = back ? Math.max(0, planSteps().length - 1) : 0; paintPlan();
@@ -429,7 +431,7 @@
   whyIn.addEventListener('input', syncWhy);
   whyIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); whyBtn.click(); } });
   screens.why.__enter = () => {
-    q('[data-echo-full]').textContent = `${lower(ob.goal)} ${freq()}`;
+    qa('[data-echo-full]').forEach(e => { e.textContent = `${lower(ob.goal)} ${freq()}`; });
     q('[data-why-chips]').innerHTML = whyList().map((t, k) => `<button type="button" class="sg" style="--k:${k}" data-why="${esc(t)}">${esc(t)}</button>`).join('');
     syncWhy();
   };
@@ -476,7 +478,7 @@
   // slide to agree
   const sl = q('[data-slide-agree]'), knob = q('.sl-knob', sl), sfill = q('.sl-fill', sl);
   let sd = null;
-  const slMax = () => sl.clientWidth - knob.offsetWidth - 12;
+  const slMax = () => sl.clientWidth - knob.offsetWidth - 20;   // a little room on the right
   const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 6) + 'px'; };
   function agreed() {
     window.SFX && SFX('stamp');
@@ -493,19 +495,37 @@
   };
   knob.addEventListener('pointerup', release); knob.addEventListener('pointercancel', release);
   knob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); agreed(); } });
-  // the pledge, one thing at a time: a sentence, tap to continue, the next thing, tap to continue...
-  let plStep = 0; const PL_MAX = 6;
-  const plPaint = () => { qa('[data-pst]', screens.pledge).forEach(el => el.classList.toggle('in', +el.dataset.pst <= plStep)); screens.pledge.classList.toggle('pl-more', plStep < PL_MAX); const sh = q('[data-pst="' + plStep + '"]', screens.pledge); if (sh && plStep > 1 && screens.pledge.classList.contains('scroll')) setTimeout(() => sh.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }), 60); };
-  screens.pledge.addEventListener('click', e => {
-    if (!screens.pledge.classList.contains('typed') || plStep >= PL_MAX) return;
-    if (e.target.closest('button,input,[data-coin],.ob-slide,a')) return;
-    plStep++; plPaint(); window.SFX && SFX('next');
-  });
+  // the pledge writes itself, slowly, with nothing to tap: the amount slides in, the sentence and your goal type out,
+  // the amounts slide in, each promise types out, then the slider slides in. A tap only hurries it along.
+  const pzs = () => qa('[data-pz]', screens.pledge);
+  let pzRun = 0;
+  async function pledgeSeq() {
+    const me = ++pzRun, live = () => me === pzRun && cur === 'pledge';
+    const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+    for (const el of pzs()) {
+      if (!live()) return;
+      if (el.hasAttribute('data-ptw')) {
+        el.__tw = null; const cs = prep(el); el.classList.add('on');
+        let prev = null, n = 0;
+        for (const c of cs) {
+          if (!live()) return;
+          if (prev) prev.classList.remove('cur'); c.classList.add('on', 'cur'); prev = c; n++;
+          if (n % 2 && /\S/.test(c.textContent) && window.SFX) SFX('tick');
+          const ch = c.textContent; await sleep(/[.:!?]/.test(ch) ? 160 : ch === ',' ? 110 : 42);
+        }
+        if (prev) setTimeout(() => prev.classList.remove('cur'), 500);
+        await sleep(260);
+      } else { el.classList.add('on'); await sleep(el.matches('.pl-coins') ? 900 : 520); }
+    }
+  }
+  function pledgeAll() { pzRun++; pzs().forEach(el => { el.classList.add('on'); if (el.hasAttribute('data-ptw')) { el.__tw = el.__tw || prep(el); el.__tw.forEach(c => { c.classList.add('on'); c.classList.remove('cur'); }); } }); }
+  screens.pledge.addEventListener('pointerdown', e => { if (cur === 'pledge' && screens.pledge.classList.contains('typed') && !e.target.closest('button,input,[data-coin],.ob-slide,a')) pledgeAll(); });
+  screens.pledge.__onTyped = () => { if (mode === 'add' || onb.classList.contains('rev')) pledgeAll(); else pledgeSeq(); };
   screens.pledge.__enter = () => {
     sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0);
-    const gq = q('[data-mygoal-q]'); if (gq) gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`;
+    const gq = q('[data-mygoal-q]'); if (gq) { gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`; gq.__tw = null; }
     qa('.ob-coin', screens.pledge).forEach((c, i) => c.style.setProperty('--i', i));
-    plStep = mode === 'add' ? PL_MAX : 1; plPaint();
+    pzRun++; pzs().forEach(el => el.classList.remove('on'));
   };
 
   /* ---------- the rule: how long you have to report ---------- */
@@ -554,6 +574,7 @@
     if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn, true); return; }
     if ((el = t.closest('[data-pl]'))) { planPick(el); return; }
     if (cur === 'short' && t.closest('.ob-scr[data-ob="short"]') && !t.closest('[data-ob-back],.ob-echo,.ob-cal,[data-ob-next]') && contPlan()) return;
+    if (cur === 'short' && PLN.ack >= (PLN.ackMax || 2) && q('[data-pl-q]').classList.contains('nq') && q('[data-pl-q]').classList.contains('in') && t.closest('.ob-scr[data-ob="short"]') && !t.closest('[data-ob-back],.ob-echo,[data-ob-next],[data-pl],.ob-cal')) { planNext(); return; }
     if (cur === 'short' && PLN.ack < (PLN.ackMax || 2) && t.closest('.ob-scr[data-ob="short"]') && q('[data-pl-q]').classList.contains('in') && !t.closest('[data-ob-back],.ob-echo')) { PLN.ack++; paintPlan(); const l = q(`[data-ln="${PLN.ack}"]`); if (PLN.ack === 2) q('[data-pl-qt]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if ((el = t.closest('[data-g]'))) { setGrace(ob.grace + +el.dataset.g); return; }
     if ((el = t.closest('[data-coin]'))) {
@@ -677,7 +698,7 @@
     // and otherwise starts from the first touch while it is still showing
     splash.addEventListener('pointerdown', () => { window.SFX && SFX.unlock && SFX.unlock(); });
     spScene(splash);
-    wait(7000).then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
+    new Promise(r => { const chk = () => splash.classList.contains('go') ? r() : requestAnimationFrame(chk); chk(); }).then(() => wait(6800)).then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
   } else splash.hidden = true;
 
   // the loading scene, played on a clock: a seed rests on the short end of a seesaw, someone drops out of the sky onto the
@@ -735,9 +756,13 @@
       while (fired < beats.length && t >= beats[fired][0]) { const n = beats[fired++][1]; if (t - beats[fired - 1][0] < .25 && window.SFX && SFX.ready && SFX.ready()) SFX(n); }
     };
     svg.__draw = t => { fired = beats.length; draw(t); };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fired = beats.length; draw(6); return; }
-    const t0 = performance.now();
-    const loop = now => { const t = (now - t0) / 1000; draw(t); if (t < 6 && !root.hidden) requestAnimationFrame(loop); };
-    draw(0); requestAnimationFrame(loop);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fired = beats.length; draw(6); svg.parentNode.classList.add('go'); root.classList.add('go'); return; }
+    // start the clock on the first painted frame, so a slow load never shows a half-built scene or skips the start
+    draw(0);
+    requestAnimationFrame(() => requestAnimationFrame(t0 => {
+      svg.parentNode.classList.add('go'); root.classList.add('go');
+      const loop = now => { const t = (now - t0) / 1000; draw(t); if (t < 6 && !root.hidden) requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }));
   }
 })();

@@ -1,7 +1,6 @@
-/* Sound and haptics, all made here with Web Audio (no files, no licences): every moment has its own sound, built for
-   what it shows. A twinkling star, an arrow thudding into a target, a bell that rings, water that splashes, a can that
-   pours. Buttons only "tok" when nothing more specific plays. The Leverage sting (da-da-da-DAAA) opens the app and comes
-   back, bigger, for level ups and the trophy. Music is a soft generative ambient bed, never loud, mutable anywhere. */
+/* Sound and haptics, all made here with Web Audio (no files, no licences). Everything is soft and natural: wind in
+   leaves, far-off chimes, water. No horns. The road is a pond, so everything on it sounds like water, over a quiet
+   lapping bed. Buttons only "tok" when nothing more specific plays. Music is a soft generative bed, mutable anywhere. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   const fx = document.documentElement.dataset.roadfx || '';
@@ -21,7 +20,7 @@
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A();
       const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 3; comp.attack.value = .01; comp.connect(ac.destination);
       verb = ac.createConvolver(); verb.buffer = impulse(ac, 2.6, 3); const vg = ac.createGain(); vg.gain.value = .9; verb.connect(vg); vg.connect(comp);
-      out = ac.createGain(); out.gain.value = muted ? 0 : vol; const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 6200; soft.Q.value = .5; const trim = ac.createGain(); trim.gain.value = .75; out.connect(soft); soft.connect(trim); trim.connect(comp);
+      out = ac.createGain(); out.gain.value = muted ? 0 : vol; const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 5000; soft.Q.value = .5; const trim = ac.createGain(); trim.gain.value = .6; out.connect(soft); soft.connect(trim); trim.connect(comp);
       const send = ac.createGain(); send.gain.value = .16; out.connect(send); send.connect(verb);
       mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .5; const mdry = ac.createGain(); mdry.gain.value = .55; mbus.connect(mdry); mdry.connect(comp);
       const msend = ac.createGain(); msend.gain.value = .7; mbus.connect(msend); msend.connect(verb);
@@ -65,118 +64,103 @@
     let n = g; if (p) { p.pan.setValueAtTime(pan, t); p.pan.linearRampToValueAtTime(-pan * .8, t + d); g.connect(p); n = p; }
     n.connect(out); wet.gain.value = 1.2; n.connect(wet); wet.connect(verb);
   }
-  // brass: three detuned saws through a filter that opens, "bwaaa"
-  function brass(f, d, at = 0, v = .12) {
-    const a = ac; if (!a) return; const t = a.currentTime + at, fl = a.createBiquadFilter(), g = a.createGain();
-    fl.type = 'lowpass'; fl.Q.value = 2; fl.frequency.setValueAtTime(300, t); fl.frequency.linearRampToValueAtTime(3200, t + .06); fl.frequency.exponentialRampToValueAtTime(1100, t + d);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .035); g.gain.setValueAtTime(v * .85, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d + .25);
-    [-7, 0, 6].forEach(c => { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c; o.connect(fl); o.start(t); o.stop(t + d + .3); });
-    fl.connect(g); g.connect(out);
-  }
-  const timpani = (f = 90, at = 0, v = .55) => { tone(f * 1.6, .5, { vol: v, to: f, glide: .08, at }); noise(.12, { vol: v * .4, f: 350, q: .7, at, type: 'lowpass' }); };
   const coin = (at = 0, v = .1) => { tone(R(1950, 2050), .09, { type: 'square', vol: v * .6, at, lp: 6000 }); tone(2637, .5, { vol: v, at: at + .06 }); tone(3951, .35, { vol: v * .5, at: at + .06 }); };
   const sparkle = (at = 0, n = 7, v = .08) => { const P = [84, 86, 88, 91, 93, 96, 98, 100]; for (let i = 0; i < n; i++) bell(hz(P[(Math.random() * P.length) | 0]), at + i * R(.04, .08), v, .6); };
   const thud = (at = 0, v = .5) => { tone(120, .25, { vol: v, to: 42, glide: .18, at }); noise(.06, { vol: v * .5, f: 500, at, type: 'lowpass' }); };
   const whoosh = (at = 0, v = .12, up = true) => noise(.35, { vol: v, f: up ? 400 : 3500, to: up ? 4200 : 300, q: 1.2, at, att: .12 });
-  // the Leverage sting: da-da-da-DAAA
-  const sting = (big = false) => {
-    timpani(98, 0); brass(hz(55), .12, .02); brass(hz(60), .12, .16); brass(hz(64), .12, .3);
-    brass(hz(67), big ? 1.1 : .75, .44, .14); brass(hz(60), big ? 1.1 : .75, .44, .08); timpani(65, .44, .6);
-    bell(hz(91), .46, .1, 1.8); sparkle(.6, big ? 12 : 6, .06); if (big) { coin(.9); coin(1.05); coin(1.2); }
+  // a wind chime: a bell that rings long and soft, the high partials quieter
+  const chime = (f, at = 0, v = .03, len = 2.4) => [[1, 1], [2.76, .3], [5.4, .12], [8.93, .05]].forEach(([r, a]) => tone(f * r, len / (1 + r * .15), { vol: v * a, at, att: .004 }));
+  // wind through leaves: a soft, slowly swelling hiss, with little rustles riding on it
+  const wind = (d, at = 0, v = .03) => {
+    noise(d, { vol: v, f: 900, to: 1600, q: .5, at, att: d * .4 });
+    noise(d * .8, { vol: v * .6, f: 2600, to: 1800, q: .6, at: at + d * .15, att: d * .35 });
+    for (let i = 0; i < Math.round(d * 2.2); i++) noise(R(.12, .3), { vol: v * R(.35, .7), f: R(2800, 5200), q: R(1.5, 3), at: at + R(.2, d - .3), att: .06 });
   };
+  const rustle = (at = 0, v = .03) => { for (let i = 0; i < 6; i++) noise(R(.08, .2), { vol: v * R(.5, 1), f: R(2500, 5000), q: 2, at: at + i * R(.04, .09), att: .03 }); };
+  // the Leverage sting, now a little rising chime: no horns
+  const sting = (big = false) => { [79, 84, 88, 91].forEach((n, i) => chime(hz(n), i * .14, big ? .045 : .035, 2)); sparkle(.5, big ? 6 : 3, .025); };
 
   const S = {
-    // ui
-    tok: () => { tone(R(620, 700), .05, { type: 'triangle', vol: .22, to: 420, glide: .04 }); noise(.018, { vol: .16, f: 2400, q: 3 }); tone(160, .06, { vol: .18, to: 90 }); },
-    soft: () => tone(520, .05, { type: 'triangle', vol: .1, to: 380 }),
-    tick: () => noise(.012, { vol: .035, f: R(3800, 4600), q: 8 }),
-    page: () => whoosh(0, .07),
-    reveal: () => { tone(R(780, 880), .18, { type: 'sine', vol: .08 }); noise(.15, { vol: .03, f: 5000, type: 'highpass' }); },
-    back: () => whoosh(0, .06, false),
+    // ui: small and soft
+    tok: () => { tone(R(560, 620), .045, { type: 'triangle', vol: .09, to: 430, glide: .04 }); noise(.015, { vol: .04, f: 2400, q: 3 }); },
+    soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
+    tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
+    page: () => noise(.32, { vol: .035, f: 500, to: 2600, q: .8, att: .14 }),
+    reveal: () => { tone(R(780, 880), .16, { vol: .045 }); noise(.12, { vol: .015, f: 5000, type: 'highpass' }); },
+    back: () => noise(.3, { vol: .03, f: 2600, to: 500, q: .8, att: .12 }),
     // brand
     sting: () => sting(false),
-    // the loading screen: light. Air rising, soft glints as each line of the mark draws, a warm swell as the name lands
-    intro: () => {
-      noise(2.2, { vol: .035, f: 600, to: 3800, q: .8, att: 1.6 });
-      [79, 84, 86, 91, 88].forEach((n, i) => airy(hz(n), .2 + i * .26, 1.6, (i % 2 ? .5 : -.5), .045));
-      [60, 67, 72, 76].forEach((n, i) => airy(hz(n), 1.7 + i * .04, 3, (i - 1.5) * .3, .035));
-      sparkle(2, 6, .03);
-    },
-    // the loading scene, one beat at a time
-    spAir: () => { noise(1.4, { vol: .025, f: 500, to: 2400, q: .7, att: .9 }); airy(hz(67), .1, 1.6, -.4, .03); },
-    spFall: () => { tone(1500, .5, { vol: .05, to: 520, glide: .5, vib: 6 }); noise(.5, { vol: .04, f: 2800, to: 700, q: 1.4, att: .3 }); },
-    spLand: () => { thud(0, .45); tone(180, .28, { type: 'triangle', vol: .12, to: 95, glide: .2, vib: 14 }); },
-    spLaunch: () => { tone(380, .55, { vol: .07, to: 1500, glide: .45 }); whoosh(0, .08, true); },
-    spPlant: () => { thud(0, .3); noise(.18, { vol: .06, f: 700, q: .6, at: .01, type: 'lowpass' }); },
-    spSprout: () => { tone(hz(72), .18, { vol: .09, to: hz(79), glide: .1 }); bell(hz(84), .12, .05, .6); },
-    spGrow: () => { [67, 71, 74, 79, 83].forEach((n, i) => bell(hz(n), i * .07, .05, .9)); sparkle(.35, 5, .03); },
-    // the signature: short, simple, the same every launch. Three rising plucks and a bright bell
-    // the signature, in the spirit of a big mobile-game studio logo: a rolling build, one bold bright hit, a cymbal bloom
-    spSig: () => {
-      for (let i = 0; i < 9; i++) { const a = .5 * (1 - Math.pow(1 - i / 9, 1.6)); tone(150 + i * 4, .12, { vol: .05 + i * .02, to: 90, glide: .1, at: a }); noise(.05, { vol: .03 + i * .01, f: 900, q: .8, at: a, type: 'lowpass' }); }
-      timpani(98, .55, .55); [55, 59, 62, 67].forEach((n, i) => brass(hz(n), .7, .55, i === 3 ? .1 : .075));
-      noise(1.6, { vol: .06, f: 6000, q: .4, type: 'highpass', at: .55, att: .03 });
-      bell(hz(91), .6, .09, 2); sparkle(.75, 7, .045); airy(hz(67), .6, 2.6, .4, .03); airy(hz(74), .62, 2.6, -.4, .025);
-    },
-    // the speaker: sound coming on is a little rising blip; dragging a volume slider ticks, higher and louder as it goes up
-    soundOn: () => { tone(520, .09, { vol: .12, to: 780, glide: .06 }); tone(1040, .16, { vol: .08, at: .08, to: 1320, glide: .08 }); },
-    volTick: () => { tone(380 + vol * 900, .05, { type: 'triangle', vol: .05 + vol * .1 }); },
-    musTick: () => { tone(hz(60 + Math.round(mvol * 24)), .18, { vol: .1, bus: mbus, att: .01 }); },
+    intro: () => { wind(3.5, 0, .03); [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
+    // the loading scene: wind in the leaves the whole way through; each beat is soft and natural; far-off chimes at the end
+    spAir: () => wind(6, 0, .028),
+    spFall: () => noise(.5, { vol: .028, f: 2200, to: 700, q: .9, att: .3 }),
+    spLand: () => { tone(230, .12, { type: 'triangle', vol: .07, to: 160, glide: .1 }); noise(.05, { vol: .04, f: 600, type: 'lowpass' }); },
+    spLaunch: () => noise(.45, { vol: .035, f: 500, to: 2600, q: .9, att: .18 }),
+    spPlant: () => { thud(0, .14); noise(.16, { vol: .04, f: 500, q: .6, at: .01, type: 'lowpass' }); },
+    spSprout: () => { bell(hz(84), 0, .025, .8); rustle(.05, .02); },
+    spGrow: () => { rustle(0, .03); [72, 76, 79].forEach((n, i) => bell(hz(n), .1 + i * .12, .025, 1)); },
+    spSig: () => { [[88, 0], [93, .28], [91, .55], [96, .9], [86, 1.15]].forEach(([n, t]) => chime(hz(n), t, .016, 1.6)); },
+    // the speaker
+    soundOn: () => { tone(520, .09, { vol: .06, to: 780, glide: .06 }); tone(1040, .14, { vol: .04, at: .08 }); },
+    volTick: () => { tone(380 + vol * 900, .05, { type: 'triangle', vol: .04 + vol * .06 }); },
+    musTick: () => { tone(hz(60 + Math.round(mvol * 24)), .18, { vol: .07, bus: mbus, att: .01 }); },
     // onboarding art
-    // the star: barely there. A whole-tone shimmer drifting left and right, a thread of wind, a low hum underneath
-    twinkle: () => { [86, 90, 94, 98, 92].forEach((n, i) => airy(hz(n), i * .42, 2.4, i % 2 ? .7 : -.7, .03)); noise(3, { vol: .018, f: 5200, q: .5, type: 'highpass', att: 1.4 }); airy(hz(50), 0, 3.2, 0, .03); },
-    bullseye: () => { noise(.22, { vol: .1, f: 5000, to: 900, q: 2, att: .15 }); thud(.24, .55); noise(.04, { vol: .3, f: 1800, q: 1.5, at: .24 });
-      tone(190, .5, { type: 'triangle', vol: .16, at: .25, vib: 22 }); tone(380, .35, { type: 'sine', vol: .05, at: .25, vib: 22 }); },
-    bellring: () => { bell(hz(81), 0, .16, 2); bell(hz(81), .38, .13, 2); bell(hz(81), .76, .1, 2.2); },
-    lever: () => { for (let i = 0; i < 6; i++) tone(R(90, 130), .05, { type: 'sawtooth', vol: .05, at: i * .055, lp: 900 }); thud(.4, .35); tone(320, .15, { type: 'triangle', vol: .1, at: .4 }); },
-    party: () => { tone(330, .5, { type: 'sawtooth', vol: .06, to: 520, glide: .25, vib: 9, lp: 2200 }); tone(331, .5, { type: 'square', vol: .03, to: 522, glide: .25, lp: 1600 }); noise(.08, { vol: .25, f: 2500, q: .7, at: .55 }); sparkle(.6, 6, .06); },
-    crunch: () => { for (let i = 0; i < 4; i++) noise(R(.03, .06), { vol: R(.12, .2), f: R(1400, 3200), q: 1.4, at: i * R(.05, .08) }); },
-    seed: () => { thud(0, .25); noise(.2, { vol: .05, f: 900, q: .6, at: .02 }); },
-    swoosh: () => { whoosh(0, .14); tone(500, .25, { type: 'sine', vol: .08, to: 1400, at: .05 }); },
-    stamp: () => { noise(.3, { vol: .08, f: 600, to: 3000, q: 1, att: .2 }); thud(.32, .6); noise(.05, { vol: .25, f: 1200, at: .32 }); coin(.45, .09); coin(.58, .07); },
-    coin: () => coin(0, .12),
+    // the star: a light twinkle, nothing under it
+    twinkle: () => { [96, 100, 103, 98].forEach((n, i) => bell(hz(n), .05 + i * .17, .018, .8)); },
+    bullseye: () => { noise(.22, { vol: .04, f: 4000, to: 900, q: 1.5, att: .15 }); thud(.24, .3); tone(260, .14, { type: 'triangle', vol: .05, at: .24, to: 200 }); },
+    bellring: () => { bell(hz(81), 0, .08, 2); bell(hz(81), .38, .06, 2); bell(hz(81), .76, .045, 2.2); },
+    lever: () => { for (let i = 0; i < 5; i++) noise(.03, { vol: .03, f: R(600, 900), q: 2, at: i * .06 }); thud(.36, .2); },
+    party: () => { noise(.06, { vol: .08, f: 2500, q: .7 }); sparkle(.08, 6, .03); },
+    crunch: () => { for (let i = 0; i < 4; i++) noise(R(.03, .06), { vol: R(.05, .09), f: R(1400, 3200), q: 1.4, at: i * R(.05, .08) }); },
+    seed: () => { thud(0, .16); noise(.18, { vol: .03, f: 900, q: .6, at: .02 }); },
+    swoosh: () => { noise(.4, { vol: .045, f: 500, to: 3000, q: .9, att: .16 }); bell(hz(88), .25, .025, .8); },
+    stamp: () => { noise(.28, { vol: .035, f: 600, to: 2400, q: 1, att: .18 }); thud(.3, .3); drop(700, .34, .08); },
+    coin: () => drop(R(700, 900), 0, .1),
     // water
-    pour: () => { noise(1.1, { vol: .09, f: 1600, to: 900, q: .9, att: .12 }); noise(1.1, { vol: .05, f: 4200, to: 2600, q: 2, att: .1 }); for (let i = 0; i < 14; i++) drop(R(500, 1400), .15 + i * R(.05, .08), R(.06, .12)); },
-    sprouted: () => { tone(hz(60), .6, { type: 'triangle', vol: .15, to: hz(72), glide: .3 }); sparkle(.25, 10, .08); coin(.5); },
-    ripple: () => { drop(R(380, 520), 0, .2); drop(R(700, 950), .05, .08); },
-    splash: () => { noise(.35, { vol: .2, f: 2400, q: .5, type: 'highpass', att: .004 }); noise(.18, { vol: .14, f: 700, q: .8 }); tone(140, .14, { vol: .22, to: 70 });
-      for (let i = 0; i < 7; i++) drop(R(600, 1600), .06 + i * R(.03, .06), R(.06, .14)); },
-    day: () => fx === 'ground' ? (tone(300, .12, { type: 'triangle', vol: .2, to: 520 }), noise(.08, { vol: .05, f: 2500 })) : S.splash(),
-    // road
-    start: () => { brass(hz(60), .1, 0); brass(hz(67), .4, .1, .13); sparkle(.2, 6, .06); },
-    land: () => { thud(0, .35); },
-    step: () => noise(.035, { vol: .05, f: fx === 'ground' ? 700 : 1500, q: 2 }),
-    ding: () => bell(hz(88), 0, .14, 1.2),
-    yes: () => { brass(hz(67), .1, 0, .1); brass(hz(72), .35, .1, .12); coin(.18); drop(900, .2, .12); },
-    no: () => { tone(hz(55), .3, { type: 'triangle', vol: .16, to: hz(50), glide: .25 }); tone(hz(51), .35, { type: 'sine', vol: .1, at: .12 }); },
+    pour: () => { noise(1.1, { vol: .06, f: 1600, to: 900, q: .9, att: .12 }); noise(1.1, { vol: .03, f: 4200, to: 2600, q: 2, att: .1 }); for (let i = 0; i < 12; i++) drop(R(500, 1400), .15 + i * R(.05, .08), R(.04, .08)); },
+    // the seed comes up: a soft rising breath and three gentle bells, no hit
+    sprouted: () => { airy(hz(72), 0, 1.8, 0, .025); [76, 79, 84].forEach((n, i) => bell(hz(n), .15 + i * .16, .03, 1.2)); drop(900, .6, .05); },
+    ripple: () => { drop(R(380, 520), 0, .12); drop(R(700, 950), .05, .05); },
+    splash: () => { noise(.3, { vol: .08, f: 2400, q: .5, type: 'highpass', att: .01 }); noise(.16, { vol: .06, f: 700, q: .8 }); tone(140, .12, { vol: .08, to: 70 });
+      for (let i = 0; i < 6; i++) drop(R(600, 1500), .06 + i * R(.03, .06), R(.04, .08)); },
+    day: () => fx === 'ground' ? (tone(300, .12, { type: 'triangle', vol: .08, to: 520 }), noise(.08, { vol: .03, f: 2500 })) : S.splash(),
+    // the road is water: everything on it sounds like water
+    start: () => { drop(520, 0, .12); drop(780, .1, .09); drop(1040, .2, .07); },
+    land: () => { drop(280, 0, .1); noise(.12, { vol: .03, f: 600, type: 'lowpass' }); },
+    step: () => { noise(.05, { vol: .025, f: fx === 'ground' ? 700 : 900, q: 1.2, type: 'lowpass' }); if (Math.random() < .35) drop(R(500, 800), .02, .03); },
+    ding: () => { drop(R(950, 1150), 0, .1); drop(R(1400, 1600), .07, .05); },
+    yes: () => { drop(700, 0, .1); drop(1050, .09, .08); bell(hz(84), .12, .035, 1); },
+    no: () => { tone(hz(55), .3, { type: 'triangle', vol: .07, to: hz(50), glide: .25 }); drop(300, .05, .05); },
     next: () => S.reveal(),
-    ack: () => { bell(hz(84), 0, .1, 1); brass(hz(72), .3, .05, .09); },
-    sheet: () => whoosh(0, .06),
-    // celebrations
-    levelup: () => { sting(true); for (let i = 0; i < 10; i++) drop(R(500, 1300), 1.2 + i * .07, .08); },
-    trophy: () => { timpani(110, 0); timpani(110, .14); sting(true); sparkle(1.4, 14, .07); },
-    cheer: () => { brass(hz(67), .12, 0); brass(hz(72), .12, .13); brass(hz(76), .5, .26, .13); sparkle(.4, 8, .06); },
-    fire: () => noise(.9, { vol: .1, f: 380, q: .5, att: .15 }),
-    // the gift: it shakes (rattles), the lid pops, a reveal chord and sparkles
-    gift: () => { for (let i = 0; i < 5; i++) { noise(.05, { vol: .14, f: R(900, 1500), q: 2, at: i * .09 }); tone(R(180, 240), .06, { type: 'triangle', vol: .1, at: i * .09 }); }
-      noise(.12, { vol: .2, f: 2600, q: .8, at: .55 }); tone(300, .1, { vol: .25, to: 900, at: .55 }); brass(hz(60), .5, .62, .1); brass(hz(64), .5, .62, .08); brass(hz(67), .9, .62, .1); bell(hz(91), .65, .12, 1.6); sparkle(.7, 12, .07); coin(1); },
-    claim: () => { whoosh(0, .1, false); thud(.32, .35); coin(.36, .1); },
-    // releasing a pledge: a gem's cold shimmer, then coins slipping away down the scale
-    release: () => { bell(hz(76), 0, .08, 1.6); bell(hz(83), .12, .06, 1.6); tone(hz(64), 1.2, { vol: .05, at: .1, vib: 5 }); },
-    coinsOut: () => { for (let i = 0; i < 9; i++) coin(i * .07, .07 * (1 - i / 12)); tone(hz(67), .8, { type: 'triangle', vol: .08, to: hz(55), glide: .7, at: .1 }); },
-    // the letter: paper slides out, the wax seal pops, a cheer
-    letter: () => { noise(.45, { vol: .06, f: 3000, q: .6, att: .2 }); noise(.04, { vol: .25, f: 1500, at: .5 }); tone(220, .12, { vol: .2, to: 110, at: .5 }); S.cheer && setTimeout(() => S.cheer(), 650); sparkle(.7, 8, .06); },
-    streak: () => { noise(.5, { vol: .14, f: 300, to: 2200, q: .8, att: .2 }); for (let i = 0; i < 10; i++) noise(.02, { vol: R(.05, .12), f: R(1500, 4000), q: 3, at: .3 + i * R(.05, .12) }); bell(hz(84), .5, .08, 1); brass(hz(67), .5, .55, .08); },
-    kintsugi: () => { for (let i = 0; i < 5; i++) bell(hz([79, 83, 86, 91, 95][i]), i * .1, .07, 1.6); tone(hz(55), 1.6, { vol: .05, at: .2, vib: 4 }); },
-    toast: () => tone(R(880, 990), .12, { vol: .05, to: 1200, glide: .08 }),
-    popin: () => { tone(400, .09, { vol: .18, to: 900, glide: .06 }); noise(.02, { vol: .1, f: 3000 }); },
-    critter: () => tone(R(1800, 2400), .05, { vol: .04, to: 2600 })
+    ack: () => { bell(hz(84), 0, .05, 1); bell(hz(88), .1, .03, 1); },
+    sheet: () => noise(.28, { vol: .03, f: 500, to: 2200, q: .8, att: .12 }),
+    // the project folder: a soft papery lift when it opens, a lower settle when it closes
+    folderOpen: () => { noise(.22, { vol: .04, f: 700, to: 2600, q: .9, att: .08 }); tone(330, .14, { type: 'triangle', vol: .05, to: 520, glide: .12 }); },
+    folderClose: () => { noise(.2, { vol: .035, f: 2400, to: 600, q: .9, att: .05 }); tone(440, .14, { type: 'triangle', vol: .05, to: 280, glide: .12 }); thud(.12, .1); },
+    // XP: a glass filling, the note rising as it fills, a tiny ting at the top
+    xp: () => { noise(.55, { vol: .03, f: 700, to: 2800, q: 7, att: .05 }); tone(520, .5, { vol: .025, to: 1500, glide: .5 }); for (let i = 0; i < 5; i++) drop(600 + i * 180, .05 + i * .09, .025); bell(hz(96), .55, .015, .5); },
+    // celebrations: all lighter now, and watery
+    levelup: () => { for (let i = 0; i < 6; i++) drop(400 + i * 160, i * .08, .06); [72, 76, 79, 84].forEach((n, i) => chime(hz(n), .5 + i * .12, .03, 1.8)); airy(hz(79), .5, 2, 0, .02); },
+    trophy: () => { sting(true); for (let i = 0; i < 6; i++) drop(R(600, 1300), .7 + i * .08, .05); },
+    cheer: () => { drop(800, 0, .07); [79, 84].forEach((n, i) => bell(hz(n), .06 + i * .1, .03, 1)); },
+    fire: () => noise(.8, { vol: .05, f: 380, q: .5, att: .15 }),
+    gift: () => { for (let i = 0; i < 4; i++) noise(.05, { vol: .05, f: R(900, 1500), q: 2, at: i * .09 }); noise(.1, { vol: .06, f: 2600, q: .8, at: .5 }); [72, 76, 79].forEach((n, i) => bell(hz(n), .55 + i * .1, .035, 1.4)); sparkle(.7, 5, .025); },
+    claim: () => { noise(.26, { vol: .03, f: 2400, to: 600, q: .8, att: .1 }); thud(.3, .15); drop(800, .32, .07); },
+    release: () => { bell(hz(76), 0, .05, 1.6); bell(hz(83), .12, .04, 1.6); tone(hz(64), 1.2, { vol: .03, at: .1 }); },
+    coinsOut: () => { for (let i = 0; i < 7; i++) drop(1200 - i * 110, i * .08, .05 * (1 - i / 10)); },
+    letter: () => { noise(.4, { vol: .03, f: 3000, q: .6, att: .2 }); noise(.04, { vol: .06, f: 1500, at: .5 }); setTimeout(() => S.cheer(), 650); },
+    streak: () => { noise(.5, { vol: .04, f: 300, to: 2200, q: .8, att: .2 }); sparkle(.35, 4, .03); bell(hz(84), .5, .04, 1); },
+    kintsugi: () => { for (let i = 0; i < 5; i++) bell(hz([79, 83, 86, 91, 95][i]), i * .1, .04, 1.6); },
+    toast: () => tone(R(880, 990), .1, { vol: .03, to: 1200, glide: .08 }),
+    popin: () => { tone(400, .08, { vol: .06, to: 800, glide: .06 }); noise(.02, { vol: .03, f: 3000 }); },
+    critter: () => drop(R(900, 1300), 0, .025)
   };
   // haptics where the device has them (Android; iOS Safari has none)
-  const HAP = { tok: 8, soft: 5, splash: [12, 40, 8], ripple: 6, bullseye: [0, 240, 30], stamp: [0, 320, 40], yes: [10, 60, 20], no: 30, levelup: [20, 60, 20, 60, 40], trophy: [30, 80, 30, 80, 60], sprouted: [15, 50, 15], pour: [6, 80, 6, 80, 6], coin: 6, sting: [0, 440, 50] };
+  const HAP = { tok: 6, soft: 4, splash: [8, 40, 6], ripple: 5, bullseye: [0, 240, 20], stamp: [0, 300, 25], yes: [8, 50, 12], no: 20, levelup: [12, 60, 12], trophy: [20, 80, 20], sprouted: [10, 50, 10], pour: [5, 80, 5], coin: 5 };
 
   let lastSound = 0, pendTok = 0;
   const play = n => {
+    if (window.__sfxLog) window.__sfxLog.push([Math.round(performance.now()), n]);   // for tests
     if (!S[n] || !ctx() || muted) return; lastSound = performance.now();
     if (n !== 'tok' && pendTok) { clearTimeout(pendTok); pendTok = 0; }
     try { S[n](); } catch (e) {}
@@ -272,31 +256,33 @@
     const T = e.target; if (!T.closest || T.closest('[data-snd-mute]')) return;
     const t = T.closest('button,[role="button"],a,.pnode,[data-dl],label');
     if (T.closest('.pp-map') && !t) return play('ripple');                       // the water itself
-    if (!t) { if (T.closest('.warn-sheet.ns-tapwait,[data-ob="pledge"]')) play('reveal'); return; }
+    if (!t) { if (T.closest('.warn-sheet.ns-tapwait')) play('reveal'); return; }
     if (t.matches('.pnode.start')) return play('start');
     if (t.matches('[data-dl]')) return play('ding');
     if (t.matches('.pnode.day')) return t.dataset.splashed ? undefined : play('day');
-    if (t.matches('.pnode')) return play('soft');
+    if (t.matches('.pnode')) return play('ripple');
     if (t.matches('[data-pp="yes"],[data-also-a="yes"]')) return play('yes');
     if (t.matches('[data-pp="no"],[data-also-a="no"]')) return play('no');
     if (t.matches('[data-coin]')) return play('coin');
     if (t.matches('[data-ob-shareicon],[data-ob-next="share"]')) return play('swoosh');
     if (t.matches('[data-sprout]')) return;                                      // the watering plays its own pour
     if (t.matches('[data-wsg]')) return play('soft');
-    if (t.matches('[data-ws-ok]')) return play(/Acknowledge/.test(t.textContent) ? 'ack' : 'next');
+    if (t.matches('[data-ws-ok]')) return play(t.closest('.pp-map,.pod,[data-hm-drop]') ? 'ripple' : /Acknowledge/.test(t.textContent) ? 'ack' : 'next');
     if (t.matches('.ob-back,[data-mo-back],.pod-back')) return play('back');
     if (t.matches('.pod-go,[data-pod-nav]')) return play('page');
     tok();
   }, true);
 
   // ---------- things that appear: each onboarding page by its picture, celebrations, cards ----------
-  const seen = new WeakSet(), marks = new Map();
+  const seen = new WeakSet(), marks = new Map(); let lastArt = ['', 0];
   const ART = [[/art-star.*with-arms|with-arms.*art-star|art-bell/, 'bellring'], [/art-star/, 'twinkle'], [/art-target/, 'bullseye'], [/art-saw/, 'lever'], [/art-party/, 'party'], [/art-cookie/, 'crunch'], [/art-seed/, 'seed'], [/art-ios/, 'swoosh']];
   const watch = () => {
+    const sp = scr.querySelector('[data-splash]'); if (sp && !sp.hidden && !sp.classList.contains('out')) return;   // the loading screen plays alone; the next page waits its turn
     scr.querySelectorAll('.ob-scr.on,.car-slide.on').forEach(el => {
       if (seen.has(el) || el.offsetParent === null) return; seen.add(el);
       const a = el.querySelector('[class^="art-"],[class*=" art-"]'), c = a ? a.className : '', hit = ART.find(([re]) => re.test(c));
-      setTimeout(() => play(hit ? hit[1] : 'page'), 160);
+      const n = hit ? hit[1] : 'page', now = performance.now(); if (n === lastArt[0] && now - lastArt[1] < 800) return; lastArt = [n, now];   // one page, one sound
+      setTimeout(() => play(n), 160);
     });
     scr.querySelectorAll('.ob-scr:not(.on),.car-slide:not(.on)').forEach(el => seen.delete(el));
     for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'letter'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'streak'], ['.pnode.won', 'cheer'],
@@ -307,6 +293,22 @@
     }
   };
   new MutationObserver(() => requestAnimationFrame(watch)).observe(scr, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+
+  // the pond: a soft lapping bed and the odd drip, only while the road is in view
+  let bed = null;
+  function waterBed(on) {
+    if (on && !bed && ac && !muted) {
+      const a = ac, src = a.createBufferSource(), lp = a.createBiquadFilter(), bp = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+      if (!nbuf) { nbuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const c = nbuf.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; }
+      src.buffer = nbuf; src.loop = true; lp.type = 'lowpass'; lp.frequency.value = 520; bp.type = 'peaking'; bp.frequency.value = 300; bp.gain.value = 4;
+      g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(.05, a.currentTime + 2);
+      lfo.frequency.value = .18; lg.gain.value = 180; lfo.connect(lg); lg.connect(lp.frequency);
+      src.connect(lp); lp.connect(bp); bp.connect(g); g.connect(out); src.start(); lfo.start();
+      const drip = setInterval(() => { if (Math.random() < .45) drop(R(500, 1300), 0, R(.015, .035)); }, 1700);
+      bed = { g, stop: () => { clearInterval(drip); const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .8); setTimeout(() => { try { src.stop(); lfo.stop(); } catch (e) {} }, 900); } };
+    } else if ((!on || muted) && bed) { bed.stop(); bed = null; }
+  }
+  setInterval(() => { const m = scr.querySelector('.pp-map'); const r = m && m.getBoundingClientRect(), o = scr.getBoundingClientRect(); waterBed(!!(m && m.offsetParent && r.bottom > o.top + 40 && r.top < o.bottom - 40 && !document.hidden)); }, 600);
 
   // footsteps while the stick man walks; a thump when he lands
   let wasWalking = false;

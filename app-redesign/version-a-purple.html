@@ -2559,7 +2559,7 @@ button.cal:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(170,94,250,.75)}
 [data-rl-p],[data-reward-body],.s-t,.td-t span{overflow-wrap:anywhere}
 .td-t b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 /* the $ column lines up card to card: a fixed slot, each badge centred in it, the chevron on one edge */
-.map-card .r{display:grid;grid-template-columns:72px 16px;align-items:center;justify-items:center;gap:6px;margin-right:-4px}
+.map-card .r{display:grid;grid-template-columns:72px 26px;align-items:center;justify-items:center;gap:6px;margin-right:-4px}
 .map-card .r .c-stake,.map-card .r .c-due{min-width:52px;max-width:72px;padding:0 8px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
 .map-card .r .c-due{font-size:12.5px;padding:0 6px}
 .map-card .t .kind{min-width:0;max-width:100%}
@@ -2846,7 +2846,7 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 @keyframes cabIn{from{transform:scale(.3) rotate(-20deg);opacity:0}}
 .map-card .t .why{padding:0 4px 2px 0!important;margin-left:0!important;text-indent:0}
 /* the project card: no white outline */
-.map-card,.map-card.shine{border:0!important;outline:0!important;box-shadow:0 7px 0 #230A35,0 14px 26px -12px rgba(0,0,0,.6)!important}
+.map-card,.map-card.shine{border:0!important;outline:0!important}
 .map-card.gold{box-shadow:0 7px 0 #8A5A00,0 10px 28px rgba(245,179,1,.35)!important}
 /* the $ tag sits a little further in from the edge */
 .map-card .r{margin-right:10px}
@@ -2884,6 +2884,18 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 .map-card .t .kind .c-stake:active{background:rgba(255,255,255,.14)!important}
 .scr.light .map-card .t .kind .c-stake{color:#413355!important;background:#F4F1F9!important;box-shadow:inset 0 0 0 1px rgba(30,15,42,.08)!important}
 .map-card .t .kind .c-due{height:24px!important;padding:0 10px!important;font-size:12px!important;flex-shrink:0}
+/* step 2, once tapped: the button settles into the same done pill as step 1, and its tick pops the same way */
+.st-pill.st-new{animation:stSettle .4s ease both}
+.st-pill.st-new .st-ck{animation:ckPop .6s var(--spring) .2s both}
+@keyframes stSettle{from{opacity:.4;transform:scale(.96)}}
+
+/* the commitment card wears exactly what the Next steps card wears: the same face, the same thin rim, the same slab */
+.mc-wrap:not(.open) .map-card:not(.gold),.mc-wrap:not(.open) .map-card.shine:not(.gold){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(193,141,255,.2),0 7px 0 #230A35,0 7px 0 1px rgba(193,141,255,.14),0 28px 34px -14px rgba(0,0,0,.85)!important}
+.scr.light .mc-wrap:not(.open) .map-card:not(.gold),.scr.light .mc-wrap:not(.open) .map-card.shine:not(.gold){box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px rgba(141,47,237,.14),0 7px 0 #E3CFF5,0 7px 0 1px rgba(141,47,237,.12),0 28px 34px -16px rgba(92,30,140,.32)!important}
+/* its chevron: bigger, nearer the edge, pointing right while shut and down once open */
+.map-card .r{margin-right:-4px!important;grid-template-columns:26px!important;gap:0!important}
+.map-card .r>svg:last-child{width:26px;height:26px;transform:none!important;transition:transform .35s var(--ease)}
+.mc-wrap.open .map-card .r>svg:last-child{transform:rotate(90deg)!important}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -3071,7 +3083,12 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 /* a sprout in a mound */
 .art-seed{width:190px;height:170px}
 .art-seed .mound{position:absolute;left:10px;right:10px;bottom:6px;height:74px;border-radius:50% 50% 46% 46%/80% 80% 22% 22%;
-  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.16) 0 2px,transparent 3px) 0 0/22px 18px,radial-gradient(120% 90% at 40% 10%,#6C3A96,var(--ob-soil) 60%,#250B38);box-shadow:inset 0 -10px 18px rgba(0,0,0,.35),0 16px 22px -12px rgba(0,0,0,.6)}
+  /* brown earth with a few pebbles: no grid */
+  background:radial-gradient(7px 5px at 22% 40%,#C9C2B6,#8E867A 70%,transparent 75%),radial-gradient(5px 4px at 30% 46%,#B5AC9E,#7C7468 70%,transparent 75%),
+    radial-gradient(8px 6px at 70% 36%,#D2CBBF,#948B7E 70%,transparent 75%),radial-gradient(4px 3px at 78% 52%,#BDB4A6,#7F776B 70%,transparent 75%),
+    radial-gradient(6px 4px at 56% 66%,#C4BBAE,#857C70 70%,transparent 75%),radial-gradient(3px 3px at 40% 62%,#A89F92,#6E675C 70%,transparent 75%),
+    radial-gradient(2px 2px at 35% 30%,rgba(60,38,20,.8),transparent 80%),radial-gradient(2px 2px at 62% 54%,rgba(60,38,20,.8),transparent 80%),radial-gradient(2px 2px at 84% 40%,rgba(60,38,20,.7),transparent 80%),radial-gradient(2px 2px at 16% 58%,rgba(60,38,20,.7),transparent 80%),
+    radial-gradient(120% 90% at 40% 10%,#9A6A42,#6B4428 55%,#3D2513);box-shadow:inset 0 -10px 18px rgba(30,15,5,.45),inset 0 6px 10px rgba(255,220,180,.12),0 16px 22px -12px rgba(0,0,0,.6)}
 .art-seed .stem{position:absolute;left:50%;bottom:62px;width:12px;height:62px;margin-left:-6px;border-radius:8px;background:linear-gradient(90deg,#4CAF50,#9BE07F 45%,#3E9B45);transform-origin:50% 100%}
 .art-seed .lf{position:absolute;bottom:112px;width:76px;height:40px;border-radius:70% 8% 70% 8%;background:radial-gradient(circle at 35% 30%,#C9F5A6,#6FD25A 45%,#2F8F3A);box-shadow:inset -4px -5px 10px rgba(20,80,30,.35);transform-origin:100% 100%}
 .art-seed .lf.l{left:22px;transform:rotate(-14deg)}
@@ -3108,8 +3125,8 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 /* a target, and the dart that hits it */
 .art-target{width:180px;height:170px}
 .art-target .board{position:absolute;left:24px;top:12px;width:140px;height:140px;border-radius:50%;transform:rotateY(-24deg);
-  background:radial-gradient(circle,#881DD8 0 11%,#fff 11.5% 24%,#8D2FED 24.5% 38%,#fff 38.5% 52%,#AA5EFA 52.5% 66%,#fff 66.5% 100%);
-  box-shadow:inset -6px -6px 14px rgba(65,10,100,.3),10px 0 0 -2px #B28DD8,10px 8px 18px -4px rgba(0,0,0,.45)}
+  background:radial-gradient(circle,#B91C1C 0 11%,#fff 11.5% 24%,#DC2626 24.5% 38%,#fff 38.5% 52%,#EF4444 52.5% 66%,#fff 66.5% 100%);
+  box-shadow:inset -6px -6px 14px rgba(110,10,10,.28),10px 0 0 -2px #D9A3A3,10px 8px 18px -4px rgba(0,0,0,.45)}
 .art-target .dart{position:absolute;left:92px;top:76px;width:104px;height:6px;transform-origin:0 50%;transform:rotate(-38deg);border-radius:3px;background:linear-gradient(90deg,#EDDCFF,#BB9DDA);animation:dart .7s cubic-bezier(.2,.9,.3,1.2) backwards .6s}
 .art-target .dart::before{content:"";position:absolute;left:-10px;top:-3px;border:6px solid transparent;border-right:10px solid #B28DD8;border-left:0}
 .art-target .dart::after{content:"";position:absolute;right:-6px;top:-12px;width:34px;height:30px;clip-path:polygon(0 50%,100% 0,78% 50%,100% 100%);background:linear-gradient(180deg,#C18DFF,#8D2FED)}
@@ -3464,20 +3481,20 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 .art-ios .ios-arrow{animation:iosUp 2.2s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes iosUp{0%,100%{transform:translateY(4px)}45%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.art-ios .ios-arrow{animation:none}}
-.pl-q.nq[data-ack="1"] .pl-tap{display:none}.pl-q.nq[data-ack="1"]{cursor:auto}
+.pl-q.nq[data-ack="1"] .pl-tap{animation:plIn .4s .5s both}
 .art-star .st-arms{overflow:visible}
 .art-star .bell-ring{animation:bellRing 1.2s ease-in-out infinite}
 @keyframes bellRing{0%,100%{opacity:.2}50%{opacity:1}}
-.art-party,.art-party *{filter:none!important}
+.art-party *{filter:none!important}
+/* a soft shadow under the whole drawing gives it a little depth; the pose and the confetti stay exactly as drawn */
+.art-party{filter:drop-shadow(0 10px 12px rgba(33,0,40,.45))!important}
+.scr.light .art-party{filter:drop-shadow(0 8px 10px rgba(44,11,69,.18))!important}
 .art-ios[data-ob-shareicon]{cursor:pointer;display:inline-block}.art-ios[data-ob-shareicon]:active{transform:scale(.94)}
 [data-ob="science"]{text-align:center}[data-ob="science"] .sci-h{margin:2px 0 6px}[data-ob="science"] .sci-p{margin:0 auto 14px;max-width:300px}
 /* pledge choreography */
 .ob-mygoal{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#C18DFF}
 .ob-goalq{margin:-4px 0 14px;font-size:16px;font-weight:700;font-style:italic;color:#DEBFFF}
-.pl-steps [data-pst]{opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .45s,transform .55s var(--ease)}
-.pl-steps [data-pst].in{opacity:1;transform:none;pointer-events:auto}
 .ob-taphint{display:none;margin:10px 0;text-align:center;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#C18DFF;animation:nsTapOb 1.4s ease-in-out infinite}
-.ob-scr.typed.pl-more .ob-taphint{display:block}
 @keyframes nsTapOb{50%{opacity:.4}}
 .ob-evhint{margin-top:10px;text-align:center}.ob-evgrid .ob-per.on{outline:none}
 /* sound on / off, top right through the onboarding */
@@ -3509,18 +3526,35 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 /* the pledge, choreographed: "I pledge..." writes itself, then the amount, then the goal, then the amounts slide in */
 .ob-goalline{margin:4px 0 16px;font-size:20px;font-weight:800;line-height:1.25;color:#fff}
 .scr.light .ob-goalline{color:#2C0B45}
-[data-ob="pledge"] .pl-ch{opacity:0;transform:translateY(16px) scale(.96)}
-[data-ob="pledge"].typed .pl-ch{animation:plIn .6s var(--spring) both;animation-delay:calc(var(--d) * .45s)}
-[data-ob="pledge"] .ob-amt.pl-ch{transform:scale(.7)}
 @keyframes plIn{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
-[data-ob="pledge"] .pl-steps.ob-late{transition-delay:1.3s}
 [data-ob="pledge"] .pl-coins .ob-link{opacity:0}
-[data-ob="pledge"].typed .pl-coins.in .ob-link{animation:plIn .5s var(--ease) both 1.4s}
 [data-ob="pledge"] .ob-coin{opacity:0}
-[data-ob="pledge"].typed .pl-coins.in .ob-coin{animation:coinSlide .55s var(--spring) both;animation-delay:calc(1.55s + var(--i) * .07s)}
 @keyframes coinSlide{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}
-[data-ob="pledge"] .pl-coins[data-pst]{transform:none}
 @media (prefers-reduced-motion:reduce){[data-ob="pledge"] .pl-ch,[data-ob="pledge"] .ob-coin,[data-ob="pledge"] .pl-coins .ob-link{animation:none!important;opacity:1;transform:none}}
+
+/* nothing of the scene shows until its first frame is drawn, and the name waits for the same clock */
+.sp-scene svg{visibility:hidden}.sp-scene.go svg{visibility:visible}
+.sp-scene .sc-saw,.sp-scene .sc-seed{opacity:0}
+.splash:not(.go) .sp-name,.splash:not(.go) .sp-sub{animation-play-state:paused}
+
+/* the pledge: things wait hidden, then type in (words) or slide in from the side (the amount, the amounts, the slider) */
+[data-ob="pledge"] .pz{opacity:0;pointer-events:none}
+[data-ob="pledge"] .pz.on{opacity:1;pointer-events:auto}
+[data-ob="pledge"] .pz[data-ptw].on{animation:none}
+[data-ob="pledge"] .pslide{transform:translateX(90px)}
+[data-ob="pledge"] .pslide.on{animation:pzSlide .65s var(--spring,cubic-bezier(.3,1.4,.5,1)) both;transform:none}
+[data-ob="pledge"] .pl-coins.on{animation:none}
+[data-ob="pledge"] .pl-coins .ob-coin,[data-ob="pledge"] .pl-coins .ob-link{opacity:0}
+[data-ob="pledge"] .pl-coins.on .ob-link{animation:pzSlide .55s var(--ease) both}
+[data-ob="pledge"] .pl-coins.on .ob-coin{animation:pzSlide .6s var(--spring,cubic-bezier(.3,1.4,.5,1)) both;animation-delay:calc(.12s + var(--i) * .06s)}
+@keyframes pzSlide{from{opacity:0;transform:translateX(110px)}to{opacity:1;transform:none}}
+[data-ob="pledge"] .ob-slide{margin-bottom:28px}
+[data-ob="pledge"] .sl-lbl{padding-right:14px}
+@media (prefers-reduced-motion:reduce){[data-ob="pledge"] .pz,[data-ob="pledge"] .pz *{animation:none!important;opacity:1!important;transform:none!important}}
+
+/* the cookie is real 3D now; the flat one waits underneath until it draws */
+.art-cookie.gl{animation:none}.art-cookie.gl .ck{display:none}
+.art-cookie .art-gl{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -3854,7 +3888,7 @@ html[data-theme="light"] .ph{background:linear-gradient(160deg,#E1D9EA,#BDAECC 4
 .scr.light .sl-lbl{background-image:linear-gradient(100deg,#8D2FED 40%,#C18DFF 50%,#8D2FED 60%)}
 .scr.light .art-tag .str{border-color:#8D2FED}
 .scr.light .art-tag::before{background:radial-gradient(circle,rgba(193,141,255,.45),rgba(193,141,255,.12) 70%)}
-.scr.light .art-target .board{box-shadow:inset -6px -6px 14px rgba(65,10,100,.2),10px 0 0 -2px #C7A9E4,10px 8px 18px -4px rgba(92,30,140,.35)}
+.scr.light .art-target .board{box-shadow:inset -6px -6px 14px rgba(110,10,10,.18),10px 0 0 -2px #E8B4B4,10px 8px 18px -4px rgba(120,30,30,.3)}
 .scr.light .art-saw .ball.a{background:radial-gradient(circle at 32% 28%,#fff,#EBDCFA 45%,#B28DD8)}
 .scr.light .art-saw .pivot::after{opacity:.8}
 .scr.light .sys{background:rgba(44,11,69,.25)}
@@ -4332,6 +4366,62 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 .hv-dots b{font-size:11px;font-weight:800;color:#C1A9D8}
 .hv-lbl{left:50%;right:auto;width:180px;margin-left:-90px}.hv-lbl b{white-space:nowrap;font-size:13px}.hv-lbl span{max-width:170px;font-size:11px}
 </style>
+<style>
+/* Every button in the app is flat (2D), like the Yes / No on the path: no slab under it, no gloss, no bevel.
+   One fill everywhere, a darker blue running into a darker purple, always the same direction and the same stops,
+   so the white text pops and no two buttons look different. Green / amber / red keep their meaning, in the same flat cut.
+   This file loads last and wins in every look (the game-button variation included). */
+:root{--b2a:#801DC2;--b2b:#A432B0;--b2:linear-gradient(135deg,var(--b2a) 0%,var(--b2b) 100%);
+  --b2g:linear-gradient(135deg,#16A34A 0%,#12803B 100%);--b2r:linear-gradient(135deg,#DC2626 0%,#B91C1C 100%);--b2y:linear-gradient(135deg,#F59E0B 0%,#D97706 100%);
+  --b2off:linear-gradient(135deg,#4E2A66 0%,#562C62 100%)}
+
+/* the big buttons with a face (Continue, Got it, Claim...) */
+:is(html,html[data-btn="clash"]) .btn{background:transparent!important;box-shadow:none!important;transform:none!important;padding-bottom:0!important}
+:is(html,html[data-btn="clash"]) .btn .face{transform:none!important;background:var(--b2)!important;background-size:100% 100%!important;animation:none!important;
+  box-shadow:none!important;text-shadow:none!important;filter:none!important;color:#fff!important;transition:transform .12s ease,filter .12s ease!important}
+:is(html,html[data-btn="clash"]) .btn .face::before,:is(html,html[data-btn="clash"]) .btn .face::after{display:none!important}
+:is(html,html[data-btn="clash"]) .btn:hover .face{transform:none!important}
+:is(html,html[data-btn="clash"]) .btn:active .face,:is(html,html[data-btn="clash"]) .btn.press .face{transform:scale(.97)!important;filter:brightness(.9)!important}
+:is(html,html[data-btn="clash"]) .btn.done .face{background:var(--b2g)!important}
+:is(html,html[data-btn="clash"]) :is(.btn.dim,.ob-cta.dim) .face{background:var(--b2off)!important;color:rgba(255,255,255,.55)!important}
+:is(html,html[data-btn="clash"]) .scr.light .btn .face{color:#fff!important}
+
+/* pills: the tab bar's Commit, the map's buttons, closers, small actions */
+:is(html,html[data-btn="clash"]) :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x,.zg-arr,.hv-arr,.pa-b){
+  background:var(--b2)!important;box-shadow:none!important;text-shadow:none!important;transform:none!important;border:0!important;color:#fff!important}
+:is(html,html[data-btn="clash"]) :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x,.zg-arr,.hv-arr,.pa-b)::before{display:none!important}
+:is(html,html[data-btn="clash"]) :is(.fab.wide,.pod-go,.pod-back,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x,.zg-arr,.hv-arr,.pa-b):active,
+:is(html,html[data-btn="clash"]) :is(.pdl:active .dls,.pnode.start:active .pstart){transform:scale(.96)!important;box-shadow:none!important;filter:brightness(.9)}
+:is(html,html[data-btn="clash"]) .pod-back{background:var(--b2r)!important}
+:is(html,html[data-btn="clash"]) .pnode.start.done .pstart{background:var(--b2g)!important}
+:is(html,html[data-btn="clash"]) .scr:not(.fab-live) .fab.wide{background:var(--b2off)!important;color:rgba(255,255,255,.6)!important}
+:is(html,html[data-btn="clash"]) .zg-open{background:var(--b2g)!important;box-shadow:none!important}
+:is(html,html[data-btn="clash"]) .zg-open:active{transform:scale(.96);box-shadow:none!important}
+
+/* tags that act ($5, Level, streak) */
+:is(html,html[data-btn="clash"]) :is(.c-stake,.lvl-chip,.streak-chip){background:var(--b2)!important;box-shadow:none!important;text-shadow:none!important;color:#fff!important}
+:is(html,html[data-btn="clash"]) .c-due{background:var(--b2y)!important;box-shadow:none!important;color:#3B2A00!important}
+:is(html,html[data-btn="clash"]) :is(.c-stake,.c-due,.lvl-chip,.streak-chip):active{transform:scale(.96);box-shadow:none!important}
+:is(html,html[data-btn="clash"]) .map-card .t .kind .c-stake{background:var(--b2)!important;color:#fff!important}
+
+/* choices in the onboarding (amounts, days, how often, suggestions): flat tiles; the picked one takes the fill */
+:is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button){box-shadow:inset 0 0 0 1px rgba(193,141,255,.18)!important;transform:none}
+:is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button):active{transform:scale(.96)!important}
+:is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button).on{background:var(--b2)!important;color:#fff!important;box-shadow:inset 0 0 0 1.5px rgba(234,190,255,.35)!important}
+.scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button):not(.on){box-shadow:inset 0 0 0 1px rgba(30,15,42,.1)!important}
+
+/* the small answer buttons on the road and in the asks: flat, colour only */
+.ptag .pt-b .act .face,.pp-ask .act .face{box-shadow:none!important;text-shadow:none!important}
+.ptag .pt-b .act.x .face{box-shadow:inset 0 0 0 1.5px rgba(62,29,85,.2)!important}
+.ptag .pt-b .act.rd.x .face{box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.7)!important}
+.pp-ask .act:not(.x) .face,.ptag .pt-b .act:not(.x) .face{background:var(--b2g)!important}
+.pp-ask .act.x .face,.pp-ask .act.x.r.rd .face,.act.x.fatal .face,.ptag .pt-b .act.rd.x.hot .face{background:var(--b2r)!important}
+.act.x.warn .face,.pp-ask .act.x.warn .face,.pp-ask .act.x.r.rd.warn .face{background:var(--b2y)!important}
+.pp-actions .act:not(.x):not(.ghost):not([data-pp]) .face{box-shadow:none!important}
+
+/* tab bar: the Commit… pill sits so its bottom edge lines up with the bottom of the Home and Settings tabs (icon + label) */
+.tabbar .fab.wide{position:relative;top:-9px}
+</style>
 </head>
 <body>
 <!-- Shared gradients -->
@@ -4361,7 +4451,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
             <g class="sc-can"><circle cx="70" cy="104" r="26"/><circle cx="46" cy="124" r="19"/><circle cx="95" cy="122" r="20"/><circle cx="56" cy="92" r="16"/><circle cx="86" cy="94" r="17"/></g></g>
           <g class="sc-sprout"><path d="M70 206V190"/><path class="sc-lf" d="M70 192C64 182 56 182 54 186C58 194 66 194 70 192Z"/><path class="sc-lf" d="M70 190C76 180 84 180 86 184C82 192 74 192 70 190Z"/></g>
           <path class="sc-mound" d="M54 206Q70 196 86 206"/>
-          <g class="sc-saw"><path class="sc-ful" d="M170 182L159 206H181Z"/><g class="sc-plank"><path d="M-42 0H98"/></g></g>
+          <g class="sc-saw"><path class="sc-ful" d="M170 182L159 206H181Z"/><g class="sc-plank" transform="translate(170 182) rotate(-34.8)"><path d="M-42 0H98"/></g></g>
           <ellipse class="sc-seed" cx="0" cy="0" rx="8" ry="6"/>
           <g class="sc-man"><circle cx="0" cy="-33" r="6.5"/><path class="sc-bd" d="M0 -26V-11"/><path class="sc-arms" d="M-10 -30L0 -21L10 -30"/><path class="sc-legs" d="M-7 0L0 -11L7 0"/>
             <g class="sc-spd"><path d="M-9 -54V-64"/><path d="M0 -50V-66"/><path d="M9 -54V-64"/></g></g>
@@ -4387,8 +4477,9 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
           <div class="car-slide" data-slide="2">
             <ul class="ob-lines"><li data-tw><b>No</b> Fees</li><li data-tw><b>No</b> Subscriptions</li><li data-tw><b>No</b> Ads</li></ul>
               <div class="ob-art"><span class="art-party" aria-hidden="true"><svg viewBox="0 0 180 170" width="190" height="180" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <g class="pt-man" stroke="#fff" stroke-width="7"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="#fff"/><circle cx="122" cy="41" r="3.5" fill="#fff"/></g>
-              <g class="pt-cf"><rect x="28" y="30" width="9" height="5" rx="2" fill="#AA5EFA" transform="rotate(-24 32 32)"/><rect x="148" y="26" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(30 152 28)"/><circle cx="20" cy="82" r="4" fill="#22C55E"/><circle cx="162" cy="84" r="4" fill="#FF6B8B"/><rect x="40" y="10" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(40 44 12)"/><rect x="132" y="8" width="9" height="5" rx="2" fill="#AA5EFA" transform="rotate(-36 136 10)"/><circle cx="102" cy="14" r="3.5" fill="#fff"/><circle cx="72" cy="12" r="3" fill="#22C55E"/><rect x="14" y="52" width="9" height="5" rx="2" fill="#FF6B8B" transform="rotate(20 18 54)"/><rect x="158" y="56" width="9" height="5" rx="2" fill="#22C55E" transform="rotate(-18 162 58)"/></g></svg></span></div>
+              <defs><linearGradient id="ptM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DEBFFF"/></linearGradient><linearGradient id="ptc0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#85DFA6"/><stop offset=".55" stop-color="#22C55E"/><stop offset="1" stop-color="#1BA14D"/></linearGradient><linearGradient id="ptc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D0A6FC"/><stop offset=".55" stop-color="#AA5EFA"/><stop offset="1" stop-color="#8C4DCD"/></linearGradient><linearGradient id="ptc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFADBF"/><stop offset=".55" stop-color="#FF6B8B"/><stop offset="1" stop-color="#D15771"/></linearGradient><linearGradient id="ptc3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99B"/><stop offset=".55" stop-color="#FFD84A"/><stop offset="1" stop-color="#D1B13C"/></linearGradient><linearGradient id="ptc4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D1D1D1"/></linearGradient></defs>
+              <g class="pt-man"><g transform="translate(3.5 4.5)" stroke="#4A0E78" stroke-width="7" opacity=".85"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="#4A0E78"/><circle cx="122" cy="41" r="3.5" fill="#4A0E78"/></g><g stroke="url(#ptM)" stroke-width="7"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="url(#ptM)"/><circle cx="122" cy="41" r="3.5" fill="url(#ptM)"/></g></g>
+              <g class="pt-cf"><g><g transform="translate(1.6 2.2)"><rect x="28" y="30" width="9" height="5" rx="2" fill="#4C2A70" opacity=".55" transform="rotate(-24 32 32)" class="pt-sh"/></g><rect x="28" y="30" width="9" height="5" rx="2" fill="url(#ptc1)" transform="rotate(-24 32 32)"/></g><g><g transform="translate(1.6 2.2)"><rect x="148" y="26" width="9" height="5" rx="2" fill="#726121" opacity=".55" transform="rotate(30 152 28)" class="pt-sh"/></g><rect x="148" y="26" width="9" height="5" rx="2" fill="url(#ptc3)" transform="rotate(30 152 28)"/></g><g><g transform="translate(1.6 2.2)"><circle cx="20" cy="82" r="4" fill="#0F582A" opacity=".55" class="pt-sh"/></g><circle cx="20" cy="82" r="4" fill="url(#ptc0)"/></g><g><g transform="translate(1.6 2.2)"><circle cx="162" cy="84" r="4" fill="#72303E" opacity=".55" class="pt-sh"/></g><circle cx="162" cy="84" r="4" fill="url(#ptc2)"/></g><g><g transform="translate(1.6 2.2)"><rect x="40" y="10" width="9" height="5" rx="2" fill="#726121" opacity=".55" transform="rotate(40 44 12)" class="pt-sh"/></g><rect x="40" y="10" width="9" height="5" rx="2" fill="url(#ptc3)" transform="rotate(40 44 12)"/></g><g><g transform="translate(1.6 2.2)"><rect x="132" y="8" width="9" height="5" rx="2" fill="#4C2A70" opacity=".55" transform="rotate(-36 136 10)" class="pt-sh"/></g><rect x="132" y="8" width="9" height="5" rx="2" fill="url(#ptc1)" transform="rotate(-36 136 10)"/></g><g><g transform="translate(1.6 2.2)"><circle cx="102" cy="14" r="3.5" fill="#727272" opacity=".55" class="pt-sh"/></g><circle cx="102" cy="14" r="3.5" fill="url(#ptc4)"/></g><g><g transform="translate(1.6 2.2)"><circle cx="72" cy="12" r="3" fill="#0F582A" opacity=".55" class="pt-sh"/></g><circle cx="72" cy="12" r="3" fill="url(#ptc0)"/></g><g><g transform="translate(1.6 2.2)"><rect x="14" y="52" width="9" height="5" rx="2" fill="#72303E" opacity=".55" transform="rotate(20 18 54)" class="pt-sh"/></g><rect x="14" y="52" width="9" height="5" rx="2" fill="url(#ptc2)" transform="rotate(20 18 54)"/></g><g><g transform="translate(1.6 2.2)"><rect x="158" y="56" width="9" height="5" rx="2" fill="#0F582A" opacity=".55" transform="rotate(-18 162 58)" class="pt-sh"/></g><rect x="158" y="56" width="9" height="5" rx="2" fill="url(#ptc0)" transform="rotate(-18 162 58)"/></g></g></svg></span></div>
             <h1 class="ob-h big s2-free"><span data-tw>Leverage is</span><br><span data-tw><em>100% Free</em></span></h1>
           </div>
           <div class="car-slide" data-slide="3">
@@ -4577,20 +4668,19 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
       <div class="ob-scr scroll" data-ob="pledge">
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h1 class="ob-h" data-tw>I pledge...</h1>
-        <div class="ob-amt pl-ch" style="--d:0"><span>$</span><b data-amt>20</b></div>
-        <p class="ob-p left pl-ch" style="--d:1">to pay each time I miss my goal:</p>
-        <p class="ob-goalline pl-ch" style="--d:2" data-mygoal-q></p>
-        <div class="ob-late pl-steps">
-          <div data-pst="1" class="pl-coins"><button type="button" class="ob-link sm" data-ob-howmuch>How much should I pledge?</button>
+        <div class="ob-amt pz pslide" data-pz><span>$</span><b data-amt>20</b></div>
+        <p class="ob-p left pz" data-pz data-ptw>to pay each time I miss my goal:</p>
+        <p class="ob-goalline pz" data-pz data-ptw data-mygoal-q></p>
+        <div class="pl-steps">
+          <div class="pl-coins pz pslide" data-pz><button type="button" class="ob-link sm" data-ob-howmuch>How much should I pledge?</button>
           <div class="ob-coins" role="radiogroup" aria-label="Pledge amount" data-coins></div></div>
           <ul class="ob-bul">
-            <li data-pst="2"><b>NOT</b> a fee</li>
-            <li data-pst="3">You are <b>NOT</b> paying anything right now</li>
-            <li data-pst="4"><b>HONOR SYSTEM.</b> You'll only pay if you miss your goal and authorize release of funds at that time.</li>
-            <li data-pst="5">The Leverage app is <b>100% FREE.</b> No upsells or forced fees anywhere.</li>
+            <li class="pz" data-pz data-ptw><b>NOT</b> a fee</li>
+            <li class="pz" data-pz data-ptw>You are <b>NOT</b> paying anything right now</li>
+            <li class="pz" data-pz data-ptw><b>HONOR SYSTEM.</b> You'll only pay if you miss your goal and authorize release of funds at that time.</li>
+            <li class="pz" data-pz data-ptw>The Leverage app is <b>100% FREE.</b> No upsells or forced fees anywhere.</li>
           </ul>
-          <p class="ob-taphint" data-pl-tap aria-hidden="true">Tap to continue</p>
-          <div class="ob-slide" data-pst="6" data-slide-agree><span class="sl-track"><i class="sl-fill"></i></span><span class="sl-lbl">Slide to Agree</span><button type="button" class="sl-knob" aria-label="Slide to agree"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+          <div class="ob-slide pz pslide" data-pz data-slide-agree><span class="sl-track"><i class="sl-fill"></i></span><span class="sl-lbl">Slide to Agree</span><button type="button" class="sl-knob" aria-label="Slide to agree"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
         </div>
       </div>
 
@@ -7616,7 +7706,7 @@ void main(){
     while (left > 0) {
       const add = Math.min(need(xp.lv) - xp.cur, left), was = xp.cur;
       xp.cur += add; left -= add;
-      paintXP(true); countUp(was, xp.cur);
+      paintXP(true); countUp(was, xp.cur); window.SFX && SFX('xp');            // a glass filling up
       const b = peek ? peekEl.querySelector('.xp-bar') : liveBar(); if (b) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
       await wait(750);
       if (xp.cur >= need(xp.lv)) {
@@ -7909,8 +7999,8 @@ void main(){
     if (li && body) {
       li.classList.remove('next', 'has-go'); li.classList.add('done');
       const cal = li.querySelector('.cal'); if (cal) cal.hidden = false;
-      body.innerHTML = '<b class="s-t">Take me to the project folder</b>';
-      li.insertAdjacentHTML('beforeend', `<span class="s-ck" aria-label="Done">${TICK}</span>`);
+      // the same done pill as step 1, ticked off with the same pop
+      body.innerHTML = `<span class="st-pill done st-new"><span>Take me to the project folder</span><i class="st-ck" aria-label="Done">${TICK}</i></span>`;
     }
     q('[data-steps-card]').classList.add('acked');
     await award(20, li || btn, 'Next steps');
@@ -8396,7 +8486,7 @@ void main(){
     closePath();
     const w = q(`[data-wrap="${i}"]`); if (!w) return;
     openJ = i; showHeader(i);
-    clearTimeout(closeT); w.querySelector('.mc-drop').appendChild(drop); void w.offsetHeight; w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true');
+    window.SFX && SFX('folderOpen'); clearTimeout(closeT); w.querySelector('.mc-drop').appendChild(drop); void w.offsetHeight; w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true');
     if (!drop.classList.contains('pp-intro')) drop.classList.remove('pp-set');
     if (scr.__pathOpen) scr.__pathOpen(i); else if (scr.__pathRender) scr.__pathRender();
     const toFolder = smooth => { const o = homeView.getBoundingClientRect(), r = w.getBoundingClientRect(), k = o.width / homeView.offsetWidth || 1; homeView.scrollBy({ top: (r.top - o.top) / k - 74, behavior: smooth && !reduce ? 'smooth' : 'auto' }); };
@@ -8409,7 +8499,7 @@ void main(){
     popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
     scr.__gateBar && scr.__gateBar(false); drop.classList.remove('pp-gate'); if (!drop.classList.contains('pp-intro')) drop.classList.add('pp-set');   // folding it shut ends the lesson
     if (openJ < 0) return;
-    const w = q(`[data-wrap="${openJ}"]`); if (w) { w.classList.remove('open'); const mc = w.querySelector('.map-card'); mc && mc.setAttribute('aria-expanded', 'false'); }
+    const w = q(`[data-wrap="${openJ}"]`); if (w) { window.SFX && SFX('folderClose'); w.classList.remove('open'); const mc = w.querySelector('.map-card'); mc && mc.setAttribute('aria-expanded', 'false'); }
     openJ = -1; clearTimeout(closeT);
     closeT = setTimeout(() => { if (openJ < 0) pathView.appendChild(drop); }, reduce ? 0 : 520);      // the folder folds shut first, then the map goes back to its shelf
   }
@@ -8971,7 +9061,7 @@ void main(){
 /* Onboarding, before the seed:
    an intro carousel, then "I will... / N times per... / in order to...", two permission asks,
    your commitment in one sentence, why leverage works, your pledge and the rule, and sharing.
-   The words type themselves in (no sound) to lead the way; what you can tap arrives once they're written.
+   The words type themselves in, with the app's soft key tick, to lead the way; what you can tap arrives once they're written.
    Everything you choose here becomes the goal you water next.
    Also here: light and dark mode. */
 (() => {
@@ -9050,6 +9140,7 @@ void main(){
         if (me !== run) return;
         if (prev) prev.classList.remove('cur');
         c.classList.add('on', 'cur'); prev = c; n++;
+        if (n % 2 && /\S/.test(c.textContent) && window.SFX) SFX('tick');   // the same soft key tick as every typewriter in the app
         onProgress && onProgress(n / total);
         const ch = c.textContent, big = c.closest('.huge,.mega');
         await new Promise(r => setTimeout(r, /[!?]/.test(ch) ? 140 : ch === '.' ? 70 : ch === ',' ? 90 : big ? 60 : 22));
@@ -9248,6 +9339,7 @@ void main(){
     q('[data-ob-next="short"]').classList.toggle('dim', !answered || (showF && PLN.ack < ackMax) || (showQ && !PLN.touched));
   }
   screens.short.__enter = () => {
+    qa('[data-echo-full]').forEach(e => { e.textContent = `${lower(ob.goal)} ${freq()}`; });   // what you just chose, never a stale sentence
     const back = onb.classList.contains('rev');
     PLN.pick = null; PLN.touched = back; PLN.ph = back ? 'until' : 'start'; PLN.a = back ? { start: true, until: true } : {}; PLN.ack = back ? 2 : 0; PLN.ackK = back ? startDay() : null;
     PLN.i = back ? Math.max(0, planSteps().length - 1) : 0; paintPlan();
@@ -9399,7 +9491,7 @@ void main(){
   whyIn.addEventListener('input', syncWhy);
   whyIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); whyBtn.click(); } });
   screens.why.__enter = () => {
-    q('[data-echo-full]').textContent = `${lower(ob.goal)} ${freq()}`;
+    qa('[data-echo-full]').forEach(e => { e.textContent = `${lower(ob.goal)} ${freq()}`; });
     q('[data-why-chips]').innerHTML = whyList().map((t, k) => `<button type="button" class="sg" style="--k:${k}" data-why="${esc(t)}">${esc(t)}</button>`).join('');
     syncWhy();
   };
@@ -9446,7 +9538,7 @@ void main(){
   // slide to agree
   const sl = q('[data-slide-agree]'), knob = q('.sl-knob', sl), sfill = q('.sl-fill', sl);
   let sd = null;
-  const slMax = () => sl.clientWidth - knob.offsetWidth - 12;
+  const slMax = () => sl.clientWidth - knob.offsetWidth - 20;   // a little room on the right
   const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 6) + 'px'; };
   function agreed() {
     window.SFX && SFX('stamp');
@@ -9463,19 +9555,37 @@ void main(){
   };
   knob.addEventListener('pointerup', release); knob.addEventListener('pointercancel', release);
   knob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); agreed(); } });
-  // the pledge, one thing at a time: a sentence, tap to continue, the next thing, tap to continue...
-  let plStep = 0; const PL_MAX = 6;
-  const plPaint = () => { qa('[data-pst]', screens.pledge).forEach(el => el.classList.toggle('in', +el.dataset.pst <= plStep)); screens.pledge.classList.toggle('pl-more', plStep < PL_MAX); const sh = q('[data-pst="' + plStep + '"]', screens.pledge); if (sh && plStep > 1 && screens.pledge.classList.contains('scroll')) setTimeout(() => sh.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }), 60); };
-  screens.pledge.addEventListener('click', e => {
-    if (!screens.pledge.classList.contains('typed') || plStep >= PL_MAX) return;
-    if (e.target.closest('button,input,[data-coin],.ob-slide,a')) return;
-    plStep++; plPaint(); window.SFX && SFX('next');
-  });
+  // the pledge writes itself, slowly, with nothing to tap: the amount slides in, the sentence and your goal type out,
+  // the amounts slide in, each promise types out, then the slider slides in. A tap only hurries it along.
+  const pzs = () => qa('[data-pz]', screens.pledge);
+  let pzRun = 0;
+  async function pledgeSeq() {
+    const me = ++pzRun, live = () => me === pzRun && cur === 'pledge';
+    const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+    for (const el of pzs()) {
+      if (!live()) return;
+      if (el.hasAttribute('data-ptw')) {
+        el.__tw = null; const cs = prep(el); el.classList.add('on');
+        let prev = null, n = 0;
+        for (const c of cs) {
+          if (!live()) return;
+          if (prev) prev.classList.remove('cur'); c.classList.add('on', 'cur'); prev = c; n++;
+          if (n % 2 && /\S/.test(c.textContent) && window.SFX) SFX('tick');
+          const ch = c.textContent; await sleep(/[.:!?]/.test(ch) ? 160 : ch === ',' ? 110 : 42);
+        }
+        if (prev) setTimeout(() => prev.classList.remove('cur'), 500);
+        await sleep(260);
+      } else { el.classList.add('on'); await sleep(el.matches('.pl-coins') ? 900 : 520); }
+    }
+  }
+  function pledgeAll() { pzRun++; pzs().forEach(el => { el.classList.add('on'); if (el.hasAttribute('data-ptw')) { el.__tw = el.__tw || prep(el); el.__tw.forEach(c => { c.classList.add('on'); c.classList.remove('cur'); }); } }); }
+  screens.pledge.addEventListener('pointerdown', e => { if (cur === 'pledge' && screens.pledge.classList.contains('typed') && !e.target.closest('button,input,[data-coin],.ob-slide,a')) pledgeAll(); });
+  screens.pledge.__onTyped = () => { if (mode === 'add' || onb.classList.contains('rev')) pledgeAll(); else pledgeSeq(); };
   screens.pledge.__enter = () => {
     sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0);
-    const gq = q('[data-mygoal-q]'); if (gq) gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`;
+    const gq = q('[data-mygoal-q]'); if (gq) { gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`; gq.__tw = null; }
     qa('.ob-coin', screens.pledge).forEach((c, i) => c.style.setProperty('--i', i));
-    plStep = mode === 'add' ? PL_MAX : 1; plPaint();
+    pzRun++; pzs().forEach(el => el.classList.remove('on'));
   };
 
   /* ---------- the rule: how long you have to report ---------- */
@@ -9524,6 +9634,7 @@ void main(){
     if ((el = t.closest('[data-sn]'))) { setShort(ob.short + +el.dataset.sn, true); return; }
     if ((el = t.closest('[data-pl]'))) { planPick(el); return; }
     if (cur === 'short' && t.closest('.ob-scr[data-ob="short"]') && !t.closest('[data-ob-back],.ob-echo,.ob-cal,[data-ob-next]') && contPlan()) return;
+    if (cur === 'short' && PLN.ack >= (PLN.ackMax || 2) && q('[data-pl-q]').classList.contains('nq') && q('[data-pl-q]').classList.contains('in') && t.closest('.ob-scr[data-ob="short"]') && !t.closest('[data-ob-back],.ob-echo,[data-ob-next],[data-pl],.ob-cal')) { planNext(); return; }
     if (cur === 'short' && PLN.ack < (PLN.ackMax || 2) && t.closest('.ob-scr[data-ob="short"]') && q('[data-pl-q]').classList.contains('in') && !t.closest('[data-ob-back],.ob-echo')) { PLN.ack++; paintPlan(); const l = q(`[data-ln="${PLN.ack}"]`); if (PLN.ack === 2) q('[data-pl-qt]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if ((el = t.closest('[data-g]'))) { setGrace(ob.grace + +el.dataset.g); return; }
     if ((el = t.closest('[data-coin]'))) {
@@ -9647,7 +9758,7 @@ void main(){
     // and otherwise starts from the first touch while it is still showing
     splash.addEventListener('pointerdown', () => { window.SFX && SFX.unlock && SFX.unlock(); });
     spScene(splash);
-    wait(7000).then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
+    new Promise(r => { const chk = () => splash.classList.contains('go') ? r() : requestAnimationFrame(chk); chk(); }).then(() => wait(6800)).then(() => { slide(0); splash.classList.add('out'); screens.car.classList.remove('wait'); return wait(550); }).then(() => { splash.hidden = true; });
   } else splash.hidden = true;
 
   // the loading scene, played on a clock: a seed rests on the short end of a seesaw, someone drops out of the sky onto the
@@ -9705,19 +9816,23 @@ void main(){
       while (fired < beats.length && t >= beats[fired][0]) { const n = beats[fired++][1]; if (t - beats[fired - 1][0] < .25 && window.SFX && SFX.ready && SFX.ready()) SFX(n); }
     };
     svg.__draw = t => { fired = beats.length; draw(t); };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fired = beats.length; draw(6); return; }
-    const t0 = performance.now();
-    const loop = now => { const t = (now - t0) / 1000; draw(t); if (t < 6 && !root.hidden) requestAnimationFrame(loop); };
-    draw(0); requestAnimationFrame(loop);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fired = beats.length; draw(6); svg.parentNode.classList.add('go'); root.classList.add('go'); return; }
+    // start the clock on the first painted frame, so a slow load never shows a half-built scene or skips the start
+    draw(0);
+    requestAnimationFrame(() => requestAnimationFrame(t0 => {
+      svg.parentNode.classList.add('go'); root.classList.add('go');
+      const loop = now => { const t = (now - t0) / 1000; draw(t); if (t < 6 && !root.hidden) requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }));
   }
 })();
 </script>
 <script>
-/* Onboarding art in real 3D (three.js): the smiling star and the cheering stick person.
+/* Onboarding art in real 3D (three.js): the smiling star, the cookie, and the cheering stick person.
    The flat CSS/SVG art stays underneath as the fallback and is hidden once a 3D scene is drawing. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hosts = [...document.querySelectorAll('.art-star')];
+  const hosts = [...document.querySelectorAll('.art-star,.art-cookie')];
   if (!hosts.length) return;
   const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   const load = () => new Promise((res, rej) => {
@@ -9801,6 +9916,46 @@ void main(){
     return { renderer, scene, camera, cv, step };
   }
 
+
+  // a chocolate-chip cookie with a bite out of it: thick, a little lumpy, baked darker at the rim; it turns and floats
+  function cookie(T3, host) {
+    const W = 170, H = 170, { renderer, scene, cv } = setup(T3, host, W, H, true);
+    const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, .2, 5.6); camera.lookAt(0, 0, 0);
+    const bites = [[Math.cos(.62) * 1.02, Math.sin(.62) * 1.02, .34], [Math.cos(.12) * 1.05, Math.sin(.12) * 1.05, .24]];
+    const N = 160, sh = new T3.Shape();
+    for (let i = 0; i < N; i++) {
+      const th = i / N * Math.PI * 2, ux = Math.cos(th), uy = Math.sin(th);
+      let r = 1 + Math.sin(th * 7) * .018 + Math.sin(th * 13 + 1) * .012;      // a hand-made edge
+      bites.forEach(([cx, cy, br]) => { const b = ux * cx + uy * cy, d = b * b - (cx * cx + cy * cy) + br * br; if (d > 0) { const t = b - Math.sqrt(d); if (t < r) r = Math.max(.55, t); } });
+      i ? sh.lineTo(ux * r, uy * r) : sh.moveTo(ux * r, uy * r);
+    }
+    sh.closePath();
+    const g = new T3.ExtrudeGeometry(sh, { depth: .26, bevelEnabled: true, bevelThickness: .13, bevelSize: .12, bevelSegments: 5, curveSegments: 4 });
+    g.translate(0, 0, -.13);
+    // lumps on the top, and the rim baked a shade darker
+    const pos = g.attributes.position, colr = [], base = col(T3, 0xC9873F), rim = col(T3, 0x8A4F1E), c = new T3.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), rr = Math.hypot(x, y);
+      if (z > .12) pos.setZ(i, z + (Math.sin(x * 9) * Math.cos(y * 8) + Math.sin(x * 4 + y * 5)) * .02);
+      c.copy(base).lerp(rim, Math.min(1, Math.max(0, (rr - .7) / .45))); colr.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new T3.Float32BufferAttribute(colr, 3)); g.computeVertexNormals();
+    const dough = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: 0, envMapIntensity: .35 });
+    const root = new T3.Group(); scene.add(root);
+    root.add(new T3.Mesh(g, dough));
+    const choc = new T3.MeshPhysicalMaterial({ color: col(T3, 0x3B2314), roughness: .35, clearcoat: .4, envMapIntensity: .5 });
+    const R = (a, b) => a + Math.random() * (b - a);
+    [[-.45, .35], [.05, .55], [-.15, -.05], [.4, -.3], [-.5, -.4], [.15, -.65], [-.7, .02], [.35, .15], [-.2, .72], [.6, .45]].forEach(([x, y]) => {
+      if (bites.some(([cx, cy, br]) => Math.hypot(x - cx, y - cy) < br + .12)) return;
+      [-1, 1].forEach(side => { const ch = new T3.Mesh(new T3.DodecahedronGeometry(R(.1, .14), 0), choc); ch.position.set(x + R(-.04, .04), y + R(-.04, .04), side * .3); ch.scale.z = .8; ch.rotation.set(R(0, 3), R(0, 3), R(0, 3)); root.add(ch); });
+    });
+    // crumbs where the bite was
+    for (let i = 0; i < 5; i++) { const cr = new T3.Mesh(new T3.DodecahedronGeometry(R(.025, .045), 0), dough); const [cx, cy, br] = bites[0], a = R(-1.2, 1.2) + Math.atan2(cy, cx); cr.position.set(cx + Math.cos(a) * (br + R(.06, .2)), cy + Math.sin(a) * (br + R(.06, .2)), R(-.2, .2)); root.add(cr); }
+    root.scale.setScalar(.92);
+    const step = t => { root.rotation.y = t * .9; root.rotation.x = -.35 + Math.sin(t * .8) * .12; root.rotation.z = Math.sin(t * .6) * .08; root.position.y = Math.sin(t * 1.4) * .08; };
+    return { renderer, scene, camera, cv, step };
+  }
+
   function stickman(T3, host) {
     const W = 190, H = 180, { renderer, scene, cv } = setup(T3, host, W, H, false);
     const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, .5, 8.2); camera.lookAt(0, .35, 0);
@@ -9850,7 +10005,7 @@ void main(){
     const T3 = window.THREE, scenes = [];
     hosts.forEach(host => {
       try {
-        const isStar = host.classList.contains('art-star'), s = isStar ? star(T3, host) : stickman(T3, host);
+        const isStar = host.classList.contains('art-star'), isCookie = host.classList.contains('art-cookie'), s = isStar ? star(T3, host) : isCookie ? cookie(T3, host) : stickman(T3, host);
         if (isStar) host.insertBefore(s.cv, host.querySelector('.s3d')); else host.appendChild(s.cv);
         host.classList.add('gl'); s.host = host; s.step(0, 0); s.renderer.render(s.scene, s.camera); scenes.push(s);
       } catch (e) { /* keep the flat art */ }
@@ -11138,10 +11293,9 @@ void main(){
 })();
 </script>
 <script>
-/* Sound and haptics, all made here with Web Audio (no files, no licences): every moment has its own sound, built for
-   what it shows. A twinkling star, an arrow thudding into a target, a bell that rings, water that splashes, a can that
-   pours. Buttons only "tok" when nothing more specific plays. The Leverage sting (da-da-da-DAAA) opens the app and comes
-   back, bigger, for level ups and the trophy. Music is a soft generative ambient bed, never loud, mutable anywhere. */
+/* Sound and haptics, all made here with Web Audio (no files, no licences). Everything is soft and natural: wind in
+   leaves, far-off chimes, water. No horns. The road is a pond, so everything on it sounds like water, over a quiet
+   lapping bed. Buttons only "tok" when nothing more specific plays. Music is a soft generative bed, mutable anywhere. */
 (() => {
   const scr = document.getElementById('wscr'); if (!scr) return;
   const fx = document.documentElement.dataset.roadfx || '';
@@ -11161,7 +11315,7 @@ void main(){
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A();
       const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 3; comp.attack.value = .01; comp.connect(ac.destination);
       verb = ac.createConvolver(); verb.buffer = impulse(ac, 2.6, 3); const vg = ac.createGain(); vg.gain.value = .9; verb.connect(vg); vg.connect(comp);
-      out = ac.createGain(); out.gain.value = muted ? 0 : vol; const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 6200; soft.Q.value = .5; const trim = ac.createGain(); trim.gain.value = .75; out.connect(soft); soft.connect(trim); trim.connect(comp);
+      out = ac.createGain(); out.gain.value = muted ? 0 : vol; const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 5000; soft.Q.value = .5; const trim = ac.createGain(); trim.gain.value = .6; out.connect(soft); soft.connect(trim); trim.connect(comp);
       const send = ac.createGain(); send.gain.value = .16; out.connect(send); send.connect(verb);
       mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .5; const mdry = ac.createGain(); mdry.gain.value = .55; mbus.connect(mdry); mdry.connect(comp);
       const msend = ac.createGain(); msend.gain.value = .7; mbus.connect(msend); msend.connect(verb);
@@ -11205,118 +11359,103 @@ void main(){
     let n = g; if (p) { p.pan.setValueAtTime(pan, t); p.pan.linearRampToValueAtTime(-pan * .8, t + d); g.connect(p); n = p; }
     n.connect(out); wet.gain.value = 1.2; n.connect(wet); wet.connect(verb);
   }
-  // brass: three detuned saws through a filter that opens, "bwaaa"
-  function brass(f, d, at = 0, v = .12) {
-    const a = ac; if (!a) return; const t = a.currentTime + at, fl = a.createBiquadFilter(), g = a.createGain();
-    fl.type = 'lowpass'; fl.Q.value = 2; fl.frequency.setValueAtTime(300, t); fl.frequency.linearRampToValueAtTime(3200, t + .06); fl.frequency.exponentialRampToValueAtTime(1100, t + d);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .035); g.gain.setValueAtTime(v * .85, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d + .25);
-    [-7, 0, 6].forEach(c => { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c; o.connect(fl); o.start(t); o.stop(t + d + .3); });
-    fl.connect(g); g.connect(out);
-  }
-  const timpani = (f = 90, at = 0, v = .55) => { tone(f * 1.6, .5, { vol: v, to: f, glide: .08, at }); noise(.12, { vol: v * .4, f: 350, q: .7, at, type: 'lowpass' }); };
   const coin = (at = 0, v = .1) => { tone(R(1950, 2050), .09, { type: 'square', vol: v * .6, at, lp: 6000 }); tone(2637, .5, { vol: v, at: at + .06 }); tone(3951, .35, { vol: v * .5, at: at + .06 }); };
   const sparkle = (at = 0, n = 7, v = .08) => { const P = [84, 86, 88, 91, 93, 96, 98, 100]; for (let i = 0; i < n; i++) bell(hz(P[(Math.random() * P.length) | 0]), at + i * R(.04, .08), v, .6); };
   const thud = (at = 0, v = .5) => { tone(120, .25, { vol: v, to: 42, glide: .18, at }); noise(.06, { vol: v * .5, f: 500, at, type: 'lowpass' }); };
   const whoosh = (at = 0, v = .12, up = true) => noise(.35, { vol: v, f: up ? 400 : 3500, to: up ? 4200 : 300, q: 1.2, at, att: .12 });
-  // the Leverage sting: da-da-da-DAAA
-  const sting = (big = false) => {
-    timpani(98, 0); brass(hz(55), .12, .02); brass(hz(60), .12, .16); brass(hz(64), .12, .3);
-    brass(hz(67), big ? 1.1 : .75, .44, .14); brass(hz(60), big ? 1.1 : .75, .44, .08); timpani(65, .44, .6);
-    bell(hz(91), .46, .1, 1.8); sparkle(.6, big ? 12 : 6, .06); if (big) { coin(.9); coin(1.05); coin(1.2); }
+  // a wind chime: a bell that rings long and soft, the high partials quieter
+  const chime = (f, at = 0, v = .03, len = 2.4) => [[1, 1], [2.76, .3], [5.4, .12], [8.93, .05]].forEach(([r, a]) => tone(f * r, len / (1 + r * .15), { vol: v * a, at, att: .004 }));
+  // wind through leaves: a soft, slowly swelling hiss, with little rustles riding on it
+  const wind = (d, at = 0, v = .03) => {
+    noise(d, { vol: v, f: 900, to: 1600, q: .5, at, att: d * .4 });
+    noise(d * .8, { vol: v * .6, f: 2600, to: 1800, q: .6, at: at + d * .15, att: d * .35 });
+    for (let i = 0; i < Math.round(d * 2.2); i++) noise(R(.12, .3), { vol: v * R(.35, .7), f: R(2800, 5200), q: R(1.5, 3), at: at + R(.2, d - .3), att: .06 });
   };
+  const rustle = (at = 0, v = .03) => { for (let i = 0; i < 6; i++) noise(R(.08, .2), { vol: v * R(.5, 1), f: R(2500, 5000), q: 2, at: at + i * R(.04, .09), att: .03 }); };
+  // the Leverage sting, now a little rising chime: no horns
+  const sting = (big = false) => { [79, 84, 88, 91].forEach((n, i) => chime(hz(n), i * .14, big ? .045 : .035, 2)); sparkle(.5, big ? 6 : 3, .025); };
 
   const S = {
-    // ui
-    tok: () => { tone(R(620, 700), .05, { type: 'triangle', vol: .22, to: 420, glide: .04 }); noise(.018, { vol: .16, f: 2400, q: 3 }); tone(160, .06, { vol: .18, to: 90 }); },
-    soft: () => tone(520, .05, { type: 'triangle', vol: .1, to: 380 }),
-    tick: () => noise(.012, { vol: .035, f: R(3800, 4600), q: 8 }),
-    page: () => whoosh(0, .07),
-    reveal: () => { tone(R(780, 880), .18, { type: 'sine', vol: .08 }); noise(.15, { vol: .03, f: 5000, type: 'highpass' }); },
-    back: () => whoosh(0, .06, false),
+    // ui: small and soft
+    tok: () => { tone(R(560, 620), .045, { type: 'triangle', vol: .09, to: 430, glide: .04 }); noise(.015, { vol: .04, f: 2400, q: 3 }); },
+    soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
+    tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
+    page: () => noise(.32, { vol: .035, f: 500, to: 2600, q: .8, att: .14 }),
+    reveal: () => { tone(R(780, 880), .16, { vol: .045 }); noise(.12, { vol: .015, f: 5000, type: 'highpass' }); },
+    back: () => noise(.3, { vol: .03, f: 2600, to: 500, q: .8, att: .12 }),
     // brand
     sting: () => sting(false),
-    // the loading screen: light. Air rising, soft glints as each line of the mark draws, a warm swell as the name lands
-    intro: () => {
-      noise(2.2, { vol: .035, f: 600, to: 3800, q: .8, att: 1.6 });
-      [79, 84, 86, 91, 88].forEach((n, i) => airy(hz(n), .2 + i * .26, 1.6, (i % 2 ? .5 : -.5), .045));
-      [60, 67, 72, 76].forEach((n, i) => airy(hz(n), 1.7 + i * .04, 3, (i - 1.5) * .3, .035));
-      sparkle(2, 6, .03);
-    },
-    // the loading scene, one beat at a time
-    spAir: () => { noise(1.4, { vol: .025, f: 500, to: 2400, q: .7, att: .9 }); airy(hz(67), .1, 1.6, -.4, .03); },
-    spFall: () => { tone(1500, .5, { vol: .05, to: 520, glide: .5, vib: 6 }); noise(.5, { vol: .04, f: 2800, to: 700, q: 1.4, att: .3 }); },
-    spLand: () => { thud(0, .45); tone(180, .28, { type: 'triangle', vol: .12, to: 95, glide: .2, vib: 14 }); },
-    spLaunch: () => { tone(380, .55, { vol: .07, to: 1500, glide: .45 }); whoosh(0, .08, true); },
-    spPlant: () => { thud(0, .3); noise(.18, { vol: .06, f: 700, q: .6, at: .01, type: 'lowpass' }); },
-    spSprout: () => { tone(hz(72), .18, { vol: .09, to: hz(79), glide: .1 }); bell(hz(84), .12, .05, .6); },
-    spGrow: () => { [67, 71, 74, 79, 83].forEach((n, i) => bell(hz(n), i * .07, .05, .9)); sparkle(.35, 5, .03); },
-    // the signature: short, simple, the same every launch. Three rising plucks and a bright bell
-    // the signature, in the spirit of a big mobile-game studio logo: a rolling build, one bold bright hit, a cymbal bloom
-    spSig: () => {
-      for (let i = 0; i < 9; i++) { const a = .5 * (1 - Math.pow(1 - i / 9, 1.6)); tone(150 + i * 4, .12, { vol: .05 + i * .02, to: 90, glide: .1, at: a }); noise(.05, { vol: .03 + i * .01, f: 900, q: .8, at: a, type: 'lowpass' }); }
-      timpani(98, .55, .55); [55, 59, 62, 67].forEach((n, i) => brass(hz(n), .7, .55, i === 3 ? .1 : .075));
-      noise(1.6, { vol: .06, f: 6000, q: .4, type: 'highpass', at: .55, att: .03 });
-      bell(hz(91), .6, .09, 2); sparkle(.75, 7, .045); airy(hz(67), .6, 2.6, .4, .03); airy(hz(74), .62, 2.6, -.4, .025);
-    },
-    // the speaker: sound coming on is a little rising blip; dragging a volume slider ticks, higher and louder as it goes up
-    soundOn: () => { tone(520, .09, { vol: .12, to: 780, glide: .06 }); tone(1040, .16, { vol: .08, at: .08, to: 1320, glide: .08 }); },
-    volTick: () => { tone(380 + vol * 900, .05, { type: 'triangle', vol: .05 + vol * .1 }); },
-    musTick: () => { tone(hz(60 + Math.round(mvol * 24)), .18, { vol: .1, bus: mbus, att: .01 }); },
+    intro: () => { wind(3.5, 0, .03); [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
+    // the loading scene: wind in the leaves the whole way through; each beat is soft and natural; far-off chimes at the end
+    spAir: () => wind(6, 0, .028),
+    spFall: () => noise(.5, { vol: .028, f: 2200, to: 700, q: .9, att: .3 }),
+    spLand: () => { tone(230, .12, { type: 'triangle', vol: .07, to: 160, glide: .1 }); noise(.05, { vol: .04, f: 600, type: 'lowpass' }); },
+    spLaunch: () => noise(.45, { vol: .035, f: 500, to: 2600, q: .9, att: .18 }),
+    spPlant: () => { thud(0, .14); noise(.16, { vol: .04, f: 500, q: .6, at: .01, type: 'lowpass' }); },
+    spSprout: () => { bell(hz(84), 0, .025, .8); rustle(.05, .02); },
+    spGrow: () => { rustle(0, .03); [72, 76, 79].forEach((n, i) => bell(hz(n), .1 + i * .12, .025, 1)); },
+    spSig: () => { [[88, 0], [93, .28], [91, .55], [96, .9], [86, 1.15]].forEach(([n, t]) => chime(hz(n), t, .016, 1.6)); },
+    // the speaker
+    soundOn: () => { tone(520, .09, { vol: .06, to: 780, glide: .06 }); tone(1040, .14, { vol: .04, at: .08 }); },
+    volTick: () => { tone(380 + vol * 900, .05, { type: 'triangle', vol: .04 + vol * .06 }); },
+    musTick: () => { tone(hz(60 + Math.round(mvol * 24)), .18, { vol: .07, bus: mbus, att: .01 }); },
     // onboarding art
-    // the star: barely there. A whole-tone shimmer drifting left and right, a thread of wind, a low hum underneath
-    twinkle: () => { [86, 90, 94, 98, 92].forEach((n, i) => airy(hz(n), i * .42, 2.4, i % 2 ? .7 : -.7, .03)); noise(3, { vol: .018, f: 5200, q: .5, type: 'highpass', att: 1.4 }); airy(hz(50), 0, 3.2, 0, .03); },
-    bullseye: () => { noise(.22, { vol: .1, f: 5000, to: 900, q: 2, att: .15 }); thud(.24, .55); noise(.04, { vol: .3, f: 1800, q: 1.5, at: .24 });
-      tone(190, .5, { type: 'triangle', vol: .16, at: .25, vib: 22 }); tone(380, .35, { type: 'sine', vol: .05, at: .25, vib: 22 }); },
-    bellring: () => { bell(hz(81), 0, .16, 2); bell(hz(81), .38, .13, 2); bell(hz(81), .76, .1, 2.2); },
-    lever: () => { for (let i = 0; i < 6; i++) tone(R(90, 130), .05, { type: 'sawtooth', vol: .05, at: i * .055, lp: 900 }); thud(.4, .35); tone(320, .15, { type: 'triangle', vol: .1, at: .4 }); },
-    party: () => { tone(330, .5, { type: 'sawtooth', vol: .06, to: 520, glide: .25, vib: 9, lp: 2200 }); tone(331, .5, { type: 'square', vol: .03, to: 522, glide: .25, lp: 1600 }); noise(.08, { vol: .25, f: 2500, q: .7, at: .55 }); sparkle(.6, 6, .06); },
-    crunch: () => { for (let i = 0; i < 4; i++) noise(R(.03, .06), { vol: R(.12, .2), f: R(1400, 3200), q: 1.4, at: i * R(.05, .08) }); },
-    seed: () => { thud(0, .25); noise(.2, { vol: .05, f: 900, q: .6, at: .02 }); },
-    swoosh: () => { whoosh(0, .14); tone(500, .25, { type: 'sine', vol: .08, to: 1400, at: .05 }); },
-    stamp: () => { noise(.3, { vol: .08, f: 600, to: 3000, q: 1, att: .2 }); thud(.32, .6); noise(.05, { vol: .25, f: 1200, at: .32 }); coin(.45, .09); coin(.58, .07); },
-    coin: () => coin(0, .12),
+    // the star: a light twinkle, nothing under it
+    twinkle: () => { [96, 100, 103, 98].forEach((n, i) => bell(hz(n), .05 + i * .17, .018, .8)); },
+    bullseye: () => { noise(.22, { vol: .04, f: 4000, to: 900, q: 1.5, att: .15 }); thud(.24, .3); tone(260, .14, { type: 'triangle', vol: .05, at: .24, to: 200 }); },
+    bellring: () => { bell(hz(81), 0, .08, 2); bell(hz(81), .38, .06, 2); bell(hz(81), .76, .045, 2.2); },
+    lever: () => { for (let i = 0; i < 5; i++) noise(.03, { vol: .03, f: R(600, 900), q: 2, at: i * .06 }); thud(.36, .2); },
+    party: () => { noise(.06, { vol: .08, f: 2500, q: .7 }); sparkle(.08, 6, .03); },
+    crunch: () => { for (let i = 0; i < 4; i++) noise(R(.03, .06), { vol: R(.05, .09), f: R(1400, 3200), q: 1.4, at: i * R(.05, .08) }); },
+    seed: () => { thud(0, .16); noise(.18, { vol: .03, f: 900, q: .6, at: .02 }); },
+    swoosh: () => { noise(.4, { vol: .045, f: 500, to: 3000, q: .9, att: .16 }); bell(hz(88), .25, .025, .8); },
+    stamp: () => { noise(.28, { vol: .035, f: 600, to: 2400, q: 1, att: .18 }); thud(.3, .3); drop(700, .34, .08); },
+    coin: () => drop(R(700, 900), 0, .1),
     // water
-    pour: () => { noise(1.1, { vol: .09, f: 1600, to: 900, q: .9, att: .12 }); noise(1.1, { vol: .05, f: 4200, to: 2600, q: 2, att: .1 }); for (let i = 0; i < 14; i++) drop(R(500, 1400), .15 + i * R(.05, .08), R(.06, .12)); },
-    sprouted: () => { tone(hz(60), .6, { type: 'triangle', vol: .15, to: hz(72), glide: .3 }); sparkle(.25, 10, .08); coin(.5); },
-    ripple: () => { drop(R(380, 520), 0, .2); drop(R(700, 950), .05, .08); },
-    splash: () => { noise(.35, { vol: .2, f: 2400, q: .5, type: 'highpass', att: .004 }); noise(.18, { vol: .14, f: 700, q: .8 }); tone(140, .14, { vol: .22, to: 70 });
-      for (let i = 0; i < 7; i++) drop(R(600, 1600), .06 + i * R(.03, .06), R(.06, .14)); },
-    day: () => fx === 'ground' ? (tone(300, .12, { type: 'triangle', vol: .2, to: 520 }), noise(.08, { vol: .05, f: 2500 })) : S.splash(),
-    // road
-    start: () => { brass(hz(60), .1, 0); brass(hz(67), .4, .1, .13); sparkle(.2, 6, .06); },
-    land: () => { thud(0, .35); },
-    step: () => noise(.035, { vol: .05, f: fx === 'ground' ? 700 : 1500, q: 2 }),
-    ding: () => bell(hz(88), 0, .14, 1.2),
-    yes: () => { brass(hz(67), .1, 0, .1); brass(hz(72), .35, .1, .12); coin(.18); drop(900, .2, .12); },
-    no: () => { tone(hz(55), .3, { type: 'triangle', vol: .16, to: hz(50), glide: .25 }); tone(hz(51), .35, { type: 'sine', vol: .1, at: .12 }); },
+    pour: () => { noise(1.1, { vol: .06, f: 1600, to: 900, q: .9, att: .12 }); noise(1.1, { vol: .03, f: 4200, to: 2600, q: 2, att: .1 }); for (let i = 0; i < 12; i++) drop(R(500, 1400), .15 + i * R(.05, .08), R(.04, .08)); },
+    // the seed comes up: a soft rising breath and three gentle bells, no hit
+    sprouted: () => { airy(hz(72), 0, 1.8, 0, .025); [76, 79, 84].forEach((n, i) => bell(hz(n), .15 + i * .16, .03, 1.2)); drop(900, .6, .05); },
+    ripple: () => { drop(R(380, 520), 0, .12); drop(R(700, 950), .05, .05); },
+    splash: () => { noise(.3, { vol: .08, f: 2400, q: .5, type: 'highpass', att: .01 }); noise(.16, { vol: .06, f: 700, q: .8 }); tone(140, .12, { vol: .08, to: 70 });
+      for (let i = 0; i < 6; i++) drop(R(600, 1500), .06 + i * R(.03, .06), R(.04, .08)); },
+    day: () => fx === 'ground' ? (tone(300, .12, { type: 'triangle', vol: .08, to: 520 }), noise(.08, { vol: .03, f: 2500 })) : S.splash(),
+    // the road is water: everything on it sounds like water
+    start: () => { drop(520, 0, .12); drop(780, .1, .09); drop(1040, .2, .07); },
+    land: () => { drop(280, 0, .1); noise(.12, { vol: .03, f: 600, type: 'lowpass' }); },
+    step: () => { noise(.05, { vol: .025, f: fx === 'ground' ? 700 : 900, q: 1.2, type: 'lowpass' }); if (Math.random() < .35) drop(R(500, 800), .02, .03); },
+    ding: () => { drop(R(950, 1150), 0, .1); drop(R(1400, 1600), .07, .05); },
+    yes: () => { drop(700, 0, .1); drop(1050, .09, .08); bell(hz(84), .12, .035, 1); },
+    no: () => { tone(hz(55), .3, { type: 'triangle', vol: .07, to: hz(50), glide: .25 }); drop(300, .05, .05); },
     next: () => S.reveal(),
-    ack: () => { bell(hz(84), 0, .1, 1); brass(hz(72), .3, .05, .09); },
-    sheet: () => whoosh(0, .06),
-    // celebrations
-    levelup: () => { sting(true); for (let i = 0; i < 10; i++) drop(R(500, 1300), 1.2 + i * .07, .08); },
-    trophy: () => { timpani(110, 0); timpani(110, .14); sting(true); sparkle(1.4, 14, .07); },
-    cheer: () => { brass(hz(67), .12, 0); brass(hz(72), .12, .13); brass(hz(76), .5, .26, .13); sparkle(.4, 8, .06); },
-    fire: () => noise(.9, { vol: .1, f: 380, q: .5, att: .15 }),
-    // the gift: it shakes (rattles), the lid pops, a reveal chord and sparkles
-    gift: () => { for (let i = 0; i < 5; i++) { noise(.05, { vol: .14, f: R(900, 1500), q: 2, at: i * .09 }); tone(R(180, 240), .06, { type: 'triangle', vol: .1, at: i * .09 }); }
-      noise(.12, { vol: .2, f: 2600, q: .8, at: .55 }); tone(300, .1, { vol: .25, to: 900, at: .55 }); brass(hz(60), .5, .62, .1); brass(hz(64), .5, .62, .08); brass(hz(67), .9, .62, .1); bell(hz(91), .65, .12, 1.6); sparkle(.7, 12, .07); coin(1); },
-    claim: () => { whoosh(0, .1, false); thud(.32, .35); coin(.36, .1); },
-    // releasing a pledge: a gem's cold shimmer, then coins slipping away down the scale
-    release: () => { bell(hz(76), 0, .08, 1.6); bell(hz(83), .12, .06, 1.6); tone(hz(64), 1.2, { vol: .05, at: .1, vib: 5 }); },
-    coinsOut: () => { for (let i = 0; i < 9; i++) coin(i * .07, .07 * (1 - i / 12)); tone(hz(67), .8, { type: 'triangle', vol: .08, to: hz(55), glide: .7, at: .1 }); },
-    // the letter: paper slides out, the wax seal pops, a cheer
-    letter: () => { noise(.45, { vol: .06, f: 3000, q: .6, att: .2 }); noise(.04, { vol: .25, f: 1500, at: .5 }); tone(220, .12, { vol: .2, to: 110, at: .5 }); S.cheer && setTimeout(() => S.cheer(), 650); sparkle(.7, 8, .06); },
-    streak: () => { noise(.5, { vol: .14, f: 300, to: 2200, q: .8, att: .2 }); for (let i = 0; i < 10; i++) noise(.02, { vol: R(.05, .12), f: R(1500, 4000), q: 3, at: .3 + i * R(.05, .12) }); bell(hz(84), .5, .08, 1); brass(hz(67), .5, .55, .08); },
-    kintsugi: () => { for (let i = 0; i < 5; i++) bell(hz([79, 83, 86, 91, 95][i]), i * .1, .07, 1.6); tone(hz(55), 1.6, { vol: .05, at: .2, vib: 4 }); },
-    toast: () => tone(R(880, 990), .12, { vol: .05, to: 1200, glide: .08 }),
-    popin: () => { tone(400, .09, { vol: .18, to: 900, glide: .06 }); noise(.02, { vol: .1, f: 3000 }); },
-    critter: () => tone(R(1800, 2400), .05, { vol: .04, to: 2600 })
+    ack: () => { bell(hz(84), 0, .05, 1); bell(hz(88), .1, .03, 1); },
+    sheet: () => noise(.28, { vol: .03, f: 500, to: 2200, q: .8, att: .12 }),
+    // the project folder: a soft papery lift when it opens, a lower settle when it closes
+    folderOpen: () => { noise(.22, { vol: .04, f: 700, to: 2600, q: .9, att: .08 }); tone(330, .14, { type: 'triangle', vol: .05, to: 520, glide: .12 }); },
+    folderClose: () => { noise(.2, { vol: .035, f: 2400, to: 600, q: .9, att: .05 }); tone(440, .14, { type: 'triangle', vol: .05, to: 280, glide: .12 }); thud(.12, .1); },
+    // XP: a glass filling, the note rising as it fills, a tiny ting at the top
+    xp: () => { noise(.55, { vol: .03, f: 700, to: 2800, q: 7, att: .05 }); tone(520, .5, { vol: .025, to: 1500, glide: .5 }); for (let i = 0; i < 5; i++) drop(600 + i * 180, .05 + i * .09, .025); bell(hz(96), .55, .015, .5); },
+    // celebrations: all lighter now, and watery
+    levelup: () => { for (let i = 0; i < 6; i++) drop(400 + i * 160, i * .08, .06); [72, 76, 79, 84].forEach((n, i) => chime(hz(n), .5 + i * .12, .03, 1.8)); airy(hz(79), .5, 2, 0, .02); },
+    trophy: () => { sting(true); for (let i = 0; i < 6; i++) drop(R(600, 1300), .7 + i * .08, .05); },
+    cheer: () => { drop(800, 0, .07); [79, 84].forEach((n, i) => bell(hz(n), .06 + i * .1, .03, 1)); },
+    fire: () => noise(.8, { vol: .05, f: 380, q: .5, att: .15 }),
+    gift: () => { for (let i = 0; i < 4; i++) noise(.05, { vol: .05, f: R(900, 1500), q: 2, at: i * .09 }); noise(.1, { vol: .06, f: 2600, q: .8, at: .5 }); [72, 76, 79].forEach((n, i) => bell(hz(n), .55 + i * .1, .035, 1.4)); sparkle(.7, 5, .025); },
+    claim: () => { noise(.26, { vol: .03, f: 2400, to: 600, q: .8, att: .1 }); thud(.3, .15); drop(800, .32, .07); },
+    release: () => { bell(hz(76), 0, .05, 1.6); bell(hz(83), .12, .04, 1.6); tone(hz(64), 1.2, { vol: .03, at: .1 }); },
+    coinsOut: () => { for (let i = 0; i < 7; i++) drop(1200 - i * 110, i * .08, .05 * (1 - i / 10)); },
+    letter: () => { noise(.4, { vol: .03, f: 3000, q: .6, att: .2 }); noise(.04, { vol: .06, f: 1500, at: .5 }); setTimeout(() => S.cheer(), 650); },
+    streak: () => { noise(.5, { vol: .04, f: 300, to: 2200, q: .8, att: .2 }); sparkle(.35, 4, .03); bell(hz(84), .5, .04, 1); },
+    kintsugi: () => { for (let i = 0; i < 5; i++) bell(hz([79, 83, 86, 91, 95][i]), i * .1, .04, 1.6); },
+    toast: () => tone(R(880, 990), .1, { vol: .03, to: 1200, glide: .08 }),
+    popin: () => { tone(400, .08, { vol: .06, to: 800, glide: .06 }); noise(.02, { vol: .03, f: 3000 }); },
+    critter: () => drop(R(900, 1300), 0, .025)
   };
   // haptics where the device has them (Android; iOS Safari has none)
-  const HAP = { tok: 8, soft: 5, splash: [12, 40, 8], ripple: 6, bullseye: [0, 240, 30], stamp: [0, 320, 40], yes: [10, 60, 20], no: 30, levelup: [20, 60, 20, 60, 40], trophy: [30, 80, 30, 80, 60], sprouted: [15, 50, 15], pour: [6, 80, 6, 80, 6], coin: 6, sting: [0, 440, 50] };
+  const HAP = { tok: 6, soft: 4, splash: [8, 40, 6], ripple: 5, bullseye: [0, 240, 20], stamp: [0, 300, 25], yes: [8, 50, 12], no: 20, levelup: [12, 60, 12], trophy: [20, 80, 20], sprouted: [10, 50, 10], pour: [5, 80, 5], coin: 5 };
 
   let lastSound = 0, pendTok = 0;
   const play = n => {
+    if (window.__sfxLog) window.__sfxLog.push([Math.round(performance.now()), n]);   // for tests
     if (!S[n] || !ctx() || muted) return; lastSound = performance.now();
     if (n !== 'tok' && pendTok) { clearTimeout(pendTok); pendTok = 0; }
     try { S[n](); } catch (e) {}
@@ -11412,31 +11551,33 @@ void main(){
     const T = e.target; if (!T.closest || T.closest('[data-snd-mute]')) return;
     const t = T.closest('button,[role="button"],a,.pnode,[data-dl],label');
     if (T.closest('.pp-map') && !t) return play('ripple');                       // the water itself
-    if (!t) { if (T.closest('.warn-sheet.ns-tapwait,[data-ob="pledge"]')) play('reveal'); return; }
+    if (!t) { if (T.closest('.warn-sheet.ns-tapwait')) play('reveal'); return; }
     if (t.matches('.pnode.start')) return play('start');
     if (t.matches('[data-dl]')) return play('ding');
     if (t.matches('.pnode.day')) return t.dataset.splashed ? undefined : play('day');
-    if (t.matches('.pnode')) return play('soft');
+    if (t.matches('.pnode')) return play('ripple');
     if (t.matches('[data-pp="yes"],[data-also-a="yes"]')) return play('yes');
     if (t.matches('[data-pp="no"],[data-also-a="no"]')) return play('no');
     if (t.matches('[data-coin]')) return play('coin');
     if (t.matches('[data-ob-shareicon],[data-ob-next="share"]')) return play('swoosh');
     if (t.matches('[data-sprout]')) return;                                      // the watering plays its own pour
     if (t.matches('[data-wsg]')) return play('soft');
-    if (t.matches('[data-ws-ok]')) return play(/Acknowledge/.test(t.textContent) ? 'ack' : 'next');
+    if (t.matches('[data-ws-ok]')) return play(t.closest('.pp-map,.pod,[data-hm-drop]') ? 'ripple' : /Acknowledge/.test(t.textContent) ? 'ack' : 'next');
     if (t.matches('.ob-back,[data-mo-back],.pod-back')) return play('back');
     if (t.matches('.pod-go,[data-pod-nav]')) return play('page');
     tok();
   }, true);
 
   // ---------- things that appear: each onboarding page by its picture, celebrations, cards ----------
-  const seen = new WeakSet(), marks = new Map();
+  const seen = new WeakSet(), marks = new Map(); let lastArt = ['', 0];
   const ART = [[/art-star.*with-arms|with-arms.*art-star|art-bell/, 'bellring'], [/art-star/, 'twinkle'], [/art-target/, 'bullseye'], [/art-saw/, 'lever'], [/art-party/, 'party'], [/art-cookie/, 'crunch'], [/art-seed/, 'seed'], [/art-ios/, 'swoosh']];
   const watch = () => {
+    const sp = scr.querySelector('[data-splash]'); if (sp && !sp.hidden && !sp.classList.contains('out')) return;   // the loading screen plays alone; the next page waits its turn
     scr.querySelectorAll('.ob-scr.on,.car-slide.on').forEach(el => {
       if (seen.has(el) || el.offsetParent === null) return; seen.add(el);
       const a = el.querySelector('[class^="art-"],[class*=" art-"]'), c = a ? a.className : '', hit = ART.find(([re]) => re.test(c));
-      setTimeout(() => play(hit ? hit[1] : 'page'), 160);
+      const n = hit ? hit[1] : 'page', now = performance.now(); if (n === lastArt[0] && now - lastArt[1] < 800) return; lastArt = [n, now];   // one page, one sound
+      setTimeout(() => play(n), 160);
     });
     scr.querySelectorAll('.ob-scr:not(.on),.car-slide:not(.on)').forEach(el => seen.delete(el));
     for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'letter'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'streak'], ['.pnode.won', 'cheer'],
@@ -11447,6 +11588,22 @@ void main(){
     }
   };
   new MutationObserver(() => requestAnimationFrame(watch)).observe(scr, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+
+  // the pond: a soft lapping bed and the odd drip, only while the road is in view
+  let bed = null;
+  function waterBed(on) {
+    if (on && !bed && ac && !muted) {
+      const a = ac, src = a.createBufferSource(), lp = a.createBiquadFilter(), bp = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+      if (!nbuf) { nbuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const c = nbuf.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; }
+      src.buffer = nbuf; src.loop = true; lp.type = 'lowpass'; lp.frequency.value = 520; bp.type = 'peaking'; bp.frequency.value = 300; bp.gain.value = 4;
+      g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(.05, a.currentTime + 2);
+      lfo.frequency.value = .18; lg.gain.value = 180; lfo.connect(lg); lg.connect(lp.frequency);
+      src.connect(lp); lp.connect(bp); bp.connect(g); g.connect(out); src.start(); lfo.start();
+      const drip = setInterval(() => { if (Math.random() < .45) drop(R(500, 1300), 0, R(.015, .035)); }, 1700);
+      bed = { g, stop: () => { clearInterval(drip); const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .8); setTimeout(() => { try { src.stop(); lfo.stop(); } catch (e) {} }, 900); } };
+    } else if ((!on || muted) && bed) { bed.stop(); bed = null; }
+  }
+  setInterval(() => { const m = scr.querySelector('.pp-map'); const r = m && m.getBoundingClientRect(), o = scr.getBoundingClientRect(); waterBed(!!(m && m.offsetParent && r.bottom > o.top + 40 && r.top < o.bottom - 40 && !document.hidden)); }, 600);
 
   // footsteps while the stick man walks; a thump when he lands
   let wasWalking = false;

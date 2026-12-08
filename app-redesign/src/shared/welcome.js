@@ -231,7 +231,7 @@
     while (left > 0) {
       const add = Math.min(need(xp.lv) - xp.cur, left), was = xp.cur;
       xp.cur += add; left -= add;
-      paintXP(true); countUp(was, xp.cur);
+      paintXP(true); countUp(was, xp.cur); window.SFX && SFX('xp');            // a glass filling up
       const b = peek ? peekEl.querySelector('.xp-bar') : liveBar(); if (b) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
       await wait(750);
       if (xp.cur >= need(xp.lv)) {
@@ -524,8 +524,8 @@
     if (li && body) {
       li.classList.remove('next', 'has-go'); li.classList.add('done');
       const cal = li.querySelector('.cal'); if (cal) cal.hidden = false;
-      body.innerHTML = '<b class="s-t">Take me to the project folder</b>';
-      li.insertAdjacentHTML('beforeend', `<span class="s-ck" aria-label="Done">${TICK}</span>`);
+      // the same done pill as step 1, ticked off with the same pop
+      body.innerHTML = `<span class="st-pill done st-new"><span>Take me to the project folder</span><i class="st-ck" aria-label="Done">${TICK}</i></span>`;
     }
     q('[data-steps-card]').classList.add('acked');
     await award(20, li || btn, 'Next steps');
@@ -1011,7 +1011,7 @@
     closePath();
     const w = q(`[data-wrap="${i}"]`); if (!w) return;
     openJ = i; showHeader(i);
-    clearTimeout(closeT); w.querySelector('.mc-drop').appendChild(drop); void w.offsetHeight; w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true');
+    window.SFX && SFX('folderOpen'); clearTimeout(closeT); w.querySelector('.mc-drop').appendChild(drop); void w.offsetHeight; w.classList.add('open'); w.querySelector('.map-card').setAttribute('aria-expanded', 'true');
     if (!drop.classList.contains('pp-intro')) drop.classList.remove('pp-set');
     if (scr.__pathOpen) scr.__pathOpen(i); else if (scr.__pathRender) scr.__pathRender();
     const toFolder = smooth => { const o = homeView.getBoundingClientRect(), r = w.getBoundingClientRect(), k = o.width / homeView.offsetWidth || 1; homeView.scrollBy({ top: (r.top - o.top) / k - 74, behavior: smooth && !reduce ? 'smooth' : 'auto' }); };
@@ -1024,7 +1024,7 @@
     popHide(true); scr.__pathUnfocus && scr.__pathUnfocus();
     scr.__gateBar && scr.__gateBar(false); drop.classList.remove('pp-gate'); if (!drop.classList.contains('pp-intro')) drop.classList.add('pp-set');   // folding it shut ends the lesson
     if (openJ < 0) return;
-    const w = q(`[data-wrap="${openJ}"]`); if (w) { w.classList.remove('open'); const mc = w.querySelector('.map-card'); mc && mc.setAttribute('aria-expanded', 'false'); }
+    const w = q(`[data-wrap="${openJ}"]`); if (w) { window.SFX && SFX('folderClose'); w.classList.remove('open'); const mc = w.querySelector('.map-card'); mc && mc.setAttribute('aria-expanded', 'false'); }
     openJ = -1; clearTimeout(closeT);
     closeT = setTimeout(() => { if (openJ < 0) pathView.appendChild(drop); }, reduce ? 0 : 520);      // the folder folds shut first, then the map goes back to its shelf
   }

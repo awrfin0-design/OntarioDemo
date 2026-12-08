@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="shared/themes.css">
 <link rel="stylesheet" href="shared/buttons.css">
 <link rel="stylesheet" href="shared/garden.css">
+<link rel="stylesheet" href="shared/buttons2d.css">
 </head>
 <body>
 <!-- Shared gradients -->
@@ -47,7 +48,7 @@
             <g class="sc-can"><circle cx="70" cy="104" r="26"/><circle cx="46" cy="124" r="19"/><circle cx="95" cy="122" r="20"/><circle cx="56" cy="92" r="16"/><circle cx="86" cy="94" r="17"/></g></g>
           <g class="sc-sprout"><path d="M70 206V190"/><path class="sc-lf" d="M70 192C64 182 56 182 54 186C58 194 66 194 70 192Z"/><path class="sc-lf" d="M70 190C76 180 84 180 86 184C82 192 74 192 70 190Z"/></g>
           <path class="sc-mound" d="M54 206Q70 196 86 206"/>
-          <g class="sc-saw"><path class="sc-ful" d="M170 182L159 206H181Z"/><g class="sc-plank"><path d="M-42 0H98"/></g></g>
+          <g class="sc-saw"><path class="sc-ful" d="M170 182L159 206H181Z"/><g class="sc-plank" transform="translate(170 182) rotate(-34.8)"><path d="M-42 0H98"/></g></g>
           <ellipse class="sc-seed" cx="0" cy="0" rx="8" ry="6"/>
           <g class="sc-man"><circle cx="0" cy="-33" r="6.5"/><path class="sc-bd" d="M0 -26V-11"/><path class="sc-arms" d="M-10 -30L0 -21L10 -30"/><path class="sc-legs" d="M-7 0L0 -11L7 0"/>
             <g class="sc-spd"><path d="M-9 -54V-64"/><path d="M0 -50V-66"/><path d="M9 -54V-64"/></g></g>
@@ -73,8 +74,9 @@
           <div class="car-slide" data-slide="2">
             <ul class="ob-lines"><li data-tw><b>No</b> Fees</li><li data-tw><b>No</b> Subscriptions</li><li data-tw><b>No</b> Ads</li></ul>
               <div class="ob-art"><span class="art-party" aria-hidden="true"><svg viewBox="0 0 180 170" width="190" height="180" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <g class="pt-man" stroke="#fff" stroke-width="7"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="#fff"/><circle cx="122" cy="41" r="3.5" fill="#fff"/></g>
-              <g class="pt-cf"><rect x="28" y="30" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-24 32 32)"/><rect x="148" y="26" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(30 152 28)"/><circle cx="20" cy="82" r="4" fill="#22C55E"/><circle cx="162" cy="84" r="4" fill="#FF6B8B"/><rect x="40" y="10" width="9" height="5" rx="2" fill="#FFD84A" transform="rotate(40 44 12)"/><rect x="132" y="8" width="9" height="5" rx="2" fill="#5E94FA" transform="rotate(-36 136 10)"/><circle cx="102" cy="14" r="3.5" fill="#fff"/><circle cx="72" cy="12" r="3" fill="#22C55E"/><rect x="14" y="52" width="9" height="5" rx="2" fill="#FF6B8B" transform="rotate(20 18 54)"/><rect x="158" y="56" width="9" height="5" rx="2" fill="#22C55E" transform="rotate(-18 162 58)"/></g></svg></span></div>
+              <defs><linearGradient id="ptM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#BFD5FF"/></linearGradient><linearGradient id="ptc0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#85DFA6"/><stop offset=".55" stop-color="#22C55E"/><stop offset="1" stop-color="#1BA14D"/></linearGradient><linearGradient id="ptc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A6C4FC"/><stop offset=".55" stop-color="#5E94FA"/><stop offset="1" stop-color="#4D79CD"/></linearGradient><linearGradient id="ptc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFADBF"/><stop offset=".55" stop-color="#FF6B8B"/><stop offset="1" stop-color="#D15771"/></linearGradient><linearGradient id="ptc3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE99B"/><stop offset=".55" stop-color="#FFD84A"/><stop offset="1" stop-color="#D1B13C"/></linearGradient><linearGradient id="ptc4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D1D1D1"/></linearGradient></defs>
+              <g class="pt-man"><g transform="translate(3.5 4.5)" stroke="#0E2A78" stroke-width="7" opacity=".85"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="#0E2A78"/><circle cx="122" cy="41" r="3.5" fill="#0E2A78"/></g><g stroke="url(#ptM)" stroke-width="7"><circle cx="90" cy="46" r="13"/><path d="M90 62v42M90 74L60 44M90 74l30-30M90 104l-20 40M90 104l20 40"/><circle cx="58" cy="41" r="3.5" fill="url(#ptM)"/><circle cx="122" cy="41" r="3.5" fill="url(#ptM)"/></g></g>
+              <g class="pt-cf"><g><g transform="translate(1.6 2.2)"><rect x="28" y="30" width="9" height="5" rx="2" fill="#2A4270" opacity=".55" transform="rotate(-24 32 32)" class="pt-sh"/></g><rect x="28" y="30" width="9" height="5" rx="2" fill="url(#ptc1)" transform="rotate(-24 32 32)"/></g><g><g transform="translate(1.6 2.2)"><rect x="148" y="26" width="9" height="5" rx="2" fill="#726121" opacity=".55" transform="rotate(30 152 28)" class="pt-sh"/></g><rect x="148" y="26" width="9" height="5" rx="2" fill="url(#ptc3)" transform="rotate(30 152 28)"/></g><g><g transform="translate(1.6 2.2)"><circle cx="20" cy="82" r="4" fill="#0F582A" opacity=".55" class="pt-sh"/></g><circle cx="20" cy="82" r="4" fill="url(#ptc0)"/></g><g><g transform="translate(1.6 2.2)"><circle cx="162" cy="84" r="4" fill="#72303E" opacity=".55" class="pt-sh"/></g><circle cx="162" cy="84" r="4" fill="url(#ptc2)"/></g><g><g transform="translate(1.6 2.2)"><rect x="40" y="10" width="9" height="5" rx="2" fill="#726121" opacity=".55" transform="rotate(40 44 12)" class="pt-sh"/></g><rect x="40" y="10" width="9" height="5" rx="2" fill="url(#ptc3)" transform="rotate(40 44 12)"/></g><g><g transform="translate(1.6 2.2)"><rect x="132" y="8" width="9" height="5" rx="2" fill="#2A4270" opacity=".55" transform="rotate(-36 136 10)" class="pt-sh"/></g><rect x="132" y="8" width="9" height="5" rx="2" fill="url(#ptc1)" transform="rotate(-36 136 10)"/></g><g><g transform="translate(1.6 2.2)"><circle cx="102" cy="14" r="3.5" fill="#727272" opacity=".55" class="pt-sh"/></g><circle cx="102" cy="14" r="3.5" fill="url(#ptc4)"/></g><g><g transform="translate(1.6 2.2)"><circle cx="72" cy="12" r="3" fill="#0F582A" opacity=".55" class="pt-sh"/></g><circle cx="72" cy="12" r="3" fill="url(#ptc0)"/></g><g><g transform="translate(1.6 2.2)"><rect x="14" y="52" width="9" height="5" rx="2" fill="#72303E" opacity=".55" transform="rotate(20 18 54)" class="pt-sh"/></g><rect x="14" y="52" width="9" height="5" rx="2" fill="url(#ptc2)" transform="rotate(20 18 54)"/></g><g><g transform="translate(1.6 2.2)"><rect x="158" y="56" width="9" height="5" rx="2" fill="#0F582A" opacity=".55" transform="rotate(-18 162 58)" class="pt-sh"/></g><rect x="158" y="56" width="9" height="5" rx="2" fill="url(#ptc0)" transform="rotate(-18 162 58)"/></g></g></svg></span></div>
             <h1 class="ob-h big s2-free"><span data-tw>Leverage is</span><br><span data-tw><em>100% Free</em></span></h1>
           </div>
           <div class="car-slide" data-slide="3">
@@ -263,20 +265,19 @@
       <div class="ob-scr scroll" data-ob="pledge">
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h1 class="ob-h" data-tw>I pledge...</h1>
-        <div class="ob-amt pl-ch" style="--d:0"><span>$</span><b data-amt>20</b></div>
-        <p class="ob-p left pl-ch" style="--d:1">to pay each time I miss my goal:</p>
-        <p class="ob-goalline pl-ch" style="--d:2" data-mygoal-q></p>
-        <div class="ob-late pl-steps">
-          <div data-pst="1" class="pl-coins"><button type="button" class="ob-link sm" data-ob-howmuch>How much should I pledge?</button>
+        <div class="ob-amt pz pslide" data-pz><span>$</span><b data-amt>20</b></div>
+        <p class="ob-p left pz" data-pz data-ptw>to pay each time I miss my goal:</p>
+        <p class="ob-goalline pz" data-pz data-ptw data-mygoal-q></p>
+        <div class="pl-steps">
+          <div class="pl-coins pz pslide" data-pz><button type="button" class="ob-link sm" data-ob-howmuch>How much should I pledge?</button>
           <div class="ob-coins" role="radiogroup" aria-label="Pledge amount" data-coins></div></div>
           <ul class="ob-bul">
-            <li data-pst="2"><b>NOT</b> a fee</li>
-            <li data-pst="3">You are <b>NOT</b> paying anything right now</li>
-            <li data-pst="4"><b>HONOR SYSTEM.</b> You'll only pay if you miss your goal and authorize release of funds at that time.</li>
-            <li data-pst="5">The Leverage app is <b>100% FREE.</b> No upsells or forced fees anywhere.</li>
+            <li class="pz" data-pz data-ptw><b>NOT</b> a fee</li>
+            <li class="pz" data-pz data-ptw>You are <b>NOT</b> paying anything right now</li>
+            <li class="pz" data-pz data-ptw><b>HONOR SYSTEM.</b> You'll only pay if you miss your goal and authorize release of funds at that time.</li>
+            <li class="pz" data-pz data-ptw>The Leverage app is <b>100% FREE.</b> No upsells or forced fees anywhere.</li>
           </ul>
-          <p class="ob-taphint" data-pl-tap aria-hidden="true">Tap to continue</p>
-          <div class="ob-slide" data-pst="6" data-slide-agree><span class="sl-track"><i class="sl-fill"></i></span><span class="sl-lbl">Slide to Agree</span><button type="button" class="sl-knob" aria-label="Slide to agree"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+          <div class="ob-slide pz pslide" data-pz data-slide-agree><span class="sl-track"><i class="sl-fill"></i></span><span class="sl-lbl">Slide to Agree</span><button type="button" class="sl-knob" aria-label="Slide to agree"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
         </div>
       </div>
 

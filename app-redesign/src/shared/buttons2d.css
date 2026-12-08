@@ -1,0 +1,54 @@
+/* Every button in the app is flat (2D), like the Yes / No on the path: no slab under it, no gloss, no bevel.
+   One fill everywhere, a darker blue running into a darker purple, always the same direction and the same stops,
+   so the white text pops and no two buttons look different. Green / amber / red keep their meaning, in the same flat cut.
+   This file loads last and wins in every look (the game-button variation included). */
+:root{--b2a:#1D43C2;--b2b:#3B32B0;--b2:linear-gradient(135deg,var(--b2a) 0%,var(--b2b) 100%);
+  --b2g:linear-gradient(135deg,#16A34A 0%,#12803B 100%);--b2r:linear-gradient(135deg,#DC2626 0%,#B91C1C 100%);--b2y:linear-gradient(135deg,#F59E0B 0%,#D97706 100%);
+  --b2off:linear-gradient(135deg,#2A3866 0%,#2C2F62 100%)}
+
+/* the big buttons with a face (Continue, Got it, Claim...) */
+:is(html,html[data-btn="clash"]) .btn{background:transparent!important;box-shadow:none!important;transform:none!important;padding-bottom:0!important}
+:is(html,html[data-btn="clash"]) .btn .face{transform:none!important;background:var(--b2)!important;background-size:100% 100%!important;animation:none!important;
+  box-shadow:none!important;text-shadow:none!important;filter:none!important;color:#fff!important;transition:transform .12s ease,filter .12s ease!important}
+:is(html,html[data-btn="clash"]) .btn .face::before,:is(html,html[data-btn="clash"]) .btn .face::after{display:none!important}
+:is(html,html[data-btn="clash"]) .btn:hover .face{transform:none!important}
+:is(html,html[data-btn="clash"]) .btn:active .face,:is(html,html[data-btn="clash"]) .btn.press .face{transform:scale(.97)!important;filter:brightness(.9)!important}
+:is(html,html[data-btn="clash"]) .btn.done .face{background:var(--b2g)!important}
+:is(html,html[data-btn="clash"]) :is(.btn.dim,.ob-cta.dim) .face{background:var(--b2off)!important;color:rgba(255,255,255,.55)!important}
+:is(html,html[data-btn="clash"]) .scr.light .btn .face{color:#fff!important}
+
+/* pills: the tab bar's Commit, the map's buttons, closers, small actions */
+:is(html,html[data-btn="clash"]) :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x,.zg-arr,.hv-arr,.pa-b){
+  background:var(--b2)!important;box-shadow:none!important;text-shadow:none!important;transform:none!important;border:0!important;color:#fff!important}
+:is(html,html[data-btn="clash"]) :is(.fab.wide,.pod-go,.pod-back,.pdl .dls,.pnode.start .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x,.zg-arr,.hv-arr,.pa-b)::before{display:none!important}
+:is(html,html[data-btn="clash"]) :is(.fab.wide,.pod-go,.pod-back,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x,.zg-arr,.hv-arr,.pa-b):active,
+:is(html,html[data-btn="clash"]) :is(.pdl:active .dls,.pnode.start:active .pstart){transform:scale(.96)!important;box-shadow:none!important;filter:brightness(.9)}
+:is(html,html[data-btn="clash"]) .pod-back{background:var(--b2r)!important}
+:is(html,html[data-btn="clash"]) .pnode.start.done .pstart{background:var(--b2g)!important}
+:is(html,html[data-btn="clash"]) .scr:not(.fab-live) .fab.wide{background:var(--b2off)!important;color:rgba(255,255,255,.6)!important}
+:is(html,html[data-btn="clash"]) .zg-open{background:var(--b2g)!important;box-shadow:none!important}
+:is(html,html[data-btn="clash"]) .zg-open:active{transform:scale(.96);box-shadow:none!important}
+
+/* tags that act ($5, Level, streak) */
+:is(html,html[data-btn="clash"]) :is(.c-stake,.lvl-chip,.streak-chip){background:var(--b2)!important;box-shadow:none!important;text-shadow:none!important;color:#fff!important}
+:is(html,html[data-btn="clash"]) .c-due{background:var(--b2y)!important;box-shadow:none!important;color:#3B2A00!important}
+:is(html,html[data-btn="clash"]) :is(.c-stake,.c-due,.lvl-chip,.streak-chip):active{transform:scale(.96);box-shadow:none!important}
+:is(html,html[data-btn="clash"]) .map-card .t .kind .c-stake{background:var(--b2)!important;color:#fff!important}
+
+/* choices in the onboarding (amounts, days, how often, suggestions): flat tiles; the picked one takes the fill */
+:is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button){box-shadow:inset 0 0 0 1px rgba(141,184,255,.18)!important;transform:none}
+:is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button):active{transform:scale(.96)!important}
+:is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button).on{background:var(--b2)!important;color:#fff!important;box-shadow:inset 0 0 0 1.5px rgba(190,200,255,.35)!important}
+.scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button):not(.on){box-shadow:inset 0 0 0 1px rgba(15,23,42,.1)!important}
+
+/* the small answer buttons on the road and in the asks: flat, colour only */
+.ptag .pt-b .act .face,.pp-ask .act .face{box-shadow:none!important;text-shadow:none!important}
+.ptag .pt-b .act.x .face{box-shadow:inset 0 0 0 1.5px rgba(29,43,85,.2)!important}
+.ptag .pt-b .act.rd.x .face{box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.7)!important}
+.pp-ask .act:not(.x) .face,.ptag .pt-b .act:not(.x) .face{background:var(--b2g)!important}
+.pp-ask .act.x .face,.pp-ask .act.x.r.rd .face,.act.x.fatal .face,.ptag .pt-b .act.rd.x.hot .face{background:var(--b2r)!important}
+.act.x.warn .face,.pp-ask .act.x.warn .face,.pp-ask .act.x.r.rd.warn .face{background:var(--b2y)!important}
+.pp-actions .act:not(.x):not(.ghost):not([data-pp]) .face{box-shadow:none!important}
+
+/* tab bar: the Commit… pill sits so its bottom edge lines up with the bottom of the Home and Settings tabs (icon + label) */
+.tabbar .fab.wide{position:relative;top:-9px}

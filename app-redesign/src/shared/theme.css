@@ -55,7 +55,7 @@ html[data-theme="light"] .ph{background:linear-gradient(160deg,#D9DFEA,#AEB8CC 4
 .scr.light .sl-lbl{background-image:linear-gradient(100deg,#2F6FED 40%,#8DB8FF 50%,#2F6FED 60%)}
 .scr.light .art-tag .str{border-color:#2F6FED}
 .scr.light .art-tag::before{background:radial-gradient(circle,rgba(141,184,255,.45),rgba(141,184,255,.12) 70%)}
-.scr.light .art-target .board{box-shadow:inset -6px -6px 14px rgba(10,30,100,.2),10px 0 0 -2px #A9BCE4,10px 8px 18px -4px rgba(30,60,140,.35)}
+.scr.light .art-target .board{box-shadow:inset -6px -6px 14px rgba(110,10,10,.18),10px 0 0 -2px #E8B4B4,10px 8px 18px -4px rgba(120,30,30,.3)}
 .scr.light .art-saw .ball.a{background:radial-gradient(circle at 32% 28%,#fff,#DCE6FA 45%,#8DA6D8)}
 .scr.light .art-saw .pivot::after{opacity:.8}
 .scr.light .sys{background:rgba(11,26,69,.25)}

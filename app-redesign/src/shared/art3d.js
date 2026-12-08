@@ -1,8 +1,8 @@
-/* Onboarding art in real 3D (three.js): the smiling star and the cheering stick person.
+/* Onboarding art in real 3D (three.js): the smiling star, the cookie, and the cheering stick person.
    The flat CSS/SVG art stays underneath as the fallback and is hidden once a 3D scene is drawing. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hosts = [...document.querySelectorAll('.art-star')];
+  const hosts = [...document.querySelectorAll('.art-star,.art-cookie')];
   if (!hosts.length) return;
   const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   const load = () => new Promise((res, rej) => {
@@ -86,6 +86,46 @@
     return { renderer, scene, camera, cv, step };
   }
 
+
+  // a chocolate-chip cookie with a bite out of it: thick, a little lumpy, baked darker at the rim; it turns and floats
+  function cookie(T3, host) {
+    const W = 170, H = 170, { renderer, scene, cv } = setup(T3, host, W, H, true);
+    const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, .2, 5.6); camera.lookAt(0, 0, 0);
+    const bites = [[Math.cos(.62) * 1.02, Math.sin(.62) * 1.02, .34], [Math.cos(.12) * 1.05, Math.sin(.12) * 1.05, .24]];
+    const N = 160, sh = new T3.Shape();
+    for (let i = 0; i < N; i++) {
+      const th = i / N * Math.PI * 2, ux = Math.cos(th), uy = Math.sin(th);
+      let r = 1 + Math.sin(th * 7) * .018 + Math.sin(th * 13 + 1) * .012;      // a hand-made edge
+      bites.forEach(([cx, cy, br]) => { const b = ux * cx + uy * cy, d = b * b - (cx * cx + cy * cy) + br * br; if (d > 0) { const t = b - Math.sqrt(d); if (t < r) r = Math.max(.55, t); } });
+      i ? sh.lineTo(ux * r, uy * r) : sh.moveTo(ux * r, uy * r);
+    }
+    sh.closePath();
+    const g = new T3.ExtrudeGeometry(sh, { depth: .26, bevelEnabled: true, bevelThickness: .13, bevelSize: .12, bevelSegments: 5, curveSegments: 4 });
+    g.translate(0, 0, -.13);
+    // lumps on the top, and the rim baked a shade darker
+    const pos = g.attributes.position, colr = [], base = col(T3, 0xC9873F), rim = col(T3, 0x8A4F1E), c = new T3.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), rr = Math.hypot(x, y);
+      if (z > .12) pos.setZ(i, z + (Math.sin(x * 9) * Math.cos(y * 8) + Math.sin(x * 4 + y * 5)) * .02);
+      c.copy(base).lerp(rim, Math.min(1, Math.max(0, (rr - .7) / .45))); colr.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new T3.Float32BufferAttribute(colr, 3)); g.computeVertexNormals();
+    const dough = new T3.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: 0, envMapIntensity: .35 });
+    const root = new T3.Group(); scene.add(root);
+    root.add(new T3.Mesh(g, dough));
+    const choc = new T3.MeshPhysicalMaterial({ color: col(T3, 0x3B2314), roughness: .35, clearcoat: .4, envMapIntensity: .5 });
+    const R = (a, b) => a + Math.random() * (b - a);
+    [[-.45, .35], [.05, .55], [-.15, -.05], [.4, -.3], [-.5, -.4], [.15, -.65], [-.7, .02], [.35, .15], [-.2, .72], [.6, .45]].forEach(([x, y]) => {
+      if (bites.some(([cx, cy, br]) => Math.hypot(x - cx, y - cy) < br + .12)) return;
+      [-1, 1].forEach(side => { const ch = new T3.Mesh(new T3.DodecahedronGeometry(R(.1, .14), 0), choc); ch.position.set(x + R(-.04, .04), y + R(-.04, .04), side * .3); ch.scale.z = .8; ch.rotation.set(R(0, 3), R(0, 3), R(0, 3)); root.add(ch); });
+    });
+    // crumbs where the bite was
+    for (let i = 0; i < 5; i++) { const cr = new T3.Mesh(new T3.DodecahedronGeometry(R(.025, .045), 0), dough); const [cx, cy, br] = bites[0], a = R(-1.2, 1.2) + Math.atan2(cy, cx); cr.position.set(cx + Math.cos(a) * (br + R(.06, .2)), cy + Math.sin(a) * (br + R(.06, .2)), R(-.2, .2)); root.add(cr); }
+    root.scale.setScalar(.92);
+    const step = t => { root.rotation.y = t * .9; root.rotation.x = -.35 + Math.sin(t * .8) * .12; root.rotation.z = Math.sin(t * .6) * .08; root.position.y = Math.sin(t * 1.4) * .08; };
+    return { renderer, scene, camera, cv, step };
+  }
+
   function stickman(T3, host) {
     const W = 190, H = 180, { renderer, scene, cv } = setup(T3, host, W, H, false);
     const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, .5, 8.2); camera.lookAt(0, .35, 0);
@@ -135,7 +175,7 @@
     const T3 = window.THREE, scenes = [];
     hosts.forEach(host => {
       try {
-        const isStar = host.classList.contains('art-star'), s = isStar ? star(T3, host) : stickman(T3, host);
+        const isStar = host.classList.contains('art-star'), isCookie = host.classList.contains('art-cookie'), s = isStar ? star(T3, host) : isCookie ? cookie(T3, host) : stickman(T3, host);
         if (isStar) host.insertBefore(s.cv, host.querySelector('.s3d')); else host.appendChild(s.cv);
         host.classList.add('gl'); s.host = host; s.step(0, 0); s.renderer.render(s.scene, s.camera); scenes.push(s);
       } catch (e) { /* keep the flat art */ }
