@@ -77,11 +77,21 @@
   /* ---------- the plants, built from simple shapes (low-poly, flat shaded) ---------- */
   let T = null;
   const mats = new Map();
-  const M = (c, o) => { const k = c + JSON.stringify(o || {}); if (!mats.has(k)) mats.set(k, new T.MeshStandardMaterial(Object.assign({ color: c, flatShading: true, roughness: .85 }, o || {}))); return mats.get(k); };
-  const mesh = (g, c, o) => { const m = new T.Mesh(g, M(c, o)); m.castShadow = false; return m; };
-  const cyl = (r0, r1, h, c, seg = 7) => { const g = new T.CylinderGeometry(r0, r1, h, seg); g.translate(0, h / 2, 0); return mesh(g, c); };
-  const cone = (r, h, c, seg = 8) => { const g = new T.ConeGeometry(r, h, seg); g.translate(0, h / 2, 0); return mesh(g, c); };
-  const blob = (r, c, o) => mesh(new T.IcosahedronGeometry(r, 0), c, o);
+  const M = (c, o) => { const k = c + JSON.stringify(o || {}); if (!mats.has(k)) mats.set(k, new T.MeshPhysicalMaterial(Object.assign({ color: c, roughness: .55, clearcoat: .25, clearcoatRoughness: .45 }, o || {}))); return mats.get(k); };
+  // every rounded shape gets enough segments to read as smooth
+  const smooth = g => {
+    const P = g.parameters || {};
+    if (g.type === 'SphereGeometry' && (P.widthSegments < 32 || P.heightSegments < 20)) { g.dispose(); return new T.SphereGeometry(P.radius, 40, 28, P.phiStart, P.phiLength, P.thetaStart, P.thetaLength); }
+    if (g.type === 'IcosahedronGeometry' && P.detail < 3) { g.dispose(); return new T.IcosahedronGeometry(P.radius, 4); }
+    if (g.type === 'CylinderGeometry' && P.radialSegments < 24) { g.dispose(); return new T.CylinderGeometry(P.radiusTop, P.radiusBottom, P.height, 28, 1, P.openEnded, P.thetaStart, P.thetaLength); }
+    if (g.type === 'CircleGeometry' && P.segments < 32) { g.dispose(); return new T.CircleGeometry(P.radius, 40, P.thetaStart, P.thetaLength); }
+    if (g.type === 'LatheGeometry' && P.segments < 32) { g.dispose(); return new T.LatheGeometry(P.points, 48, P.phiStart, P.phiLength); }
+    return g;
+  };
+  const mesh = (g, c, o) => { const m = new T.Mesh(smooth(g), M(c, o)); m.castShadow = false; return m; };
+  const cyl = (r0, r1, h, c, seg = 28) => { const g = new T.CylinderGeometry(r0, r1, h, Math.max(seg, 24), 4); g.translate(0, h / 2, 0); return mesh(g, c); };
+  const cone = (r, h, c, seg = 32) => { const g = new T.ConeGeometry(r, h, Math.max(seg, r < .08 ? 12 : 32), 4); g.translate(0, h / 2, 0); return mesh(g, c); };
+  const blob = (r, c, o) => mesh(new T.SphereGeometry(r, 40, 28), c, o);
   const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
   const rnd = s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 
@@ -125,7 +135,7 @@
     },
     willow(g, R) {
       g.add(cyl(.24, .44, 2.6, 0x6B5A3A)); const top = at(blob(1.6, 0x9CCB62), 0, 3.2, 0); top.scale.y = .6; g.add(top);
-      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, d = 1.25 + R() * .3, l = 1.6 + R() * .9; const s = at(mesh(new T.BoxGeometry(.06, l, .14), i % 2 ? 0x8FC25A : 0xA4D06C), Math.cos(a) * d, 3.1 - l / 2, Math.sin(a) * d); s.rotation.y = -a; g.add(s); }
+      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, d = 1.25 + R() * .3, l = 1.6 + R() * .9; const s = at(mesh(new T.CylinderGeometry(.045, .012, l, 12), i % 2 ? 0x8FC25A : 0xA4D06C), Math.cos(a) * d, 3.1 - l / 2, Math.sin(a) * d); s.rotation.y = -a; g.add(s); }
       return 4.2;
     },
     palm(g, R) {
@@ -226,11 +236,25 @@
       return h;
     },
     honesty(g, R) {
-      const gold = { metalness: .55, roughness: .32, emissive: 0x6b4a00, emissiveIntensity: .45 };
-      g.add(cyl(.2, .38, 2.4, 0x8A6A3A)); branch(g, 0, 1.8, 1, .75, 0, 0x8A6A3A); branch(g, 0, 1.6, .9, -.7, 2, 0x8A6A3A);
-      crown(g, [0xF5C542, 0xFFD966, 0xE8B530], 9, 0, 3.2, 0, 1.4, .9, R, gold);
+      const bark = 0x8E6A3E, goldM = { metalness: .45, roughness: .28, clearcoat: .7, clearcoatRoughness: .2, emissive: 0x5a3c00, emissiveIntensity: .35 };
+      // the trunk: wide roots that flare into the ground, a gentle S as it rises
+      const prof = [[.62, 0], [.48, .08], [.36, .3], [.3, .7], [.27, 1.3], [.25, 1.9], [.22, 2.4], [.18, 2.7]].map(([x, y]) => new T.Vector2(x, y));
+      const tr = mesh(new T.LatheGeometry(prof, 48), bark); g.add(tr);
+      const P = tr.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); P.setX(i, P.getX(i) + Math.sin(y * 1.4) * .08); } tr.geometry.computeVertexNormals();
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + .3, rt = new T.CatmullRomCurve3([new T.Vector3(0, .3, 0), new T.Vector3(Math.cos(a) * .45, .1, Math.sin(a) * .45), new T.Vector3(Math.cos(a) * .85, -.02, Math.sin(a) * .85)]); g.add(mesh(new T.TubeGeometry(rt, 16, .07 - i * .004, 16), bark)); }
+      // limbs sweeping up and out, each ending in a cloud of gold
+      const ends = [];
+      [[0, 2.2, 1.15, .9], [1.3, 2.0, 1.05, 1.0], [2.5, 2.35, 1.2, .85], [3.7, 2.1, 1.0, 1.05], [5.0, 2.45, 1.1, .8]].forEach(([a, y, len, up]) => {
+        const c = new T.CatmullRomCurve3([new T.Vector3(Math.sin(y * 1.4) * .08, y, 0), new T.Vector3(Math.cos(a) * len * .45, y + up * .45, Math.sin(a) * len * .45), new T.Vector3(Math.cos(a) * len, y + up, Math.sin(a) * len)]);
+        g.add(mesh(new T.TubeGeometry(c, 24, .075, 16), bark)); ends.push(c.getPoint(1));
+      });
+      ends.push(new T.Vector3(0, 3.55, 0));
+      const golds = [0xF5C542, 0xFFD966, 0xE8B530, 0xFBD45A];
+      ends.forEach((e, k) => { for (let i = 0; i < 5; i++) { const r = .42 + R() * .22, a = R() * 6.3, d = R() * .45; g.add(at(blob(r, golds[(i + k) % 4], goldM), e.x + Math.cos(a) * d, e.y + (R() - .2) * .4, e.z + Math.sin(a) * d)); } });
+      // gold leaves hanging below the crown, and light drifting through it
+      for (let i = 0; i < 14; i++) { const e = ends[i % ends.length], lf = mesh(new T.CylinderGeometry(.1, .1, .025, 32), 0xFFD54A, { metalness: .8, roughness: .2, emissive: 0x6b4a00, emissiveIntensity: .4 }); lf.position.set(e.x + (R() - .5) * 1.1, e.y - .55 - R() * .4, e.z + (R() - .5) * 1.1); lf.rotation.set(1.2 + R() * .6, R() * 6, R() * .6); g.add(lf); }
       const sp = new T.Group(); sp.userData.spark = true;
-      for (let i = 0; i < 16; i++) sp.add(at(mesh(new T.OctahedronGeometry(.05), 0xFFF3B0, { emissive: 0xFFE680, emissiveIntensity: 1 }), (R() - .5) * 3.4, 2 + R() * 2.6, (R() - .5) * 3.4));
+      for (let i = 0; i < 18; i++) sp.add(at(mesh(new T.OctahedronGeometry(.045, 2), 0xFFF3B0, { emissive: 0xFFE680, emissiveIntensity: 1 }), (R() - .5) * 3.6, 1.6 + R() * 3, (R() - .5) * 3.6));
       g.add(sp); return 4.6;
     }
   };
@@ -263,7 +287,8 @@
     const cam = new T.PerspectiveCamera(30, 1, .1, 100);
     miss.forEach(s => {
       const p = plant(s, 1, 3); sc.add(p);
-      const h = p.userData.h, dist = h * 2.1 + 2; cam.position.set(dist * .55, h * .62, dist * .85); cam.lookAt(0, h * .48, 0);
+      const bx = new T.Box3().setFromObject(p), sz = bx.getSize(new T.Vector3()), ctr = bx.getCenter(new T.Vector3()), h = Math.max(sz.y, sz.x * .95, sz.z * .95), dist = h * 2.1 + 1.2;
+      cam.position.set(ctr.x + dist * .55, ctr.y + h * .14, ctr.z + dist * .85); cam.lookAt(ctr.x, ctr.y, ctr.z);
       r.render(sc, cam); icons[s] = cv.toDataURL('image/png'); sc.remove(p);
     });
     r.dispose(); return icons;
@@ -326,6 +351,24 @@
   }
   const avail = n => { const k = openFor(n); return ORDER.filter((s, i) => i < k || G.ach.has(s)); };
 
+  /* ---------- the almanac: every plant there is, drawn in 3D, with what it means and how it opens ---------- */
+  async function almanac(host) {
+    if (host.querySelector('.zg-alm')) return;
+    SFX('page');
+    const all = ['sequoia', ...ORDER, 'honesty'], mine = new Set(roster().filter(o => !o.waiting).map(o => o.sp)), can = new Set(avail(commits().length + 1));
+    const el = document.createElement('div'); el.className = 'zg-alm';
+    const how = s => s === 'sequoia' ? 'Your first seed' : s === 'honesty' ? 'Grows with every pledge you release' : ACH[s] ? `Achievement: ${ACH[s]}` : `Opens with seed ${tierSeed(ORDER.indexOf(s))}`;
+    el.innerHTML = `<div class="zg-alm-card" role="dialog" aria-modal="true" aria-label="Almanac">
+      <div class="zg-alm-top"><div><span class="zg-k">The Almanac</span><h2>Every plant</h2></div><button type="button" class="zg-x" data-alm-x aria-label="Close the almanac"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="zg-alm-sub">${all.length} species. ${mine.size} in your garden.</p>
+      <div class="zg-alm-grid">${all.map(s => { const st = mine.has(s) ? 'In your garden' : can.has(s) || s === 'sequoia' || s === 'honesty' ? 'Ready to plant' : how(s);
+        return `<div class="zg-alm-it${mine.has(s) ? ' mine' : ''}${s === 'honesty' ? ' gold' : ''}"><div class="zg-alm-pic" data-alm-pic="${s}"></div><b>${esc(SP[s].name)}</b><p>${esc(SP[s].note)}</p><span class="zg-alm-st">${esc(st)}</span></div>`; }).join('')}</div></div>`;
+    host.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-alm-x]')) { el.classList.remove('on'); setTimeout(() => el.remove(), 320); } });
+    const ic = await iconsFor(all);
+    el.querySelectorAll('[data-alm-pic]').forEach(d => { const u = ic[d.dataset.almPic]; if (u) d.style.backgroundImage = `url(${u})`; });
+  }
+
   /* ---------- choosing a seed (the second commitment on) ---------- */
   scr.__pickSeed = async n => {
     const can = new Set(avail(n));
@@ -356,13 +399,13 @@
     if (view) return;
     const el = document.createElement('div'); el.className = 'zg';
     el.innerHTML = `<div class="zg-stage" data-zg-stage></div>
-      <div class="zg-top"><button type="button" class="zg-x" data-zg-close aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Zen Garden</h2><span class="zg-count" data-zg-count></span></div>
+      <div class="zg-top"><button type="button" class="zg-x" data-zg-close aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Zen Garden</h2><span class="zg-count" data-zg-count></span><button type="button" class="zg-x zg-alm-b" data-zg-alm aria-label="Almanac"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg></button></div>
       <button type="button" class="zg-arr l" data-zg-prev aria-label="Previous plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button type="button" class="zg-arr r" data-zg-next aria-label="Next plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="zg-info" data-zg-info hidden></div>
       <div class="zg-hint" data-zg-hint>Drag to look around · Tap a plant</div>
       <button type="button" class="btn zg-go" data-zg-go><span class="face">Go In</span></button>
-      <div class="zg-walk" data-zg-walk hidden><div class="zg-soon">Explore mode · The wider world is coming soon</div>
+      <div class="zg-walk" data-zg-walk hidden><button type="button" class="zg-soon zg-soon-b" data-zg-alm>The wider world is coming soon · Open the Almanac</button>
         <button type="button" class="zg-x zg-leave" data-zg-leave aria-label="Leave explore mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="zg-pad l" data-zg-pad="move"><i class="ring"></i><i class="knob"></i><span>Move</span></div><div class="zg-pad r" data-zg-pad="look"><i class="ring"></i><i class="knob"></i><span>Look</span></div></div>`;
     scr.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
@@ -522,6 +565,7 @@
       if (e.target.closest('[data-zg-close]')) closeGarden();
       else if (e.target.closest('[data-zg-prev]')) cycle(-1);
       else if (e.target.closest('[data-zg-next]')) cycle(1);
+      else if (e.target.closest('[data-zg-alm]')) almanac(el);
       else if (e.target.closest('[data-zg-go]')) enterWalk();
       else if (e.target.closest('[data-zg-leave]')) leaveWalk();
     });

@@ -780,3 +780,34 @@
     }));
   }
 })();
+
+// the 100% Free figure and confetti: the same drawing in the same place, given real depth. Each piece's single
+// shadow copy becomes a solid extrusion (layers stepping back, darker as they go), and the figure gets a lit edge.
+(() => {
+  const svg = document.querySelector('.art-party svg'); if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg', mix = (a, b, k) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - k) + parseInt(b.substr(i + 1, 2), 16) * k).toString(16).padStart(2, '0')).join('');
+  const extrude = (sh, dx, dy, n, near, far) => {
+    const par = sh.parentNode;
+    for (let i = n - 1; i >= 1; i--) {
+      const k = i / n, c = sh.cloneNode(true); c.setAttribute('transform', `translate(${(dx * k).toFixed(2)} ${(dy * k).toFixed(2)})`); c.setAttribute('opacity', '1');
+      const col = mix(near, far, k);
+      [c, ...c.querySelectorAll('*')].forEach(e => { if (e.getAttribute('stroke')) e.setAttribute('stroke', col); if (e.getAttribute('fill') && e.getAttribute('fill') !== 'none') e.setAttribute('fill', col); e.removeAttribute('opacity'); e.classList && e.classList.remove('pt-sh'); });
+      par.insertBefore(c, sh.nextSibling);
+    }
+    sh.setAttribute('opacity', '1');
+    [sh, ...sh.querySelectorAll('*')].forEach(e => { if (e.getAttribute('stroke')) e.setAttribute('stroke', far); if (e.getAttribute('fill') && e.getAttribute('fill') !== 'none') e.setAttribute('fill', far); e.removeAttribute('opacity'); });
+  };
+  const man = svg.querySelector('.pt-man'), msh = man && man.querySelector('g[transform]');
+  if (msh) {
+    extrude(msh, 3.5, 4.5, 9, '#7E9BE0', '#0B2266');
+    const top = man.lastElementChild, hl = top.cloneNode(true);   // a lit edge along the top-left of every limb
+    hl.setAttribute('transform', 'translate(-1.3 -1.6)'); hl.setAttribute('stroke', '#FFFFFF'); hl.setAttribute('stroke-width', '2.2'); hl.setAttribute('opacity', '.7');
+    hl.querySelectorAll('[fill]').forEach(e => e.setAttribute('fill', 'none'));
+    const clip = document.createElementNS(NS, 'g'); clip.appendChild(hl); man.appendChild(clip);
+  }
+  svg.querySelectorAll('.pt-cf .pt-sh').forEach(r => {
+    const g = r.parentNode, face = g.nextElementSibling, base = r.getAttribute('fill') || '#2A4270';
+    const near = face && /url/.test(face.getAttribute('fill') || '') ? mix(base, '#FFFFFF', .35) : base;
+    extrude(g, 1.6 * 1.6, 2.2 * 1.6, 5, near, mix(base, '#000000', .35));
+  });
+})();

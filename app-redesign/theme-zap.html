@@ -4419,6 +4419,29 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 .hv-stage{background:none!important;animation:none!important}
 /* the plant's name sits above the Garden button, never on top of it */
 .hv-lbl{bottom:54px}
+
+/* the almanac */
+.zg-top .zg-alm-b{margin-left:auto}
+.zg-soon.zg-soon-b{pointer-events:auto;border:0;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+.zg-alm{position:absolute;inset:0;z-index:97;display:flex;align-items:flex-end;background:rgba(7,7,6,.6);opacity:0;transition:opacity .3s}
+.zg-alm.on{opacity:1}
+.zg-alm-card{width:100%;max-height:90%;overflow:auto;padding:20px 16px 26px;border-radius:28px 28px 0 0;background:#171614;box-shadow:0 -10px 40px rgba(5,5,5,.5);transform:translateY(40px);transition:transform .45s var(--spring,ease)}
+.zg-alm.on .zg-alm-card{transform:none}
+.zg-alm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.zg-alm-top h2{margin:2px 0 0;font-size:24px;font-weight:900;color:#fff}
+.zg-alm-top .zg-k{font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#CDC6BF}
+.zg-alm-sub{margin:4px 0 14px;font-size:13.5px;font-weight:600;color:#E3DFDB}
+.zg-alm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zg-alm-it{display:flex;flex-direction:column;padding:10px 10px 12px;border-radius:20px;background:linear-gradient(170deg,#252321,#1C1A19);box-shadow:inset 0 0 0 1px rgba(205,198,191,.18)}
+.zg-alm-it.mine{box-shadow:inset 0 0 0 1.5px rgba(134,239,172,.55)}
+.zg-alm-it.gold{box-shadow:inset 0 0 0 1.5px rgba(245,197,66,.6)}
+.zg-alm-pic{height:118px;border-radius:14px;background:radial-gradient(70% 70% at 50% 60%,rgba(205,198,191,.18),transparent) center/contain no-repeat;background-size:contain;background-position:center;background-repeat:no-repeat}
+.zg-alm-it b{margin-top:6px;font-size:14.5px;font-weight:900;color:#fff}
+.zg-alm-it p{margin:3px 0 8px;font-size:12px;line-height:1.35;font-weight:500;color:#E3DFDB;flex:1}
+.zg-alm-st{align-self:flex-start;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:99px;color:#F0EEEB;background:rgba(205,198,191,.14)}
+.zg-alm-it.mine .zg-alm-st{color:#0B3D1F;background:#86EFAC}
+.scr.light .zg-alm-card{background:#fff}.scr.light .zg-alm-top h2,.scr.light .zg-alm-it b{color:#151413}
+.scr.light .zg-alm-it{background:#F7F6F5;box-shadow:inset 0 0 0 1px rgba(15,14,13,.08)}.scr.light .zg-alm-it p,.scr.light .zg-alm-sub{color:#E34400}
 </style>
 <style>
 /* Every button in the app is flat (2D), like the Yes / No on the path: no slab under it, no gloss, no bevel.
@@ -9939,6 +9962,37 @@ void main(){
     }));
   }
 })();
+
+// the 100% Free figure and confetti: the same drawing in the same place, given real depth. Each piece's single
+// shadow copy becomes a solid extrusion (layers stepping back, darker as they go), and the figure gets a lit edge.
+(() => {
+  const svg = document.querySelector('.art-party svg'); if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg', mix = (a, b, k) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - k) + parseInt(b.substr(i + 1, 2), 16) * k).toString(16).padStart(2, '0')).join('');
+  const extrude = (sh, dx, dy, n, near, far) => {
+    const par = sh.parentNode;
+    for (let i = n - 1; i >= 1; i--) {
+      const k = i / n, c = sh.cloneNode(true); c.setAttribute('transform', `translate(${(dx * k).toFixed(2)} ${(dy * k).toFixed(2)})`); c.setAttribute('opacity', '1');
+      const col = mix(near, far, k);
+      [c, ...c.querySelectorAll('*')].forEach(e => { if (e.getAttribute('stroke')) e.setAttribute('stroke', col); if (e.getAttribute('fill') && e.getAttribute('fill') !== 'none') e.setAttribute('fill', col); e.removeAttribute('opacity'); e.classList && e.classList.remove('pt-sh'); });
+      par.insertBefore(c, sh.nextSibling);
+    }
+    sh.setAttribute('opacity', '1');
+    [sh, ...sh.querySelectorAll('*')].forEach(e => { if (e.getAttribute('stroke')) e.setAttribute('stroke', far); if (e.getAttribute('fill') && e.getAttribute('fill') !== 'none') e.setAttribute('fill', far); e.removeAttribute('opacity'); });
+  };
+  const man = svg.querySelector('.pt-man'), msh = man && man.querySelector('g[transform]');
+  if (msh) {
+    extrude(msh, 3.5, 4.5, 9, '#FF6421', '#1E1C1B');
+    const top = man.lastElementChild, hl = top.cloneNode(true);   // a lit edge along the top-left of every limb
+    hl.setAttribute('transform', 'translate(-1.3 -1.6)'); hl.setAttribute('stroke', '#FFFFFF'); hl.setAttribute('stroke-width', '2.2'); hl.setAttribute('opacity', '.7');
+    hl.querySelectorAll('[fill]').forEach(e => e.setAttribute('fill', 'none'));
+    const clip = document.createElementNS(NS, 'g'); clip.appendChild(hl); man.appendChild(clip);
+  }
+  svg.querySelectorAll('.pt-cf .pt-sh').forEach(r => {
+    const g = r.parentNode, face = g.nextElementSibling, base = r.getAttribute('fill') || '#292624';
+    const near = face && /url/.test(face.getAttribute('fill') || '') ? mix(base, '#FFFFFF', .35) : base;
+    extrude(g, 1.6 * 1.6, 2.2 * 1.6, 5, near, mix(base, '#000000', .35));
+  });
+})();
 </script>
 <script>
 /* Onboarding art in real 3D (three.js): the smiling star, the cookie, and the cheering stick person.
@@ -10952,11 +11006,21 @@ void main(){
   /* ---------- the plants, built from simple shapes (low-poly, flat shaded) ---------- */
   let T = null;
   const mats = new Map();
-  const M = (c, o) => { const k = c + JSON.stringify(o || {}); if (!mats.has(k)) mats.set(k, new T.MeshStandardMaterial(Object.assign({ color: c, flatShading: true, roughness: .85 }, o || {}))); return mats.get(k); };
-  const mesh = (g, c, o) => { const m = new T.Mesh(g, M(c, o)); m.castShadow = false; return m; };
-  const cyl = (r0, r1, h, c, seg = 7) => { const g = new T.CylinderGeometry(r0, r1, h, seg); g.translate(0, h / 2, 0); return mesh(g, c); };
-  const cone = (r, h, c, seg = 8) => { const g = new T.ConeGeometry(r, h, seg); g.translate(0, h / 2, 0); return mesh(g, c); };
-  const blob = (r, c, o) => mesh(new T.IcosahedronGeometry(r, 0), c, o);
+  const M = (c, o) => { const k = c + JSON.stringify(o || {}); if (!mats.has(k)) mats.set(k, new T.MeshPhysicalMaterial(Object.assign({ color: c, roughness: .55, clearcoat: .25, clearcoatRoughness: .45 }, o || {}))); return mats.get(k); };
+  // every rounded shape gets enough segments to read as smooth
+  const smooth = g => {
+    const P = g.parameters || {};
+    if (g.type === 'SphereGeometry' && (P.widthSegments < 32 || P.heightSegments < 20)) { g.dispose(); return new T.SphereGeometry(P.radius, 40, 28, P.phiStart, P.phiLength, P.thetaStart, P.thetaLength); }
+    if (g.type === 'IcosahedronGeometry' && P.detail < 3) { g.dispose(); return new T.IcosahedronGeometry(P.radius, 4); }
+    if (g.type === 'CylinderGeometry' && P.radialSegments < 24) { g.dispose(); return new T.CylinderGeometry(P.radiusTop, P.radiusBottom, P.height, 28, 1, P.openEnded, P.thetaStart, P.thetaLength); }
+    if (g.type === 'CircleGeometry' && P.segments < 32) { g.dispose(); return new T.CircleGeometry(P.radius, 40, P.thetaStart, P.thetaLength); }
+    if (g.type === 'LatheGeometry' && P.segments < 32) { g.dispose(); return new T.LatheGeometry(P.points, 48, P.phiStart, P.phiLength); }
+    return g;
+  };
+  const mesh = (g, c, o) => { const m = new T.Mesh(smooth(g), M(c, o)); m.castShadow = false; return m; };
+  const cyl = (r0, r1, h, c, seg = 28) => { const g = new T.CylinderGeometry(r0, r1, h, Math.max(seg, 24), 4); g.translate(0, h / 2, 0); return mesh(g, c); };
+  const cone = (r, h, c, seg = 32) => { const g = new T.ConeGeometry(r, h, Math.max(seg, r < .08 ? 12 : 32), 4); g.translate(0, h / 2, 0); return mesh(g, c); };
+  const blob = (r, c, o) => mesh(new T.SphereGeometry(r, 40, 28), c, o);
   const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
   const rnd = s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 
@@ -11000,7 +11064,7 @@ void main(){
     },
     willow(g, R) {
       g.add(cyl(.24, .44, 2.6, 0x6B5A3A)); const top = at(blob(1.6, 0x9CCB62), 0, 3.2, 0); top.scale.y = .6; g.add(top);
-      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, d = 1.25 + R() * .3, l = 1.6 + R() * .9; const s = at(mesh(new T.BoxGeometry(.06, l, .14), i % 2 ? 0x8FC25A : 0xA4D06C), Math.cos(a) * d, 3.1 - l / 2, Math.sin(a) * d); s.rotation.y = -a; g.add(s); }
+      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, d = 1.25 + R() * .3, l = 1.6 + R() * .9; const s = at(mesh(new T.CylinderGeometry(.045, .012, l, 12), i % 2 ? 0x8FC25A : 0xA4D06C), Math.cos(a) * d, 3.1 - l / 2, Math.sin(a) * d); s.rotation.y = -a; g.add(s); }
       return 4.2;
     },
     palm(g, R) {
@@ -11101,11 +11165,25 @@ void main(){
       return h;
     },
     honesty(g, R) {
-      const gold = { metalness: .55, roughness: .32, emissive: 0x6b4a00, emissiveIntensity: .45 };
-      g.add(cyl(.2, .38, 2.4, 0x8A6A3A)); branch(g, 0, 1.8, 1, .75, 0, 0x8A6A3A); branch(g, 0, 1.6, .9, -.7, 2, 0x8A6A3A);
-      crown(g, [0xF5C542, 0xFFD966, 0xE8B530], 9, 0, 3.2, 0, 1.4, .9, R, gold);
+      const bark = 0x8E6A3E, goldM = { metalness: .45, roughness: .28, clearcoat: .7, clearcoatRoughness: .2, emissive: 0x5a3c00, emissiveIntensity: .35 };
+      // the trunk: wide roots that flare into the ground, a gentle S as it rises
+      const prof = [[.62, 0], [.48, .08], [.36, .3], [.3, .7], [.27, 1.3], [.25, 1.9], [.22, 2.4], [.18, 2.7]].map(([x, y]) => new T.Vector2(x, y));
+      const tr = mesh(new T.LatheGeometry(prof, 48), bark); g.add(tr);
+      const P = tr.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); P.setX(i, P.getX(i) + Math.sin(y * 1.4) * .08); } tr.geometry.computeVertexNormals();
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + .3, rt = new T.CatmullRomCurve3([new T.Vector3(0, .3, 0), new T.Vector3(Math.cos(a) * .45, .1, Math.sin(a) * .45), new T.Vector3(Math.cos(a) * .85, -.02, Math.sin(a) * .85)]); g.add(mesh(new T.TubeGeometry(rt, 16, .07 - i * .004, 16), bark)); }
+      // limbs sweeping up and out, each ending in a cloud of gold
+      const ends = [];
+      [[0, 2.2, 1.15, .9], [1.3, 2.0, 1.05, 1.0], [2.5, 2.35, 1.2, .85], [3.7, 2.1, 1.0, 1.05], [5.0, 2.45, 1.1, .8]].forEach(([a, y, len, up]) => {
+        const c = new T.CatmullRomCurve3([new T.Vector3(Math.sin(y * 1.4) * .08, y, 0), new T.Vector3(Math.cos(a) * len * .45, y + up * .45, Math.sin(a) * len * .45), new T.Vector3(Math.cos(a) * len, y + up, Math.sin(a) * len)]);
+        g.add(mesh(new T.TubeGeometry(c, 24, .075, 16), bark)); ends.push(c.getPoint(1));
+      });
+      ends.push(new T.Vector3(0, 3.55, 0));
+      const golds = [0xF5C542, 0xFFD966, 0xE8B530, 0xFBD45A];
+      ends.forEach((e, k) => { for (let i = 0; i < 5; i++) { const r = .42 + R() * .22, a = R() * 6.3, d = R() * .45; g.add(at(blob(r, golds[(i + k) % 4], goldM), e.x + Math.cos(a) * d, e.y + (R() - .2) * .4, e.z + Math.sin(a) * d)); } });
+      // gold leaves hanging below the crown, and light drifting through it
+      for (let i = 0; i < 14; i++) { const e = ends[i % ends.length], lf = mesh(new T.CylinderGeometry(.1, .1, .025, 32), 0xFFD54A, { metalness: .8, roughness: .2, emissive: 0x6b4a00, emissiveIntensity: .4 }); lf.position.set(e.x + (R() - .5) * 1.1, e.y - .55 - R() * .4, e.z + (R() - .5) * 1.1); lf.rotation.set(1.2 + R() * .6, R() * 6, R() * .6); g.add(lf); }
       const sp = new T.Group(); sp.userData.spark = true;
-      for (let i = 0; i < 16; i++) sp.add(at(mesh(new T.OctahedronGeometry(.05), 0xFFF3B0, { emissive: 0xFFE680, emissiveIntensity: 1 }), (R() - .5) * 3.4, 2 + R() * 2.6, (R() - .5) * 3.4));
+      for (let i = 0; i < 18; i++) sp.add(at(mesh(new T.OctahedronGeometry(.045, 2), 0xFFF3B0, { emissive: 0xFFE680, emissiveIntensity: 1 }), (R() - .5) * 3.6, 1.6 + R() * 3, (R() - .5) * 3.6));
       g.add(sp); return 4.6;
     }
   };
@@ -11138,7 +11216,8 @@ void main(){
     const cam = new T.PerspectiveCamera(30, 1, .1, 100);
     miss.forEach(s => {
       const p = plant(s, 1, 3); sc.add(p);
-      const h = p.userData.h, dist = h * 2.1 + 2; cam.position.set(dist * .55, h * .62, dist * .85); cam.lookAt(0, h * .48, 0);
+      const bx = new T.Box3().setFromObject(p), sz = bx.getSize(new T.Vector3()), ctr = bx.getCenter(new T.Vector3()), h = Math.max(sz.y, sz.x * .95, sz.z * .95), dist = h * 2.1 + 1.2;
+      cam.position.set(ctr.x + dist * .55, ctr.y + h * .14, ctr.z + dist * .85); cam.lookAt(ctr.x, ctr.y, ctr.z);
       r.render(sc, cam); icons[s] = cv.toDataURL('image/png'); sc.remove(p);
     });
     r.dispose(); return icons;
@@ -11201,6 +11280,24 @@ void main(){
   }
   const avail = n => { const k = openFor(n); return ORDER.filter((s, i) => i < k || G.ach.has(s)); };
 
+  /* ---------- the almanac: every plant there is, drawn in 3D, with what it means and how it opens ---------- */
+  async function almanac(host) {
+    if (host.querySelector('.zg-alm')) return;
+    SFX('page');
+    const all = ['sequoia', ...ORDER, 'honesty'], mine = new Set(roster().filter(o => !o.waiting).map(o => o.sp)), can = new Set(avail(commits().length + 1));
+    const el = document.createElement('div'); el.className = 'zg-alm';
+    const how = s => s === 'sequoia' ? 'Your first seed' : s === 'honesty' ? 'Grows with every pledge you release' : ACH[s] ? `Achievement: ${ACH[s]}` : `Opens with seed ${tierSeed(ORDER.indexOf(s))}`;
+    el.innerHTML = `<div class="zg-alm-card" role="dialog" aria-modal="true" aria-label="Almanac">
+      <div class="zg-alm-top"><div><span class="zg-k">The Almanac</span><h2>Every plant</h2></div><button type="button" class="zg-x" data-alm-x aria-label="Close the almanac"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="zg-alm-sub">${all.length} species. ${mine.size} in your garden.</p>
+      <div class="zg-alm-grid">${all.map(s => { const st = mine.has(s) ? 'In your garden' : can.has(s) || s === 'sequoia' || s === 'honesty' ? 'Ready to plant' : how(s);
+        return `<div class="zg-alm-it${mine.has(s) ? ' mine' : ''}${s === 'honesty' ? ' gold' : ''}"><div class="zg-alm-pic" data-alm-pic="${s}"></div><b>${esc(SP[s].name)}</b><p>${esc(SP[s].note)}</p><span class="zg-alm-st">${esc(st)}</span></div>`; }).join('')}</div></div>`;
+    host.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-alm-x]')) { el.classList.remove('on'); setTimeout(() => el.remove(), 320); } });
+    const ic = await iconsFor(all);
+    el.querySelectorAll('[data-alm-pic]').forEach(d => { const u = ic[d.dataset.almPic]; if (u) d.style.backgroundImage = `url(${u})`; });
+  }
+
   /* ---------- choosing a seed (the second commitment on) ---------- */
   scr.__pickSeed = async n => {
     const can = new Set(avail(n));
@@ -11231,13 +11328,13 @@ void main(){
     if (view) return;
     const el = document.createElement('div'); el.className = 'zg';
     el.innerHTML = `<div class="zg-stage" data-zg-stage></div>
-      <div class="zg-top"><button type="button" class="zg-x" data-zg-close aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Zen Garden</h2><span class="zg-count" data-zg-count></span></div>
+      <div class="zg-top"><button type="button" class="zg-x" data-zg-close aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Zen Garden</h2><span class="zg-count" data-zg-count></span><button type="button" class="zg-x zg-alm-b" data-zg-alm aria-label="Almanac"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg></button></div>
       <button type="button" class="zg-arr l" data-zg-prev aria-label="Previous plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button type="button" class="zg-arr r" data-zg-next aria-label="Next plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="zg-info" data-zg-info hidden></div>
       <div class="zg-hint" data-zg-hint>Drag to look around · Tap a plant</div>
       <button type="button" class="btn zg-go" data-zg-go><span class="face">Go In</span></button>
-      <div class="zg-walk" data-zg-walk hidden><div class="zg-soon">Explore mode · The wider world is coming soon</div>
+      <div class="zg-walk" data-zg-walk hidden><button type="button" class="zg-soon zg-soon-b" data-zg-alm>The wider world is coming soon · Open the Almanac</button>
         <button type="button" class="zg-x zg-leave" data-zg-leave aria-label="Leave explore mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="zg-pad l" data-zg-pad="move"><i class="ring"></i><i class="knob"></i><span>Move</span></div><div class="zg-pad r" data-zg-pad="look"><i class="ring"></i><i class="knob"></i><span>Look</span></div></div>`;
     scr.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
@@ -11397,6 +11494,7 @@ void main(){
       if (e.target.closest('[data-zg-close]')) closeGarden();
       else if (e.target.closest('[data-zg-prev]')) cycle(-1);
       else if (e.target.closest('[data-zg-next]')) cycle(1);
+      else if (e.target.closest('[data-zg-alm]')) almanac(el);
       else if (e.target.closest('[data-zg-go]')) enterWalk();
       else if (e.target.closest('[data-zg-leave]')) leaveWalk();
     });
@@ -11630,12 +11728,16 @@ void main(){
     musTick: () => { tone(hz(60 + Math.round(mvol * 24)), .18, { vol: .07, bus: mbus, att: .01 }); },
     // onboarding art
     // the star: a light twinkle, nothing under it
-    twinkle: () => { [96, 100, 103, 98].forEach((n, i) => bell(hz(n), .05 + i * .17, .018, .8)); },
-    bullseye: () => { noise(.22, { vol: .04, f: 4000, to: 900, q: 1.5, att: .15 }); thud(.24, .3); tone(260, .14, { type: 'triangle', vol: .05, at: .24, to: 200 }); },
-    bellring: () => { bell(hz(81), 0, .08, 2); bell(hz(81), .38, .06, 2); bell(hz(81), .76, .045, 2.2); },
+    // the star: a celesta glissando that settles, with a breath of air above it
+    twinkle: () => { [93, 98, 100, 105, 103, 100].forEach((n, i) => tone(hz(n), .9 - i * .08, { vol: .022 * (1 - i * .1), at: .04 + i * .085, att: .004 })); airy(hz(105), .1, 1.6, .3, .01); },
+    // the dart: a short breath of air, a woody thock into the board, then the shaft's soft quiver
+    bullseye: () => { noise(.2, { vol: .03, f: 3200, to: 1100, q: 1.2, att: .14 }); noise(.05, { vol: .07, f: 900, q: 1.1, at: .2, att: .002 }); tone(190, .16, { vol: .09, at: .2, to: 120, glide: .12, att: .002 }); tone(330, .5, { type: 'triangle', vol: .022, at: .23, vib: 22, lp: 1200 }); },
+    // the reminder bell: a small brass desk bell, struck twice, the second softer
+    bellring: () => { bell(hz(86), 0, .05, 2.4); bell(hz(86), .34, .03, 2.6); },
     lever: () => { for (let i = 0; i < 5; i++) noise(.03, { vol: .03, f: R(600, 900), q: 2, at: i * .06 }); thud(.36, .2); },
     party: () => { noise(.06, { vol: .08, f: 2500, q: .7 }); sparkle(.08, 6, .03); },
-    crunch: () => { for (let i = 0; i < 4; i++) noise(R(.03, .06), { vol: R(.05, .09), f: R(1400, 3200), q: 1.4, at: i * R(.05, .08) }); },
+    // the cookie: one crisp bite (a snap, then fine crumbs), and a soft chew after
+    crunch: () => { noise(.025, { vol: .06, f: 2600, q: .9, att: .002 }); for (let i = 0; i < 14; i++) noise(R(.008, .02), { vol: R(.015, .035), f: R(2500, 6000), q: R(2, 4), at: .02 + i * R(.012, .022), att: .001 }); noise(.12, { vol: .02, f: 700, q: .8, at: .42, att: .03 }); noise(.1, { vol: .015, f: 650, q: .8, at: .66, att: .03 }); },
     seed: () => { thud(0, .16); noise(.18, { vol: .03, f: 900, q: .6, at: .02 }); },
     swoosh: () => { noise(.4, { vol: .045, f: 500, to: 3000, q: .9, att: .16 }); bell(hz(88), .25, .025, .8); },
     stamp: () => { noise(.28, { vol: .035, f: 600, to: 2400, q: 1, att: .18 }); thud(.3, .3); drop(700, .34, .08); },
@@ -11808,7 +11910,7 @@ void main(){
       if (seen.has(el) || el.offsetParent === null) return; seen.add(el);
       const a = el.querySelector('[class^="art-"],[class*=" art-"]'), c = a ? a.className : '', hit = ART.find(([re]) => re.test(c));
       const n = hit ? hit[1] : 'page', now = performance.now(); if (n === lastArt[0] && now - lastArt[1] < 800) return; lastArt = [n, now];   // one page, one sound
-      setTimeout(() => play(n), n === 'bullseye' ? 1200 : 160);   // the dart's sound goes with its throw
+      setTimeout(() => play(n), n === 'bullseye' ? 1000 : 160);   // the dart's sound goes with its throw
     });
     scr.querySelectorAll('.ob-scr:not(.on),.car-slide:not(.on)').forEach(el => seen.delete(el));
     for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'letter'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'streak'], ['.pnode.won', 'cheer'],

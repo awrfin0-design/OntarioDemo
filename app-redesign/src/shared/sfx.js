@@ -110,12 +110,16 @@
     musTick: () => { tone(hz(60 + Math.round(mvol * 24)), .18, { vol: .07, bus: mbus, att: .01 }); },
     // onboarding art
     // the star: a light twinkle, nothing under it
-    twinkle: () => { [96, 100, 103, 98].forEach((n, i) => bell(hz(n), .05 + i * .17, .018, .8)); },
-    bullseye: () => { noise(.22, { vol: .04, f: 4000, to: 900, q: 1.5, att: .15 }); thud(.24, .3); tone(260, .14, { type: 'triangle', vol: .05, at: .24, to: 200 }); },
-    bellring: () => { bell(hz(81), 0, .08, 2); bell(hz(81), .38, .06, 2); bell(hz(81), .76, .045, 2.2); },
+    // the star: a celesta glissando that settles, with a breath of air above it
+    twinkle: () => { [93, 98, 100, 105, 103, 100].forEach((n, i) => tone(hz(n), .9 - i * .08, { vol: .022 * (1 - i * .1), at: .04 + i * .085, att: .004 })); airy(hz(105), .1, 1.6, .3, .01); },
+    // the dart: a short breath of air, a woody thock into the board, then the shaft's soft quiver
+    bullseye: () => { noise(.2, { vol: .03, f: 3200, to: 1100, q: 1.2, att: .14 }); noise(.05, { vol: .07, f: 900, q: 1.1, at: .2, att: .002 }); tone(190, .16, { vol: .09, at: .2, to: 120, glide: .12, att: .002 }); tone(330, .5, { type: 'triangle', vol: .022, at: .23, vib: 22, lp: 1200 }); },
+    // the reminder bell: a small brass desk bell, struck twice, the second softer
+    bellring: () => { bell(hz(86), 0, .05, 2.4); bell(hz(86), .34, .03, 2.6); },
     lever: () => { for (let i = 0; i < 5; i++) noise(.03, { vol: .03, f: R(600, 900), q: 2, at: i * .06 }); thud(.36, .2); },
     party: () => { noise(.06, { vol: .08, f: 2500, q: .7 }); sparkle(.08, 6, .03); },
-    crunch: () => { for (let i = 0; i < 4; i++) noise(R(.03, .06), { vol: R(.05, .09), f: R(1400, 3200), q: 1.4, at: i * R(.05, .08) }); },
+    // the cookie: one crisp bite (a snap, then fine crumbs), and a soft chew after
+    crunch: () => { noise(.025, { vol: .06, f: 2600, q: .9, att: .002 }); for (let i = 0; i < 14; i++) noise(R(.008, .02), { vol: R(.015, .035), f: R(2500, 6000), q: R(2, 4), at: .02 + i * R(.012, .022), att: .001 }); noise(.12, { vol: .02, f: 700, q: .8, at: .42, att: .03 }); noise(.1, { vol: .015, f: 650, q: .8, at: .66, att: .03 }); },
     seed: () => { thud(0, .16); noise(.18, { vol: .03, f: 900, q: .6, at: .02 }); },
     swoosh: () => { noise(.4, { vol: .045, f: 500, to: 3000, q: .9, att: .16 }); bell(hz(88), .25, .025, .8); },
     stamp: () => { noise(.28, { vol: .035, f: 600, to: 2400, q: 1, att: .18 }); thud(.3, .3); drop(700, .34, .08); },
@@ -288,7 +292,7 @@
       if (seen.has(el) || el.offsetParent === null) return; seen.add(el);
       const a = el.querySelector('[class^="art-"],[class*=" art-"]'), c = a ? a.className : '', hit = ART.find(([re]) => re.test(c));
       const n = hit ? hit[1] : 'page', now = performance.now(); if (n === lastArt[0] && now - lastArt[1] < 800) return; lastArt = [n, now];   // one page, one sound
-      setTimeout(() => play(n), n === 'bullseye' ? 1200 : 160);   // the dart's sound goes with its throw
+      setTimeout(() => play(n), n === 'bullseye' ? 1000 : 160);   // the dart's sound goes with its throw
     });
     scr.querySelectorAll('.ob-scr:not(.on),.car-slide:not(.on)').forEach(el => seen.delete(el));
     for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'letter'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'streak'], ['.pnode.won', 'cheer'],

@@ -114,3 +114,26 @@
 .hv-stage{background:none!important;animation:none!important}
 /* the plant's name sits above the Garden button, never on top of it */
 .hv-lbl{bottom:54px}
+
+/* the almanac */
+.zg-top .zg-alm-b{margin-left:auto}
+.zg-soon.zg-soon-b{pointer-events:auto;border:0;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+.zg-alm{position:absolute;inset:0;z-index:97;display:flex;align-items:flex-end;background:rgba(3,8,24,.6);opacity:0;transition:opacity .3s}
+.zg-alm.on{opacity:1}
+.zg-alm-card{width:100%;max-height:90%;overflow:auto;padding:20px 16px 26px;border-radius:28px 28px 0 0;background:#0F1E48;box-shadow:0 -10px 40px rgba(0,0,20,.5);transform:translateY(40px);transition:transform .45s var(--spring,ease)}
+.zg-alm.on .zg-alm-card{transform:none}
+.zg-alm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.zg-alm-top h2{margin:2px 0 0;font-size:24px;font-weight:900;color:#fff}
+.zg-alm-top .zg-k{font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#8DB8FF}
+.zg-alm-sub{margin:4px 0 14px;font-size:13.5px;font-weight:600;color:#BFD5FF}
+.zg-alm-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zg-alm-it{display:flex;flex-direction:column;padding:10px 10px 12px;border-radius:20px;background:linear-gradient(170deg,#1B3370,#132657);box-shadow:inset 0 0 0 1px rgba(141,184,255,.18)}
+.zg-alm-it.mine{box-shadow:inset 0 0 0 1.5px rgba(134,239,172,.55)}
+.zg-alm-it.gold{box-shadow:inset 0 0 0 1.5px rgba(245,197,66,.6)}
+.zg-alm-pic{height:118px;border-radius:14px;background:radial-gradient(70% 70% at 50% 60%,rgba(141,184,255,.18),transparent) center/contain no-repeat;background-size:contain;background-position:center;background-repeat:no-repeat}
+.zg-alm-it b{margin-top:6px;font-size:14.5px;font-weight:900;color:#fff}
+.zg-alm-it p{margin:3px 0 8px;font-size:12px;line-height:1.35;font-weight:500;color:#BFD5FF;flex:1}
+.zg-alm-st{align-self:flex-start;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:99px;color:#DCE6FF;background:rgba(141,184,255,.14)}
+.zg-alm-it.mine .zg-alm-st{color:#0B3D1F;background:#86EFAC}
+.scr.light .zg-alm-card{background:#fff}.scr.light .zg-alm-top h2,.scr.light .zg-alm-it b{color:#0B1A45}
+.scr.light .zg-alm-it{background:#F1F5FB;box-shadow:inset 0 0 0 1px rgba(15,23,42,.08)}.scr.light .zg-alm-it p,.scr.light .zg-alm-sub{color:#475569}
