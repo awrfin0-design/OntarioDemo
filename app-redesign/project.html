@@ -3291,7 +3291,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   const dn = d => d - S0 + 1;                           // the day's number on this road: Day 1, Day 2, ...
   // what a day stop is called: Day 3 on a "# times" road, the date (or holiday) on the others
   const dayName = S => { const K = KIND(C()); return S.due ? 'Due date' : K === 'on' ? (nameOf(C(), S.d) || md(dateOf(S.d))) : K === 'every' ? `${LONG[dateOf(S.d).getDay()]}` : `Day ${dn(S.d)}`; };
-  const coinN = d => (KIND(C()) === 'times' ? dn(d) : dateOf(d).getDate());
+  // Every...: the bubbles count your check-ins in order (the first Thu is 1, the next Tue is 2), not the date
+  const coinN = d => (KIND(C()) === 'times' ? dn(d) : KIND(C()) === 'every' ? STOPS.filter(s => s.k === 'day' && s.d <= d).length : dateOf(d).getDate());
   // a countdown stop on a "By..." road: 3 weeks, 2 weeks, 10 days...
   const togo = (S, tiny) => { const n = S.due - S.d; return n % 7 === 0 ? (tiny ? `${n / 7}w` : `${n / 7} week${n > 7 ? 's' : ''} to go`) : (tiny ? `${n}d` : `${n} days to go`); };
   const periodOf = s => { const S = STOPS[s]; return S.pi != null ? S.pi : s === LAST ? PCOUNT - 1 : 0; };
@@ -3312,7 +3313,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
   // the coin's ring, cut into one arc per time of day
   const doseRing = D => `<svg class="dose" viewBox="0 0 60 60" aria-hidden="true">${Array.from({ length: D }, (_, i) => `<circle cx="30" cy="30" r="27" pathLength="100" stroke-dasharray="${(100 / D - 4).toFixed(2)} ${(100 - 100 / D + 4).toFixed(2)}" stroke-dashoffset="${(-i * 100 / D - 2).toFixed(2)}"/>`).join('')}</svg>`;
   function build() {
-    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pgrid, .pp-plane > .pband').forEach(n => n.remove());
+    qa('.pp-plane > svg.trail, .pp-plane > .pnode, .pp-plane > .ptag, .pp-plane > .pgrid, .pp-plane > .pband, .pp-plane > .pdl').forEach(n => n.remove());
     if (VERT) plane.style.height = H + 'px'; else { plane.style.width = H + 'px'; plane.style.height = PH + 'px'; }
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the stop it leaves (see render). The neon is on from the start: a rebuilt road never comes up dark.
