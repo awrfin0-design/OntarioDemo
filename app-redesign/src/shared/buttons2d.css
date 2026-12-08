@@ -72,3 +72,20 @@
 :is(html,html[data-btn="clash"]) .scr .pp-map .pnode.start:is(.done,.set) .pstart.pstart.pstart{background:linear-gradient(135deg,#3A4566,#343B5C)!important;color:rgba(255,255,255,.6)!important;filter:none!important}
 :is(html,html[data-btn="clash"]) .scr .pp-map .pdl.read .dls.dls.dls{background:linear-gradient(135deg,#3A4566,#343B5C)!important;color:rgba(255,255,255,.6)!important}
 .scr .pp-map .pdl.read .dl-i.dl-i{background:radial-gradient(circle at 35% 28%,#9AA3BD,#5B6482 70%)!important}
+
+/* ===== Button variation B (road-spatial-buttons.html only): one warm action colour, glass for everything else =====
+   Primary (the one thing to do now): koi coral, the complement of the navy, so it is the first thing the eye finds.
+   Secondary (Back, Organize, chips, closers, unpicked choices): liquid glass, like the bubbles: clear, a bright rim, light inside.
+   Picked choices: a coral rim on glass. Green / amber / red keep their meaning; Exit stays red; tapped Commitment set and i stay grey. */
+html[data-btnv="b"]{--cor:linear-gradient(135deg,#FF8A4C 0%,#F2603F 55%,#DD4559 100%);--cor-sh:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -2px 0 rgba(120,20,30,.22),0 10px 24px -10px rgba(242,96,63,.75);
+  --gl:linear-gradient(180deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 100%);--gl-sh:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.16),inset 0 -10px 16px -12px rgba(150,205,255,.6),0 8px 18px -10px rgba(0,0,0,.6)}
+html[data-btnv="b"] .scr .btn:not(.done):not(.dim) .face,html[data-btnv="b"] .scr.fab-live .fab.wide,html[data-btnv="b"] .scr .pod-go,
+html[data-btnv="b"] .scr .pnode.start:not(.done):not(.set) .pstart,html[data-btnv="b"] .scr .pdl:not(.read) .dls,html[data-btnv="b"] .scr .eod-ok{
+  background:var(--cor)!important;box-shadow:var(--cor-sh)!important;color:#fff!important;text-shadow:0 1px 1px rgba(110,20,20,.25)!important}
+html[data-btnv="b"] .scr :is(.btn.dim,.ob-cta.dim) .face,html[data-btnv="b"] .scr:not(.fab-live) .fab.wide{background:var(--gl)!important;box-shadow:var(--gl-sh)!important;color:rgba(255,255,255,.7)!important;opacity:.6}
+html[data-btnv="b"] .scr :is(.org-btn,.today-btn,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x,.zg-arr,.hv-arr,.fin-ghost,.td-addb,.c-stake,.lvl-chip,.streak-chip,.pa-b,.ob-back,.snd-mute,.zg-x),
+html[data-btnv="b"] .scr .map-card .t .kind .c-stake{
+  background:var(--gl)!important;box-shadow:var(--gl-sh)!important;color:#fff!important;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5)}
+html[data-btnv="b"] .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button):not(.on){background:var(--gl)!important;box-shadow:var(--gl-sh)!important;color:#fff!important}
+html[data-btnv="b"] .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button).on{background:linear-gradient(180deg,rgba(255,138,76,.3),rgba(221,69,89,.22))!important;box-shadow:inset 0 0 0 2px #FF8A4C,inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -10px rgba(242,96,63,.7)!important;color:#fff!important}
+html[data-btnv="b"] .scr .steps-card .step3 .ack.btn:not(.done) .face{background:var(--cor)!important}

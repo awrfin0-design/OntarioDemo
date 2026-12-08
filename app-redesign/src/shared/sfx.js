@@ -26,7 +26,7 @@
       out = ac.createGain(); out.gain.value = muted ? 0 : vol; const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 5000; soft.Q.value = .5; const trim = ac.createGain(); trim.gain.value = .6; out.connect(soft); soft.connect(trim); trim.connect(comp);
       const send = ac.createGain(); send.gain.value = .16; out.connect(send); send.connect(verb);
       mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .5; mlp = ac.createBiquadFilter(); mlp.type = 'lowpass'; mlp.Q.value = .4; mduck = ac.createGain();
-      const sp0 = inSplash(); mlp.frequency.value = sp0 ? 520 : 18000; mduck.gain.value = sp0 ? .4 : 1; mbus.connect(mlp); mlp.connect(mduck);
+      const sp0 = inSplash(); mlp.frequency.value = sp0 ? 520 : 18000; mduck.gain.value = sp0 ? 0 : 1; mbus.connect(mlp); mlp.connect(mduck);
       const mdry = ac.createGain(); mdry.gain.value = .55; mduck.connect(mdry); mdry.connect(comp);
       const msend = ac.createGain(); msend.gain.value = .7; mduck.connect(msend); msend.connect(verb);
     }
@@ -87,12 +87,12 @@
 
   const S = {
     // ui: small and soft
-    tok: () => { tone(R(560, 620), .045, { type: 'triangle', vol: .09, to: 430, glide: .04 }); noise(.015, { vol: .04, f: 2400, q: 3 }); },
+    tok: () => { tone(R(520, 580), .05, { type: 'triangle', vol: .08, to: 400, glide: .04 }); drop(R(700, 820), .01, .03); },
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
-    tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
-    page: () => noise(.32, { vol: .035, f: 500, to: 2600, q: .8, att: .14 }),
+    tick: () => drop(R(620, 820), 0, .016),
+    page: () => noise(.36, { vol: .03, f: 260, to: 900, q: .7, att: .14, type: 'lowpass' }),
     reveal: () => { tone(R(780, 880), .16, { vol: .045 }); noise(.12, { vol: .015, f: 5000, type: 'highpass' }); },
-    back: () => noise(.3, { vol: .03, f: 2600, to: 500, q: .8, att: .12 }),
+    back: () => noise(.32, { vol: .028, f: 900, to: 260, q: .7, att: .12, type: 'lowpass' }),
     // brand
     sting: () => sting(false),
     intro: () => { [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
@@ -130,8 +130,9 @@
     // the seed comes up: a soft rising breath and three gentle bells, no hit
     sprouted: () => { airy(hz(72), 0, 1.8, 0, .025); [76, 79, 84].forEach((n, i) => bell(hz(n), .15 + i * .16, .03, 1.2)); drop(900, .6, .05); },
     ripple: () => { drop(R(380, 520), 0, .12); drop(R(700, 950), .05, .05); },
-    splash: () => { noise(.3, { vol: .08, f: 2400, q: .5, type: 'highpass', att: .01 }); noise(.16, { vol: .06, f: 700, q: .8 }); tone(140, .12, { vol: .08, to: 70 });
-      for (let i = 0; i < 6; i++) drop(R(600, 1500), .06 + i * R(.03, .06), R(.04, .08)); },
+    // a bubble touched: a round, low bloop and a soft swirl of water under it, then two small bubbles rising (no hit, no hiss)
+    splash: () => { drop(R(240, 300), 0, .13); drop(R(380, 460), .07, .07); noise(.35, { vol: .025, f: 420, q: .6, type: 'lowpass', att: .04 });
+      drop(R(600, 720), .2, .03); drop(R(760, 880), .29, .022); },
     day: () => fx === 'ground' ? (tone(300, .12, { type: 'triangle', vol: .08, to: 520 }), noise(.08, { vol: .03, f: 2500 })) : S.splash(),
     // the road is water: everything on it sounds like water
     start: () => { drop(520, 0, .12); drop(780, .1, .09); drop(1040, .2, .07); },
@@ -142,7 +143,7 @@
     no: () => { tone(hz(55), .3, { type: 'triangle', vol: .07, to: hz(50), glide: .25 }); drop(300, .05, .05); },
     next: () => S.reveal(),
     ack: () => { bell(hz(84), 0, .05, 1); bell(hz(88), .1, .03, 1); },
-    sheet: () => noise(.28, { vol: .03, f: 500, to: 2200, q: .8, att: .12 }),
+    sheet: () => noise(.32, { vol: .028, f: 280, to: 1000, q: .7, att: .12, type: 'lowpass' }),
     // the project folder: a soft papery lift when it opens, a lower settle when it closes
     folderOpen: () => { noise(.22, { vol: .04, f: 700, to: 2600, q: .9, att: .08 }); tone(330, .14, { type: 'triangle', vol: .05, to: 520, glide: .12 }); },
     folderClose: () => { noise(.2, { vol: .035, f: 2400, to: 600, q: .9, att: .05 }); tone(440, .14, { type: 'triangle', vol: .05, to: 280, glide: .12 }); thud(.12, .1); },
@@ -212,7 +213,8 @@
   let wasSp = null;
   function sched() {
     if (!ac) return; const now = ac.currentTime;
-    const sp = inSplash(); if (sp !== wasSp && mlp) { wasSp = sp; mlp.frequency.setTargetAtTime(sp ? 520 : 18000, now, sp ? .05 : .9); mduck.gain.setTargetAtTime(sp ? .4 : 1, now, sp ? .05 : .9); }
+    const sp = inSplash(); if (sp !== wasSp && mlp) { wasSp = sp; mlp.frequency.setTargetAtTime(sp ? 520 : 18000, now, sp ? .05 : .9); mduck.gain.setTargetAtTime(sp ? 0 : 1, now, sp ? .02 : .9); }
+    if (sp) { nextChord = now + .3; nextStep = now + .3; return; }   // the loading scene's own sounds only
     if (now + .5 > nextChord) { const t0 = Math.max(nextChord, now + .05); pad(CH[ci % 4], t0, CHLEN); nextChord = t0 + CHLEN; nextStep = Math.max(nextStep, t0); step = 0; ci++; }
     const chord = CH[(ci + CH.length - 1) % CH.length];
     while (nextStep < now + .4) {
@@ -225,7 +227,7 @@
       if (s8 === 0 || s8 === 3) pluck(chord[0] - 12, t0, .06, .45, 420); else if (s8 === 6) pluck(chord[1] - 12, t0, .045, .35, 420);
       if (s8 === 0 || s8 === 4) tone(110, .16, { vol: .07, to: 48, glide: .12, at: t0 - now, bus: mbus, att: .004 });
       // a whisper of a shaker on the off-beats, so it moves
-      if (step % 2 === 1) noise(.04, { vol: step % 4 === 3 ? .018 : .01, f: 7000, q: .7, type: 'highpass', at: t0 - now + swing, bus: mbus, att: .003 });
+      if (false) noise(.04, { vol: step % 4 === 3 ? .018 : .01, f: 7000, q: .7, type: 'highpass', at: t0 - now + swing, bus: mbus, att: .003 });
       // the first chord of every loop gets a far horn swell, the call to go somewhere
       if (!sp && step === 0 && ci % 8 === 1) airy(hz(chord[2] + 12), t0 - now, 3.2, .4, .025);
       // the kalimba answers now and then, on the grid
@@ -314,11 +316,11 @@
     if (on && !bed && ac && !muted) {
       const a = ac, src = a.createBufferSource(), lp = a.createBiquadFilter(), bp = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
       if (!nbuf) { nbuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const c = nbuf.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; }
-      src.buffer = nbuf; src.loop = true; lp.type = 'lowpass'; lp.frequency.value = 520; bp.type = 'peaking'; bp.frequency.value = 300; bp.gain.value = 4;
+      src.buffer = nbuf; src.loop = true; lp.type = 'lowpass'; lp.frequency.value = 360; bp.type = 'peaking'; bp.frequency.value = 220; bp.gain.value = 5;
       g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(.05, a.currentTime + 2);
-      lfo.frequency.value = .18; lg.gain.value = 180; lfo.connect(lg); lg.connect(lp.frequency);
+      lfo.frequency.value = .11; lg.gain.value = 140; lfo.connect(lg); lg.connect(lp.frequency);
       src.connect(lp); lp.connect(bp); bp.connect(g); g.connect(out); src.start(); lfo.start();
-      const drip = setInterval(() => { if (Math.random() < .45) drop(R(500, 1300), 0, R(.015, .035)); }, 1700);
+      const drip = setInterval(() => { if (Math.random() < .3) { const f = R(200, 380); drop(f, 0, R(.02, .035)); if (Math.random() < .5) drop(f * 1.5, .12, .015); } }, 3600);
       bed = { g, stop: () => { clearInterval(drip); const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .8); setTimeout(() => { try { src.stop(); lfo.stop(); } catch (e) {} }, 900); } };
     } else if ((!on || muted) && bed) { bed.stop(); bed = null; }
   }

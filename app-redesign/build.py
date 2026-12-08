@@ -97,6 +97,7 @@ for page in sorted(SRC.glob('*.html')):
                 for nm, rf in (('road-spatial', 'spatial'), ('road-3d', 'ground')):
                     sv = re.sub(r'<html\b', f'<html data-roadfx="{rf}"', pv, count=1); (ROOT / f'{nm}.html').write_text(sv); print(f'built {nm}.html', len(sv))
                 sv = re.sub(r'<html\b', '<html data-roadfx="spatial" data-btn="clash"', pv, count=1); (ROOT / 'road-clash.html').write_text(sv); print('built road-clash.html', len(sv))
+                sv = re.sub(r'<html\b', '<html data-roadfx="spatial" data-btnv="b"', pv, count=1); (ROOT / 'road-spatial-buttons.html').write_text(sv); print('built road-spatial-buttons.html', len(sv))
                 sv = skin(pv, 'purple'); (ROOT / 'version-a-purple.html').write_text(sv); print('built version-a-purple.html', len(sv))
                 # black: the app stays blue, only the road and its bubbles go black (see path.css, data-skin="black")
                 sv = re.sub(r'<html\b', '<html data-skin="black"', pv, count=1); (ROOT / 'version-a-black.html').write_text(sv); print('built version-a-black.html', len(sv))

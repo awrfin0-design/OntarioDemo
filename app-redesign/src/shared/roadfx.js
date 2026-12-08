@@ -13,17 +13,26 @@
       const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true }); if (!gl) return;
       m.insertBefore(cv, m.firstChild);
       // still water: deep blue, a slow sheen of sky on it, and rings where you touch
+      // a pond with a breeze on it: wavelets driven by the wind (in gusts) catch the light and darken on their lee side;
+      // a touch sends real rings out that bend the light as they pass, with smaller rings following the first
       const FS = `precision mediump float;uniform vec2 R;uniform float T;uniform vec4 P[6];
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
-      void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.);float rip=0.;
-      for(int k=0;k<6;k++){vec4 q=P[k];if(q.w<=0.)continue;float a=T-q.z;if(a<0.||a>3.)continue;float d=distance(gl_FragCoord.xy,q.xy)/R.y;float r=a*.22;
-      rip+=sin((d-r)*90.)*exp(-pow((d-r)*18.,2.))*(1.-a/3.)*(1.-a/3.);}
-      vec2 w=p*1.6+vec2(T*.012,T*.007)+rip*.05;float s=fb(w+fb(w*1.3+T*.02));
+      float W(vec2 p){float t=T;float g=.5+.5*n(vec2(p.x*.6-t*.25,p.y*.6+t*.07));
+        float w=sin(dot(p,vec2(.94,.34))*19.-t*1.6)*.5+sin(dot(p,vec2(.62,-.78))*27.-t*2.2)*.26+sin(dot(p,vec2(.17,.98))*13.-t*1.1)*.34;
+        return g*w*(.45+.55*n(p*2.2+vec2(t*.18,t*.04)));}
+      void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.);float rip=0.;vec2 rg=vec2(0.);
+      for(int k=0;k<6;k++){vec4 q=P[k];if(q.w<=0.)continue;float a=T-q.z;if(a<0.||a>3.5)continue;vec2 dv=(gl_FragCoord.xy-q.xy)/R.y;float d=length(dv);float r=a*.2;
+        float fade=(1.-a/3.5)*(1.-a/3.5)/(1.+d*6.);float x=(d-r)*64.;float env=exp(-pow((d-r)*9.,2.));
+        rip+=sin(x)*env*fade;rg+=normalize(dv+1e-4)*cos(x)*env*fade;}
+      float e=.006;float h0=W(p);vec2 g=vec2(W(p+vec2(e,0.))-h0,W(p+vec2(0.,e))-h0)/e*.01+rg*.35;
+      vec2 w=p*1.6+vec2(T*.012,T*.007)+g*1.2;float s=fb(w+fb(w*1.3+T*.02));
       vec3 deep=mix(vec3(.015,.05,.14),vec3(.04,.12,.28),uv.y*.9+.05);
-      vec3 col=deep+vec3(.14,.26,.42)*smoothstep(.45,.85,s)*.55+vec3(.75,.88,1.)*pow(smoothstep(.62,.95,s),3.)*.18;
-      col+=vec3(.7,.85,1.)*max(rip,0.)*.35-vec3(.05,.08,.12)*max(-rip,0.)*.6;
+      vec3 col=deep+vec3(.14,.26,.42)*smoothstep(.45,.85,s)*.5;
+      float lit=dot(g,vec2(.55,.83));
+      col+=vec3(.5,.72,1.)*smoothstep(.0,.6,lit*4.)*.24-vec3(.04,.07,.12)*smoothstep(.0,.6,-lit*4.);
+      col+=vec3(.7,.86,1.)*max(rip,0.)*.4-vec3(.04,.07,.1)*max(-rip,0.)*.7;
       gl_FragColor=vec4(col,1.);}`;
       const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
       const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
@@ -38,6 +47,7 @@
         if (e.target.closest && e.target.closest('button,[role="button"],a,input,label,.pnode,.pdl,.pp-ask,.pp-ring,.today-sq,.pod-nav,.pp-cal,.coach')) return;
         const r = cv.getBoundingClientRect(), dpr = cv.width / Math.max(1, r.width);
         rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now(), 1], (ri++ % 6) * 4);
+        rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now() + .35, 1], (ri++ % 6) * 4);   // a smaller ring follows the first
       }, true);
       const draw = () => {
         requestAnimationFrame(draw); if (document.hidden) return;

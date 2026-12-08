@@ -1198,3 +1198,9 @@
 .mc-wrap.open:not(:has(>.map-card.gold)) .mc-drop{margin:0!important}
 .mc-wrap.open:not(:has(>.map-card.gold)) .mc-drop>.hm-drop{background:transparent!important;box-shadow:none!important}
 .scr.light .mc-wrap.open:not(:has(>.map-card.gold)){background:linear-gradient(165deg,#FFFFFF 0%,#F5F8FF 55%,#EAF0FD 100%);box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px rgba(47,111,237,.14),0 7px 0 #CFDBF5,0 7px 0 1px rgba(47,111,237,.12),0 28px 34px -16px rgba(30,60,140,.32)}
+
+/* the pond has no stars in it: just water */
+:root[data-roadfx="spatial"] .pp-map::before{display:none!important}
+
+/* no sparks floating on the pond either */
+:root[data-roadfx="spatial"] .v3-sparks{display:none!important}

@@ -475,7 +475,7 @@
       <button type="button" class="zg-arr l" data-zg-prev aria-label="Previous plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button type="button" class="zg-arr r" data-zg-next aria-label="Next plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="zg-info" data-zg-info hidden></div>
-      <div class="zg-hint" data-zg-hint>Drag to look around · Tap a plant</div>
+      <div class="zg-hint" data-zg-hint>Drag to look around · Tap a plant to see its goal</div>
       <button type="button" class="btn zg-go" data-zg-go><span class="face">Go In</span></button>
       <div class="zg-walk" data-zg-walk hidden><button type="button" class="zg-soon zg-soon-b" data-zg-alm>The wider world is coming soon · Open the Almanac</button>
         <button type="button" class="zg-x zg-leave" data-zg-leave aria-label="Leave explore mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -503,9 +503,6 @@
     const ground = mesh(new T.CircleGeometry(17, 64), 0x5FA54E); ground.rotation.x = -Math.PI / 2; S.add(ground);
     const far = mesh(new T.CircleGeometry(200, 48), 0x5E9B4E); far.rotation.x = -Math.PI / 2; far.position.y = -.05; S.add(far);
     for (let i = 0; i < 8; i++) { const a = rr() * 6.28, d = 9 + rr() * 6, h = at(mesh(new T.SphereGeometry(2 + rr() * 2.5, 10, 6), 0x6AAE56), Math.cos(a) * d, -1.4, Math.sin(a) * d); h.scale.y = .45; S.add(h); }
-    // raked sand around the sequoia: a zen circle
-    const sand = mesh(new T.CircleGeometry(2.9, 48), 0xD9CBA6); sand.rotation.x = -Math.PI / 2; sand.position.y = .02; S.add(sand);
-    for (let k = 1; k <= 3; k++) { const t = mesh(new T.TorusGeometry(1.1 + k * .55, .025, 4, 64), 0xC2B28A); t.rotation.x = Math.PI / 2; t.position.y = .03; S.add(t); }
     // a stream that winds in from the mountains, past the garden, into a pond and away
     const curve = new T.CatmullRomCurve3([[-90, 0, -70], [-40, 0, -34], [-18, 0, -14], [-12, 0, -2], [-6, 0, 8], [4, 0, 10.5], [9, 0, 7], [30, 0, 22], [90, 0, 60]].map(p => new T.Vector3(...p)));
     const N = 260, pos = [], idx = [];

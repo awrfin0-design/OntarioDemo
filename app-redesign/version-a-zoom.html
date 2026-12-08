@@ -1943,6 +1943,12 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .mc-wrap.open:not(:has(>.map-card.gold)) .mc-drop{margin:0!important}
 .mc-wrap.open:not(:has(>.map-card.gold)) .mc-drop>.hm-drop{background:transparent!important;box-shadow:none!important}
 .scr.light .mc-wrap.open:not(:has(>.map-card.gold)){background:linear-gradient(165deg,#FFFFFF 0%,#F5F8FF 55%,#EAF0FD 100%);box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px rgba(47,111,237,.14),0 7px 0 #CFDBF5,0 7px 0 1px rgba(47,111,237,.12),0 28px 34px -16px rgba(30,60,140,.32)}
+
+/* the pond has no stars in it: just water */
+:root[data-roadfx="spatial"] .pp-map::before{display:none!important}
+
+/* no sparks floating on the pond either */
+:root[data-roadfx="spatial"] .v3-sparks{display:none!important}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -4556,6 +4562,23 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 :is(html,html[data-btn="clash"]) .scr .pp-map .pnode.start:is(.done,.set) .pstart.pstart.pstart{background:linear-gradient(135deg,#3A4566,#343B5C)!important;color:rgba(255,255,255,.6)!important;filter:none!important}
 :is(html,html[data-btn="clash"]) .scr .pp-map .pdl.read .dls.dls.dls{background:linear-gradient(135deg,#3A4566,#343B5C)!important;color:rgba(255,255,255,.6)!important}
 .scr .pp-map .pdl.read .dl-i.dl-i{background:radial-gradient(circle at 35% 28%,#9AA3BD,#5B6482 70%)!important}
+
+/* ===== Button variation B (road-spatial-buttons.html only): one warm action colour, glass for everything else =====
+   Primary (the one thing to do now): koi coral, the complement of the navy, so it is the first thing the eye finds.
+   Secondary (Back, Organize, chips, closers, unpicked choices): liquid glass, like the bubbles: clear, a bright rim, light inside.
+   Picked choices: a coral rim on glass. Green / amber / red keep their meaning; Exit stays red; tapped Commitment set and i stay grey. */
+html[data-btnv="b"]{--cor:linear-gradient(135deg,#FF8A4C 0%,#F2603F 55%,#DD4559 100%);--cor-sh:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -2px 0 rgba(120,20,30,.22),0 10px 24px -10px rgba(242,96,63,.75);
+  --gl:linear-gradient(180deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 100%);--gl-sh:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.16),inset 0 -10px 16px -12px rgba(150,205,255,.6),0 8px 18px -10px rgba(0,0,0,.6)}
+html[data-btnv="b"] .scr .btn:not(.done):not(.dim) .face,html[data-btnv="b"] .scr.fab-live .fab.wide,html[data-btnv="b"] .scr .pod-go,
+html[data-btnv="b"] .scr .pnode.start:not(.done):not(.set) .pstart,html[data-btnv="b"] .scr .pdl:not(.read) .dls,html[data-btnv="b"] .scr .eod-ok{
+  background:var(--cor)!important;box-shadow:var(--cor-sh)!important;color:#fff!important;text-shadow:0 1px 1px rgba(110,20,20,.25)!important}
+html[data-btnv="b"] .scr :is(.btn.dim,.ob-cta.dim) .face,html[data-btnv="b"] .scr:not(.fab-live) .fab.wide{background:var(--gl)!important;box-shadow:var(--gl-sh)!important;color:rgba(255,255,255,.7)!important;opacity:.6}
+html[data-btnv="b"] .scr :is(.org-btn,.today-btn,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x,.zg-arr,.hv-arr,.fin-ghost,.td-addb,.c-stake,.lvl-chip,.streak-chip,.pa-b,.ob-back,.snd-mute,.zg-x),
+html[data-btnv="b"] .scr .map-card .t .kind .c-stake{
+  background:var(--gl)!important;box-shadow:var(--gl-sh)!important;color:#fff!important;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5)}
+html[data-btnv="b"] .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button):not(.on){background:var(--gl)!important;box-shadow:var(--gl-sh)!important;color:#fff!important}
+html[data-btnv="b"] .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button).on{background:linear-gradient(180deg,rgba(255,138,76,.3),rgba(221,69,89,.22))!important;box-shadow:inset 0 0 0 2px #FF8A4C,inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -10px rgba(242,96,63,.7)!important;color:#fff!important}
+html[data-btnv="b"] .scr .steps-card .step3 .ack.btn:not(.done) .face{background:var(--cor)!important}
 </style>
 </head>
 <body>
@@ -6163,6 +6186,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
   const scr = document.getElementById('pscr') || (document.querySelector('#wscr [data-pp-map]') && document.getElementById('wscr'));
   if (!scr || !scr.__app) return;
   const app = scr.__app, UI = window.LeverageUI || {};
+  let cap1 = null;   // during the first tour: how far (0-100) the first stretch of road is lit
   const q = s => scr.querySelector(s), qa = s => [...scr.querySelectorAll(s)];
   const map = q('[data-pp-map]'), plane = q('.pp-plane');
   const blue = !!map.closest('.wtheme');
@@ -6678,8 +6702,10 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
       // a "By..." road is travelled week by week: a countdown stop ahead isn't reached until its date (or until it's done)
       if (T && T.k === 'mark' && T.d > TODAY && !ans[T.due]) k = F.k === 'start' || F.d <= TODAY ? 'todo' : 'todo later';
       if (k === 'todo' && !reach(i)) k = 'todo later';
+      if (i === 1 && cap1 != null) k = 'todo';
       if (p.dataset.k !== k) { p.dataset.k = k; p.setAttribute('class', 'seg ' + k); }
     });
+    capPaint();
     // the counter adapts to the goal: this week / this month for the period you're looking at, the whole year for a yearly goal
     const pi = periodOf(sel), y = per === 'year' ? yesAll() : yesIn(pi), of = per === 'year' ? times() : target(pi);
     qa('[data-wk-done]').forEach(e => { e.textContent = `${y}/${of}`; });
@@ -6896,6 +6922,19 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
   /* A done stop sends the light on: the stretch out of it fills slowly in its colour, a bright bead riding the front,
      and the next stop flares as it lands. One forward motion, the same for Start -> Day 1 as for any day after. */
   const FILL = 1500;
+  function capPaint() {
+    const svg = q('svg.trail'), base = q('[data-seg="1"]'); if (!svg || !base) return;
+    let o = svg.querySelector('.seg-cap');
+    if (cap1 == null) { if (o) o.remove(); return; }
+    if (!o) { o = document.createElementNS('http://www.w3.org/2000/svg', 'path'); o.setAttribute('class', 'seg done seg-cap'); o.setAttribute('pathLength', '100'); svg.appendChild(o); }
+    o.setAttribute('d', base.getAttribute('d')); o.style.animation = 'none'; o.style.strokeDasharray = `${Math.max(.01, cap1).toFixed(2)} 200`; o.style.strokeDashoffset = '0';
+  }
+  const capTo = (v, ms) => new Promise(res => {
+    if (UI.reduce || cap1 == null) { if (cap1 != null) cap1 = v; capPaint(); return res(); }
+    const a = cap1, t0 = performance.now();
+    const st = now => { if (cap1 == null) return res(); const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; cap1 = a + (v - a) * e; capPaint(); k < 1 ? requestAnimationFrame(st) : res(); };
+    requestAnimationFrame(st);
+  });
   function flow(i, kind) {
     const svg = q('svg.trail'), base = q(`[data-seg="${i}"]`), node = q(`[data-stop="${i}"]`);
     if (!svg || !base || UI.reduce) return Promise.resolve();
@@ -7194,7 +7233,8 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
       await sleep(1150);                                                   // he lands on the start
       fig.classList.replace('drop', 'stand');
       map.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(7px)' }, { transform: 'translateY(-3px)' }, { transform: 'none' }], { duration: 420 });
-      B(j).started = true; render(false); pop(st, 'landed', 1300);
+      cap1 = 0; B(j).started = true; render(false); pop(st, 'landed', 1300);
+      capTo(q('[data-dl]') ? 50 : 0, 1500);                               // the light runs out to Next steps, and stops there
       if (UI.burst) UI.burst(st, 26, 8);
       xpOut(10, st, 'Committed');
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
@@ -7221,8 +7261,11 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
       if (hasDl) { fig.style.visibility = ''; fig.classList.remove('into'); fig.classList.add('emerge'); await sleep(UI.reduce ? 0 : 420); fig.classList.remove('emerge'); }
       const open1 = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // the light only runs onto a day that's already open
       sel = 1; render(false);                                              // the camera follows him up the road
-      fig.classList.remove('stand'); fig.classList.add('walking'); if (open1) flow(1, 'yes');
-      await walkPart(hasDl ? .5 : 0, 1, hasDl ? FILL * .7 : FILL);
+      fig.classList.remove('stand'); fig.classList.add('walking');
+      const walkMs = hasDl ? FILL * .7 : FILL;
+      await Promise.all([walkPart(hasDl ? .5 : 0, 1, walkMs), capTo(100, walkMs)]);   // the light keeps pace with him, on to 1
+      { const s1 = q('[data-seg="1"]'); if (s1) s1.style.animation = 'none'; cap1 = null; render(false); }
+      if (open1) { const n1 = q('[data-stop="1"]'); n1 && pop(n1, 'linked', 1200); }
       fig.classList.replace('walking', 'cheer');
       await sleep(850);
       sel = homeSel(); render(false);
@@ -10093,7 +10136,7 @@ void main(){
 
   function setup(T3, host, W, H, warm) {
     const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(W, H);
+    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.setSize(W, H);
     renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
     const cv = renderer.domElement; cv.className = 'art-gl'; cv.setAttribute('aria-hidden', 'true');
     const scene = new T3.Scene(); scene.environment = studio(T3, renderer, warm);
@@ -10748,17 +10791,26 @@ void main(){
       const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true }); if (!gl) return;
       m.insertBefore(cv, m.firstChild);
       // still water: deep blue, a slow sheen of sky on it, and rings where you touch
+      // a pond with a breeze on it: wavelets driven by the wind (in gusts) catch the light and darken on their lee side;
+      // a touch sends real rings out that bend the light as they pass, with smaller rings following the first
       const FS = `precision mediump float;uniform vec2 R;uniform float T;uniform vec4 P[6];
       float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
-      void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.);float rip=0.;
-      for(int k=0;k<6;k++){vec4 q=P[k];if(q.w<=0.)continue;float a=T-q.z;if(a<0.||a>3.)continue;float d=distance(gl_FragCoord.xy,q.xy)/R.y;float r=a*.22;
-      rip+=sin((d-r)*90.)*exp(-pow((d-r)*18.,2.))*(1.-a/3.)*(1.-a/3.);}
-      vec2 w=p*1.6+vec2(T*.012,T*.007)+rip*.05;float s=fb(w+fb(w*1.3+T*.02));
+      float W(vec2 p){float t=T;float g=.5+.5*n(vec2(p.x*.6-t*.25,p.y*.6+t*.07));
+        float w=sin(dot(p,vec2(.94,.34))*19.-t*1.6)*.5+sin(dot(p,vec2(.62,-.78))*27.-t*2.2)*.26+sin(dot(p,vec2(.17,.98))*13.-t*1.1)*.34;
+        return g*w*(.45+.55*n(p*2.2+vec2(t*.18,t*.04)));}
+      void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.);float rip=0.;vec2 rg=vec2(0.);
+      for(int k=0;k<6;k++){vec4 q=P[k];if(q.w<=0.)continue;float a=T-q.z;if(a<0.||a>3.5)continue;vec2 dv=(gl_FragCoord.xy-q.xy)/R.y;float d=length(dv);float r=a*.2;
+        float fade=(1.-a/3.5)*(1.-a/3.5)/(1.+d*6.);float x=(d-r)*64.;float env=exp(-pow((d-r)*9.,2.));
+        rip+=sin(x)*env*fade;rg+=normalize(dv+1e-4)*cos(x)*env*fade;}
+      float e=.006;float h0=W(p);vec2 g=vec2(W(p+vec2(e,0.))-h0,W(p+vec2(0.,e))-h0)/e*.01+rg*.35;
+      vec2 w=p*1.6+vec2(T*.012,T*.007)+g*1.2;float s=fb(w+fb(w*1.3+T*.02));
       vec3 deep=mix(vec3(.015,.05,.14),vec3(.04,.12,.28),uv.y*.9+.05);
-      vec3 col=deep+vec3(.14,.26,.42)*smoothstep(.45,.85,s)*.55+vec3(.75,.88,1.)*pow(smoothstep(.62,.95,s),3.)*.18;
-      col+=vec3(.7,.85,1.)*max(rip,0.)*.35-vec3(.05,.08,.12)*max(-rip,0.)*.6;
+      vec3 col=deep+vec3(.14,.26,.42)*smoothstep(.45,.85,s)*.5;
+      float lit=dot(g,vec2(.55,.83));
+      col+=vec3(.5,.72,1.)*smoothstep(.0,.6,lit*4.)*.24-vec3(.04,.07,.12)*smoothstep(.0,.6,-lit*4.);
+      col+=vec3(.7,.86,1.)*max(rip,0.)*.4-vec3(.04,.07,.1)*max(-rip,0.)*.7;
       gl_FragColor=vec4(col,1.);}`;
       const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
       const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
@@ -10773,6 +10825,7 @@ void main(){
         if (e.target.closest && e.target.closest('button,[role="button"],a,input,label,.pnode,.pdl,.pp-ask,.pp-ring,.today-sq,.pod-nav,.pp-cal,.coach')) return;
         const r = cv.getBoundingClientRect(), dpr = cv.width / Math.max(1, r.width);
         rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now(), 1], (ri++ % 6) * 4);
+        rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now() + .35, 1], (ri++ % 6) * 4);   // a smaller ring follows the first
       }, true);
       const draw = () => {
         requestAnimationFrame(draw); if (document.hidden) return;
@@ -11491,7 +11544,7 @@ void main(){
       <button type="button" class="zg-arr l" data-zg-prev aria-label="Previous plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button type="button" class="zg-arr r" data-zg-next aria-label="Next plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="zg-info" data-zg-info hidden></div>
-      <div class="zg-hint" data-zg-hint>Drag to look around · Tap a plant</div>
+      <div class="zg-hint" data-zg-hint>Drag to look around · Tap a plant to see its goal</div>
       <button type="button" class="btn zg-go" data-zg-go><span class="face">Go In</span></button>
       <div class="zg-walk" data-zg-walk hidden><button type="button" class="zg-soon zg-soon-b" data-zg-alm>The wider world is coming soon · Open the Almanac</button>
         <button type="button" class="zg-x zg-leave" data-zg-leave aria-label="Leave explore mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -11519,9 +11572,6 @@ void main(){
     const ground = mesh(new T.CircleGeometry(17, 64), 0x5FA54E); ground.rotation.x = -Math.PI / 2; S.add(ground);
     const far = mesh(new T.CircleGeometry(200, 48), 0x5E9B4E); far.rotation.x = -Math.PI / 2; far.position.y = -.05; S.add(far);
     for (let i = 0; i < 8; i++) { const a = rr() * 6.28, d = 9 + rr() * 6, h = at(mesh(new T.SphereGeometry(2 + rr() * 2.5, 10, 6), 0x6AAE56), Math.cos(a) * d, -1.4, Math.sin(a) * d); h.scale.y = .45; S.add(h); }
-    // raked sand around the sequoia: a zen circle
-    const sand = mesh(new T.CircleGeometry(2.9, 48), 0xD9CBA6); sand.rotation.x = -Math.PI / 2; sand.position.y = .02; S.add(sand);
-    for (let k = 1; k <= 3; k++) { const t = mesh(new T.TorusGeometry(1.1 + k * .55, .025, 4, 64), 0xC2B28A); t.rotation.x = Math.PI / 2; t.position.y = .03; S.add(t); }
     // a stream that winds in from the mountains, past the garden, into a pond and away
     const curve = new T.CatmullRomCurve3([[-90, 0, -70], [-40, 0, -34], [-18, 0, -14], [-12, 0, -2], [-6, 0, 8], [4, 0, 10.5], [9, 0, 7], [30, 0, 22], [90, 0, 60]].map(p => new T.Vector3(...p)));
     const N = 260, pos = [], idx = [];
@@ -11804,7 +11854,7 @@ void main(){
       out = ac.createGain(); out.gain.value = muted ? 0 : vol; const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 5000; soft.Q.value = .5; const trim = ac.createGain(); trim.gain.value = .6; out.connect(soft); soft.connect(trim); trim.connect(comp);
       const send = ac.createGain(); send.gain.value = .16; out.connect(send); send.connect(verb);
       mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .5; mlp = ac.createBiquadFilter(); mlp.type = 'lowpass'; mlp.Q.value = .4; mduck = ac.createGain();
-      const sp0 = inSplash(); mlp.frequency.value = sp0 ? 520 : 18000; mduck.gain.value = sp0 ? .4 : 1; mbus.connect(mlp); mlp.connect(mduck);
+      const sp0 = inSplash(); mlp.frequency.value = sp0 ? 520 : 18000; mduck.gain.value = sp0 ? 0 : 1; mbus.connect(mlp); mlp.connect(mduck);
       const mdry = ac.createGain(); mdry.gain.value = .55; mduck.connect(mdry); mdry.connect(comp);
       const msend = ac.createGain(); msend.gain.value = .7; mduck.connect(msend); msend.connect(verb);
     }
@@ -11865,12 +11915,12 @@ void main(){
 
   const S = {
     // ui: small and soft
-    tok: () => { tone(R(560, 620), .045, { type: 'triangle', vol: .09, to: 430, glide: .04 }); noise(.015, { vol: .04, f: 2400, q: 3 }); },
+    tok: () => { tone(R(520, 580), .05, { type: 'triangle', vol: .08, to: 400, glide: .04 }); drop(R(700, 820), .01, .03); },
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
-    tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
-    page: () => noise(.32, { vol: .035, f: 500, to: 2600, q: .8, att: .14 }),
+    tick: () => drop(R(620, 820), 0, .016),
+    page: () => noise(.36, { vol: .03, f: 260, to: 900, q: .7, att: .14, type: 'lowpass' }),
     reveal: () => { tone(R(780, 880), .16, { vol: .045 }); noise(.12, { vol: .015, f: 5000, type: 'highpass' }); },
-    back: () => noise(.3, { vol: .03, f: 2600, to: 500, q: .8, att: .12 }),
+    back: () => noise(.32, { vol: .028, f: 900, to: 260, q: .7, att: .12, type: 'lowpass' }),
     // brand
     sting: () => sting(false),
     intro: () => { [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
@@ -11908,8 +11958,9 @@ void main(){
     // the seed comes up: a soft rising breath and three gentle bells, no hit
     sprouted: () => { airy(hz(72), 0, 1.8, 0, .025); [76, 79, 84].forEach((n, i) => bell(hz(n), .15 + i * .16, .03, 1.2)); drop(900, .6, .05); },
     ripple: () => { drop(R(380, 520), 0, .12); drop(R(700, 950), .05, .05); },
-    splash: () => { noise(.3, { vol: .08, f: 2400, q: .5, type: 'highpass', att: .01 }); noise(.16, { vol: .06, f: 700, q: .8 }); tone(140, .12, { vol: .08, to: 70 });
-      for (let i = 0; i < 6; i++) drop(R(600, 1500), .06 + i * R(.03, .06), R(.04, .08)); },
+    // a bubble touched: a round, low bloop and a soft swirl of water under it, then two small bubbles rising (no hit, no hiss)
+    splash: () => { drop(R(240, 300), 0, .13); drop(R(380, 460), .07, .07); noise(.35, { vol: .025, f: 420, q: .6, type: 'lowpass', att: .04 });
+      drop(R(600, 720), .2, .03); drop(R(760, 880), .29, .022); },
     day: () => fx === 'ground' ? (tone(300, .12, { type: 'triangle', vol: .08, to: 520 }), noise(.08, { vol: .03, f: 2500 })) : S.splash(),
     // the road is water: everything on it sounds like water
     start: () => { drop(520, 0, .12); drop(780, .1, .09); drop(1040, .2, .07); },
@@ -11920,7 +11971,7 @@ void main(){
     no: () => { tone(hz(55), .3, { type: 'triangle', vol: .07, to: hz(50), glide: .25 }); drop(300, .05, .05); },
     next: () => S.reveal(),
     ack: () => { bell(hz(84), 0, .05, 1); bell(hz(88), .1, .03, 1); },
-    sheet: () => noise(.28, { vol: .03, f: 500, to: 2200, q: .8, att: .12 }),
+    sheet: () => noise(.32, { vol: .028, f: 280, to: 1000, q: .7, att: .12, type: 'lowpass' }),
     // the project folder: a soft papery lift when it opens, a lower settle when it closes
     folderOpen: () => { noise(.22, { vol: .04, f: 700, to: 2600, q: .9, att: .08 }); tone(330, .14, { type: 'triangle', vol: .05, to: 520, glide: .12 }); },
     folderClose: () => { noise(.2, { vol: .035, f: 2400, to: 600, q: .9, att: .05 }); tone(440, .14, { type: 'triangle', vol: .05, to: 280, glide: .12 }); thud(.12, .1); },
@@ -11990,7 +12041,8 @@ void main(){
   let wasSp = null;
   function sched() {
     if (!ac) return; const now = ac.currentTime;
-    const sp = inSplash(); if (sp !== wasSp && mlp) { wasSp = sp; mlp.frequency.setTargetAtTime(sp ? 520 : 18000, now, sp ? .05 : .9); mduck.gain.setTargetAtTime(sp ? .4 : 1, now, sp ? .05 : .9); }
+    const sp = inSplash(); if (sp !== wasSp && mlp) { wasSp = sp; mlp.frequency.setTargetAtTime(sp ? 520 : 18000, now, sp ? .05 : .9); mduck.gain.setTargetAtTime(sp ? 0 : 1, now, sp ? .02 : .9); }
+    if (sp) { nextChord = now + .3; nextStep = now + .3; return; }   // the loading scene's own sounds only
     if (now + .5 > nextChord) { const t0 = Math.max(nextChord, now + .05); pad(CH[ci % 4], t0, CHLEN); nextChord = t0 + CHLEN; nextStep = Math.max(nextStep, t0); step = 0; ci++; }
     const chord = CH[(ci + CH.length - 1) % CH.length];
     while (nextStep < now + .4) {
@@ -12003,7 +12055,7 @@ void main(){
       if (s8 === 0 || s8 === 3) pluck(chord[0] - 12, t0, .06, .45, 420); else if (s8 === 6) pluck(chord[1] - 12, t0, .045, .35, 420);
       if (s8 === 0 || s8 === 4) tone(110, .16, { vol: .07, to: 48, glide: .12, at: t0 - now, bus: mbus, att: .004 });
       // a whisper of a shaker on the off-beats, so it moves
-      if (step % 2 === 1) noise(.04, { vol: step % 4 === 3 ? .018 : .01, f: 7000, q: .7, type: 'highpass', at: t0 - now + swing, bus: mbus, att: .003 });
+      if (false) noise(.04, { vol: step % 4 === 3 ? .018 : .01, f: 7000, q: .7, type: 'highpass', at: t0 - now + swing, bus: mbus, att: .003 });
       // the first chord of every loop gets a far horn swell, the call to go somewhere
       if (!sp && step === 0 && ci % 8 === 1) airy(hz(chord[2] + 12), t0 - now, 3.2, .4, .025);
       // the kalimba answers now and then, on the grid
@@ -12092,11 +12144,11 @@ void main(){
     if (on && !bed && ac && !muted) {
       const a = ac, src = a.createBufferSource(), lp = a.createBiquadFilter(), bp = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
       if (!nbuf) { nbuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const c = nbuf.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; }
-      src.buffer = nbuf; src.loop = true; lp.type = 'lowpass'; lp.frequency.value = 520; bp.type = 'peaking'; bp.frequency.value = 300; bp.gain.value = 4;
+      src.buffer = nbuf; src.loop = true; lp.type = 'lowpass'; lp.frequency.value = 360; bp.type = 'peaking'; bp.frequency.value = 220; bp.gain.value = 5;
       g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(.05, a.currentTime + 2);
-      lfo.frequency.value = .18; lg.gain.value = 180; lfo.connect(lg); lg.connect(lp.frequency);
+      lfo.frequency.value = .11; lg.gain.value = 140; lfo.connect(lg); lg.connect(lp.frequency);
       src.connect(lp); lp.connect(bp); bp.connect(g); g.connect(out); src.start(); lfo.start();
-      const drip = setInterval(() => { if (Math.random() < .45) drop(R(500, 1300), 0, R(.015, .035)); }, 1700);
+      const drip = setInterval(() => { if (Math.random() < .3) { const f = R(200, 380); drop(f, 0, R(.02, .035)); if (Math.random() < .5) drop(f * 1.5, .12, .015); } }, 3600);
       bed = { g, stop: () => { clearInterval(drip); const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .8); setTimeout(() => { try { src.stop(); lfo.stop(); } catch (e) {} }, 900); } };
     } else if ((!on || muted) && bed) { bed.stop(); bed = null; }
   }

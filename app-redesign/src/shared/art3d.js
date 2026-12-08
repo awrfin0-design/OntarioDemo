@@ -27,7 +27,7 @@
 
   function setup(T3, host, W, H, warm) {
     const renderer = new T3.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(W, H);
+    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); renderer.setSize(W, H);
     renderer.outputEncoding = T3.sRGBEncoding; renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
     const cv = renderer.domElement; cv.className = 'art-gl'; cv.setAttribute('aria-hidden', 'true');
     const scene = new T3.Scene(); scene.environment = studio(T3, renderer, warm);

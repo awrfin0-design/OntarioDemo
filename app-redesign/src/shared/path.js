@@ -9,6 +9,7 @@
   const scr = document.getElementById('pscr') || (document.querySelector('#wscr [data-pp-map]') && document.getElementById('wscr'));
   if (!scr || !scr.__app) return;
   const app = scr.__app, UI = window.LeverageUI || {};
+  let cap1 = null;   // during the first tour: how far (0-100) the first stretch of road is lit
   const q = s => scr.querySelector(s), qa = s => [...scr.querySelectorAll(s)];
   const map = q('[data-pp-map]'), plane = q('.pp-plane');
   const blue = !!map.closest('.wtheme');
@@ -524,8 +525,10 @@
       // a "By..." road is travelled week by week: a countdown stop ahead isn't reached until its date (or until it's done)
       if (T && T.k === 'mark' && T.d > TODAY && !ans[T.due]) k = F.k === 'start' || F.d <= TODAY ? 'todo' : 'todo later';
       if (k === 'todo' && !reach(i)) k = 'todo later';
+      if (i === 1 && cap1 != null) k = 'todo';
       if (p.dataset.k !== k) { p.dataset.k = k; p.setAttribute('class', 'seg ' + k); }
     });
+    capPaint();
     // the counter adapts to the goal: this week / this month for the period you're looking at, the whole year for a yearly goal
     const pi = periodOf(sel), y = per === 'year' ? yesAll() : yesIn(pi), of = per === 'year' ? times() : target(pi);
     qa('[data-wk-done]').forEach(e => { e.textContent = `${y}/${of}`; });
@@ -742,6 +745,19 @@
   /* A done stop sends the light on: the stretch out of it fills slowly in its colour, a bright bead riding the front,
      and the next stop flares as it lands. One forward motion, the same for Start -> Day 1 as for any day after. */
   const FILL = 1500;
+  function capPaint() {
+    const svg = q('svg.trail'), base = q('[data-seg="1"]'); if (!svg || !base) return;
+    let o = svg.querySelector('.seg-cap');
+    if (cap1 == null) { if (o) o.remove(); return; }
+    if (!o) { o = document.createElementNS('http://www.w3.org/2000/svg', 'path'); o.setAttribute('class', 'seg done seg-cap'); o.setAttribute('pathLength', '100'); svg.appendChild(o); }
+    o.setAttribute('d', base.getAttribute('d')); o.style.animation = 'none'; o.style.strokeDasharray = `${Math.max(.01, cap1).toFixed(2)} 200`; o.style.strokeDashoffset = '0';
+  }
+  const capTo = (v, ms) => new Promise(res => {
+    if (UI.reduce || cap1 == null) { if (cap1 != null) cap1 = v; capPaint(); return res(); }
+    const a = cap1, t0 = performance.now();
+    const st = now => { if (cap1 == null) return res(); const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; cap1 = a + (v - a) * e; capPaint(); k < 1 ? requestAnimationFrame(st) : res(); };
+    requestAnimationFrame(st);
+  });
   function flow(i, kind) {
     const svg = q('svg.trail'), base = q(`[data-seg="${i}"]`), node = q(`[data-stop="${i}"]`);
     if (!svg || !base || UI.reduce) return Promise.resolve();
@@ -1040,7 +1056,8 @@
       await sleep(1150);                                                   // he lands on the start
       fig.classList.replace('drop', 'stand');
       map.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(7px)' }, { transform: 'translateY(-3px)' }, { transform: 'none' }], { duration: 420 });
-      B(j).started = true; render(false); pop(st, 'landed', 1300);
+      cap1 = 0; B(j).started = true; render(false); pop(st, 'landed', 1300);
+      capTo(q('[data-dl]') ? 50 : 0, 1500);                               // the light runs out to Next steps, and stops there
       if (UI.burst) UI.burst(st, 26, 8);
       xpOut(10, st, 'Committed');
       scr.dispatchEvent(new CustomEvent('path:start', { detail: { j } }));
@@ -1067,8 +1084,11 @@
       if (hasDl) { fig.style.visibility = ''; fig.classList.remove('into'); fig.classList.add('emerge'); await sleep(UI.reduce ? 0 : 420); fig.classList.remove('emerge'); }
       const open1 = STOPS[1] && STOPS[1].k === 'day' && STOPS[1].d <= TODAY;   // the light only runs onto a day that's already open
       sel = 1; render(false);                                              // the camera follows him up the road
-      fig.classList.remove('stand'); fig.classList.add('walking'); if (open1) flow(1, 'yes');
-      await walkPart(hasDl ? .5 : 0, 1, hasDl ? FILL * .7 : FILL);
+      fig.classList.remove('stand'); fig.classList.add('walking');
+      const walkMs = hasDl ? FILL * .7 : FILL;
+      await Promise.all([walkPart(hasDl ? .5 : 0, 1, walkMs), capTo(100, walkMs)]);   // the light keeps pace with him, on to 1
+      { const s1 = q('[data-seg="1"]'); if (s1) s1.style.animation = 'none'; cap1 = null; render(false); }
+      if (open1) { const n1 = q('[data-stop="1"]'); n1 && pop(n1, 'linked', 1200); }
       fig.classList.replace('walking', 'cheer');
       await sleep(850);
       sel = homeSel(); render(false);
