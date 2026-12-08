@@ -112,3 +112,5 @@
 /* the carousel keeps the sprout's own field: the plant changes, the ground stays */
 .hero.hv-on .hero-slot{opacity:1!important;transform:none!important;visibility:visible!important;pointer-events:auto!important}
 .hv-stage{background:none!important;animation:none!important}
+/* the plant's name sits above the Garden button, never on top of it */
+.hv-lbl{bottom:54px}

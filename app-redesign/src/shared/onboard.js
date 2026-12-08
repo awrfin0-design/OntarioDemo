@@ -478,8 +478,8 @@
   // slide to agree
   const sl = q('[data-slide-agree]'), knob = q('.sl-knob', sl), sfill = q('.sl-fill', sl);
   let sd = null;
-  const slMax = () => sl.clientWidth - knob.offsetWidth - 20;   // a little room on the right
-  const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 6) + 'px'; };
+  const slMax = () => sl.clientWidth - knob.offsetWidth - 22;   // a little room on the right
+  const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 11) + 'px'; };
   function agreed() {
     window.SFX && SFX('stamp');
     if (sl.classList.contains('ok')) return;
@@ -520,10 +520,15 @@
   }
   function pledgeAll() { pzRun++; pzs().forEach(el => { el.classList.add('on'); if (el.hasAttribute('data-ptw')) { el.__tw = el.__tw || prep(el); el.__tw.forEach(c => { c.classList.add('on'); c.classList.remove('cur'); }); } }); }
   screens.pledge.addEventListener('pointerdown', e => { if (cur === 'pledge' && screens.pledge.classList.contains('typed') && !e.target.closest('button,input,[data-coin],.ob-slide,a')) pledgeAll(); });
+  // "my goal" is a link: a tap shows the goal in a small pop-up, another tap hides it
+  const gpop = q('[data-goalpop]'), gbtn = q('[data-mygoal]');
+  function goalPop(on) { if (!gpop) return; gpop.hidden = !on; gbtn.setAttribute('aria-expanded', on); gbtn.classList.toggle('on', on); }
+  gbtn && gbtn.addEventListener('click', e => { e.stopPropagation(); window.SFX && SFX('soft'); goalPop(gpop.hidden); });
   screens.pledge.__onTyped = () => { if (mode === 'add' || onb.classList.contains('rev')) pledgeAll(); else pledgeSeq(); };
   screens.pledge.__enter = () => {
     sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0);
-    const gq = q('[data-mygoal-q]'); if (gq) { gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`; gq.__tw = null; }
+    const gq = q('[data-mygoal-q]'); if (gq) { gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`; }
+    goalPop(false);
     qa('.ob-coin', screens.pledge).forEach((c, i) => c.style.setProperty('--i', i));
     pzRun++; pzs().forEach(el => el.classList.remove('on'));
   };

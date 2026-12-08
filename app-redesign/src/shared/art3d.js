@@ -2,7 +2,7 @@
    The flat CSS/SVG art stays underneath as the fallback and is hidden once a 3D scene is drawing. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hosts = [...document.querySelectorAll('.art-star,.art-cookie')];
+  const hosts = [...document.querySelectorAll('.art-star,.art-cookie,.art-target')];
   if (!hosts.length) return;
   const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   const load = () => new Promise((res, rej) => {
@@ -91,7 +91,7 @@
   function cookie(T3, host) {
     const W = 170, H = 170, { renderer, scene, cv } = setup(T3, host, W, H, true);
     const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, .2, 5.6); camera.lookAt(0, 0, 0);
-    const bites = [[Math.cos(.62) * 1.02, Math.sin(.62) * 1.02, .34], [Math.cos(.12) * 1.05, Math.sin(.12) * 1.05, .24]];
+    const bites = [[Math.cos(.5) * 1.02, Math.sin(.5) * 1.02, .36]];   // one bite
     const N = 160, sh = new T3.Shape();
     for (let i = 0; i < N; i++) {
       const th = i / N * Math.PI * 2, ux = Math.cos(th), uy = Math.sin(th);
@@ -123,6 +123,66 @@
     for (let i = 0; i < 5; i++) { const cr = new T3.Mesh(new T3.DodecahedronGeometry(R(.025, .045), 0), dough); const [cx, cy, br] = bites[0], a = R(-1.2, 1.2) + Math.atan2(cy, cx); cr.position.set(cx + Math.cos(a) * (br + R(.06, .2)), cy + Math.sin(a) * (br + R(.06, .2)), R(-.2, .2)); root.add(cr); }
     root.scale.setScalar(.92);
     const step = t => { root.rotation.y = t * .9; root.rotation.x = -.35 + Math.sin(t * .8) * .12; root.rotation.z = Math.sin(t * .6) * .08; root.position.y = Math.sin(t * 1.4) * .08; };
+    return { renderer, scene, camera, cv, step };
+  }
+
+  // the target: a thick, glossy red-and-white board turned to one side, and a chrome dart with orange fins that flies in
+  // once the page is up, sticks in the bullseye and shivers; a few red sparkles twinkle around it
+  function target(T3, host) {
+    const W = 240, H = 200, { renderer, scene, cv } = setup(T3, host, W, H, false);
+    const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, .15, 7); camera.lookAt(0, 0, 0);
+    const h = .27, B = [.2, .4, .6, .8], RED = col(T3, 0xC81E3A), WHITE = col(T3, 0xF3EEEE), SIDE = col(T3, 0xA3152E);
+    // one smooth lathe: the front with soft grooves between the rings, a rounded rim, the back
+    const prof = [], cols = [];
+    const rs = []; for (let i = 0; i <= 190; i++) rs.push(i / 190 * .93); B.forEach(b => rs.push(b - .004, b + .004)); rs.sort((a, b) => a - b);
+    rs.forEach(r => { const g = B.reduce((a, b) => a + .016 * Math.exp(-Math.pow((r - b) / .014, 2)), 0); prof.push([r, h - g]); const k = B.filter(b => r > b).length; cols.push(k % 2 ? WHITE : RED); });
+    for (let i = 1; i <= 12; i++) { const a = Math.PI / 2 - i / 12 * Math.PI / 2; prof.push([.93 + .07 * Math.cos(a), h - .07 + .07 * Math.sin(a)]); cols.push(i < 4 ? RED : SIDE); }
+    for (let i = 1; i <= 12; i++) { const a = -i / 12 * Math.PI / 2; prof.push([.93 + .07 * Math.cos(a), -h + .07 + .07 * Math.sin(a)]); cols.push(SIDE); }
+    prof.push([0, -h]); cols.push(SIDE);
+    prof.reverse(); cols.reverse();
+    const SEG = 128, g = new T3.LatheGeometry(prof.map(([x, y]) => new T3.Vector2(Math.max(x, 1e-4), y)), SEG);
+    const vc = []; for (let i = 0; i <= SEG; i++) cols.forEach(c => vc.push(c.r, c.g, c.b));
+    g.setAttribute('color', new T3.Float32BufferAttribute(vc, 3)); g.rotateX(Math.PI / 2);
+    const board = new T3.Mesh(g, new T3.MeshPhysicalMaterial({ vertexColors: true, roughness: .5, clearcoat: .15, clearcoatRoughness: .5, envMapIntensity: .3, side: T3.DoubleSide }));
+    const bg = new T3.Group(); bg.add(board); bg.rotation.set(.1, .78, 0); bg.position.set(-.5, -.2, 0); scene.add(bg);
+    // the dart, built along +x with its tip at the origin
+    const steel = new T3.MeshPhysicalMaterial({ color: col(T3, 0xE3E7EE), metalness: 1, roughness: .18, envMapIntensity: 1.4 });
+    const dark = new T3.MeshPhysicalMaterial({ color: col(T3, 0x7A8190), metalness: 1, roughness: .3, envMapIntensity: 1.2 });
+    const fin = new T3.MeshPhysicalMaterial({ color: col(T3, 0xE98A10), roughness: .55, clearcoat: .2, envMapIntensity: .3 });
+    const dart = new T3.Group(), body = new T3.Group(); dart.add(body);
+    const add = (geo, m, x, rz = Math.PI / 2) => { const o = new T3.Mesh(geo, m); o.rotation.z = rz; o.position.x = x; body.add(o); return o; };
+    add(new T3.ConeGeometry(.09, .28, 40), steel, .14, Math.PI / 2);
+    add(new T3.CylinderGeometry(.13, .09, .14, 40), steel, .34);
+    add(new T3.TorusGeometry(.125, .02, 12, 40), dark, .41, 0).rotation.y = Math.PI / 2;
+    add(new T3.CylinderGeometry(.058, .058, 1.6, 32), steel, 1.2);
+    add(new T3.CylinderGeometry(.075, .062, .1, 32), dark, 2.02);
+    const fs = new T3.Shape(); fs.moveTo(.02, .03); fs.lineTo(.2, .36); fs.quadraticCurveTo(.22, .4, .27, .4); fs.lineTo(.5, .4); fs.quadraticCurveTo(.55, .4, .53, .35); fs.lineTo(.4, .03); fs.lineTo(.02, .03);
+    const fg = new T3.ExtrudeGeometry(fs, { depth: .03, bevelEnabled: true, bevelThickness: .018, bevelSize: .018, bevelSegments: 4, curveSegments: 16 }); fg.translate(0, 0, -.015);
+    for (let k = 0; k < 4; k++) { const f = new T3.Mesh(fg, fin), piv = new T3.Group(); f.position.x = 1.62; f.scale.setScalar(.82); piv.add(f); piv.rotation.x = k * Math.PI / 2 + .35; body.add(piv); }
+    scene.add(dart);
+    // where it lands: the front of the bullseye, coming from up and to the right
+    const tip = new T3.Vector3(0, 0, h - .03), dir = new T3.Vector3(1.15, .8, .38).normalize(), q0 = new T3.Quaternion().setFromUnitVectors(new T3.Vector3(1, 0, 0), dir);
+    // sparkles: little four-point stars
+    const ss = new T3.Shape(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = i % 2 ? .035 : .13; i ? ss.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ss.moveTo(r, 0); }
+    const sg = new T3.ShapeGeometry(ss), sparks = [[1.05, 1.2, 1.15, 0], [-1.5, .8, .5, 1.7], [.7, -1.05, 1.05, 3.1], [-1.25, -1.0, .75, 4.2], [1.6, -.3, .45, 5.3]].map(([x, y, k, ph]) => {
+      const m = new T3.Mesh(sg, new T3.MeshBasicMaterial({ color: ph > 4 ? 0xF7A8B6 : 0xE8314F, transparent: true })); m.position.set(x, y, .6); m.userData = { k, ph }; scene.add(m); return m;
+    });
+    let t0 = null, lastT = -9;
+    const step = t => {
+      if (t0 === null || t - lastT > .35) t0 = t; lastT = t;   // each time the page comes up, the throw starts over
+      const u = t - t0, F0 = .9, F1 = 1.18;
+      bg.position.y = -.15 + Math.sin(t * 1.2) * .04; bg.rotation.y = .78 + Math.sin(t * .7) * .04;
+      bg.updateMatrixWorld(); const at = bg.localToWorld(tip.clone());
+      const nrm = new T3.Vector3(0, 0, 1).applyQuaternion(bg.quaternion);
+      dart.visible = u > F0;
+      const f = Math.min(1, Math.max(0, (u - F0) / (F1 - F0))), e = 1 - Math.pow(1 - f, 2);
+      dart.position.copy(at).addScaledVector(dir, (1 - e) * 4.5).addScaledVector(nrm, -.12 * e);
+      dart.quaternion.copy(q0);
+      const w = Math.max(0, u - F1), wob = .1 * Math.sin(w * 34) * Math.exp(-w * 5);
+      body.rotation.set(0, wob * .6, wob);
+      board.position.z = -.06 * Math.sin(Math.min(1, w * 6) * Math.PI) * Math.exp(-w * 4);
+      sparks.forEach(m => { const v = Math.max(0, Math.sin(t * 2.2 + m.userData.ph)); m.scale.setScalar(m.userData.k * (.35 + .65 * v)); m.material.opacity = .25 + .75 * v; m.rotation.z = t * .4 + m.userData.ph; });
+    };
     return { renderer, scene, camera, cv, step };
   }
 
@@ -175,7 +235,7 @@
     const T3 = window.THREE, scenes = [];
     hosts.forEach(host => {
       try {
-        const isStar = host.classList.contains('art-star'), isCookie = host.classList.contains('art-cookie'), s = isStar ? star(T3, host) : isCookie ? cookie(T3, host) : stickman(T3, host);
+        const isStar = host.classList.contains('art-star'), isCookie = host.classList.contains('art-cookie'), s = isStar ? star(T3, host) : isCookie ? cookie(T3, host) : host.classList.contains('art-target') ? target(T3, host) : stickman(T3, host);
         if (isStar) host.insertBefore(s.cv, host.querySelector('.s3d')); else host.appendChild(s.cv);
         host.classList.add('gl'); s.host = host; s.step(0, 0); s.renderer.render(s.scene, s.camera); scenes.push(s);
       } catch (e) { /* keep the flat art */ }

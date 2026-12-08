@@ -52,3 +52,15 @@
 
 /* tab bar: the Commit… pill sits so its bottom edge lines up with the bottom of the Home and Settings tabs (icon + label) */
 .tabbar .fab.wide{position:relative;top:-9px}
+
+/* one button: the day tile's look (translucent navy, a thin rim, light text) in the bottom buttons' pill shape.
+   Picked choices keep their fill; green / amber / red keep their meaning. */
+:root{--bt-fill:var(--ob-coin,linear-gradient(170deg,#23407F,#172C62));--bt-rim:inset 0 0 0 1px rgba(141,184,255,.26),inset 0 1px 0 rgba(255,255,255,.1)}
+.scr.light{--bt-rim:inset 0 0 0 1px rgba(47,111,237,.2),inset 0 1px 0 #fff}
+:is(html,html[data-btn="clash"]) .btn:not(.done):not(.dim) .face{background:var(--bt-fill)!important;box-shadow:var(--bt-rim)!important;color:var(--ob-ink,#fff)!important;border-radius:999px!important}
+:is(html,html[data-btn="clash"]) :is(.btn.dim,.ob-cta.dim) .face{background:var(--bt-fill)!important;box-shadow:var(--bt-rim)!important;color:var(--ob-ink,#fff)!important;opacity:.42}
+:is(html,html[data-btn="clash"]) :is(.fab.wide,.pod-go,.pdl .dls,.pnode.start:not(.done) .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x,.zg-arr,.hv-arr,.pa-b,.c-stake,.lvl-chip,.streak-chip){
+  background:var(--bt-fill)!important;box-shadow:var(--bt-rim)!important;color:var(--ob-ink,#fff)!important}
+:is(html,html[data-btn="clash"]) .map-card .t .kind .c-stake{background:var(--bt-fill)!important;color:var(--ob-ink,#fff)!important}
+:is(html,html[data-btn="clash"]) .scr:not(.fab-live) .fab.wide{background:var(--bt-fill)!important;opacity:.5}
+:is(.ob-per,.ob-coin,.sg,.pl-b,.ob-pol button){border-radius:999px!important}

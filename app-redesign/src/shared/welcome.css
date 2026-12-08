@@ -980,3 +980,5 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
   border:2px solid rgba(220,236,255,.75);box-shadow:0 0 12px rgba(160,200,255,.5);opacity:0;animation:luRip 1.8s cubic-bezier(.2,.7,.3,1) var(--d,0s) forwards}
 @keyframes luRip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.lvlup.on .lu-fill,.lu-fill::after{animation:none}.lu-rip{display:none}}
+/* step 2's words break as they used to: "Take me to the / project folder", centred like step 1 */
+.steps-card:not(.settled) .step3 .ack .face>span,.st-pill.st-new>span{text-wrap:balance}

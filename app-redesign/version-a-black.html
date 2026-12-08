@@ -2920,6 +2920,8 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
   border:2px solid rgba(220,236,255,.75);box-shadow:0 0 12px rgba(160,200,255,.5);opacity:0;animation:luRip 1.8s cubic-bezier(.2,.7,.3,1) var(--d,0s) forwards}
 @keyframes luRip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.lvlup.on .lu-fill,.lu-fill::after{animation:none}.lu-rip{display:none}}
+/* step 2's words break as they used to: "Take me to the / project folder", centred like step 1 */
+.steps-card:not(.settled) .step3 .ack .face>span,.st-pill.st-new>span{text-wrap:balance}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -3154,7 +3156,9 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 .art-target .dart{position:absolute;left:92px;top:76px;width:104px;height:6px;transform-origin:0 50%;transform:rotate(-38deg);border-radius:3px;background:linear-gradient(90deg,#DCE8FF,#9DB2DA);animation:dart .7s cubic-bezier(.2,.9,.3,1.2) backwards .6s}
 .art-target .dart::before{content:"";position:absolute;left:-10px;top:-3px;border:6px solid transparent;border-right:10px solid #8DA6D8;border-left:0}
 .art-target .dart::after{content:"";position:absolute;right:-6px;top:-12px;width:34px;height:30px;clip-path:polygon(0 50%,100% 0,78% 50%,100% 100%);background:linear-gradient(180deg,#8DB8FF,#2F6FED)}
-.ob-scr.on .art-target .dart{animation:dart .7s cubic-bezier(.2,.9,.3,1.2) backwards .6s,thud .5s ease-out 1.3s}
+.ob-scr.on .art-target .dart{animation:dart .7s cubic-bezier(.2,.9,.3,1.2) backwards 1.2s,thud .5s ease-out 1.9s}
+/* the dart sits in front of the tilted board, so its whole stem shows; it's thrown once the page has settled */
+.art-target .dart{translate:0 0 34px}
 @keyframes dart{from{transform:translate(110px,-120px) rotate(-38deg);opacity:0}}
 @keyframes thud{30%{transform:rotate(-34deg)}60%{transform:rotate(-40deg)}}
 
@@ -3579,6 +3583,23 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 /* the cookie is real 3D now; the flat one waits underneath until it draws */
 .art-cookie.gl{animation:none}.art-cookie.gl .ck{display:none}
 .art-cookie .art-gl{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px}
+
+/* the pledge: "my goal" is a tap target; the goal shows in a small pop-up */
+.ob-mygoal{all:unset;cursor:pointer;color:inherit;font:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:currentColor}
+.ob-mygoal.on{color:var(--ob-acc)}
+.ob-goalpop{position:relative;height:0;z-index:5}
+.ob-goalpop>span{position:absolute;left:0;top:-4px;max-width:100%;padding:10px 14px;border-radius:14px;font-size:16px;font-weight:800;line-height:1.3;color:#fff;
+  background:rgba(14,28,72,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 12px 26px -10px rgba(0,0,0,.6);animation:gpop .22s cubic-bezier(.2,.9,.3,1.2)}
+.ob-goalpop>span::before{content:"";position:absolute;left:222px;top:-6px;width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px 0 0 0;box-shadow:inset 1px 1px 0 rgba(255,255,255,.14)}
+.scr.light .ob-goalpop>span{background:#fff;color:#0B1A45;box-shadow:inset 0 0 0 1px #DCE6FA,0 12px 26px -10px rgba(11,26,69,.35)}
+@keyframes gpop{from{opacity:0;transform:translateY(-4px) scale(.96)}}
+/* the slider: more room around the knob */
+.ob-slide{height:70px;border-radius:22px}
+.sl-knob{left:9px;top:8px}
+
+/* the target in 3D: the flat board and dart stay only as the fallback */
+.art-target.gl .board,.art-target.gl .dart{display:none}
+.art-target .art-gl{position:absolute;left:50%;top:50%;width:240px;height:200px;margin:-100px 0 0 -120px}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -4393,6 +4414,8 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 /* the carousel keeps the sprout's own field: the plant changes, the ground stays */
 .hero.hv-on .hero-slot{opacity:1!important;transform:none!important;visibility:visible!important;pointer-events:auto!important}
 .hv-stage{background:none!important;animation:none!important}
+/* the plant's name sits above the Garden button, never on top of it */
+.hv-lbl{bottom:54px}
 </style>
 <style>
 /* Every button in the app is flat (2D), like the Yes / No on the path: no slab under it, no gloss, no bevel.
@@ -4449,6 +4472,18 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 
 /* tab bar: the Commit… pill sits so its bottom edge lines up with the bottom of the Home and Settings tabs (icon + label) */
 .tabbar .fab.wide{position:relative;top:-9px}
+
+/* one button: the day tile's look (translucent navy, a thin rim, light text) in the bottom buttons' pill shape.
+   Picked choices keep their fill; green / amber / red keep their meaning. */
+:root{--bt-fill:var(--ob-coin,linear-gradient(170deg,#23407F,#172C62));--bt-rim:inset 0 0 0 1px rgba(141,184,255,.26),inset 0 1px 0 rgba(255,255,255,.1)}
+.scr.light{--bt-rim:inset 0 0 0 1px rgba(47,111,237,.2),inset 0 1px 0 #fff}
+:is(html,html[data-btn="clash"]) .btn:not(.done):not(.dim) .face{background:var(--bt-fill)!important;box-shadow:var(--bt-rim)!important;color:var(--ob-ink,#fff)!important;border-radius:999px!important}
+:is(html,html[data-btn="clash"]) :is(.btn.dim,.ob-cta.dim) .face{background:var(--bt-fill)!important;box-shadow:var(--bt-rim)!important;color:var(--ob-ink,#fff)!important;opacity:.42}
+:is(html,html[data-btn="clash"]) :is(.fab.wide,.pod-go,.pdl .dls,.pnode.start:not(.done) .pstart,.org-btn,.today-btn,.eod-ok,.td-addb,.fin-ghost,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x,.zg-arr,.hv-arr,.pa-b,.c-stake,.lvl-chip,.streak-chip){
+  background:var(--bt-fill)!important;box-shadow:var(--bt-rim)!important;color:var(--ob-ink,#fff)!important}
+:is(html,html[data-btn="clash"]) .map-card .t .kind .c-stake{background:var(--bt-fill)!important;color:var(--ob-ink,#fff)!important}
+:is(html,html[data-btn="clash"]) .scr:not(.fab-live) .fab.wide{background:var(--bt-fill)!important;opacity:.5}
+:is(.ob-per,.ob-coin,.sg,.pl-b,.ob-pol button){border-radius:999px!important}
 </style>
 </head>
 <body>
@@ -4697,8 +4732,8 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
         <button class="ob-back" type="button" data-ob-back aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h1 class="ob-h" data-tw>I pledge...</h1>
         <div class="ob-amt pz pslide" data-pz><span>$</span><b data-amt>20</b></div>
-        <p class="ob-p left pz" data-pz data-ptw>to pay each time I miss my goal:</p>
-        <p class="ob-goalline pz" data-pz data-ptw data-mygoal-q></p>
+        <p class="ob-p left pz" data-pz data-ptw>to pay each time I miss <button type="button" class="ob-mygoal" data-mygoal aria-expanded="false">my goal</button>:</p>
+        <div class="ob-goalpop" data-goalpop hidden><span data-mygoal-q></span></div>
         <div class="pl-steps">
           <div class="pl-coins pz pslide" data-pz><button type="button" class="ob-link sm" data-ob-howmuch>How much should I pledge?</button>
           <div class="ob-coins" role="radiogroup" aria-label="Pledge amount" data-coins></div></div>
@@ -9599,8 +9634,8 @@ void main(){
   // slide to agree
   const sl = q('[data-slide-agree]'), knob = q('.sl-knob', sl), sfill = q('.sl-fill', sl);
   let sd = null;
-  const slMax = () => sl.clientWidth - knob.offsetWidth - 20;   // a little room on the right
-  const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 6) + 'px'; };
+  const slMax = () => sl.clientWidth - knob.offsetWidth - 22;   // a little room on the right
+  const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 11) + 'px'; };
   function agreed() {
     window.SFX && SFX('stamp');
     if (sl.classList.contains('ok')) return;
@@ -9641,10 +9676,15 @@ void main(){
   }
   function pledgeAll() { pzRun++; pzs().forEach(el => { el.classList.add('on'); if (el.hasAttribute('data-ptw')) { el.__tw = el.__tw || prep(el); el.__tw.forEach(c => { c.classList.add('on'); c.classList.remove('cur'); }); } }); }
   screens.pledge.addEventListener('pointerdown', e => { if (cur === 'pledge' && screens.pledge.classList.contains('typed') && !e.target.closest('button,input,[data-coin],.ob-slide,a')) pledgeAll(); });
+  // "my goal" is a link: a tap shows the goal in a small pop-up, another tap hides it
+  const gpop = q('[data-goalpop]'), gbtn = q('[data-mygoal]');
+  function goalPop(on) { if (!gpop) return; gpop.hidden = !on; gbtn.setAttribute('aria-expanded', on); gbtn.classList.toggle('on', on); }
+  gbtn && gbtn.addEventListener('click', e => { e.stopPropagation(); window.SFX && SFX('soft'); goalPop(gpop.hidden); });
   screens.pledge.__onTyped = () => { if (mode === 'add' || onb.classList.contains('rev')) pledgeAll(); else pledgeSeq(); };
   screens.pledge.__enter = () => {
     sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0);
-    const gq = q('[data-mygoal-q]'); if (gq) { gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`; gq.__tw = null; }
+    const gq = q('[data-mygoal-q]'); if (gq) { gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`; }
+    goalPop(false);
     qa('.ob-coin', screens.pledge).forEach((c, i) => c.style.setProperty('--i', i));
     pzRun++; pzs().forEach(el => el.classList.remove('on'));
   };
@@ -9893,7 +9933,7 @@ void main(){
    The flat CSS/SVG art stays underneath as the fallback and is hidden once a 3D scene is drawing. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hosts = [...document.querySelectorAll('.art-star,.art-cookie')];
+  const hosts = [...document.querySelectorAll('.art-star,.art-cookie,.art-target')];
   if (!hosts.length) return;
   const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   const load = () => new Promise((res, rej) => {
@@ -9982,7 +10022,7 @@ void main(){
   function cookie(T3, host) {
     const W = 170, H = 170, { renderer, scene, cv } = setup(T3, host, W, H, true);
     const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, .2, 5.6); camera.lookAt(0, 0, 0);
-    const bites = [[Math.cos(.62) * 1.02, Math.sin(.62) * 1.02, .34], [Math.cos(.12) * 1.05, Math.sin(.12) * 1.05, .24]];
+    const bites = [[Math.cos(.5) * 1.02, Math.sin(.5) * 1.02, .36]];   // one bite
     const N = 160, sh = new T3.Shape();
     for (let i = 0; i < N; i++) {
       const th = i / N * Math.PI * 2, ux = Math.cos(th), uy = Math.sin(th);
@@ -10014,6 +10054,66 @@ void main(){
     for (let i = 0; i < 5; i++) { const cr = new T3.Mesh(new T3.DodecahedronGeometry(R(.025, .045), 0), dough); const [cx, cy, br] = bites[0], a = R(-1.2, 1.2) + Math.atan2(cy, cx); cr.position.set(cx + Math.cos(a) * (br + R(.06, .2)), cy + Math.sin(a) * (br + R(.06, .2)), R(-.2, .2)); root.add(cr); }
     root.scale.setScalar(.92);
     const step = t => { root.rotation.y = t * .9; root.rotation.x = -.35 + Math.sin(t * .8) * .12; root.rotation.z = Math.sin(t * .6) * .08; root.position.y = Math.sin(t * 1.4) * .08; };
+    return { renderer, scene, camera, cv, step };
+  }
+
+  // the target: a thick, glossy red-and-white board turned to one side, and a chrome dart with orange fins that flies in
+  // once the page is up, sticks in the bullseye and shivers; a few red sparkles twinkle around it
+  function target(T3, host) {
+    const W = 240, H = 200, { renderer, scene, cv } = setup(T3, host, W, H, false);
+    const camera = new T3.PerspectiveCamera(30, W / H, .1, 50); camera.position.set(0, .15, 7); camera.lookAt(0, 0, 0);
+    const h = .27, B = [.2, .4, .6, .8], RED = col(T3, 0xC81E3A), WHITE = col(T3, 0xF3EEEE), SIDE = col(T3, 0xA3152E);
+    // one smooth lathe: the front with soft grooves between the rings, a rounded rim, the back
+    const prof = [], cols = [];
+    const rs = []; for (let i = 0; i <= 190; i++) rs.push(i / 190 * .93); B.forEach(b => rs.push(b - .004, b + .004)); rs.sort((a, b) => a - b);
+    rs.forEach(r => { const g = B.reduce((a, b) => a + .016 * Math.exp(-Math.pow((r - b) / .014, 2)), 0); prof.push([r, h - g]); const k = B.filter(b => r > b).length; cols.push(k % 2 ? WHITE : RED); });
+    for (let i = 1; i <= 12; i++) { const a = Math.PI / 2 - i / 12 * Math.PI / 2; prof.push([.93 + .07 * Math.cos(a), h - .07 + .07 * Math.sin(a)]); cols.push(i < 4 ? RED : SIDE); }
+    for (let i = 1; i <= 12; i++) { const a = -i / 12 * Math.PI / 2; prof.push([.93 + .07 * Math.cos(a), -h + .07 + .07 * Math.sin(a)]); cols.push(SIDE); }
+    prof.push([0, -h]); cols.push(SIDE);
+    prof.reverse(); cols.reverse();
+    const SEG = 128, g = new T3.LatheGeometry(prof.map(([x, y]) => new T3.Vector2(Math.max(x, 1e-4), y)), SEG);
+    const vc = []; for (let i = 0; i <= SEG; i++) cols.forEach(c => vc.push(c.r, c.g, c.b));
+    g.setAttribute('color', new T3.Float32BufferAttribute(vc, 3)); g.rotateX(Math.PI / 2);
+    const board = new T3.Mesh(g, new T3.MeshPhysicalMaterial({ vertexColors: true, roughness: .5, clearcoat: .15, clearcoatRoughness: .5, envMapIntensity: .3, side: T3.DoubleSide }));
+    const bg = new T3.Group(); bg.add(board); bg.rotation.set(.1, .78, 0); bg.position.set(-.5, -.2, 0); scene.add(bg);
+    // the dart, built along +x with its tip at the origin
+    const steel = new T3.MeshPhysicalMaterial({ color: col(T3, 0xE3E7EE), metalness: 1, roughness: .18, envMapIntensity: 1.4 });
+    const dark = new T3.MeshPhysicalMaterial({ color: col(T3, 0x7A8190), metalness: 1, roughness: .3, envMapIntensity: 1.2 });
+    const fin = new T3.MeshPhysicalMaterial({ color: col(T3, 0xE98A10), roughness: .55, clearcoat: .2, envMapIntensity: .3 });
+    const dart = new T3.Group(), body = new T3.Group(); dart.add(body);
+    const add = (geo, m, x, rz = Math.PI / 2) => { const o = new T3.Mesh(geo, m); o.rotation.z = rz; o.position.x = x; body.add(o); return o; };
+    add(new T3.ConeGeometry(.09, .28, 40), steel, .14, Math.PI / 2);
+    add(new T3.CylinderGeometry(.13, .09, .14, 40), steel, .34);
+    add(new T3.TorusGeometry(.125, .02, 12, 40), dark, .41, 0).rotation.y = Math.PI / 2;
+    add(new T3.CylinderGeometry(.058, .058, 1.6, 32), steel, 1.2);
+    add(new T3.CylinderGeometry(.075, .062, .1, 32), dark, 2.02);
+    const fs = new T3.Shape(); fs.moveTo(.02, .03); fs.lineTo(.2, .36); fs.quadraticCurveTo(.22, .4, .27, .4); fs.lineTo(.5, .4); fs.quadraticCurveTo(.55, .4, .53, .35); fs.lineTo(.4, .03); fs.lineTo(.02, .03);
+    const fg = new T3.ExtrudeGeometry(fs, { depth: .03, bevelEnabled: true, bevelThickness: .018, bevelSize: .018, bevelSegments: 4, curveSegments: 16 }); fg.translate(0, 0, -.015);
+    for (let k = 0; k < 4; k++) { const f = new T3.Mesh(fg, fin), piv = new T3.Group(); f.position.x = 1.62; f.scale.setScalar(.82); piv.add(f); piv.rotation.x = k * Math.PI / 2 + .35; body.add(piv); }
+    scene.add(dart);
+    // where it lands: the front of the bullseye, coming from up and to the right
+    const tip = new T3.Vector3(0, 0, h - .03), dir = new T3.Vector3(1.15, .8, .38).normalize(), q0 = new T3.Quaternion().setFromUnitVectors(new T3.Vector3(1, 0, 0), dir);
+    // sparkles: little four-point stars
+    const ss = new T3.Shape(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = i % 2 ? .035 : .13; i ? ss.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ss.moveTo(r, 0); }
+    const sg = new T3.ShapeGeometry(ss), sparks = [[1.05, 1.2, 1.15, 0], [-1.5, .8, .5, 1.7], [.7, -1.05, 1.05, 3.1], [-1.25, -1.0, .75, 4.2], [1.6, -.3, .45, 5.3]].map(([x, y, k, ph]) => {
+      const m = new T3.Mesh(sg, new T3.MeshBasicMaterial({ color: ph > 4 ? 0xF7A8B6 : 0xE8314F, transparent: true })); m.position.set(x, y, .6); m.userData = { k, ph }; scene.add(m); return m;
+    });
+    let t0 = null, lastT = -9;
+    const step = t => {
+      if (t0 === null || t - lastT > .35) t0 = t; lastT = t;   // each time the page comes up, the throw starts over
+      const u = t - t0, F0 = .9, F1 = 1.18;
+      bg.position.y = -.15 + Math.sin(t * 1.2) * .04; bg.rotation.y = .78 + Math.sin(t * .7) * .04;
+      bg.updateMatrixWorld(); const at = bg.localToWorld(tip.clone());
+      const nrm = new T3.Vector3(0, 0, 1).applyQuaternion(bg.quaternion);
+      dart.visible = u > F0;
+      const f = Math.min(1, Math.max(0, (u - F0) / (F1 - F0))), e = 1 - Math.pow(1 - f, 2);
+      dart.position.copy(at).addScaledVector(dir, (1 - e) * 4.5).addScaledVector(nrm, -.12 * e);
+      dart.quaternion.copy(q0);
+      const w = Math.max(0, u - F1), wob = .1 * Math.sin(w * 34) * Math.exp(-w * 5);
+      body.rotation.set(0, wob * .6, wob);
+      board.position.z = -.06 * Math.sin(Math.min(1, w * 6) * Math.PI) * Math.exp(-w * 4);
+      sparks.forEach(m => { const v = Math.max(0, Math.sin(t * 2.2 + m.userData.ph)); m.scale.setScalar(m.userData.k * (.35 + .65 * v)); m.material.opacity = .25 + .75 * v; m.rotation.z = t * .4 + m.userData.ph; });
+    };
     return { renderer, scene, camera, cv, step };
   }
 
@@ -10066,7 +10166,7 @@ void main(){
     const T3 = window.THREE, scenes = [];
     hosts.forEach(host => {
       try {
-        const isStar = host.classList.contains('art-star'), isCookie = host.classList.contains('art-cookie'), s = isStar ? star(T3, host) : isCookie ? cookie(T3, host) : stickman(T3, host);
+        const isStar = host.classList.contains('art-star'), isCookie = host.classList.contains('art-cookie'), s = isStar ? star(T3, host) : isCookie ? cookie(T3, host) : host.classList.contains('art-target') ? target(T3, host) : stickman(T3, host);
         if (isStar) host.insertBefore(s.cv, host.querySelector('.s3d')); else host.appendChild(s.cv);
         host.classList.add('gl'); s.host = host; s.step(0, 0); s.renderer.render(s.scene, s.camera); scenes.push(s);
       } catch (e) { /* keep the flat art */ }
@@ -11415,7 +11515,9 @@ void main(){
   const ls = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const lw = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   let muted = ls('lev-mute', '0') === '1', vol = +ls('lev-sfxv', .7), mvol = +ls('lev-musv', .3);
-  let ac = null, out = null, mbus = null, verb = null;
+  let ac = null, out = null, mbus = null, verb = null, mlp = null, mduck = null;
+  // the loading scene plays alone: only its own sounds, with the music filtering through underneath
+  const inSplash = () => { const sp = scr.querySelector('[data-splash]'); return !!(sp && !sp.hidden && !sp.classList.contains('out')); };
 
   // ---------- the graph: sounds -> out (dry) + a little room; music -> its own quiet bus, wetter ----------
   function impulse(a, sec, decay) {
@@ -11430,8 +11532,10 @@ void main(){
       verb = ac.createConvolver(); verb.buffer = impulse(ac, 2.6, 3); const vg = ac.createGain(); vg.gain.value = .9; verb.connect(vg); vg.connect(comp);
       out = ac.createGain(); out.gain.value = muted ? 0 : vol; const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 5000; soft.Q.value = .5; const trim = ac.createGain(); trim.gain.value = .6; out.connect(soft); soft.connect(trim); trim.connect(comp);
       const send = ac.createGain(); send.gain.value = .16; out.connect(send); send.connect(verb);
-      mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .5; const mdry = ac.createGain(); mdry.gain.value = .55; mbus.connect(mdry); mdry.connect(comp);
-      const msend = ac.createGain(); msend.gain.value = .7; mbus.connect(msend); msend.connect(verb);
+      mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .5; mlp = ac.createBiquadFilter(); mlp.type = 'lowpass'; mlp.Q.value = .4; mduck = ac.createGain();
+      const sp0 = inSplash(); mlp.frequency.value = sp0 ? 520 : 18000; mduck.gain.value = sp0 ? .4 : 1; mbus.connect(mlp); mlp.connect(mduck);
+      const mdry = ac.createGain(); mdry.gain.value = .55; mduck.connect(mdry); mdry.connect(comp);
+      const msend = ac.createGain(); msend.gain.value = .7; mduck.connect(msend); msend.connect(verb);
     }
     if (ac.state === 'suspended') ac.resume().catch(() => {});
     return ac;
@@ -11498,12 +11602,12 @@ void main(){
     back: () => noise(.3, { vol: .03, f: 2600, to: 500, q: .8, att: .12 }),
     // brand
     sting: () => sting(false),
-    intro: () => { wind(3.5, 0, .03); [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
-    // the loading scene: wind in the leaves the whole way through; each beat is soft and natural; far-off chimes at the end
-    spAir: () => wind(6, 0, .028),
+    intro: () => { wind(1.6, 0, .015); [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
+    // the loading scene: each beat is soft and natural; one gust of air as the seed flies; far-off chimes at the end
+    spAir: () => {},
     spFall: () => noise(.5, { vol: .028, f: 2200, to: 700, q: .9, att: .3 }),
     spLand: () => { tone(230, .12, { type: 'triangle', vol: .07, to: 160, glide: .1 }); noise(.05, { vol: .04, f: 600, type: 'lowpass' }); },
-    spLaunch: () => noise(.45, { vol: .035, f: 500, to: 2600, q: .9, att: .18 }),
+    spLaunch: () => { noise(.45, { vol: .035, f: 500, to: 2600, q: .9, att: .18 }); wind(1.3, .05, .02); },
     spPlant: () => { thud(0, .14); noise(.16, { vol: .04, f: 500, q: .6, at: .01, type: 'lowpass' }); },
     spSprout: () => { bell(hz(84), 0, .025, .8); rustle(.05, .02); },
     spGrow: () => { rustle(0, .03); [72, 76, 79].forEach((n, i) => bell(hz(n), .1 + i * .12, .025, 1)); },
@@ -11608,8 +11712,10 @@ void main(){
   }
   function kalimba(n, t0, v = .1) { const at = t0 - ac.currentTime; tone(hz(n), 1.3, { vol: v, at, bus: mbus, att: .01 }); tone(hz(n) * 3.01, .2, { vol: v * .12, at, bus: mbus, att: .01 }); }
   const ARP = [0, 2, 4, 1, 3, 2, 4, 3];
+  let wasSp = null;
   function sched() {
     if (!ac) return; const now = ac.currentTime;
+    const sp = inSplash(); if (sp !== wasSp && mlp) { wasSp = sp; mlp.frequency.setTargetAtTime(sp ? 520 : 18000, now, sp ? .05 : .9); mduck.gain.setTargetAtTime(sp ? .4 : 1, now, sp ? .05 : .9); }
     if (now + .5 > nextChord) { const t0 = Math.max(nextChord, now + .05); pad(CH[ci % 4], t0, CHLEN); nextChord = t0 + CHLEN; nextStep = Math.max(nextStep, t0); step = 0; ci++; }
     const chord = CH[(ci + CH.length - 1) % CH.length];
     while (nextStep < now + .4) {
@@ -11624,10 +11730,10 @@ void main(){
       // a whisper of a shaker on the off-beats, so it moves
       if (step % 2 === 1) noise(.04, { vol: step % 4 === 3 ? .018 : .01, f: 7000, q: .7, type: 'highpass', at: t0 - now + swing, bus: mbus, att: .003 });
       // the first chord of every loop gets a far horn swell, the call to go somewhere
-      if (step === 0 && ci % 8 === 1) airy(hz(chord[2] + 12), t0 - now, 3.2, .4, .025);
+      if (!sp && step === 0 && ci % 8 === 1) airy(hz(chord[2] + 12), t0 - now, 3.2, .4, .025);
       // the kalimba answers now and then, on the grid
       // the kalimba plays little rising runs now and then, on the grid
-      if (step % 2 === 0 && Math.random() < .2) { const k = (Math.random() * (PENT.length - 2)) | 0; kalimba(PENT[k], t0 + .01, .09); if (Math.random() < .4) { kalimba(PENT[k + 1], t0 + EIGHTH, .07); kalimba(PENT[k + 2], t0 + EIGHTH * 2, .06); } }
+      if (!sp && step % 2 === 0 && Math.random() < .2) { const k = (Math.random() * (PENT.length - 2)) | 0; kalimba(PENT[k], t0 + .01, .09); if (Math.random() < .4) { kalimba(PENT[k + 1], t0 + EIGHTH, .07); kalimba(PENT[k + 2], t0 + EIGHTH * 2, .06); } }
       if (fx === 'spatial' && step % 16 === 6 && Math.random() < .25) tone(R(900, 1300), .07, { vol: .03, to: 2400, glide: .05, at: t0 - now + .1, bus: mbus });
       step++; nextStep += EIGHTH;
     }
@@ -11690,7 +11796,7 @@ void main(){
       if (seen.has(el) || el.offsetParent === null) return; seen.add(el);
       const a = el.querySelector('[class^="art-"],[class*=" art-"]'), c = a ? a.className : '', hit = ART.find(([re]) => re.test(c));
       const n = hit ? hit[1] : 'page', now = performance.now(); if (n === lastArt[0] && now - lastArt[1] < 800) return; lastArt = [n, now];   // one page, one sound
-      setTimeout(() => play(n), 160);
+      setTimeout(() => play(n), n === 'bullseye' ? 1200 : 160);   // the dart's sound goes with its throw
     });
     scr.querySelectorAll('.ob-scr:not(.on),.car-slide:not(.on)').forEach(el => seen.delete(el));
     for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'letter'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'streak'], ['.pnode.won', 'cheer'],

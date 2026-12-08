@@ -7,7 +7,9 @@
   const ls = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const lw = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   let muted = ls('lev-mute', '0') === '1', vol = +ls('lev-sfxv', .7), mvol = +ls('lev-musv', .3);
-  let ac = null, out = null, mbus = null, verb = null;
+  let ac = null, out = null, mbus = null, verb = null, mlp = null, mduck = null;
+  // the loading scene plays alone: only its own sounds, with the music filtering through underneath
+  const inSplash = () => { const sp = scr.querySelector('[data-splash]'); return !!(sp && !sp.hidden && !sp.classList.contains('out')); };
 
   // ---------- the graph: sounds -> out (dry) + a little room; music -> its own quiet bus, wetter ----------
   function impulse(a, sec, decay) {
@@ -22,8 +24,10 @@
       verb = ac.createConvolver(); verb.buffer = impulse(ac, 2.6, 3); const vg = ac.createGain(); vg.gain.value = .9; verb.connect(vg); vg.connect(comp);
       out = ac.createGain(); out.gain.value = muted ? 0 : vol; const soft = ac.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 5000; soft.Q.value = .5; const trim = ac.createGain(); trim.gain.value = .6; out.connect(soft); soft.connect(trim); trim.connect(comp);
       const send = ac.createGain(); send.gain.value = .16; out.connect(send); send.connect(verb);
-      mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .5; const mdry = ac.createGain(); mdry.gain.value = .55; mbus.connect(mdry); mdry.connect(comp);
-      const msend = ac.createGain(); msend.gain.value = .7; mbus.connect(msend); msend.connect(verb);
+      mbus = ac.createGain(); mbus.gain.value = muted ? 0 : mvol * .5; mlp = ac.createBiquadFilter(); mlp.type = 'lowpass'; mlp.Q.value = .4; mduck = ac.createGain();
+      const sp0 = inSplash(); mlp.frequency.value = sp0 ? 520 : 18000; mduck.gain.value = sp0 ? .4 : 1; mbus.connect(mlp); mlp.connect(mduck);
+      const mdry = ac.createGain(); mdry.gain.value = .55; mduck.connect(mdry); mdry.connect(comp);
+      const msend = ac.createGain(); msend.gain.value = .7; mduck.connect(msend); msend.connect(verb);
     }
     if (ac.state === 'suspended') ac.resume().catch(() => {});
     return ac;
@@ -90,12 +94,12 @@
     back: () => noise(.3, { vol: .03, f: 2600, to: 500, q: .8, att: .12 }),
     // brand
     sting: () => sting(false),
-    intro: () => { wind(3.5, 0, .03); [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
-    // the loading scene: wind in the leaves the whole way through; each beat is soft and natural; far-off chimes at the end
-    spAir: () => wind(6, 0, .028),
+    intro: () => { wind(1.6, 0, .015); [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
+    // the loading scene: each beat is soft and natural; one gust of air as the seed flies; far-off chimes at the end
+    spAir: () => {},
     spFall: () => noise(.5, { vol: .028, f: 2200, to: 700, q: .9, att: .3 }),
     spLand: () => { tone(230, .12, { type: 'triangle', vol: .07, to: 160, glide: .1 }); noise(.05, { vol: .04, f: 600, type: 'lowpass' }); },
-    spLaunch: () => noise(.45, { vol: .035, f: 500, to: 2600, q: .9, att: .18 }),
+    spLaunch: () => { noise(.45, { vol: .035, f: 500, to: 2600, q: .9, att: .18 }); wind(1.3, .05, .02); },
     spPlant: () => { thud(0, .14); noise(.16, { vol: .04, f: 500, q: .6, at: .01, type: 'lowpass' }); },
     spSprout: () => { bell(hz(84), 0, .025, .8); rustle(.05, .02); },
     spGrow: () => { rustle(0, .03); [72, 76, 79].forEach((n, i) => bell(hz(n), .1 + i * .12, .025, 1)); },
@@ -200,8 +204,10 @@
   }
   function kalimba(n, t0, v = .1) { const at = t0 - ac.currentTime; tone(hz(n), 1.3, { vol: v, at, bus: mbus, att: .01 }); tone(hz(n) * 3.01, .2, { vol: v * .12, at, bus: mbus, att: .01 }); }
   const ARP = [0, 2, 4, 1, 3, 2, 4, 3];
+  let wasSp = null;
   function sched() {
     if (!ac) return; const now = ac.currentTime;
+    const sp = inSplash(); if (sp !== wasSp && mlp) { wasSp = sp; mlp.frequency.setTargetAtTime(sp ? 520 : 18000, now, sp ? .05 : .9); mduck.gain.setTargetAtTime(sp ? .4 : 1, now, sp ? .05 : .9); }
     if (now + .5 > nextChord) { const t0 = Math.max(nextChord, now + .05); pad(CH[ci % 4], t0, CHLEN); nextChord = t0 + CHLEN; nextStep = Math.max(nextStep, t0); step = 0; ci++; }
     const chord = CH[(ci + CH.length - 1) % CH.length];
     while (nextStep < now + .4) {
@@ -216,10 +222,10 @@
       // a whisper of a shaker on the off-beats, so it moves
       if (step % 2 === 1) noise(.04, { vol: step % 4 === 3 ? .018 : .01, f: 7000, q: .7, type: 'highpass', at: t0 - now + swing, bus: mbus, att: .003 });
       // the first chord of every loop gets a far horn swell, the call to go somewhere
-      if (step === 0 && ci % 8 === 1) airy(hz(chord[2] + 12), t0 - now, 3.2, .4, .025);
+      if (!sp && step === 0 && ci % 8 === 1) airy(hz(chord[2] + 12), t0 - now, 3.2, .4, .025);
       // the kalimba answers now and then, on the grid
       // the kalimba plays little rising runs now and then, on the grid
-      if (step % 2 === 0 && Math.random() < .2) { const k = (Math.random() * (PENT.length - 2)) | 0; kalimba(PENT[k], t0 + .01, .09); if (Math.random() < .4) { kalimba(PENT[k + 1], t0 + EIGHTH, .07); kalimba(PENT[k + 2], t0 + EIGHTH * 2, .06); } }
+      if (!sp && step % 2 === 0 && Math.random() < .2) { const k = (Math.random() * (PENT.length - 2)) | 0; kalimba(PENT[k], t0 + .01, .09); if (Math.random() < .4) { kalimba(PENT[k + 1], t0 + EIGHTH, .07); kalimba(PENT[k + 2], t0 + EIGHTH * 2, .06); } }
       if (fx === 'spatial' && step % 16 === 6 && Math.random() < .25) tone(R(900, 1300), .07, { vol: .03, to: 2400, glide: .05, at: t0 - now + .1, bus: mbus });
       step++; nextStep += EIGHTH;
     }
@@ -282,7 +288,7 @@
       if (seen.has(el) || el.offsetParent === null) return; seen.add(el);
       const a = el.querySelector('[class^="art-"],[class*=" art-"]'), c = a ? a.className : '', hit = ART.find(([re]) => re.test(c));
       const n = hit ? hit[1] : 'page', now = performance.now(); if (n === lastArt[0] && now - lastArt[1] < 800) return; lastArt = [n, now];   // one page, one sound
-      setTimeout(() => play(n), 160);
+      setTimeout(() => play(n), n === 'bullseye' ? 1200 : 160);   // the dart's sound goes with its throw
     });
     scr.querySelectorAll('.ob-scr:not(.on),.car-slide:not(.on)').forEach(el => seen.delete(el));
     for (const [sel, n] of [['.lvlup.on', 'levelup'], ['.fin-sheet', 'trophy'], ['.cel:not([hidden])', 'letter'], ['.warn-sheet', 'sheet'], ['.streakfx.on', 'streak'], ['.pnode.won', 'cheer'],
