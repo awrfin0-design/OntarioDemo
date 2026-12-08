@@ -108,3 +108,7 @@
 .scr.light .hv-lbl b{color:#0B1A45;text-shadow:none}.scr.light .hv-lbl span{color:#475569}.scr.light .hv-dots i{background:rgba(15,23,42,.18)}.scr.light .hv-dots i.on{background:#2F6FED}
 .hv-dots b{font-size:11px;font-weight:800;color:#A9B8D8}
 .hv-lbl{left:50%;right:auto;width:180px;margin-left:-90px}.hv-lbl b{white-space:nowrap;font-size:13px}.hv-lbl span{max-width:170px;font-size:11px}
+
+/* the carousel keeps the sprout's own field: the plant changes, the ground stays */
+.hero.hv-on .hero-slot{opacity:1!important;transform:none!important;visibility:visible!important;pointer-events:auto!important}
+.hv-stage{background:none!important;animation:none!important}

@@ -907,10 +907,22 @@
       }
       host._poke = big => { hop = big ? 1.5 : 1; if (!pano) spinV += big ? .35 : .18; };
       host._levelUp = () => { growAt = nowS; hop = 0; };
+      // the carousel at home: another plant stands where the sprout grows; the field, grass and pebbles stay the same
+      let alt = null;
+      host._swap = obj => {
+        if (alt) { root.remove(alt); alt = null; }
+        if (obj) { const h = Math.max(.5, obj.userData.h || 2), k = Math.min(2.1 / h, 1.4); obj.scale.setScalar(k * .6); obj.position.y = .3; obj.userData.k = k; obj.userData.fitH = h * k; obj.userData.born = nowS; alt = obj; root.add(obj); }
+        plant.visible = !alt;
+      };
       const tanF = Math.tan(15 * Math.PI / 180);
       update = (s2, dt) => {
         nowS = s2; cxp += (tx - cxp) * .06;
         stage += (stageT - stage) * Math.min(1, (dt || .016) * 3.2); shape(stage);
+        if (alt) {
+          topY = .3 + alt.userData.fitH; const a = Math.min(1, (s2 - alt.userData.born) / .45);
+          alt.rotation.y += (dt || .016) * .35; alt.scale.setScalar(alt.userData.k * (.6 + .4 * (1 - Math.pow(1 - a, 3))));
+          alt.traverse(m => { if (m.userData.spark) m.children.forEach((q2, n) => q2.scale.setScalar(.6 + Math.sin(s2 * 3 + n) * .4)); if (m.userData.petals) m.children.forEach(q2 => { q2.position.y -= q2.userData.v * (dt || .016); if (q2.position.y < 0) q2.position.y = q2.userData.top; }); });
+        }
         wet += (wetT - wet) * Math.min(1, (dt || .016) * 2.5);
         soilMat.color.copy(soilDry).lerp(soilWet, wet); soilMat.roughness = pano ? 1 : 1 - .55 * wet; coatMat.clearcoatRoughness = .3 - .22 * wet;
         spinV *= .94; spin += spinV; hop = Math.max(0, hop - .028);
