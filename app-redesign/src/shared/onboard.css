@@ -677,3 +677,10 @@
 
 /* the plan's facts show together; Continue moves on */
 .pl-q .pl-tap{display:none!important}
+
+/* the quiet start prompt, only when the browser holds sound until a touch */
+.sp-tap{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);border:0;background:none;color:rgba(255,255,255,.62);font:600 15px/1 inherit;font-family:inherit;letter-spacing:.06em;padding:14px 22px;cursor:pointer;animation:spTap 2.4s ease-in-out infinite;transition:opacity .35s}
+.sp-tap.out{opacity:0;animation:none}
+.scr.light .sp-tap{color:rgba(11,26,69,.6)}
+.splash:has(.sp-tap:not(.out)){cursor:pointer}
+@keyframes spTap{0%,100%{opacity:.35}50%{opacity:.85}}

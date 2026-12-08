@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-roadfx="spatial" data-btnv="b" data-road="v" data-pod="zoom" lang="en">
+<html data-roadfx="spatial" data-btnv="c" data-road="v" data-pod="zoom" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3641,6 +3641,13 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 
 /* the plan's facts show together; Continue moves on */
 .pl-q .pl-tap{display:none!important}
+
+/* the quiet start prompt, only when the browser holds sound until a touch */
+.sp-tap{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);border:0;background:none;color:rgba(255,255,255,.62);font:600 15px/1 inherit;font-family:inherit;letter-spacing:.06em;padding:14px 22px;cursor:pointer;animation:spTap 2.4s ease-in-out infinite;transition:opacity .35s}
+.sp-tap.out{opacity:0;animation:none}
+.scr.light .sp-tap{color:rgba(11,26,69,.6)}
+.splash:has(.sp-tap:not(.out)){cursor:pointer}
+@keyframes spTap{0%,100%{opacity:.35}50%{opacity:.85}}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -4563,22 +4570,21 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 :is(html,html[data-btn="clash"]) .scr .pp-map .pdl.read .dls.dls.dls{background:linear-gradient(135deg,#3A4566,#343B5C)!important;color:rgba(255,255,255,.6)!important}
 .scr .pp-map .pdl.read .dl-i.dl-i{background:radial-gradient(circle at 35% 28%,#9AA3BD,#5B6482 70%)!important}
 
-/* ===== Button variation B (road-spatial-buttons.html only): one warm action colour, glass for everything else =====
-   Primary (the one thing to do now): koi coral, the complement of the navy, so it is the first thing the eye finds.
-   Secondary (Back, Organize, chips, closers, unpicked choices): liquid glass, like the bubbles: clear, a bright rim, light inside.
-   Picked choices: a coral rim on glass. Green / amber / red keep their meaning; Exit stays red; tapped Commitment set and i stay grey. */
-html[data-btnv="b"]{--cor:linear-gradient(135deg,#FF8A4C 0%,#F2603F 55%,#DD4559 100%);--cor-sh:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -2px 0 rgba(120,20,30,.22),0 10px 24px -10px rgba(242,96,63,.75);
-  --gl:linear-gradient(180deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 100%);--gl-sh:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.16),inset 0 -10px 16px -12px rgba(150,205,255,.6),0 8px 18px -10px rgba(0,0,0,.6)}
-html[data-btnv="b"] .scr .btn:not(.done):not(.dim) .face,html[data-btnv="b"] .scr.fab-live .fab.wide,html[data-btnv="b"] .scr .pod-go,
-html[data-btnv="b"] .scr .pnode.start:not(.done):not(.set) .pstart,html[data-btnv="b"] .scr .pdl:not(.read) .dls,html[data-btnv="b"] .scr .eod-ok{
-  background:var(--cor)!important;box-shadow:var(--cor-sh)!important;color:#fff!important;text-shadow:0 1px 1px rgba(110,20,20,.25)!important}
-html[data-btnv="b"] .scr :is(.btn.dim,.ob-cta.dim) .face,html[data-btnv="b"] .scr:not(.fab-live) .fab.wide{background:var(--gl)!important;box-shadow:var(--gl-sh)!important;color:rgba(255,255,255,.7)!important;opacity:.6}
-html[data-btnv="b"] .scr :is(.org-btn,.today-btn,.pp-calbtn,.fold-more,.mo-help,.lv-x,.sheet-x,.onb-x,.kin-x,.zg-arr,.hv-arr,.fin-ghost,.td-addb,.c-stake,.lvl-chip,.streak-chip,.pa-b,.ob-back,.snd-mute,.zg-x),
-html[data-btnv="b"] .scr .map-card .t .kind .c-stake{
-  background:var(--gl)!important;box-shadow:var(--gl-sh)!important;color:#fff!important;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5)}
-html[data-btnv="b"] .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button):not(.on){background:var(--gl)!important;box-shadow:var(--gl-sh)!important;color:#fff!important}
-html[data-btnv="b"] .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button).on{background:linear-gradient(180deg,rgba(255,138,76,.3),rgba(221,69,89,.22))!important;box-shadow:inset 0 0 0 2px #FF8A4C,inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -10px rgba(242,96,63,.7)!important;color:#fff!important}
-html[data-btnv="b"] .scr .steps-card .step3 .ack.btn:not(.done) .face{background:var(--cor)!important}
+/* ===== Crystal variation (road-spatial-crystal.html only): every button keeps its own colour, made into crystal glass:
+   a dark edge, a clear bright top, a facet glint across it and light gathering at the bottom, like a cut gem ===== */
+html[data-btnv="c"]{
+  --cx:linear-gradient(180deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.14) 40%,rgba(255,255,255,0) 52%),linear-gradient(112deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.2) 36%,rgba(255,255,255,0) 44%),radial-gradient(110% 90% at 50% 118%,rgba(255,255,255,.34),rgba(255,255,255,0) 62%);
+  --b2:var(--cx),linear-gradient(135deg,#1D43C2 0%,#3B32B0 100%);--b2g:var(--cx),linear-gradient(135deg,#16A34A 0%,#12803B 100%);
+  --b2r:var(--cx),linear-gradient(135deg,#DC2626 0%,#B91C1C 100%);--b2y:var(--cx),linear-gradient(135deg,#F59E0B 0%,#D97706 100%);
+  --b2off:var(--cx),linear-gradient(135deg,#2A3866 0%,#2C2F62 100%);
+  --bt-fill:var(--cx),var(--ob-coin,linear-gradient(170deg,#23407F,#172C62));--bt-rim:var(--cx-sh);
+  --cx-sh:inset 0 0 0 1.5px rgba(2,4,14,.85),inset 0 0 0 2.5px rgba(255,255,255,.16),inset 0 2px 1px -1px rgba(255,255,255,.55),inset 0 -3px 8px -3px rgba(255,255,255,.3),0 8px 18px -10px rgba(0,0,0,.7)}
+html[data-btnv="c"] body .scr :is(.btn .face,.pstart,.dls,.pod-go,.pod-back,.fab.wide,.eod-ok,.act .face,.zg-open,.ob-cta .face,.org-btn,.today-btn,.pp-calbtn,.zgu-ok,[data-zgu-ok],.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button).cx,
+html[data-btnv="c"] body .scr .btn.btn .face.face,html[data-btnv="c"] body .scr .pp-map .pnode .pstart.pstart.pstart,html[data-btnv="c"] body .scr .pp-map .pdl .dls.dls.dls,
+html[data-btnv="c"] body .scr .pod-go.pod-go,html[data-btnv="c"] body .scr .pod-back.pod-back.pod-back.pod-back,html[data-btnv="c"] body .scr .fab.wide.wide,html[data-btnv="c"] body .scr .eod-ok.eod-ok,
+html[data-btnv="c"] body .scr .act .face.face,html[data-btnv="c"] body .scr .zg-open.zg-open,
+html[data-btnv="c"] body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button).on.on{box-shadow:var(--cx-sh)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important}
+html[data-btnv="c"] body .scr .pp-map .pnode.start:is(.done,.set) .pstart.pstart.pstart,html[data-btnv="c"] body .scr .pp-map .pdl.read .dls.dls.dls{background:var(--cx),linear-gradient(135deg,#3A4566,#343B5C)!important}
 </style>
 </head>
 <body>
@@ -7607,7 +7613,7 @@ html[data-btnv="b"] .scr .steps-card .step3 .ack.btn:not(.done) .face{background
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const FS = `precision highp float;
 uniform vec2 R;uniform float T;uniform int n;uniform vec4 C[${N}];uniform vec3 RP;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
 // curl of a noise field: a divergence-free velocity, so the colour swirls like a liquid instead of smearing
@@ -10067,11 +10073,20 @@ void main(){
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fired = beats.length; draw(6); svg.parentNode.classList.add('go'); root.classList.add('go'); return; }
     // start the clock on the first painted frame, so a slow load never shows a half-built scene or skips the start
     draw(0);
-    requestAnimationFrame(() => requestAnimationFrame(t0 => {
+    const muted = (() => { try { return sessionStorage.getItem('lev-mute') === '1'; } catch (e) { return false; } })();
+    const locked = window.SFX && SFX.ready && !SFX.ready() && !muted && !navigator.webdriver;
+    if (locked) {
+      // browsers keep sound off until the first touch: hold on a quiet prompt, and start the scene, with its sounds, on that touch
+      const tap = document.createElement('button'); tap.type = 'button'; tap.className = 'sp-tap'; tap.textContent = 'Tap to begin'; root.appendChild(tap);
+      const goNow = () => { if (!tap.isConnected) return; root.removeEventListener('pointerdown', goNow); tap.classList.add('out'); setTimeout(() => tap.remove(), 400); setTimeout(begin, 120); };
+      root.addEventListener('pointerdown', goNow); tap.addEventListener('click', goNow);
+      const chk = () => { if (!tap.isConnected) return; if (SFX.ready()) goNow(); else setTimeout(chk, 150); }; setTimeout(chk, 150);
+    } else begin();
+    function begin() { requestAnimationFrame(() => requestAnimationFrame(t0 => {
       root.__goAt = t0; svg.parentNode.classList.add('go'); root.classList.add('go');
       const loop = now => { const t = (now - t0) / 1000; draw(t); if (t < 6 && !root.hidden) requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
-    }));
+    })); }
   }
 })();
 
@@ -10793,8 +10808,13 @@ void main(){
       // still water: deep blue, a slow sheen of sky on it, and rings where you touch
       // a pond with a breeze on it: wavelets driven by the wind (in gusts) catch the light and darken on their lee side;
       // a touch sends real rings out that bend the light as they pass, with smaller rings following the first
-      const FS = `precision mediump float;uniform vec2 R;uniform float T;uniform vec4 P[6];
-      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R;uniform float T;uniform vec4 P[6];
+      float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
       float W(vec2 p){float t=T;float g=.5+.5*n(vec2(p.x*.6-t*.25,p.y*.6+t*.07));
@@ -10811,6 +10831,8 @@ void main(){
       float lit=dot(g,vec2(.55,.83));
       col+=vec3(.5,.72,1.)*smoothstep(.0,.6,lit*4.)*.24-vec3(.04,.07,.12)*smoothstep(.0,.6,-lit*4.);
       col+=vec3(.7,.86,1.)*max(rip,0.)*.4-vec3(.04,.07,.1)*max(-rip,0.)*.7;
+      float gm=smoothstep(.42,.8,fb(p*1.4+vec2(T*.02,-T*.015)+g*.6));vec3 gc=mix(vec3(.25,.85,1.),vec3(.62,.45,1.),.5+.5*sin(T*.13+p.x*1.7));
+      float cs=pow(1.-abs(2.*n(p*6.+g*2.5+vec2(T*.12,T*.08))-1.),9.);col+=gc*(gm*.065+cs*(.025+gm*.07))*(.85+.15*sin(T*.45+p.y*3.));
       gl_FragColor=vec4(col,1.);}`;
       const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
       const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
@@ -11160,7 +11182,7 @@ void main(){
   const mesh = (g, c, o) => { const m = new T.Mesh(smooth(g), M(c, o)); m.castShadow = false; return m; };
   const barky = c => { const hsl = {}; new T.Color(c).getHSL(hsl); return (hsl.h > .02 && hsl.h < .15 && hsl.s < .6 && hsl.l < .6) || hsl.l > .88; };
   const cyl = (r0, r1, h, c, seg = 28) => { const g = new T.CylinderGeometry(r0, r1, h, Math.max(seg, 24), 4); g.translate(0, h / 2, 0); return mesh(g, c, barky(c) && r1 > .05 ? { bark: 1 } : undefined); };
-  const greenish = c => { const hsl = {}; new T.Color(c).getHSL(hsl); return hsl.h > .2 && hsl.h < .45 && hsl.s > .25; };
+  const greenish = c => { const hsl = {}; new T.Color(c).getHSL(hsl); return hsl.h > .2 && hsl.h < .52 && hsl.s > .25; };
   const cone = (r, h, c, seg = 32) => {
     const g = new T.ConeGeometry(r, h, Math.max(seg, r < .08 ? 12 : 32), 4); g.translate(0, h / 2, 0);
     if (r < .22 || !greenish(c)) return mesh(g, c);
@@ -11221,6 +11243,42 @@ void main(){
     grp.add(im); return grp;
   };
   const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+  // birch bark: chalk white, fine horizontal lenticels and the dark diamond scars where branches fell
+  let BX = null;
+  const birchTex = () => {
+    if (BX) return BX;
+    const c = document.createElement('canvas'); c.width = 128; c.height = 512; const g = c.getContext('2d'), R2 = rnd(11);
+    g.fillStyle = '#F3F1EA'; g.fillRect(0, 0, 128, 512);
+    for (let i = 0; i < 70; i++) { const y = R2() * 512, x = R2() * 128, w = 10 + R2() * 40; g.fillStyle = `rgba(30,26,22,${.45 + R2() * .5})`; g.fillRect(x, y, w, 2 + R2() * 4); if (x + w > 128) g.fillRect(x - 128, y, w, 2); }
+    for (let i = 0; i < 7; i++) { const y = 40 + i * 70 + R2() * 20, x = R2() * 100 + 14; g.fillStyle = '#26221C'; g.beginPath(); g.moveTo(x - 14, y); g.quadraticCurveTo(x, y - 9, x + 14, y); g.quadraticCurveTo(x, y + 9, x - 14, y); g.fill(); }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1, 1.6); return (BX = t);
+  };
+  // a ribbed, round-topped column (a saguaro's trunk or arm), with a crest on every rib
+  const ribbed = (r, h, c, ribs = 12) => {
+    const pts = []; for (let i = 0; i <= 10; i++) pts.push(new T.Vector2(r, h * i / 10 - r)); for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2; pts.push(new T.Vector2(Math.max(.001, r * Math.cos(a)), h - r + r * Math.sin(a))); }
+    const g = new T.LatheGeometry(pts, ribs * 6), P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), a = Math.atan2(z, x), k = 1 + .12 * Math.pow(Math.abs(Math.cos(a * ribs / 2)), 3) - .06; P.setX(i, x * k); P.setZ(i, z * k); }
+    g.translate(0, r, 0); g.computeVertexNormals(); return mesh(g, c, { roughness: .6, clearcoat: .4, clearcoatRoughness: .5 });
+  };
+  // spines along each rib's crest
+  const spines = (g, r, h, x0, y0, ribs, n, R) => {
+    const im = new T.InstancedMesh(new T.ConeGeometry(.012, .09, 4), new T.MeshStandardMaterial({ color: 0xF2E6C4, roughness: .6 }), n), m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
+    for (let i = 0; i < n; i++) { const a = (i % ribs) / ribs * Math.PI * 2, y = y0 + r + R() * (h - r * 1.6), d = new T.Vector3(Math.cos(a), (R() - .3) * .6, Math.sin(a)).normalize(); q.setFromUnitVectors(up, d); m4.compose(new T.Vector3(x0 + Math.cos(a) * r * 1.07, y, Math.sin(a) * r * 1.07), q, new T.Vector3(1, 1, 1)); im.setMatrixAt(i, m4); }
+    g.add(im);
+  };
+  // a fleshy, pointed, waxy leaf with a blush at the tip (for the succulent)
+  let FL = null;
+  const fleshGeo = () => {
+    if (FL) return FL;
+    const g = new T.SphereGeometry(1, 24, 16), P = g.attributes.position, cols = [], pale = new T.Color(0x86B8A0), deep = new T.Color(0x4A8470), tip = new T.Color(0xD96F92), c = new T.Color();
+    for (let i = 0; i < P.count; i++) {
+      let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const u = (x + 1) / 2;   // 0 at the base, 1 at the tip
+      const w = Math.sin(Math.min(1, u * 1.15) * Math.PI) * .9 + .1 * (1 - u); z *= .56 * Math.pow(w, .7) + .03; y = y * .22 * (w + .25) + .22 * u * u; x = u * 1.0;
+      P.setXYZ(i, x, y, z);
+      c.copy(deep).lerp(pale, Math.min(1, u * 1.4)); if (u > .78) c.lerp(tip, (u - .78) / .22); cols.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); g.computeVertexNormals(); return (FL = g);
+  };
   const rnd = s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 
   function crown(g, cols, n, cx, cy, cz, spread, r, R, o) {
@@ -11257,14 +11315,34 @@ void main(){
     jacaranda(g, R) { return B.broad(g, R, [0x9B7BE0, 0xB59BF0, 0x7E5CC9], 0x5A4033, 2.6, 1.5, .95, 9); },
     ginkgo(g, R) { g.add(cyl(.16, .3, 3.4, 0x6E5338)); crown(g, [0xF2C94C, 0xF6D86B, 0xE0B43A], 7, 0, 3.7, 0, .8, .8, R); crown(g, [0xF6D86B, 0xF2C94C], 4, 0, 2.6, 0, 1, .65, R); return 5.4; },
     birch(g, R) {
-      const t = cyl(.1, .18, 4.4, 0xEDEDE6); g.add(t);
-      for (let i = 0; i < 6; i++) { const m = at(mesh(new T.BoxGeometry(.16, .04, .2), 0x2B2B2B), (R() - .5) * .05, .5 + i * .65, 0); m.rotation.y = R() * 3; g.add(m); }
-      crown(g, [0x9CCF62, 0xA6D96A, 0x86BE52], 8, 0, 4.2, 0, .7, .62, R); crown(g, [0xA6D96A], 3, 0, 3.3, 0, .8, .5, R); return 5.4;
+      const bm = { map: birchTex(), bumpMap: birchTex(), bumpScale: .015, roughness: .8, clearcoat: 0 };
+      const tg = new T.CylinderGeometry(.1, .21, 4.6, 28, 6); tg.translate(0, 2.3, 0); const t = new T.Mesh(tg, M(0xE6E1D6, bm)); g.add(t);
+      // a few slender limbs angling up, each ending in a loose cluster of light leaves
+      [[2.1, .85, 0], [2.6, -.85, 1.4], [3.1, .8, 2.6], [3.6, -.7, 4]].forEach(([y, a, ry], i) => {
+        const b = branch(g, 0, y, 1.15, a, ry, 0xE0DCD0, .05);
+        const dx = -Math.sin(a) * 1.1, dy = Math.cos(a) * 1.1;
+        crown(g, [0x9CCF62, 0xA6D96A, 0x86BE52], 3, dx * Math.cos(ry), y + dy + .2, -dx * Math.sin(ry), .35, .4, R);
+      });
+      crown(g, [0x9CCF62, 0xA6D96A, 0x86BE52], 6, 0, 4.6, 0, .55, .5, R); return 5.4;
     },
     willow(g, R) {
-      g.add(cyl(.24, .44, 2.6, 0x6B5A3A)); const top = at(blob(1.6, 0x9CCB62), 0, 3.2, 0); top.scale.y = .6; g.add(top);
-      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, d = 1.25 + R() * .3, l = 1.6 + R() * .9; const s = at(mesh(new T.CylinderGeometry(.045, .012, l, 12), i % 2 ? 0x8FC25A : 0xA4D06C), Math.cos(a) * d, 3.1 - l / 2, Math.sin(a) * d); s.rotation.y = -a; g.add(s); }
-      return 4.2;
+      g.add(cyl(.24, .44, 2.6, 0x6B5A3A)); branch(g, 0, 2.2, 1, .8, 0, 0x6B5A3A, .12); branch(g, 0, 2.3, 1, -.8, 2, 0x6B5A3A, .12);
+      const top = at(blob(1.35, 0x8FC25A), 0, 3.25, 0); top.scale.y = .55; g.add(top);
+      // long strands arch out from the crown and hang, each strung with small narrow leaves
+      const ns = 30, per = 16, im = new T.InstancedMesh(tex().leafGeo, leafMat(), ns * per), m4 = new T.Matrix4(), q = new T.Quaternion(), cc = new T.Color(), X = new T.Vector3(1, 0, 0), tan = new T.Vector3();
+      let k = 0; const twig = [];
+      for (let i = 0; i < ns; i++) {
+        const a = i / ns * Math.PI * 2 + R() * .2, d0 = .5 + R() * .4, d1 = 1.35 + R() * .35, l = 1.7 + R() * 1.0;
+        const c = new T.CatmullRomCurve3([new T.Vector3(Math.cos(a) * d0, 3.45, Math.sin(a) * d0), new T.Vector3(Math.cos(a) * d1, 3.3, Math.sin(a) * d1), new T.Vector3(Math.cos(a) * (d1 + .1), 3.3 - l * .5, Math.sin(a) * (d1 + .1)), new T.Vector3(Math.cos(a) * (d1 + .12), 3.3 - l, Math.sin(a) * (d1 + .12))]);
+        twig.push(new T.TubeGeometry(c, 16, .012, 5));
+        for (let j = 0; j < per; j++) {
+          const u = .15 + .85 * j / per, p = c.getPointAt(u); c.getTangentAt(u, tan);
+          const out = new T.Vector3(Math.cos(a + (j % 2 ? .9 : -.9)), -1.6, Math.sin(a + (j % 2 ? .9 : -.9))).normalize();
+          q.setFromUnitVectors(X, out); m4.compose(p, q, new T.Vector3(.2, .2, .07)); im.setMatrixAt(k, m4); cc.set(j % 3 ? 0x9CCB62 : 0x86B84E).multiplyScalar(.85 + R() * .3); im.setColorAt(k++, cc);
+        }
+      }
+      twig.forEach(tg => g.add(new T.Mesh(tg, M(0x7E8F48))));
+      g.add(im); return 4.2;
     },
     palm(g, R) {
       let y = 0, x = 0; for (let i = 0; i < 6; i++) { const s = at(cyl(.15 - i * .01, .18 - i * .01, .75, i % 2 ? 0x9C7B55 : 0x8C6B47, 6), x, y, 0); s.rotation.z = -.06; g.add(s); y += .72; x += .07; }
@@ -11276,30 +11354,42 @@ void main(){
       return y + .4;
     },
     cactus(g, R) {
-      const body = c => mesh(new T.CylinderGeometry(.34, .36, 1, 8), c), cap = c => mesh(new T.SphereGeometry(.34, 8, 6), c);
-      const col = 0x4C9A5A, b = at(body(col), 0, 1.2, 0); b.scale.y = 2.4; g.add(b); g.add(at(cap(col), 0, 2.4, 0));
-      [[-1, 1.1, .9], [1, 1.5, .7]].forEach(([s, y, h]) => {
-        const hz = at(mesh(new T.CylinderGeometry(.18, .18, .5, 7), col), s * .5, y, 0); hz.rotation.z = Math.PI / 2; g.add(hz);
-        const v = at(mesh(new T.CylinderGeometry(.18, .18, h, 7), col), s * .72, y + h / 2, 0); g.add(v); g.add(at(mesh(new T.SphereGeometry(.18, 7, 5), col), s * .72, y + h, 0));
+      const col = 0x2F6B3E;
+      g.add(ribbed(.36, 2.75, col)); spines(g, .36, 2.75, 0, 0, 12, 140, R);
+      [[-1, 1.0, .95], [1, 1.45, .75]].forEach(([s, y, h]) => {
+        // the arm leaves the trunk, turns up in a smooth elbow, and rises
+        const curve = new T.CatmullRomCurve3([new T.Vector3(s * .2, y, 0), new T.Vector3(s * .55, y - .02, 0), new T.Vector3(s * .74, y + .18, 0), new T.Vector3(s * .76, y + .4, 0)]);
+        g.add(mesh(new T.TubeGeometry(curve, 24, .2, 24), col, { roughness: .6, clearcoat: .4 }));
+        const up = at(ribbed(.2, h, col, 10), s * .76, y + .3, 0); g.add(up); spines(g, .2, h, s * .76, y + .3, 10, 40, R);
       });
-      g.add(at(blob(.17, 0xF06292), 0, 2.72, 0)); return 2.9;
+      [[0, 0], [.14, .6], [-.13, -.7]].forEach(([dx, dz], i) => g.add(at(blob(.09 + (i ? 0 : .03), i ? 0xFFF3D6 : 0xF7F0DA), dx, 3.1, dz * .1)));
+      return 3.3;
     },
     succulent(g, R) {
-      for (let l = 0; l < 3; l++) for (let i = 0; i < 9 - l * 2; i++) {
-        const a = i / (9 - l * 2) * Math.PI * 2 + l * .35, lf = new T.Group(), c = cone(.2 - l * .03, .85 - l * .2, l === 2 ? 0xA9D3BD : l ? 0x8DBFA8 : 0x7FAF9A, 6);
-        c.rotation.z = -(1.25 - l * .35); lf.add(c); lf.rotation.y = a; lf.position.y = .08 + l * .1; g.add(lf);
-        const tip = at(blob(.05, 0xE59AB0), Math.cos(-a) * (.8 - l * .25), .25 + l * .2, Math.sin(-a) * (.8 - l * .25)); g.add(tip);
+      // an echeveria: plump, waxy leaves spiralling out from the centre, the inner ones smaller and more upright
+      const n = 38, im = new T.InstancedMesh(fleshGeo(), new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, clearcoat: .45, clearcoatRoughness: .3 }), n), m4 = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion(), cc = new T.Color();
+      for (let i = 0; i < n; i++) {
+        const f = 1 - i / n, a = i * 2.39996, len = .22 + .5 * Math.pow(f, .8), tilt = .28 + (1 - f) * 1.0;
+        e.set(0, -a, tilt, 'YXZ'); q.setFromEuler(e);
+        m4.compose(new T.Vector3(Math.cos(a) * .03, .04 + (1 - f) * .14, Math.sin(a) * .03), q, new T.Vector3(len, len * 1.1, len * 1.05)); im.setMatrixAt(i, m4);
+        cc.setScalar(.9 + R() * .15); im.setColorAt(i, cc);
       }
-      g.scale.setScalar(1.5); return 1.2;
+      const sh = mesh(new T.SphereGeometry(.75, 8, 6), 0); sh.visible = false; sh.position.y = .3; g.add(sh);
+      g.add(im); g.scale.setScalar(1.5); return 1.2;
     },
     bamboo(g, R) {
-      for (let i = 0; i < 6; i++) {
-        const x = (R() - .5) * .9, z = (R() - .5) * .9, h = 3.6 + R() * 1.6, st = new T.Group(); st.position.set(x, 0, z);
-        st.add(cyl(.075, .085, h, 0x7FB04A, 6)); for (let k = .7; k < h; k += .75) st.add(at(cyl(.095, .095, .05, 0x5E8A35, 6), 0, k, 0));
-        for (let k = 0; k < 4; k++) { const lf = mesh(new T.SphereGeometry(.3, 5, 3), 0x86B84E); lf.scale.set(1, .08, .25); lf.position.set(.25, h - k * .4, 0); const p = new T.Group(); p.rotation.y = R() * 6; p.add(lf); st.add(p); }
-        g.add(st);
+      const leafM = leafMat(), lg = tex().leafGeo;
+      for (let i = 0; i < 7; i++) {
+        const x = (R() - .5) * 1, z = (R() - .5) * 1, h = 3.4 + R() * 1.9, st = new T.Group(), lean = (R() - .5) * .08; st.position.set(x, 0, z); st.rotation.z = lean; st.rotation.x = (R() - .5) * .06;
+        const r = .07 + R() * .02, cs = [0x86B84E, 0x7FB04A, 0x93BF57];
+        // segments, each a little narrower, with a swollen ring at every node
+        let y = 0, k = 0; while (y < h) { const sl = .55 + k * .04, top = Math.min(h, y + sl); st.add(at(cyl(r * (1 - top / h * .25), r * (1 - y / h * .25), top - y, cs[k % 3]), 0, y, 0)); st.add(at(mesh(new T.TorusGeometry(r * (1 - top / h * .25) * 1.02, .014, 8, 24), 0x6E9A3C), 0, top, 0).rotateX(Math.PI / 2)); y = top; k++; }
+        // leaf sprays near the top: long, narrow, drooping
+        const nl = 22, im = new T.InstancedMesh(lg, leafM, nl), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), cc = new T.Color(0x86B84E);
+        for (let l = 0; l < nl; l++) { const yy = h * (.55 + R() * .45), a = R() * 6.3; e.set(0, -a, -.35 - R() * .6, 'YXZ'); q.setFromEuler(e); m4.compose(new T.Vector3(Math.cos(a) * .06, yy, Math.sin(a) * .06), q, new T.Vector3(.55 + R() * .2, .4, .16)); im.setMatrixAt(l, m4); im.setColorAt(l, cc.clone().multiplyScalar(.8 + R() * .4)); }
+        st.add(im); g.add(st);
       }
-      return 5;
+      return 5.2;
     },
     bonsai(g, R) {
       const c = 0x5A3E2B; let p = g; [[.0, .45, .3], [.5, .4, -.45], [-.6, .35, .3]].forEach(([ang, len, nx], i) => { const s = cyl(.12 - i * .025, .16 - i * .02, len * 2.2, c, 6); s.rotation.z = ang; const w = new T.Group(); w.position.y = i ? len * 2 : 0; w.add(s); p.add(w); p = w; });
@@ -11917,7 +12007,7 @@ void main(){
     // ui: small and soft
     tok: () => { tone(R(520, 580), .05, { type: 'triangle', vol: .08, to: 400, glide: .04 }); drop(R(700, 820), .01, .03); },
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
-    tick: () => drop(R(620, 820), 0, .016),
+    tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
     page: () => noise(.36, { vol: .03, f: 260, to: 900, q: .7, att: .14, type: 'lowpass' }),
     reveal: () => { tone(R(780, 880), .16, { vol: .045 }); noise(.12, { vol: .015, f: 5000, type: 'highpass' }); },
     back: () => noise(.32, { vol: .028, f: 900, to: 260, q: .7, att: .12, type: 'lowpass' }),

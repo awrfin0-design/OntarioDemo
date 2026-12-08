@@ -89,7 +89,7 @@
     // ui: small and soft
     tok: () => { tone(R(520, 580), .05, { type: 'triangle', vol: .08, to: 400, glide: .04 }); drop(R(700, 820), .01, .03); },
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
-    tick: () => drop(R(620, 820), 0, .016),
+    tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
     page: () => noise(.36, { vol: .03, f: 260, to: 900, q: .7, att: .14, type: 'lowpass' }),
     reveal: () => { tone(R(780, 880), .16, { vol: .045 }); noise(.12, { vol: .015, f: 5000, type: 'highpass' }); },
     back: () => noise(.32, { vol: .028, f: 900, to: 260, q: .7, att: .12, type: 'lowpass' }),

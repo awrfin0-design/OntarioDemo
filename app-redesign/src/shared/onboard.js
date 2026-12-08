@@ -773,11 +773,20 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fired = beats.length; draw(6); svg.parentNode.classList.add('go'); root.classList.add('go'); return; }
     // start the clock on the first painted frame, so a slow load never shows a half-built scene or skips the start
     draw(0);
-    requestAnimationFrame(() => requestAnimationFrame(t0 => {
+    const muted = (() => { try { return sessionStorage.getItem('lev-mute') === '1'; } catch (e) { return false; } })();
+    const locked = window.SFX && SFX.ready && !SFX.ready() && !muted && !navigator.webdriver;
+    if (locked) {
+      // browsers keep sound off until the first touch: hold on a quiet prompt, and start the scene, with its sounds, on that touch
+      const tap = document.createElement('button'); tap.type = 'button'; tap.className = 'sp-tap'; tap.textContent = 'Tap to begin'; root.appendChild(tap);
+      const goNow = () => { if (!tap.isConnected) return; root.removeEventListener('pointerdown', goNow); tap.classList.add('out'); setTimeout(() => tap.remove(), 400); setTimeout(begin, 120); };
+      root.addEventListener('pointerdown', goNow); tap.addEventListener('click', goNow);
+      const chk = () => { if (!tap.isConnected) return; if (SFX.ready()) goNow(); else setTimeout(chk, 150); }; setTimeout(chk, 150);
+    } else begin();
+    function begin() { requestAnimationFrame(() => requestAnimationFrame(t0 => {
       root.__goAt = t0; svg.parentNode.classList.add('go'); root.classList.add('go');
       const loop = now => { const t = (now - t0) / 1000; draw(t); if (t < 6 && !root.hidden) requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
-    }));
+    })); }
   }
 })();
 

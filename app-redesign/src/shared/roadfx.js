@@ -15,8 +15,13 @@
       // still water: deep blue, a slow sheen of sky on it, and rings where you touch
       // a pond with a breeze on it: wavelets driven by the wind (in gusts) catch the light and darken on their lee side;
       // a touch sends real rings out that bend the light as they pass, with smaller rings following the first
-      const FS = `precision mediump float;uniform vec2 R;uniform float T;uniform vec4 P[6];
-      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R;uniform float T;uniform vec4 P[6];
+      float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
       float W(vec2 p){float t=T;float g=.5+.5*n(vec2(p.x*.6-t*.25,p.y*.6+t*.07));
@@ -33,6 +38,8 @@
       float lit=dot(g,vec2(.55,.83));
       col+=vec3(.5,.72,1.)*smoothstep(.0,.6,lit*4.)*.24-vec3(.04,.07,.12)*smoothstep(.0,.6,-lit*4.);
       col+=vec3(.7,.86,1.)*max(rip,0.)*.4-vec3(.04,.07,.1)*max(-rip,0.)*.7;
+      float gm=smoothstep(.42,.8,fb(p*1.4+vec2(T*.02,-T*.015)+g*.6));vec3 gc=mix(vec3(.25,.85,1.),vec3(.62,.45,1.),.5+.5*sin(T*.13+p.x*1.7));
+      float cs=pow(1.-abs(2.*n(p*6.+g*2.5+vec2(T*.12,T*.08))-1.),9.);col+=gc*(gm*.065+cs*(.025+gm*.07))*(.85+.15*sin(T*.45+p.y*3.));
       gl_FragColor=vec4(col,1.);}`;
       const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
       const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);

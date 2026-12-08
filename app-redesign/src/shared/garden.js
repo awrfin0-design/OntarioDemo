@@ -91,7 +91,7 @@
   const mesh = (g, c, o) => { const m = new T.Mesh(smooth(g), M(c, o)); m.castShadow = false; return m; };
   const barky = c => { const hsl = {}; new T.Color(c).getHSL(hsl); return (hsl.h > .02 && hsl.h < .15 && hsl.s < .6 && hsl.l < .6) || hsl.l > .88; };
   const cyl = (r0, r1, h, c, seg = 28) => { const g = new T.CylinderGeometry(r0, r1, h, Math.max(seg, 24), 4); g.translate(0, h / 2, 0); return mesh(g, c, barky(c) && r1 > .05 ? { bark: 1 } : undefined); };
-  const greenish = c => { const hsl = {}; new T.Color(c).getHSL(hsl); return hsl.h > .2 && hsl.h < .45 && hsl.s > .25; };
+  const greenish = c => { const hsl = {}; new T.Color(c).getHSL(hsl); return hsl.h > .2 && hsl.h < .52 && hsl.s > .25; };
   const cone = (r, h, c, seg = 32) => {
     const g = new T.ConeGeometry(r, h, Math.max(seg, r < .08 ? 12 : 32), 4); g.translate(0, h / 2, 0);
     if (r < .22 || !greenish(c)) return mesh(g, c);
@@ -152,6 +152,42 @@
     grp.add(im); return grp;
   };
   const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+  // birch bark: chalk white, fine horizontal lenticels and the dark diamond scars where branches fell
+  let BX = null;
+  const birchTex = () => {
+    if (BX) return BX;
+    const c = document.createElement('canvas'); c.width = 128; c.height = 512; const g = c.getContext('2d'), R2 = rnd(11);
+    g.fillStyle = '#F3F1EA'; g.fillRect(0, 0, 128, 512);
+    for (let i = 0; i < 70; i++) { const y = R2() * 512, x = R2() * 128, w = 10 + R2() * 40; g.fillStyle = `rgba(30,26,22,${.45 + R2() * .5})`; g.fillRect(x, y, w, 2 + R2() * 4); if (x + w > 128) g.fillRect(x - 128, y, w, 2); }
+    for (let i = 0; i < 7; i++) { const y = 40 + i * 70 + R2() * 20, x = R2() * 100 + 14; g.fillStyle = '#26221C'; g.beginPath(); g.moveTo(x - 14, y); g.quadraticCurveTo(x, y - 9, x + 14, y); g.quadraticCurveTo(x, y + 9, x - 14, y); g.fill(); }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1, 1.6); return (BX = t);
+  };
+  // a ribbed, round-topped column (a saguaro's trunk or arm), with a crest on every rib
+  const ribbed = (r, h, c, ribs = 12) => {
+    const pts = []; for (let i = 0; i <= 10; i++) pts.push(new T.Vector2(r, h * i / 10 - r)); for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2; pts.push(new T.Vector2(Math.max(.001, r * Math.cos(a)), h - r + r * Math.sin(a))); }
+    const g = new T.LatheGeometry(pts, ribs * 6), P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), a = Math.atan2(z, x), k = 1 + .12 * Math.pow(Math.abs(Math.cos(a * ribs / 2)), 3) - .06; P.setX(i, x * k); P.setZ(i, z * k); }
+    g.translate(0, r, 0); g.computeVertexNormals(); return mesh(g, c, { roughness: .6, clearcoat: .4, clearcoatRoughness: .5 });
+  };
+  // spines along each rib's crest
+  const spines = (g, r, h, x0, y0, ribs, n, R) => {
+    const im = new T.InstancedMesh(new T.ConeGeometry(.012, .09, 4), new T.MeshStandardMaterial({ color: 0xF2E6C4, roughness: .6 }), n), m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
+    for (let i = 0; i < n; i++) { const a = (i % ribs) / ribs * Math.PI * 2, y = y0 + r + R() * (h - r * 1.6), d = new T.Vector3(Math.cos(a), (R() - .3) * .6, Math.sin(a)).normalize(); q.setFromUnitVectors(up, d); m4.compose(new T.Vector3(x0 + Math.cos(a) * r * 1.07, y, Math.sin(a) * r * 1.07), q, new T.Vector3(1, 1, 1)); im.setMatrixAt(i, m4); }
+    g.add(im);
+  };
+  // a fleshy, pointed, waxy leaf with a blush at the tip (for the succulent)
+  let FL = null;
+  const fleshGeo = () => {
+    if (FL) return FL;
+    const g = new T.SphereGeometry(1, 24, 16), P = g.attributes.position, cols = [], pale = new T.Color(0x86B8A0), deep = new T.Color(0x4A8470), tip = new T.Color(0xD96F92), c = new T.Color();
+    for (let i = 0; i < P.count; i++) {
+      let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const u = (x + 1) / 2;   // 0 at the base, 1 at the tip
+      const w = Math.sin(Math.min(1, u * 1.15) * Math.PI) * .9 + .1 * (1 - u); z *= .56 * Math.pow(w, .7) + .03; y = y * .22 * (w + .25) + .22 * u * u; x = u * 1.0;
+      P.setXYZ(i, x, y, z);
+      c.copy(deep).lerp(pale, Math.min(1, u * 1.4)); if (u > .78) c.lerp(tip, (u - .78) / .22); cols.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); g.computeVertexNormals(); return (FL = g);
+  };
   const rnd = s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 
   function crown(g, cols, n, cx, cy, cz, spread, r, R, o) {
@@ -188,14 +224,34 @@
     jacaranda(g, R) { return B.broad(g, R, [0x9B7BE0, 0xB59BF0, 0x7E5CC9], 0x5A4033, 2.6, 1.5, .95, 9); },
     ginkgo(g, R) { g.add(cyl(.16, .3, 3.4, 0x6E5338)); crown(g, [0xF2C94C, 0xF6D86B, 0xE0B43A], 7, 0, 3.7, 0, .8, .8, R); crown(g, [0xF6D86B, 0xF2C94C], 4, 0, 2.6, 0, 1, .65, R); return 5.4; },
     birch(g, R) {
-      const t = cyl(.1, .18, 4.4, 0xEDEDE6); g.add(t);
-      for (let i = 0; i < 6; i++) { const m = at(mesh(new T.BoxGeometry(.16, .04, .2), 0x2B2B2B), (R() - .5) * .05, .5 + i * .65, 0); m.rotation.y = R() * 3; g.add(m); }
-      crown(g, [0x9CCF62, 0xA6D96A, 0x86BE52], 8, 0, 4.2, 0, .7, .62, R); crown(g, [0xA6D96A], 3, 0, 3.3, 0, .8, .5, R); return 5.4;
+      const bm = { map: birchTex(), bumpMap: birchTex(), bumpScale: .015, roughness: .8, clearcoat: 0 };
+      const tg = new T.CylinderGeometry(.1, .21, 4.6, 28, 6); tg.translate(0, 2.3, 0); const t = new T.Mesh(tg, M(0xE6E1D6, bm)); g.add(t);
+      // a few slender limbs angling up, each ending in a loose cluster of light leaves
+      [[2.1, .85, 0], [2.6, -.85, 1.4], [3.1, .8, 2.6], [3.6, -.7, 4]].forEach(([y, a, ry], i) => {
+        const b = branch(g, 0, y, 1.15, a, ry, 0xE0DCD0, .05);
+        const dx = -Math.sin(a) * 1.1, dy = Math.cos(a) * 1.1;
+        crown(g, [0x9CCF62, 0xA6D96A, 0x86BE52], 3, dx * Math.cos(ry), y + dy + .2, -dx * Math.sin(ry), .35, .4, R);
+      });
+      crown(g, [0x9CCF62, 0xA6D96A, 0x86BE52], 6, 0, 4.6, 0, .55, .5, R); return 5.4;
     },
     willow(g, R) {
-      g.add(cyl(.24, .44, 2.6, 0x6B5A3A)); const top = at(blob(1.6, 0x9CCB62), 0, 3.2, 0); top.scale.y = .6; g.add(top);
-      for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, d = 1.25 + R() * .3, l = 1.6 + R() * .9; const s = at(mesh(new T.CylinderGeometry(.045, .012, l, 12), i % 2 ? 0x8FC25A : 0xA4D06C), Math.cos(a) * d, 3.1 - l / 2, Math.sin(a) * d); s.rotation.y = -a; g.add(s); }
-      return 4.2;
+      g.add(cyl(.24, .44, 2.6, 0x6B5A3A)); branch(g, 0, 2.2, 1, .8, 0, 0x6B5A3A, .12); branch(g, 0, 2.3, 1, -.8, 2, 0x6B5A3A, .12);
+      const top = at(blob(1.35, 0x8FC25A), 0, 3.25, 0); top.scale.y = .55; g.add(top);
+      // long strands arch out from the crown and hang, each strung with small narrow leaves
+      const ns = 30, per = 16, im = new T.InstancedMesh(tex().leafGeo, leafMat(), ns * per), m4 = new T.Matrix4(), q = new T.Quaternion(), cc = new T.Color(), X = new T.Vector3(1, 0, 0), tan = new T.Vector3();
+      let k = 0; const twig = [];
+      for (let i = 0; i < ns; i++) {
+        const a = i / ns * Math.PI * 2 + R() * .2, d0 = .5 + R() * .4, d1 = 1.35 + R() * .35, l = 1.7 + R() * 1.0;
+        const c = new T.CatmullRomCurve3([new T.Vector3(Math.cos(a) * d0, 3.45, Math.sin(a) * d0), new T.Vector3(Math.cos(a) * d1, 3.3, Math.sin(a) * d1), new T.Vector3(Math.cos(a) * (d1 + .1), 3.3 - l * .5, Math.sin(a) * (d1 + .1)), new T.Vector3(Math.cos(a) * (d1 + .12), 3.3 - l, Math.sin(a) * (d1 + .12))]);
+        twig.push(new T.TubeGeometry(c, 16, .012, 5));
+        for (let j = 0; j < per; j++) {
+          const u = .15 + .85 * j / per, p = c.getPointAt(u); c.getTangentAt(u, tan);
+          const out = new T.Vector3(Math.cos(a + (j % 2 ? .9 : -.9)), -1.6, Math.sin(a + (j % 2 ? .9 : -.9))).normalize();
+          q.setFromUnitVectors(X, out); m4.compose(p, q, new T.Vector3(.2, .2, .07)); im.setMatrixAt(k, m4); cc.set(j % 3 ? 0x9CCB62 : 0x86B84E).multiplyScalar(.85 + R() * .3); im.setColorAt(k++, cc);
+        }
+      }
+      twig.forEach(tg => g.add(new T.Mesh(tg, M(0x7E8F48))));
+      g.add(im); return 4.2;
     },
     palm(g, R) {
       let y = 0, x = 0; for (let i = 0; i < 6; i++) { const s = at(cyl(.15 - i * .01, .18 - i * .01, .75, i % 2 ? 0x9C7B55 : 0x8C6B47, 6), x, y, 0); s.rotation.z = -.06; g.add(s); y += .72; x += .07; }
@@ -207,30 +263,42 @@
       return y + .4;
     },
     cactus(g, R) {
-      const body = c => mesh(new T.CylinderGeometry(.34, .36, 1, 8), c), cap = c => mesh(new T.SphereGeometry(.34, 8, 6), c);
-      const col = 0x4C9A5A, b = at(body(col), 0, 1.2, 0); b.scale.y = 2.4; g.add(b); g.add(at(cap(col), 0, 2.4, 0));
-      [[-1, 1.1, .9], [1, 1.5, .7]].forEach(([s, y, h]) => {
-        const hz = at(mesh(new T.CylinderGeometry(.18, .18, .5, 7), col), s * .5, y, 0); hz.rotation.z = Math.PI / 2; g.add(hz);
-        const v = at(mesh(new T.CylinderGeometry(.18, .18, h, 7), col), s * .72, y + h / 2, 0); g.add(v); g.add(at(mesh(new T.SphereGeometry(.18, 7, 5), col), s * .72, y + h, 0));
+      const col = 0x2F6B3E;
+      g.add(ribbed(.36, 2.75, col)); spines(g, .36, 2.75, 0, 0, 12, 140, R);
+      [[-1, 1.0, .95], [1, 1.45, .75]].forEach(([s, y, h]) => {
+        // the arm leaves the trunk, turns up in a smooth elbow, and rises
+        const curve = new T.CatmullRomCurve3([new T.Vector3(s * .2, y, 0), new T.Vector3(s * .55, y - .02, 0), new T.Vector3(s * .74, y + .18, 0), new T.Vector3(s * .76, y + .4, 0)]);
+        g.add(mesh(new T.TubeGeometry(curve, 24, .2, 24), col, { roughness: .6, clearcoat: .4 }));
+        const up = at(ribbed(.2, h, col, 10), s * .76, y + .3, 0); g.add(up); spines(g, .2, h, s * .76, y + .3, 10, 40, R);
       });
-      g.add(at(blob(.17, 0xF06292), 0, 2.72, 0)); return 2.9;
+      [[0, 0], [.14, .6], [-.13, -.7]].forEach(([dx, dz], i) => g.add(at(blob(.09 + (i ? 0 : .03), i ? 0xFFF3D6 : 0xF7F0DA), dx, 3.1, dz * .1)));
+      return 3.3;
     },
     succulent(g, R) {
-      for (let l = 0; l < 3; l++) for (let i = 0; i < 9 - l * 2; i++) {
-        const a = i / (9 - l * 2) * Math.PI * 2 + l * .35, lf = new T.Group(), c = cone(.2 - l * .03, .85 - l * .2, l === 2 ? 0xA9D3BD : l ? 0x8DBFA8 : 0x7FAF9A, 6);
-        c.rotation.z = -(1.25 - l * .35); lf.add(c); lf.rotation.y = a; lf.position.y = .08 + l * .1; g.add(lf);
-        const tip = at(blob(.05, 0xE59AB0), Math.cos(-a) * (.8 - l * .25), .25 + l * .2, Math.sin(-a) * (.8 - l * .25)); g.add(tip);
+      // an echeveria: plump, waxy leaves spiralling out from the centre, the inner ones smaller and more upright
+      const n = 38, im = new T.InstancedMesh(fleshGeo(), new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, clearcoat: .45, clearcoatRoughness: .3 }), n), m4 = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion(), cc = new T.Color();
+      for (let i = 0; i < n; i++) {
+        const f = 1 - i / n, a = i * 2.39996, len = .22 + .5 * Math.pow(f, .8), tilt = .28 + (1 - f) * 1.0;
+        e.set(0, -a, tilt, 'YXZ'); q.setFromEuler(e);
+        m4.compose(new T.Vector3(Math.cos(a) * .03, .04 + (1 - f) * .14, Math.sin(a) * .03), q, new T.Vector3(len, len * 1.1, len * 1.05)); im.setMatrixAt(i, m4);
+        cc.setScalar(.9 + R() * .15); im.setColorAt(i, cc);
       }
-      g.scale.setScalar(1.5); return 1.2;
+      const sh = mesh(new T.SphereGeometry(.75, 8, 6), 0); sh.visible = false; sh.position.y = .3; g.add(sh);
+      g.add(im); g.scale.setScalar(1.5); return 1.2;
     },
     bamboo(g, R) {
-      for (let i = 0; i < 6; i++) {
-        const x = (R() - .5) * .9, z = (R() - .5) * .9, h = 3.6 + R() * 1.6, st = new T.Group(); st.position.set(x, 0, z);
-        st.add(cyl(.075, .085, h, 0x7FB04A, 6)); for (let k = .7; k < h; k += .75) st.add(at(cyl(.095, .095, .05, 0x5E8A35, 6), 0, k, 0));
-        for (let k = 0; k < 4; k++) { const lf = mesh(new T.SphereGeometry(.3, 5, 3), 0x86B84E); lf.scale.set(1, .08, .25); lf.position.set(.25, h - k * .4, 0); const p = new T.Group(); p.rotation.y = R() * 6; p.add(lf); st.add(p); }
-        g.add(st);
+      const leafM = leafMat(), lg = tex().leafGeo;
+      for (let i = 0; i < 7; i++) {
+        const x = (R() - .5) * 1, z = (R() - .5) * 1, h = 3.4 + R() * 1.9, st = new T.Group(), lean = (R() - .5) * .08; st.position.set(x, 0, z); st.rotation.z = lean; st.rotation.x = (R() - .5) * .06;
+        const r = .07 + R() * .02, cs = [0x86B84E, 0x7FB04A, 0x93BF57];
+        // segments, each a little narrower, with a swollen ring at every node
+        let y = 0, k = 0; while (y < h) { const sl = .55 + k * .04, top = Math.min(h, y + sl); st.add(at(cyl(r * (1 - top / h * .25), r * (1 - y / h * .25), top - y, cs[k % 3]), 0, y, 0)); st.add(at(mesh(new T.TorusGeometry(r * (1 - top / h * .25) * 1.02, .014, 8, 24), 0x6E9A3C), 0, top, 0).rotateX(Math.PI / 2)); y = top; k++; }
+        // leaf sprays near the top: long, narrow, drooping
+        const nl = 22, im = new T.InstancedMesh(lg, leafM, nl), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), cc = new T.Color(0x86B84E);
+        for (let l = 0; l < nl; l++) { const yy = h * (.55 + R() * .45), a = R() * 6.3; e.set(0, -a, -.35 - R() * .6, 'YXZ'); q.setFromEuler(e); m4.compose(new T.Vector3(Math.cos(a) * .06, yy, Math.sin(a) * .06), q, new T.Vector3(.55 + R() * .2, .4, .16)); im.setMatrixAt(l, m4); im.setColorAt(l, cc.clone().multiplyScalar(.8 + R() * .4)); }
+        st.add(im); g.add(st);
       }
-      return 5;
+      return 5.2;
     },
     bonsai(g, R) {
       const c = 0x5A3E2B; let p = g; [[.0, .45, .3], [.5, .4, -.45], [-.6, .35, .3]].forEach(([ang, len, nx], i) => { const s = cyl(.12 - i * .025, .16 - i * .02, len * 2.2, c, 6); s.rotation.z = ang; const w = new T.Group(); w.position.y = i ? len * 2 : 0; w.add(s); p.add(w); p = w; });
