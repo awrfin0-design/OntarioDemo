@@ -3654,7 +3654,7 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 .hs-app{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:#fff;font:inherit}
 .hs-app i{width:60px;height:60px;border-radius:15px;display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35)}
 .hs-app b{font-size:11.5px;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.hs-lev{cursor:pointer}.hs-lev i{background:linear-gradient(160deg,#161616,#DC430C);box-shadow:0 8px 18px -6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35),0 0 0 0 rgba(209,198,187,.6);animation:hsPing 2.2s ease-out infinite}
+.hs-lev{cursor:pointer}.hs-lev i{overflow:hidden;background:#D8420B;box-shadow:0 8px 18px -6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35),0 0 0 0 rgba(209,198,187,.6);animation:hsPing 2.2s ease-out infinite}
 .hs-lev:active i{transform:scale(.92)}
 @keyframes hsPing{0%{box-shadow:0 8px 18px -6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35),0 0 0 0 rgba(209,198,187,.55)}70%,100%{box-shadow:0 8px 18px -6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35),0 0 0 16px rgba(209,198,187,0)}}
 .hs-hint{margin-top:auto;text-align:center;font-size:13px;opacity:.7;padding-bottom:14px}
@@ -3663,6 +3663,7 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 .hs-zoom.out{opacity:0}
 .onb:has(.hs) .snd-mute,.scr:has(.hs) .snd-mute{visibility:hidden}
 .hs-bar{padding-top:58px}.hs-grid{padding-top:28px}
+.hs-lev i svg{width:100%;height:100%;display:block}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -10108,16 +10109,26 @@ void main(){
     // a phone home screen first: tapping the Leverage icon opens the app (that tap is also what lets the browser play sound)
     if (!navigator.webdriver && !root.__homeShown) {
       root.__homeShown = true;
-      const G = [['#1F1F1F', '#191919', 'M7 12h10M12 7v10'], ['#FFD36B', '#F5A524', 'M6 8h12M6 12h12M6 16h8'], ['#8EE6A4', '#2FB46A', 'M5 15l4-4 3 3 5-6'], ['#F7A8C8', '#E0588F', 'M12 6v6l4 2'],
-        ['#E0D8D1', '#1B1B1B', 'M8 6v12M16 6v12'], ['#FFB38A', '#F06A3C', 'M6 18l6-12 6 12'], ['#9FE7E0', '#2AA79B', 'M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0'], ['#E7E0DA', '#1A1A1A', 'M7 7h10v10H7z'], ['#DBD2CA', '#191919', 'M5 8h14v10H5zM9 8l1-2h4l1 2'], ['#FFC2A8', '#E8774E', 'M5 7h14v10H5zM5 7l7 6 7-6'], ['#EFEBE7', '#CCC0B3', 'M6 7h12v11H6zM6 10h12M9 5v3M15 5v3']];
-      const names = ['Clock', 'Notes', 'Health', 'Timer', 'Music', 'Maps', 'Weather', 'Files', 'Camera', 'Mail', 'Calendar'];
-      const ico = (c, i) => `<span class="hs-app"><i style="background:linear-gradient(160deg,${c[0]},${c[1]})"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${c[2]}"/></svg></i><b>${names[i]}</b></span>`;
       const now = new Date(), tm = now.getHours() % 12 || 12, mm = String(now.getMinutes()).padStart(2, '0');
       const hs = document.createElement('div'); hs.className = 'hs';
       hs.innerHTML = `<div class="hs-bar"><b>${tm}:${mm}</b><span><i></i><i></i><i></i><em></em></span></div>
-        <div class="hs-grid">${G.slice(0, 4).map(ico).join('')}<button type="button" class="hs-app hs-lev" aria-label="Open Leverage"><i><svg viewBox="0 0 60 60" width="44" height="44"><path d="M10 38L50 24" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M30 31l-8 14h16z" fill="#D1C6BB"/><circle cx="15" cy="30" r="5" fill="#fff"/><circle cx="45" cy="17" r="6.5" fill="#E5DFD9"/></svg></i><b>Leverage</b></button>${G.slice(4).map((c, i) => ico(c, i + 4)).join('')}</div>
-        <div class="hs-hint">Tap Leverage to open</div>
-        <div class="hs-dock">${[G[0], G[3], G[4], G[6]].map((c, i) => ico(c, [0, 3, 4, 6][i]).replace(/<b>[^<]*<\/b>/, '')).join('')}</div>`;
+        <div class="hs-grid"><button type="button" class="hs-app hs-lev" aria-label="Open Leverage"><i><svg viewBox="0 0 120 120" width="60" height="60" aria-hidden="true"><defs>
+<linearGradient id="lvBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B1B1B"/><stop offset=".55" stop-color="#161616"/><stop offset="1" stop-color="#D8420B"/></linearGradient>
+<radialGradient id="lvGlow" cx=".72" cy=".3" r=".5"><stop offset="0" stop-color="#D9CFC5" stop-opacity=".75"/><stop offset="1" stop-color="#D9CFC5" stop-opacity="0"/></radialGradient>
+<linearGradient id="lvPlank" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE7E2"/></linearGradient>
+<radialGradient id="lvSeed" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#E9FFE0"/><stop offset=".5" stop-color="#7BE38E"/><stop offset="1" stop-color="#1F9A4E"/></radialGradient>
+<linearGradient id="lvGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E1DAD2" stop-opacity=".55"/><stop offset=".5" stop-color="#1C1C1C" stop-opacity="0"/></linearGradient></defs>
+<rect width="120" height="120" fill="url(#lvBg)"/><rect width="120" height="120" fill="url(#lvGlow)"/>
+<path d="M0 0H120V54C80 44 40 64 0 52Z" fill="url(#lvGloss)"/>
+<g fill="#fff" opacity=".8"><circle cx="24" cy="22" r="1.4"/><circle cx="96" cy="66" r="1.1"/><circle cx="40" cy="14" r=".9"/><circle cx="104" cy="16" r="1"/></g>
+<path d="M28 80 C 40 50, 62 30, 86 30" fill="none" stroke="#E5DFD9" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7" opacity=".9"/>
+<path d="M20 94 L100 70" stroke="url(#lvPlank)" stroke-width="7" stroke-linecap="round"/>
+<path d="M60 84 L49 102 H71 Z" fill="#D1C6BB"/><path d="M60 84 L49 102 H60 Z" fill="#1C1C1C"/>
+<rect x="34" y="102" width="52" height="4" rx="2" fill="#FF4D00" opacity=".45"/>
+<circle cx="26" cy="85" r="7" fill="#fff" opacity=".95"/>
+<g transform="translate(88 28) rotate(25)"><ellipse rx="8.5" ry="11" fill="url(#lvSeed)"/><path d="M0 -10 C 3 -4, 3 4, 0 10" stroke="#1F7A3E" stroke-width="1.2" fill="none" opacity=".6"/></g>
+<circle cx="88" cy="28" r="17" fill="none" stroke="#9FFFB8" stroke-width="1.2" opacity=".35"/></svg></i><b>Leverage</b></button></div>
+        <div class="hs-hint">Tap Leverage to open</div>`;
       root.appendChild(hs);
       const lev = hs.querySelector('.hs-lev');
       lev.addEventListener('click', () => {
