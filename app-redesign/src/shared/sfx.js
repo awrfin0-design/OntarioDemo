@@ -112,13 +112,13 @@
     // onboarding art
     // the star: a light twinkle, nothing under it
     // the star: a celesta glissando that settles, with a breath of air above it
-    twinkle: () => { [93, 98, 100, 105, 103, 100].forEach((n, i) => tone(hz(n), .9 - i * .08, { vol: .022 * (1 - i * .1), at: .04 + i * .085, att: .004 })); airy(hz(105), .1, 1.6, .3, .01); },
+    twinkle: () => { [86, 91, 93, 98, 96, 93].forEach((n, i) => tone(hz(n), 1 - i * .08, { vol: .011 * (1 - i * .1), at: .04 + i * .09, att: .03, lp: 2600 })); airy(hz(98), .12, 1.6, .3, .005); },
     // the dart: a short breath of air, a woody thock into the board, then the shaft's soft quiver
     bullseye: () => { noise(.2, { vol: .03, f: 3200, to: 1100, q: 1.2, att: .14 }); noise(.05, { vol: .07, f: 900, q: 1.1, at: .2, att: .002 }); tone(190, .16, { vol: .09, at: .2, to: 120, glide: .12, att: .002 }); tone(330, .5, { type: 'triangle', vol: .022, at: .23, vib: 22, lp: 1200 }); },
     // the reminder bell: a small brass desk bell, struck twice, the second softer
     bellring: () => { bell(hz(86), 0, .05, 2.4); bell(hz(86), .34, .03, 2.6); },
     lever: () => { for (let i = 0; i < 5; i++) noise(.03, { vol: .03, f: R(600, 900), q: 2, at: i * .06 }); thud(.36, .2); },
-    party: () => { noise(.06, { vol: .08, f: 2500, q: .7 }); sparkle(.08, 6, .03); },
+    party: () => { noise(.35, { vol: .02, f: 500, to: 1400, q: .6, att: .12, type: 'lowpass' }); [84, 88, 91, 96].forEach((n, i) => tone(hz(n), .7, { vol: .01, at: .1 + i * .09, att: .03, lp: 2400 })); },
     // the cookie: one crisp bite (a snap, then fine crumbs), and a soft chew after
     crunch: () => { noise(.025, { vol: .06, f: 2600, q: .9, att: .002 }); for (let i = 0; i < 14; i++) noise(R(.008, .02), { vol: R(.015, .035), f: R(2500, 6000), q: R(2, 4), at: .02 + i * R(.012, .022), att: .001 }); noise(.12, { vol: .02, f: 700, q: .8, at: .42, att: .03 }); noise(.1, { vol: .015, f: 650, q: .8, at: .66, att: .03 }); },
     seed: () => { thud(0, .16); noise(.18, { vol: .03, f: 900, q: .6, at: .02 }); },

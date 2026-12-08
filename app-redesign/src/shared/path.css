@@ -1204,3 +1204,5 @@
 
 /* no sparks floating on the pond either */
 :root[data-roadfx="spatial"] .v3-sparks{display:none!important}
+
+:root[data-roadfx="spatial"] .rf-pad.rf-pad{animation:none;will-change:transform}

@@ -80,10 +80,10 @@ html[data-btnv="c"]{
     linear-gradient(112deg,rgba(150,118,245,0) 22%,rgba(124,77,255,.55) 30%,rgba(150,118,245,0) 37%,rgba(150,118,245,0) 58%,rgba(124,77,255,.35) 63%,rgba(150,118,245,0) 68%),
     radial-gradient(110% 90% at 50% 120%,rgba(139,92,246,.45),rgba(139,92,246,0) 62%),
     linear-gradient(180deg,rgba(10,8,40,0) 50%,rgba(10,8,40,.16) 51%,rgba(10,8,40,0) 70%);
-  --b2:var(--cx),linear-gradient(135deg,#6FB6FF 0%,#4D93FF 55%,#3C7CF5 100%);--b2g:var(--cx),linear-gradient(135deg,#16A34A 0%,#12803B 100%);
-  --b2r:var(--cx),linear-gradient(135deg,#DC2626 0%,#B91C1C 100%);--b2y:var(--cx),linear-gradient(135deg,#F59E0B 0%,#D97706 100%);
-  --b2off:var(--cx),linear-gradient(135deg,#2A3866 0%,#2C2F62 100%);
-  --bt-fill:var(--cx),var(--ob-coin,linear-gradient(170deg,#23407F,#172C62));--bt-rim:var(--cx-sh);
+  --b2:var(--cx),linear-gradient(135deg,#6FB6FF 0%,#4D93FF 55%,#3C7CF5 100%);--b2g:var(--cx),linear-gradient(135deg,#34C46A 0%,#1FA552 100%);
+  --b2r:var(--cx),linear-gradient(135deg,#F04A4A 0%,#D63232 100%);--b2y:var(--cx),linear-gradient(135deg,#F8B33A 0%,#EE9416 100%);
+  --b2off:var(--cx),linear-gradient(135deg,#3F64AE 0%,#3A58A0 100%);
+  --bt-fill:var(--cx),linear-gradient(170deg,#4A82DE,#3A69C6);--bt-rim:var(--cx-sh);
   --cx-sh:inset 0 0 0 1.5px rgba(2,4,14,.85),inset 0 0 0 2.5px rgba(139,92,246,.4),inset 0 2px 1px -1px rgba(150,105,255,.7),inset 0 -3px 9px -3px rgba(124,77,255,.5),0 8px 18px -10px rgba(0,0,0,.7);
   /* tags: dark blue crystal, quieter than a button */
   --tx:linear-gradient(180deg,rgba(139,92,246,.32) 0%,rgba(150,118,245,.08) 45%,rgba(150,118,245,0) 52%),linear-gradient(112deg,rgba(150,118,245,0) 25%,rgba(124,77,255,.4) 33%,rgba(150,118,245,0) 41%),radial-gradient(110% 90% at 50% 125%,rgba(150,118,245,.3),rgba(150,118,245,0) 60%),linear-gradient(135deg,#1C3170 0%,#1A2558 100%);
@@ -95,3 +95,12 @@ html[data-btnv="c"] body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.o
 html[data-btnv="c"] body .scr .pp-map .pnode.start:is(.done,.set) .pstart.pstart.pstart,html[data-btnv="c"] body .scr .pp-map .pdl.read .dls.dls.dls{background:var(--cx),linear-gradient(135deg,#3A4566,#343B5C)!important}
 html[data-btnv="c"] body .scr :is(.kind .kd,.c-stake,.map-card .t .kind .c-stake,.lvl-chip,.streak-chip,.chip:not(.gold),.tag,.zg-tag:not(.gold),.st-pill:not(.done)).x.x,
 html[data-btnv="c"] body .scr :is(.kind .kd,.c-stake,.map-card .t .kind .c-stake,.lvl-chip,.streak-chip,.chip:not(.gold),.tag,.zg-tag:not(.gold),.st-pill:not(.done)){background:var(--tx)!important;box-shadow:var(--tx-sh)!important;color:#E6ECFF!important;border-color:transparent!important}
+/* crystal: unpicked choices, the number box and the small round buttons get the same glass, a step quieter than a picked one */
+html[data-btnv="c"] body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button,.ob-choice,.chip-btn):not(.on):not(.on),
+html[data-btnv="c"] body .scr .ob-num.ob-num{background:var(--bt-fill)!important;box-shadow:var(--cx-sh)!important;color:#fff!important;border-color:transparent!important}
+html[data-btnv="c"] body .scr .ob-num .nb{color:#fff!important}
+html[data-btnv="c"] body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button).on.on{box-shadow:var(--cx-sh),0 0 18px -4px rgba(111,182,255,.75)!important}
+/* crystal: a button that isn't ready yet stays bright, just a touch softer, not dimmed */
+html[data-btnv="c"] body .scr :is(.btn.dim,.ob-cta.dim) .face.face{opacity:.85!important;filter:saturate(.85)!important}
+html[data-btnv="c"] body .scr .ob-cta.dim{opacity:1!important;filter:none!important}
+html[data-btnv="c"] body .scr:not(.fab-live) .fab.wide.wide{opacity:.85!important}

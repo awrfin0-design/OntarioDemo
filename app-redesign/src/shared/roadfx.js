@@ -170,6 +170,26 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
           box.innerHTML = html.join('');
         };
         place(); new MutationObserver(() => requestAnimationFrame(place)).observe(plane, { childList: true });
+        // the pads ride the breeze: a slow drift with the wind (the same way the wavelets run), stronger in the gusts,
+        // a sway across it and a lazy turn; one leaving the pond on one side comes back in on the other
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const st = new WeakMap(); let last = performance.now(), dist = 0;
+          const tick = now => {
+            const dt = Math.min(.25, (now - last) / 1000); last = now;
+            if (plane.isConnected && m.offsetParent) {
+              const t = now / 1000, gust = .55 + .3 * Math.sin(t * .21) + .15 * Math.sin(t * .53 + 1.7); dist += dt * 15 * gust;
+              const W = plane.clientWidth + 120;
+              plane.querySelectorAll('.rf-pad').forEach((el, i) => {
+                let o = st.get(el); if (!o) { o = { x0: parseFloat(el.style.left) || 0, sp: .7 + (i * .37 % 1) * .6, ph: i * 1.9, r: 0 }; st.set(el, o); }
+                const run = dist * o.sp, x = ((o.x0 + 60 + run) % W + W) % W - 60 - o.x0, y = -x * .2 + Math.sin(t * .4 + o.ph) * 6 + Math.sin(t * .13 + o.ph) * 10;
+                o.r = Math.sin(t * .17 + o.ph) * 18 + run * .05;
+                el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${o.r.toFixed(1)}deg)`;
+              });
+            }
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
         addEventListener('resize', () => { sig = ''; place(); });
         // a dragonfly now and then: it flies under the road, never over a button
         const df = document.createElement('i'); df.className = 'rf-fly'; df.setAttribute('aria-hidden', 'true');

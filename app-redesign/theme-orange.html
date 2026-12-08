@@ -1949,6 +1949,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 
 /* no sparks floating on the pond either */
 :root[data-roadfx="spatial"] .v3-sparks{display:none!important}
+
+:root[data-roadfx="spatial"] .rf-pad.rf-pad{animation:none;will-change:transform}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -4577,10 +4579,10 @@ html[data-btnv="c"]{
     linear-gradient(112deg,rgba(30,30,30,0) 22%,rgba(27,27,27,.55) 30%,rgba(30,30,30,0) 37%,rgba(30,30,30,0) 58%,rgba(27,27,27,.35) 63%,rgba(30,30,30,0) 68%),
     radial-gradient(110% 90% at 50% 120%,rgba(28,28,28,.45),rgba(28,28,28,0) 62%),
     linear-gradient(180deg,rgba(255,77,0,0) 50%,rgba(255,77,0,.16) 51%,rgba(255,77,0,0) 70%);
-  --b2:var(--cx),linear-gradient(135deg,#1E1E1E 0%,#1B1B1B 55%,#191919 100%);--b2g:var(--cx),linear-gradient(135deg,#16A34A 0%,#12803B 100%);
-  --b2r:var(--cx),linear-gradient(135deg,#DC2626 0%,#B91C1C 100%);--b2y:var(--cx),linear-gradient(135deg,#F59E0B 0%,#D97706 100%);
-  --b2off:var(--cx),linear-gradient(135deg,#E0440C 0%,#E0440C 100%);
-  --bt-fill:var(--cx),var(--ob-coin,linear-gradient(170deg,#E5460C,#DA420B));--bt-rim:var(--cx-sh);
+  --b2:var(--cx),linear-gradient(135deg,#1E1E1E 0%,#1B1B1B 55%,#191919 100%);--b2g:var(--cx),linear-gradient(135deg,#34C46A 0%,#1FA552 100%);
+  --b2r:var(--cx),linear-gradient(135deg,#F04A4A 0%,#D63232 100%);--b2y:var(--cx),linear-gradient(135deg,#F8B33A 0%,#EE9416 100%);
+  --b2off:var(--cx),linear-gradient(135deg,#141414 0%,#131313 100%);
+  --bt-fill:var(--cx),linear-gradient(170deg,#191919,#161616);--bt-rim:var(--cx-sh);
   --cx-sh:inset 0 0 0 1.5px rgba(255,77,0,.85),inset 0 0 0 2.5px rgba(28,28,28,.4),inset 0 2px 1px -1px rgba(30,30,30,.7),inset 0 -3px 9px -3px rgba(27,27,27,.5),0 8px 18px -10px rgba(0,0,0,.7);
   /* tags: dark blue crystal, quieter than a button */
   --tx:linear-gradient(180deg,rgba(28,28,28,.32) 0%,rgba(30,30,30,.08) 45%,rgba(30,30,30,0) 52%),linear-gradient(112deg,rgba(30,30,30,0) 25%,rgba(27,27,27,.4) 33%,rgba(30,30,30,0) 41%),radial-gradient(110% 90% at 50% 125%,rgba(30,30,30,.3),rgba(30,30,30,0) 60%),linear-gradient(135deg,#DF440C 0%,#D8420B 100%);
@@ -4592,6 +4594,15 @@ html[data-btnv="c"] body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.o
 html[data-btnv="c"] body .scr .pp-map .pnode.start:is(.done,.set) .pstart.pstart.pstart,html[data-btnv="c"] body .scr .pp-map .pdl.read .dls.dls.dls{background:var(--cx),linear-gradient(135deg,#E5460C,#E0440C)!important}
 html[data-btnv="c"] body .scr :is(.kind .kd,.c-stake,.map-card .t .kind .c-stake,.lvl-chip,.streak-chip,.chip:not(.gold),.tag,.zg-tag:not(.gold),.st-pill:not(.done)).x.x,
 html[data-btnv="c"] body .scr :is(.kind .kd,.c-stake,.map-card .t .kind .c-stake,.lvl-chip,.streak-chip,.chip:not(.gold),.tag,.zg-tag:not(.gold),.st-pill:not(.done)){background:var(--tx)!important;box-shadow:var(--tx-sh)!important;color:#F5F2F0!important;border-color:transparent!important}
+/* crystal: unpicked choices, the number box and the small round buttons get the same glass, a step quieter than a picked one */
+html[data-btnv="c"] body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.pl-dot,.ob-pol button,.ob-choice,.chip-btn):not(.on):not(.on),
+html[data-btnv="c"] body .scr .ob-num.ob-num{background:var(--bt-fill)!important;box-shadow:var(--cx-sh)!important;color:#fff!important;border-color:transparent!important}
+html[data-btnv="c"] body .scr .ob-num .nb{color:#fff!important}
+html[data-btnv="c"] body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button).on.on{box-shadow:var(--cx-sh),0 0 18px -4px rgba(30,30,30,.75)!important}
+/* crystal: a button that isn't ready yet stays bright, just a touch softer, not dimmed */
+html[data-btnv="c"] body .scr :is(.btn.dim,.ob-cta.dim) .face.face{opacity:.85!important;filter:saturate(.85)!important}
+html[data-btnv="c"] body .scr .ob-cta.dim{opacity:1!important;filter:none!important}
+html[data-btnv="c"] body .scr:not(.fab-live) .fab.wide.wide{opacity:.85!important}
 </style>
 </head>
 <body>
@@ -10970,6 +10981,26 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
           box.innerHTML = html.join('');
         };
         place(); new MutationObserver(() => requestAnimationFrame(place)).observe(plane, { childList: true });
+        // the pads ride the breeze: a slow drift with the wind (the same way the wavelets run), stronger in the gusts,
+        // a sway across it and a lazy turn; one leaving the pond on one side comes back in on the other
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const st = new WeakMap(); let last = performance.now(), dist = 0;
+          const tick = now => {
+            const dt = Math.min(.25, (now - last) / 1000); last = now;
+            if (plane.isConnected && m.offsetParent) {
+              const t = now / 1000, gust = .55 + .3 * Math.sin(t * .21) + .15 * Math.sin(t * .53 + 1.7); dist += dt * 15 * gust;
+              const W = plane.clientWidth + 120;
+              plane.querySelectorAll('.rf-pad').forEach((el, i) => {
+                let o = st.get(el); if (!o) { o = { x0: parseFloat(el.style.left) || 0, sp: .7 + (i * .37 % 1) * .6, ph: i * 1.9, r: 0 }; st.set(el, o); }
+                const run = dist * o.sp, x = ((o.x0 + 60 + run) % W + W) % W - 60 - o.x0, y = -x * .2 + Math.sin(t * .4 + o.ph) * 6 + Math.sin(t * .13 + o.ph) * 10;
+                o.r = Math.sin(t * .17 + o.ph) * 18 + run * .05;
+                el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${o.r.toFixed(1)}deg)`;
+              });
+            }
+            requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
         addEventListener('resize', () => { sig = ''; place(); });
         // a dragonfly now and then: it flies under the road, never over a button
         const df = document.createElement('i'); df.className = 'rf-fly'; df.setAttribute('aria-hidden', 'true');
@@ -11404,10 +11435,23 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       return 2.6;
     },
     baobab(g, R) {
-      const pts = [[.0, 0], [.95, 0], [.85, .6], [1.0, 1.4], [.8, 2.3], [.5, 3], [.42, 3.2]].map(([x, y]) => new T.Vector2(x, y));
-      g.add(mesh(new T.LatheGeometry(pts, 9), 0x9C7B5B));
-      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const br = branch(g, 0, 3, .9, .9, a, 0x8A6B4D, .1); br.add(at(blob(.42, 0x6E9F45), Math.cos(0) * .75, 3.6, 0)); }
-      return 4.2;
+      // a baobab: a vast swollen bottle of a trunk in smooth grey-pink bark with long vertical folds, a flat top
+      // that splits into short thick limbs, which fork and spread like roots in the sky, each tipped with small leaf clusters
+      const prof = [[.001, 0], [1.18, 0], [1.2, .2], [1.16, .6], [1.22, 1.3], [1.18, 2.0], [1.06, 2.6], [.9, 3.05], [.78, 3.3], [.7, 3.42], [.001, 3.46]].map(([x, y]) => new T.Vector2(x, y));
+      const tg = new T.LatheGeometry(prof, 72), P = tg.attributes.position;
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(z, x); const k = 1 + Math.sin(a * 11 + Math.sin(y * 1.3) * .6) * .035 + Math.sin(a * 3 + 1) * .05 * (1 - y / 3.5); P.setX(i, x * k); P.setZ(i, z * k); }
+      tg.computeVertexNormals(); g.add(new T.Mesh(tg, M(0x6B5A50, { bark: true, roughness: .9 })));
+      const limb = (from, to, r0, r1) => { const mid = from.clone().lerp(to, .5).add(new T.Vector3(0, .15, 0)); const c = new T.CatmullRomCurve3([from, mid, to]); const tb = new T.TubeGeometry(c, 16, 1, 14), Q = tb.attributes.position; const n = Q.count / 15;
+        // taper along its length: TubeGeometry uses a single radius, so scale each ring toward its centre line
+        for (let s2 = 0; s2 <= 16; s2++) { const u = s2 / 16, ctr = c.getPointAt(u), rr2 = r0 + (r1 - r0) * u; for (let k = 0; k < 15; k++) { const id = s2 * 15 + k; if (id >= Q.count) continue; const v = new T.Vector3().fromBufferAttribute(Q, id).sub(ctr).multiplyScalar(rr2).add(ctr); Q.setXYZ(id, v.x, v.y, v.z); } }
+        tb.computeVertexNormals(); g.add(new T.Mesh(tb, M(0x65554B, { bark: true, roughness: .9 }))); };
+      for (let i = 0; i < 7; i++) {
+        const a = i / 7 * Math.PI * 2 + R() * .3, base = new T.Vector3(Math.cos(a) * .35, 3.35, Math.sin(a) * .35), l = .9 + R() * .5;
+        const tip = new T.Vector3(Math.cos(a) * (.35 + l), 3.35 + .45 + R() * .5, Math.sin(a) * (.35 + l)); limb(base, tip, .22, .12);
+        for (let k = 0; k < 2; k++) { const b = a + (k ? .45 : -.45) + (R() - .5) * .2, t2 = tip.clone().add(new T.Vector3(Math.cos(b) * (.45 + R() * .3), .35 + R() * .3, Math.sin(b) * (.45 + R() * .3))); limb(tip, t2, .11, .05);
+          g.add(at(blob(.32 + R() * .1, [0x6E9F45, 0x7FAF52, 0x5E8F3B][k + i % 2]), t2.x, t2.y + .14, t2.z)); }
+      }
+      return 5.2;
     },
     joshua(g, R) {
       const bark = 0x7A6650, spikes = [0x7FA35A, 0x6E9550, 0x8DB066];
@@ -11666,39 +11710,84 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     const rr = rnd(42);
 
     /* the land */
-    const ground = mesh(new T.CircleGeometry(17, 64), 0x5FA54E); ground.rotation.x = -Math.PI / 2; S.add(ground);
-    const far = mesh(new T.CircleGeometry(200, 48), 0x5E9B4E); far.rotation.x = -Math.PI / 2; far.position.y = -.05; S.add(far);
-    for (let i = 0; i < 8; i++) { const a = rr() * 6.28, d = 9 + rr() * 6, h = at(mesh(new T.SphereGeometry(2 + rr() * 2.5, 10, 6), 0x6AAE56), Math.cos(a) * d, -1.4, Math.sin(a) * d); h.scale.y = .45; S.add(h); }
-    // a stream that winds in from the mountains, past the garden, into a pond and away
+    // smooth value noise, for terrain, rocks and mountains
+    const hsh = (x, z) => { const v = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const vn = (x, z) => { const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz, u = fx * fx * (3 - 2 * fx), w = fz * fz * (3 - 2 * fz); const a = hsh(ix, iz), b = hsh(ix + 1, iz), c = hsh(ix, iz + 1), d = hsh(ix + 1, iz + 1); return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w; };
+    const fbm = (x, z) => vn(x, z) * .5 + vn(x * 2.1, z * 2.1) * .27 + vn(x * 4.3, z * 4.3) * .14 + vn(x * 8.7, z * 8.7) * .09;
+    // a painted meadow: mottled greens, darker patches, and fine strokes of grass
+    const meadow = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), R2 = rnd(77);
+      g.fillStyle = '#5E9E4B'; g.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 260; i++) { const x = R2() * 512, y = R2() * 512, r = 10 + R2() * 46, l = 30 + R2() * 18; g.fillStyle = `hsla(${92 + R2() * 22},${38 + R2() * 16}%,${l}%,.18)`; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); }
+      for (let i = 0; i < 9000; i++) { const x = R2() * 512, y = R2() * 512, l = 24 + R2() * 30; g.strokeStyle = `hsla(${88 + R2() * 30},${40 + R2() * 20}%,${l}%,.55)`; g.lineWidth = .8 + R2(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R2() - .5) * 3, y - 3 - R2() * 5); g.stroke(); }
+      const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t;
+    })();
+    // the ground: flat where the garden is, rolling gently beyond it, out to the horizon
+    const tg = new T.PlaneGeometry(260, 260, 180, 180); tg.rotateX(-Math.PI / 2);
+    { const P = tg.attributes.position, cols = [], c = new T.Color(); for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), k = Math.min(1, Math.max(0, (r - 16) / 14)); const y = k * (fbm(x * .035, z * .035) - .35) * 7 * Math.min(1, r / 40) - .02; P.setY(i, y); const f = fbm(x * .08 + 9, z * .08); c.setHSL(.26 + f * .05, .34, .22 + f * .08 - k * .02); cols.push(c.r, c.g, c.b); } tg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); tg.computeVertexNormals(); }
+    const uv = tg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 40, uv.getY(i) * 40);
+    S.add(new T.Mesh(tg, new T.MeshStandardMaterial({ map: meadow, vertexColors: true, roughness: .95 })));
+    // a sky that fades from deep blue overhead to a warm haze at the horizon
+    { const sky = new T.SphereGeometry(300, 48, 24), P = sky.attributes.position, cols = [], c = new T.Color(), top = new T.Color(0x1C1C1C), mid = new T.Color(0xE1DAD3), hz = new T.Color(0xF3EBDD);
+      for (let i = 0; i < P.count; i++) { const y = P.getY(i) / 300; if (y > .12) c.copy(mid).lerp(top, Math.min(1, (y - .12) / .6)); else c.copy(hz).lerp(mid, Math.max(0, y / .12)); cols.push(c.r, c.g, c.b); }
+      sky.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); S.add(new T.Mesh(sky, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false, depthWrite: false }))); S.background = null; S.fog.color.set(0xE9E3DE); }
+    // a stream that winds in from the mountains, past the garden, into a pond and away; the water moves
     const curve = new T.CatmullRomCurve3([[-90, 0, -70], [-40, 0, -34], [-18, 0, -14], [-12, 0, -2], [-6, 0, 8], [4, 0, 10.5], [9, 0, 7], [30, 0, 22], [90, 0, 60]].map(p => new T.Vector3(...p)));
-    const N = 260, pos = [], idx = [];
-    for (let i = 0; i <= N; i++) { const u = i / N, p = curve.getPointAt(u), t = curve.getTangentAt(u), w = (u > .3 && u < .7 ? 1.1 : 1.8) + Math.sin(u * 40) * .15; pos.push(p.x - t.z * w, .04, p.z + t.x * w, p.x + t.z * w, .04, p.z - t.x * w); if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
-    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); sg.setIndex(idx); sg.computeVertexNormals();
-    const water = new T.MeshStandardMaterial({ color: 0x191919, roughness: .12, metalness: .15, emissive: 0xD4410B, emissiveIntensity: .25, side: T.DoubleSide });
+    const N = 320, pos = [], idx = [], suv = [];
+    for (let i = 0; i <= N; i++) { const u = i / N, p = curve.getPointAt(u), t = curve.getTangentAt(u), w = (u > .3 && u < .7 ? 1.1 : 1.8) + Math.sin(u * 40) * .15; pos.push(p.x - t.z * w, .05, p.z + t.x * w, p.x + t.z * w, .05, p.z - t.x * w); suv.push(0, u * 60, 1, u * 60); if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); sg.setAttribute('uv', new T.Float32BufferAttribute(suv, 2)); sg.setIndex(idx); sg.computeVertexNormals();
+    const ripple = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R2 = rnd(9); g.fillStyle = 'rgb(204,192,179)'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 140; i++) { const x = R2() * 256, y = R2() * 256, r = 6 + R2() * 26; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(213,203,192,.5)'); gr.addColorStop(1, 'rgba(30,30,30,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); } const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t; })();
+    const water = new T.MeshPhysicalMaterial({ color: 0x161616, roughness: .08, metalness: .1, clearcoat: 1, clearcoatRoughness: .05, normalMap: ripple, normalScale: new T.Vector2(.35, .35), emissive: 0xD4410B, emissiveIntensity: .25, side: T.DoubleSide, transparent: true, opacity: .92 });
     S.add(new T.Mesh(sg, water));
-    const pond = new T.Mesh(new T.CircleGeometry(2.4, 32), water); pond.rotation.x = -Math.PI / 2; pond.position.set(8.4, .05, 6.4); S.add(pond);
-    for (let i = 0; i < 5; i++) { const lp = mesh(new T.CircleGeometry(.32, 10), 0x4E9E3E); lp.rotation.x = -Math.PI / 2; lp.position.set(8.4 + (rr() - .5) * 3, .07, 6.4 + (rr() - .5) * 3); S.add(lp); }
-    // a little wooden bridge over the stream
-    const br = new T.Group(); for (let i = 0; i < 7; i++) br.add(at(mesh(new T.BoxGeometry(.32, .08, 2.8), 0x9C6B3E), (i - 3) * .36, .3 + Math.sin(i / 6 * Math.PI) * .28, 0)); br.position.set(-6, 0, 8); br.rotation.y = .9; S.add(br);
-    // stepping stones to the centre
-    for (let i = 0; i < 6; i++) { const s = mesh(new T.CylinderGeometry(.36, .4, .08, 9), 0xB8B2A6); s.position.set(-1.6 - i * .85 + Math.sin(i) * .3, .04, 3.4 + i * .7); S.add(s); }
-    // rocks, bushes, flowers, grass
+    const pond = new T.Mesh(new T.CircleGeometry(2.4, 64), water); pond.rotation.x = -Math.PI / 2; pond.position.set(8.4, .06, 6.4); S.add(pond);
+    // pebbles along the water's edge
+    const rockGeo = (r, seed, d = 3) => { const g = new T.IcosahedronGeometry(r, d), P = g.attributes.position, v = new T.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = v.clone().normalize(), k = 1 + (fbm(n.x * 2.2 + seed, n.z * 2.2 + n.y * 1.7) - .45) * .55; v.copy(n).multiplyScalar(r * k); v.y *= .62; P.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
+    const stoneM = (c) => new T.MeshStandardMaterial({ color: c, roughness: .85, map: tex().bark, bumpMap: tex().bark, bumpScale: .015 });
+    for (let i = 0; i < 22; i++) { const a = i / 22 * 6.28 + rr() * .2, d = 2.5 + rr() * .25; const r = new T.Mesh(rockGeo(.16 + rr() * .14, i, 2), stoneM([0x4E4B46, 0x44413D, 0x57534D][i % 3])); r.position.set(8.4 + Math.cos(a) * d, .05, 6.4 + Math.sin(a) * d); r.rotation.y = rr() * 6; S.add(r); }
+    // lily pads: notched, with a flower or two
+    for (let i = 0; i < 6; i++) { const lp = mesh(new T.CircleGeometry(.32 + rr() * .12, 32, .25, 5.9), [0x4E9E3E, 0x5AAE48][i % 2], { side: T.DoubleSide, roughness: .4 }); lp.rotation.x = -Math.PI / 2; lp.rotation.z = rr() * 6; lp.position.set(8.4 + (rr() - .5) * 3, .08, 6.4 + (rr() - .5) * 3); S.add(lp); if (i % 3 === 0) { const f = new T.Group(); for (let k = 0; k < 8; k++) { const pt = new T.Mesh(tex().leafGeo, leafMat({ color: k % 2 ? 0xF7C6DA : 0xFBE3EC })); pt.scale.setScalar(.14); pt.rotation.set(0, k * .785, -.7); f.add(pt); } f.position.copy(lp.position).add(new T.Vector3(0, .02, 0)); S.add(f); } }
+    // a little wooden bridge over the stream, with rails
+    const br = new T.Group(), wood = { map: tex().bark, bumpMap: tex().bark, bumpScale: .02, roughness: .8, clearcoat: 0 };
+    for (let i = 0; i < 9; i++) br.add(at(mesh(new T.BoxGeometry(.26, .07, 2.6), [0x9C6B3E, 0x8E6138][i % 2], wood), (i - 4) * .29, .3 + Math.sin(i / 8 * Math.PI) * .3, 0));
+    [-1.25, 1.25].forEach(zz => { const rc = new T.CatmullRomCurve3([-1.3, -.65, 0, .65, 1.3].map(x => new T.Vector3(x, .95 + Math.sin((x + 1.3) / 2.6 * Math.PI) * .3, zz))); br.add(new T.Mesh(new T.TubeGeometry(rc, 24, .045, 10), M(0x7A5230, wood))); [-1.2, -.4, .4, 1.2].forEach(x => br.add(at(cyl(.04, .05, .62 + Math.sin((x + 1.3) / 2.6 * Math.PI) * .3, 0x7A5230), x, .33 + Math.sin((x + 1.3) / 2.6 * Math.PI) * .3 - .02, zz))); });
+    br.position.set(-6, 0, 8); br.rotation.y = .9; S.add(br);
+    // stepping stones to the centre: flat, worn, each one different
+    for (let i = 0; i < 6; i++) { const st = new T.Mesh(rockGeo(.42, i * 3 + 1, 3), stoneM(0x5E5950)); st.scale.y = .22; st.position.set(-1.6 - i * .85 + Math.sin(i) * .3, .02, 3.4 + i * .7); st.rotation.y = rr() * 6; S.add(st); }
+    // rocks, mossy on top
     const free = (x, z) => Math.hypot(x, z) > 3.2;
-    for (let i = 0; i < 16; i++) { const a = rr() * 6.28, d = 3.5 + rr() * 12; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z)) continue; const r = at(mesh(new T.DodecahedronGeometry(.25 + rr() * .6, 0), [0x9AA0A6, 0x8A9096, 0xB0B4B8][i % 3]), x, .1, z); r.rotation.set(rr(), rr(), rr()); S.add(r); }
+    for (let i = 0; i < 16; i++) { const a = rr() * 6.28, d = 3.5 + rr() * 12; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z)) continue; const rg = rockGeo(.3 + rr() * .55, i * 7), P = rg.attributes.position, cols = [], c = new T.Color(); for (let k = 0; k < P.count; k++) { const up = P.getY(k) / (P.getX(k) ** 2 + P.getY(k) ** 2 + P.getZ(k) ** 2) ** .5; c.set([0x4B4F52, 0x414548, 0x55595C][i % 3]); if (up > .55) c.lerp(new T.Color(0x41662A), Math.min(1, (up - .55) * 3)); cols.push(c.r, c.g, c.b); } rg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); const r = new T.Mesh(rg, new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, bumpMap: tex().bark, bumpScale: .02 })); r.position.set(x, .08, z); r.rotation.y = rr() * 6; S.add(r); }
     for (let i = 0; i < 26; i++) { const a = rr() * 6.28, d = 11 + rr() * 5; const b = at(blob(.5 + rr() * .5, [0x4E9A43, 0x5BAA4D, 0x3F8A3A][i % 3]), Math.cos(a) * d, .3, Math.sin(a) * d); S.add(b); }
-    const FL = [0xF7A8C8, 0xFFFFFF, 0xF2C94C, 0xD1C5BA, 0xF07A5A];
-    for (let i = 0; i < 70; i++) { const a = rr() * 6.28, d = 3.4 + rr() * 13; const x = Math.cos(a) * d, z = Math.sin(a) * d; S.add(at(blob(.09, FL[i % 5]), x, .12, z)); S.add(at(cyl(.012, .012, .12, 0x4E9A43, 3), x, 0, z)); }
-    for (let i = 0; i < 160; i++) { const a = rr() * 6.28, d = 3 + rr() * 14; const g = at(cone(.06, .28 + rr() * .2, i % 2 ? 0x5FAF4C : 0x6CBB57, 3), Math.cos(a) * d, 0, Math.sin(a) * d); S.add(g); }
-    // the world beyond: forest, then mountains with snow
-    for (let i = 0; i < 70; i++) { const a = rr() * 6.28, d = 22 + rr() * 30; const t = new T.Group(); t.add(cyl(.15, .2, 1, 0x6B4526)); t.add(at(cone(1 + rr() * .6, 3 + rr() * 2, [0x2F6B3A, 0x3E7F45, 0x2A5E33][i % 3]), 0, .9, 0)); t.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); t.scale.setScalar(.8 + rr() * .8); S.add(t); }
+    // grass: thousands of curved blades, gathered in tufts, each its own shade
+    { const bg = new T.PlaneGeometry(.05, .4, 1, 4); bg.translate(0, .2, 0); const P = bg.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i) / .4; P.setX(i, P.getX(i) * (1 - y * .85)); P.setZ(i, y * y * .12); } bg.computeVertexNormals();
+      const n = 5200, im = new T.InstancedMesh(bg, new T.MeshStandardMaterial({ color: 0xFFFFFF, roughness: .8, side: T.DoubleSide }), n), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), cc = new T.Color(); let k = 0;
+      while (k < n) { const a = rr() * 6.28, d = 2.9 + Math.pow(rr(), .8) * 15, cx = Math.cos(a) * d, cz = Math.sin(a) * d; for (let j = 0; j < 14 && k < n; j++, k++) { const x = cx + (rr() - .5) * .5, z = cz + (rr() - .5) * .5; e.set((rr() - .5) * .5, rr() * 6.3, (rr() - .5) * .5); q.setFromEuler(e); const sc = .6 + rr() * .9; m4.compose(new T.Vector3(x, 0, z), q, new T.Vector3(sc, sc, sc)); im.setMatrixAt(k, m4); cc.setHSL(.24 + rr() * .07, .4 + rr() * .12, .22 + rr() * .12); im.setColorAt(k, cc); } }
+      S.add(im); }
+    // wildflowers: five petals around a golden heart
+    { const FL = [0xF7A8C8, 0xFFFFFF, 0xF2C94C, 0xD1C5BA, 0xF07A5A], n = 70, pet = new T.InstancedMesh(tex().leafGeo, leafMat(), n * 5), hearts = new T.InstancedMesh(new T.SphereGeometry(.028, 12, 8), new T.MeshStandardMaterial({ color: 0xF2B632, roughness: .6 }), n), stems = new T.InstancedMesh(new T.CylinderGeometry(.008, .01, 1, 6), new T.MeshStandardMaterial({ color: 0x4E9A43 }), n), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), cc = new T.Color();
+      for (let i = 0; i < n; i++) { const a = rr() * 6.28, d = 3.4 + rr() * 13, x = Math.cos(a) * d, z = Math.sin(a) * d, h = .16 + rr() * .14, sp = rr() * 6;
+        m4.compose(new T.Vector3(x, h / 2, z), q.identity(), new T.Vector3(1, h, 1)); stems.setMatrixAt(i, m4); m4.compose(new T.Vector3(x, h + .01, z), q, new T.Vector3(1, 1, 1)); hearts.setMatrixAt(i, m4);
+        for (let k = 0; k < 5; k++) { e.set(0, sp + k * 1.2566, .35, 'YXZ'); q.setFromEuler(e); m4.compose(new T.Vector3(x, h, z), q, new T.Vector3(.09, .09, .09)); pet.setMatrixAt(i * 5 + k, m4); pet.setColorAt(i * 5 + k, cc.set(FL[i % 5])); } }
+      S.add(pet, hearts, stems); }
+    // the world beyond: a forest of firs in tiers, every one a slightly different height and shade
+    { const prof = []; for (let t = 0; t < 5; t++) { const y0 = .6 + t * .62, r0 = 1.25 - t * .22; prof.push(new T.Vector2(r0 * .35, y0 + .02), new T.Vector2(r0, y0), new T.Vector2(r0 * .3, y0 + .78)); } prof.push(new T.Vector2(.001, 3.95));
+      const fg = new T.LatheGeometry(prof, 28), P = fg.attributes.position, cols = [], c = new T.Color(); for (let i = 0; i < P.count; i++) { const y = P.getY(i), x = P.getX(i), z = P.getZ(i), a = Math.atan2(z, x), k = 1 + Math.sin(a * 9 + y * 5) * .06; P.setX(i, x * k); P.setZ(i, z * k); c.set(0x2A5E33).lerp(new T.Color(0x4E8E56), Math.min(1, y / 4)); cols.push(c.r, c.g, c.b); } fg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); fg.computeVertexNormals();
+      const n = 90, im = new T.InstancedMesh(fg, new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 }), n), tr = new T.InstancedMesh(new T.CylinderGeometry(.12, .18, .8, 10), new T.MeshStandardMaterial({ color: 0x5E3E24, roughness: .9 }), n), m4 = new T.Matrix4(), q = new T.Quaternion(), cc = new T.Color();
+      for (let i = 0; i < n; i++) { const a = rr() * 6.28, d = 22 + rr() * 34, x = Math.cos(a) * d, z = Math.sin(a) * d, r = Math.hypot(x, z), y = Math.min(1, Math.max(0, (r - 16) / 14)) * (fbm(x * .035, z * .035) - .35) * 7 * Math.min(1, r / 40), sc = .8 + rr() * .9; q.setFromAxisAngle(new T.Vector3(0, 1, 0), rr() * 6); m4.compose(new T.Vector3(x, y, z), q, new T.Vector3(sc, sc * (.9 + rr() * .4), sc)); im.setMatrixAt(i, m4); im.setColorAt(i, cc.setScalar(.8 + rr() * .35)); m4.compose(new T.Vector3(x, y + .4 * sc, z), q, new T.Vector3(sc, sc, sc)); tr.setMatrixAt(i, m4); }
+      S.add(im, tr); }
+    // mountains: rough ridged rock, snow settling on the upper slopes
     for (let i = 0; i < 16; i++) {
-      const a = i / 16 * 6.28 + rr() * .3, d = 75 + rr() * 30, h = 22 + rr() * 26, r = h * (.6 + rr() * .3);
-      const m = new T.Group(); m.add(cone(r, h, i % 2 ? 0x181818 : 0x161616, 7)); const cap = at(cone(r * .32, h * .32, 0xF9F8F6, 7), 0, h * .68, 0); m.add(cap);
-      m.position.set(Math.cos(a) * d, -1, Math.sin(a) * d); m.rotation.y = rr() * 3; S.add(m);
+      const a = i / 16 * 6.28 + rr() * .3, d = 80 + rr() * 30, h = 24 + rr() * 28, r = h * (.7 + rr() * .3), sd = i * 13.7;
+      const mg = new T.ConeGeometry(r, h, 64, 24), P = mg.attributes.position, cols = [], c = new T.Color(), rock = new T.Color(i % 2 ? 0x181818 : 0x161616), snow = new T.Color(0xF9F8F6);
+      for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k) + h / 2, z = P.getZ(k), an = Math.atan2(z, x), rd = Math.hypot(x, z); const n = fbm(an * 1.6 + sd, y * .08 + sd) - .5, ridge = Math.abs(Math.sin(an * 5 + n * 3)) * .12; const k2 = 1 + n * .5 - ridge; P.setX(k, x * k2); P.setZ(k, z * k2); P.setY(k, y + n * h * .12 * (rd / r)); const hf = y / h + n * .25; c.copy(rock).multiplyScalar(.85 + n * .4); if (hf > .62) c.lerp(snow, Math.min(1, (hf - .62) * 5)); cols.push(c.r, c.g, c.b); }
+      mg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); mg.computeVertexNormals();
+      const m = new T.Mesh(mg, new T.MeshStandardMaterial({ vertexColors: true, roughness: .95 })); m.position.set(Math.cos(a) * d, -2, Math.sin(a) * d); m.rotation.y = rr() * 3; S.add(m);
     }
-    const sunBall = at(mesh(new T.SphereGeometry(6, 16, 10), 0xFFF4D6, { emissive: 0xFFE9B0, emissiveIntensity: 1 }), 60, 70, -150); S.add(sunBall);
-    // a few clouds
-    const clouds = []; for (let i = 0; i < 7; i++) { const c = new T.Group(); for (let k = 0; k < 4; k++) c.add(at(blob(2 + rr() * 1.5, 0xFFFFFF, { roughness: 1 }), k * 2.2, rr(), rr() * 1.5)); c.position.set(-80 + rr() * 160, 32 + rr() * 12, -60 + rr() * 80); clouds.push(c); S.add(c); }
+    const sunBall = at(mesh(new T.SphereGeometry(6, 32, 20), 0xFFF4D6, { emissive: 0xFFE9B0, emissiveIntensity: 1 }), 60, 70, -150); S.add(sunBall);
+    // clouds: soft, lit from above, many puffs each
+    const cloudM = new T.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 1, emissive: 0xDBD2CA, emissiveIntensity: .35, transparent: true, opacity: .94 });
+    const clouds = []; for (let i = 0; i < 7; i++) { const c = new T.Group(); for (let k = 0; k < 9; k++) { const r = 1.4 + rr() * 1.6, p = new T.Mesh(new T.SphereGeometry(r, 32, 20), cloudM); p.position.set((k - 4) * 1.5 + rr(), Math.sin(k / 8 * Math.PI) * 1.4 + rr() * .5, (rr() - .5) * 2); p.scale.y = .7; c.add(p); } c.position.set(-80 + rr() * 160, 32 + rr() * 12, -60 + rr() * 80); clouds.push(c); S.add(c); }
+    // soft shadows on the grass under each plant
+    const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(10,30,10,.45)'); gr.addColorStop(1, 'rgba(10,30,10,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
     // a pair of butterflies
     const flies = []; for (let i = 0; i < 3; i++) { const f = new T.Group(); [-1, 1].forEach(s => { const w = mesh(new T.CircleGeometry(.12, 6), [0xF2C94C, 0xF7A8C8, 0xFFFFFF][i], { side: T.DoubleSide }); w.position.x = s * .1; w.userData.s = s; f.add(w); }); f.userData.p = rr() * 10; flies.push(f); S.add(f); }
 
@@ -11715,7 +11804,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
         const gr = o.sp === 'honesty' ? (o.lv < 1 ? .05 : Math.min(1, .2 + o.lv * .12)) : growth(o.lv);
         const obj = plant(o.sp, gr, i + 3), [x, z] = o.sp === 'honesty' ? honestySlot : SLOT(i);
         obj.position.set(x, 0, z); obj.rotation.y = i * 1.3;
-        const sh = mesh(new T.CircleGeometry(Math.max(.3, obj.userData.h * .22), 20), 0x000000, { transparent: true, opacity: .1 }); sh.rotation.x = -Math.PI / 2; sh.position.y = .035; obj.add(sh);
+        const sr = Math.max(.45, obj.userData.h * .32), sh = new T.Mesh(new T.PlaneGeometry(sr * 2, sr * 2), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; obj.add(sh);
         if (o.waiting) { const md = mesh(new T.SphereGeometry(.55, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0x6B4A2E); md.scale.y = .35; obj.add(md); }
         obj.traverse(m => { m.userData.idx = plants.length; });
         S.add(obj); plants.push({ o, obj });
@@ -11837,7 +11926,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       });
       flies.forEach((f, i) => { const p = f.userData.p + t * .35; f.position.set(Math.cos(p) * (5 + i * 2.5), 1.2 + Math.sin(p * 3) * .35, Math.sin(p * 1.3) * (5 + i * 2)); f.rotation.y = -p; f.children.forEach(w => { w.rotation.y = w.userData.s * (.4 + Math.sin(t * 18 + i) * .7); }); });
       clouds.forEach((c, i) => { c.position.x += dt * (.6 + i * .1); if (c.position.x > 100) c.position.x = -100; });
-      water.emissiveIntensity = .22 + Math.sin(t * 1.4) * .06;
+      water.emissiveIntensity = .22 + Math.sin(t * 1.4) * .06; ripple.offset.set(t * .02, -t * .06);
       // the name tags follow their plants; up close you have the card instead, and walking you only see the ones nearby
       const W = stage.clientWidth, H = stage.clientHeight;
       plants.forEach(({ obj }, i) => {
@@ -12037,13 +12126,13 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     // onboarding art
     // the star: a light twinkle, nothing under it
     // the star: a celesta glissando that settles, with a breath of air above it
-    twinkle: () => { [93, 98, 100, 105, 103, 100].forEach((n, i) => tone(hz(n), .9 - i * .08, { vol: .022 * (1 - i * .1), at: .04 + i * .085, att: .004 })); airy(hz(105), .1, 1.6, .3, .01); },
+    twinkle: () => { [86, 91, 93, 98, 96, 93].forEach((n, i) => tone(hz(n), 1 - i * .08, { vol: .011 * (1 - i * .1), at: .04 + i * .09, att: .03, lp: 2600 })); airy(hz(98), .12, 1.6, .3, .005); },
     // the dart: a short breath of air, a woody thock into the board, then the shaft's soft quiver
     bullseye: () => { noise(.2, { vol: .03, f: 3200, to: 1100, q: 1.2, att: .14 }); noise(.05, { vol: .07, f: 900, q: 1.1, at: .2, att: .002 }); tone(190, .16, { vol: .09, at: .2, to: 120, glide: .12, att: .002 }); tone(330, .5, { type: 'triangle', vol: .022, at: .23, vib: 22, lp: 1200 }); },
     // the reminder bell: a small brass desk bell, struck twice, the second softer
     bellring: () => { bell(hz(86), 0, .05, 2.4); bell(hz(86), .34, .03, 2.6); },
     lever: () => { for (let i = 0; i < 5; i++) noise(.03, { vol: .03, f: R(600, 900), q: 2, at: i * .06 }); thud(.36, .2); },
-    party: () => { noise(.06, { vol: .08, f: 2500, q: .7 }); sparkle(.08, 6, .03); },
+    party: () => { noise(.35, { vol: .02, f: 500, to: 1400, q: .6, att: .12, type: 'lowpass' }); [84, 88, 91, 96].forEach((n, i) => tone(hz(n), .7, { vol: .01, at: .1 + i * .09, att: .03, lp: 2400 })); },
     // the cookie: one crisp bite (a snap, then fine crumbs), and a soft chew after
     crunch: () => { noise(.025, { vol: .06, f: 2600, q: .9, att: .002 }); for (let i = 0; i < 14; i++) noise(R(.008, .02), { vol: R(.015, .035), f: R(2500, 6000), q: R(2, 4), at: .02 + i * R(.012, .022), att: .001 }); noise(.12, { vol: .02, f: 700, q: .8, at: .42, att: .03 }); noise(.1, { vol: .015, f: 650, q: .8, at: .66, att: .03 }); },
     seed: () => { thud(0, .16); noise(.18, { vol: .03, f: 900, q: .6, at: .02 }); },
