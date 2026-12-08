@@ -261,13 +261,40 @@
       g.add(im); return 4.2;
     },
     palm(g, R) {
-      let y = 0, x = 0; for (let i = 0; i < 6; i++) { const s = at(cyl(.15 - i * .01, .18 - i * .01, .75, i % 2 ? 0x9C7B55 : 0x8C6B47, 6), x, y, 0); s.rotation.z = -.06; g.add(s); y += .72; x += .07; }
-      for (let i = 0; i < 8; i++) {
-        const a = i / 8 * Math.PI * 2, f = mesh(new T.SphereGeometry(1, 6, 4), i % 2 ? 0x4E9E3E : 0x5FB04A); f.scale.set(1.25, .07, .26);
-        const p = new T.Group(); p.position.set(x, y, 0); p.rotation.y = a; f.position.x = 1.05; f.rotation.z = -.35; p.add(f); g.add(p);
+      // a slender trunk that leans and curves, ringed with old leaf scars, swelling a little at the foot
+      const V = (x, y, z) => new T.Vector3(x, y, z), H = 4.7, Y = V(0, 1, 0);
+      const tc = new T.CatmullRomCurve3([V(0, 0, 0), V(.1, 1.3, 0), V(.45, 2.8, .05), V(1.0, H, .1)]);
+      const NS = 22;
+      for (let i = 0; i < NS; i++) {
+        const u0 = i / NS, u1 = (i + 1) / NS, p0 = tc.getPointAt(u0), p1 = tc.getPointAt(u1), d = p1.clone().sub(p0), L = d.length();
+        const r = u => .17 - u * .06 + .12 * Math.exp(-u * 14);
+        const sg = new T.CylinderGeometry(r(u1) * .96, r(u0) * 1.07, L * 1.04, 22, 1); sg.translate(0, L / 2, 0);
+        const m = mesh(sg, i % 2 ? 0x8E6E4C : 0x84653F, { bark: 1 }); m.position.copy(p0); m.quaternion.setFromUnitVectors(Y, d.normalize()); g.add(m);
       }
-      for (let i = 0; i < 3; i++) g.add(at(mesh(new T.SphereGeometry(.13, 6, 5), 0x6B4A2A), x + Math.cos(i * 2.1) * .18, y - .12, Math.sin(i * 2.1) * .18));
-      return y + .4;
+      const top = tc.getPointAt(1);
+      const shaft = at(mesh(new T.SphereGeometry(.2, 20, 14), 0x6F7E3A), top.x, top.y + .02, top.z); shaft.scale.y = 1.3; g.add(shaft);
+      // coconuts, tucked under the crown
+      for (let i = 0; i < 5; i++) { const a = i * 1.3 + .4; g.add(at(mesh(new T.SphereGeometry(.13 + R() * .03, 18, 14), i % 2 ? 0x6B4A2A : 0x7A6A2E, { roughness: .5, clearcoat: .3 }), top.x + Math.cos(a) * .19, top.y - .16 - (i % 2) * .08, top.z + Math.sin(a) * .19)); }
+      // fronds: each a long arching midrib, strung on both sides with narrow leaflets that hang a little
+      const NF = 12, PER = 30, im = new T.InstancedMesh(tex().leafGeo, leafMat(), NF * PER * 2), m4 = new T.Matrix4(), cc = new T.Color(), tan = new T.Vector3(), sd = new T.Vector3(), xo = new T.Vector3(), yo = new T.Vector3(), sc = new T.Vector3(), q = new T.Quaternion();
+      let k = 0;
+      for (let f = 0; f < NF; f++) {
+        const a = f / NF * Math.PI * 2 + R() * .25, e = [.75, .3, -.1][f % 3] + R() * .15, L = 2.1 + R() * .6, ca = Math.cos(a), sa = Math.sin(a);
+        const pts = []; for (let j = 0; j <= 6; j++) { const t = j / 6, hr = t * L * Math.cos(e), vy = t * L * Math.sin(e) - t * t * L * .75; pts.push(V(top.x + ca * (hr + .1), top.y + .12 + vy, top.z + sa * (hr + .1))); }
+        const c = new T.CatmullRomCurve3(pts); g.add(new T.Mesh(new T.TubeGeometry(c, 24, .022, 6), M(0x7C8F3E)));
+        for (let j = 0; j < PER; j++) {
+          const t = .06 + .94 * j / PER, p = c.getPointAt(t); c.getTangentAt(t, tan);
+          const len = .16 + .52 * Math.sin(Math.PI * Math.min(1, t * 1.05)) * (1 - t * .35);
+          sd.crossVectors(tan, Y).normalize();
+          [-1, 1].forEach(sgn => {
+            xo.copy(sd).multiplyScalar(sgn).addScaledVector(tan, .45).add(V(0, -.45 - t * .3, 0)).normalize();   // out to the side, a little forward, hanging
+            const z = tan.clone().sub(xo.clone().multiplyScalar(tan.dot(xo))).normalize(); yo.crossVectors(z, xo);
+            m4.makeBasis(xo, yo, z); q.setFromRotationMatrix(m4); sc.set(len, len, len * .2);
+            m4.compose(p, q, sc); im.setMatrixAt(k, m4); cc.set((j + f) % 3 ? 0x4E9E3E : 0x5FB04A).multiplyScalar(.82 + R() * .3 - t * .12); im.setColorAt(k++, cc);
+          });
+        }
+      }
+      g.add(im); return H + .8;
     },
     cactus(g, R) {
       const col = 0x2F6B3E;
@@ -874,15 +901,15 @@
       const h = H(); if (!h) return;
       const o = slides[idx];
       h.classList.toggle('hv-on', idx > 0);
-      box.querySelector('.hv-arr.l').hidden = idx === 0; box.querySelector('.hv-arr.r').hidden = idx >= slides.length - 1;
+      box.querySelector('.hv-arr.l').hidden = idx === 0; box.querySelector('.hv-arr.r').hidden = slides.length < 2;
       h.classList.toggle('hv-locked', !!o.locked);
       box.querySelector('[data-hv-dots]').innerHTML = slides.length > 8 ? `<b>${idx + 1} / ${slides.length}</b>` : slides.map((x, i) => `<i class="${i === idx ? 'on' : ''}${x.sp === 'honesty' ? ' gold' : ''}"></i>`).join('');   // a long row of dots becomes a count
       const lb = box.querySelector('[data-hv-lbl]');
       lb.innerHTML = idx === 0 ? '' : o.locked ? `<b class="hv-lock">${LOCK}${esc(SP[o.sp].name)} · Locked</b><span>${esc(ACH[o.sp] || 'More seeds')}</span>` : o.sp === 'honesty' ? `<b>Honesty Tree · Level ${o.lv}</b><span>Grows with released pledges</span>` : o.waiting ? `<b>${esc(SP[o.sp].name)} · Ready to plant</b><span>Choose it for your next commitment</span>` : `<b>${esc(SP[o.sp].name)} · Level ${o.lv}</b><span data-no-tc>${esc(o.goal || '')}</span>`;
     }
     function go(i) {
-      slides = list(); i = Math.max(0, Math.min(slides.length - 1, i)); if (i === idx) return;
-      const dir = i > idx ? 1 : -1; idx = i; SFX('soft');
+      slides = list(); const n = slides.length, step = i - idx; i = ((i % n) + n) % n; if (i === idx) return;   // past the last plant it comes back round to the first, and back again
+      const dir = step >= 0 ? 1 : -1; idx = i; SFX('soft');
       const st = box.querySelector('[data-hv-stage]'); st.style.setProperty('--dir', dir); st.classList.remove('in'); void st.offsetWidth; st.classList.add('in');
       paint(); draw();
     }

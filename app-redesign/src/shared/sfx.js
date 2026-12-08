@@ -87,7 +87,7 @@
 
   const S = {
     // ui: small and soft
-    tok: () => { const f = R(600, 650); tone(f, .09, { vol: .07, to: f * 1.33, glide: .05, att: .004 }); tone(f / 2, .07, { vol: .035, att: .003 }); tone(f * 2, .12, { vol: .012, at: .02, att: .01 }); },
+    tok: () => { const f = R(430, 490); tone(f, .055, { vol: .055, to: f * 1.9, glide: .022, att: .003, lp: 2400 }); tone(f * .5, .05, { vol: .02, att: .003 }); noise(.07, { vol: .012, f: 1600, type: 'lowpass', att: .01 }); },   // a soft bubble with a breath of air
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
     tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
     page: () => noise(.36, { vol: .03, f: 260, to: 900, q: .7, att: .14, type: 'lowpass' }),
@@ -324,7 +324,8 @@
       bed = { g, stop: () => { clearInterval(drip); const t = a.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .8); setTimeout(() => { try { src.stop(); lfo.stop(); } catch (e) {} }, 900); } };
     } else if ((!on || muted) && bed) { bed.stop(); bed = null; }
   }
-  setInterval(() => { const m = scr.querySelector('.pp-map'); const r = m && m.getBoundingClientRect(), o = scr.getBoundingClientRect(); waterBed(!!(m && m.offsetParent && r.bottom > o.top + 40 && r.top < o.bottom - 40 && !document.hidden)); }, 600);
+  setInterval(() => { const m = scr.querySelector('.pp-map'); const r = m && m.getBoundingClientRect(), o = scr.getBoundingClientRect(); const ob = scr.querySelector('[data-onb]'), obOn = ob && !ob.hidden && getComputedStyle(ob).visibility !== 'hidden' && +getComputedStyle(ob).opacity > .5 && !(ob.classList.contains('as-sheet') && !ob.classList.contains('up'));   // never under the loading scene or onboarding
+    waterBed(!!(m && m.offsetParent && r.bottom > o.top + 40 && r.top < o.bottom - 40 && !document.hidden && !inSplash() && !obOn && !document.querySelector('.hs'))); }, 600);
 
   // footsteps while the stick man walks; a thump when he lands
   let wasWalking = false;
