@@ -6,7 +6,8 @@
   const fx = document.documentElement.dataset.roadfx || '';
   const ls = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const lw = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-  let muted = ls('lev-mute', '0') === '1', vol = +ls('lev-sfxv', .7), mvol = +ls('lev-musv', .3);
+  const ss = (k, d) => { try { const v = sessionStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+  let muted = ss('lev-mute', '0') === '1', vol = +ls('lev-sfxv', .7), mvol = +ls('lev-musv', .3);
   let ac = null, out = null, mbus = null, verb = null, mlp = null, mduck = null;
   // the loading scene plays alone: only its own sounds, with the music filtering through underneath
   const inSplash = () => { const sp = scr.querySelector('[data-splash]'); return !!(sp && !sp.hidden && !sp.classList.contains('out')); };
@@ -94,12 +95,12 @@
     back: () => noise(.3, { vol: .03, f: 2600, to: 500, q: .8, att: .12 }),
     // brand
     sting: () => sting(false),
-    intro: () => { wind(1.6, 0, .015); [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
+    intro: () => { [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
     // the loading scene: each beat is soft and natural; one gust of air as the seed flies; far-off chimes at the end
     spAir: () => {},
-    spFall: () => noise(.5, { vol: .028, f: 2200, to: 700, q: .9, att: .3 }),
+    spFall: () => tone(hz(84), .45, { vol: .03, to: hz(72), glide: .45, att: .05 }),
     spLand: () => { tone(230, .12, { type: 'triangle', vol: .07, to: 160, glide: .1 }); noise(.05, { vol: .04, f: 600, type: 'lowpass' }); },
-    spLaunch: () => { noise(.45, { vol: .035, f: 500, to: 2600, q: .9, att: .18 }); wind(1.3, .05, .02); },
+    spLaunch: () => { tone(180, .1, { type: 'triangle', vol: .06, to: 120, glide: .08, att: .003 }); tone(hz(67), .7, { vol: .035, to: hz(86), glide: .6, at: .04, att: .02 }); },
     spPlant: () => { thud(0, .14); noise(.16, { vol: .04, f: 500, q: .6, at: .01, type: 'lowpass' }); },
     spSprout: () => { bell(hz(84), 0, .025, .8); rustle(.05, .02); },
     spGrow: () => { rustle(0, .03); [72, 76, 79].forEach((n, i) => bell(hz(n), .1 + i * .12, .025, 1)); },
@@ -175,7 +176,7 @@
     if (HAP[n] && navigator.vibrate && vol > 0) try { navigator.vibrate(HAP[n]); } catch (e) {}
   };
   window.SFX = play;
-  window.SFX.mute = m => { muted = !!m; lw('lev-mute', muted ? '1' : '0'); apply(); music(); paintMute(); };
+  window.SFX.mute = m => { muted = !!m; try { sessionStorage.setItem('lev-mute', muted ? '1' : '0'); } catch (e) {} apply(); music(); paintMute(); };
   window.SFX.vol = v => { vol = Math.max(0, Math.min(1, +v)); lw('lev-sfxv', vol); apply(); };
   window.SFX.music = v => { mvol = Math.max(0, Math.min(1, +v)); lw('lev-musv', mvol); apply(); music(); };
   window.SFX.state = () => ({ muted, vol, mvol });
@@ -249,8 +250,11 @@
     const go = () => { music(); };
     if (a.state === 'running') go(); else if (first) a.resume().then(go).catch(() => {});
   };
+  // browsers only allow sound after the first touch or key; try at once, then start on the very first one, anywhere on the page
+  try { tryStart(false); } catch (e) {}
   setTimeout(() => { try { tryStart(false); } catch (e) {} }, 300);
-  scr.addEventListener('pointerdown', () => tryStart(true), { capture: true, passive: true });
+  const first = () => { tryStart(true); if (ac && ac.state === 'running') ['pointerdown', 'mousedown', 'touchstart', 'keydown'].forEach(n => document.removeEventListener(n, first, true)); };
+  ['pointerdown', 'mousedown', 'touchstart', 'keydown'].forEach(n => document.addEventListener(n, first, { capture: true, passive: true }));
 
   // ---------- a small mute button through the onboarding ----------
   const SPK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>';

@@ -231,15 +231,23 @@
     return { renderer, scene, camera, cv, step };
   }
 
-  load().then(() => {
+  // the first slide's star is built while the loading scene holds still on its last frame (so no stutter shows);
+  // the rest once the first slide has written itself, one at a time in idle moments
+  const sp = document.querySelector('[data-splash]'), sl = ms => new Promise(r => setTimeout(r, ms));
+  const still = () => new Promise(r => { if (!sp || sp.hidden) return r(); const chk = () => { if (sp.hidden) return r(); if (sp.__goAt != null) setTimeout(r, Math.max(0, sp.__goAt + 6150 - performance.now())); else requestAnimationFrame(chk); }; chk(); });
+  const firstHost = hosts.find(h => h.closest('.car-slide[data-slide="0"]'));
+  load().then(still).then(async () => {
     const T3 = window.THREE, scenes = [];
-    hosts.forEach(host => {
+    let ix = 0;
+    for (const host of [firstHost, ...hosts.filter(h => h !== firstHost)].filter(Boolean)) {
+      if (ix++ === 1) await new Promise(r => (window.__afterSplash || (f => f()))(() => setTimeout(r, 7500)));
+      else if (ix > 1) await new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 700 }) : setTimeout(r, 120)));
       try {
         const isStar = host.classList.contains('art-star'), isCookie = host.classList.contains('art-cookie'), s = isStar ? star(T3, host) : isCookie ? cookie(T3, host) : host.classList.contains('art-target') ? target(T3, host) : stickman(T3, host);
         if (isStar) host.insertBefore(s.cv, host.querySelector('.s3d')); else host.appendChild(s.cv);
         host.classList.add('gl'); s.host = host; s.step(0, 0); s.renderer.render(s.scene, s.camera); scenes.push(s);
       } catch (e) { /* keep the flat art */ }
-    });
+    }
     if (reduce || !scenes.length) return;
     let last = performance.now();
     // draw only what is on screen: the onboarding screen in front, and the carousel slide in view (hidden ones cost nothing)

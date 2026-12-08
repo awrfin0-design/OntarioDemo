@@ -241,7 +241,7 @@
       await wait(750);
       if (xp.cur >= need(xp.lv)) {
         xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0;
-        await levelUp(xp.lv);
+        { const L = xp.lv; await (scr.__fxGate ? scr.__fxGate(() => levelUp(L)) : levelUp(L)); }
         paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = 0; });
       }
     }

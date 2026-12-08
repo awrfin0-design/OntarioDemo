@@ -407,9 +407,11 @@
   setInterval(() => {
     const x = scr.__xp && scr.__xp(); if (x && x.lv >= 3) unlock('bonsai');
     if (commits().some(c => c.done)) unlock('jacaranda');
-    if (!unq.length || scr.dataset.phase !== 'home' || document.querySelector('.lvlup.on,.fin-sheet,.zg-pick,.zg-unl,.cel:not([hidden]),.release.on,[data-onb]:not([hidden])')) return;
-    showUnlock(unq.shift());
+    if (unlBusy || !unq.length || scr.dataset.phase !== 'home' || document.querySelector('.zg-pick,.release.on,[data-onb]:not([hidden])')) return;
+    unlBusy = true; const id = unq.shift();
+    (scr.__fxGate ? scr.__fxGate(() => showUnlock(id)) : showUnlock(id)).then(() => { unlBusy = false; });
   }, 1500);
+  let unlBusy = false;
   async function showUnlock(id) {
     await iconsFor([id]);
     const el = document.createElement('div'); el.className = 'zg-unl';
@@ -417,7 +419,7 @@
       <img src="${icons[id]}" alt=""><h2 id="zgu-h">${esc(SP[id].name)}</h2><p>${esc(ACH[id] || '')}. ${esc(SP[id].note)} It waits in your garden for your next commitment</p>
       <button class="btn" type="button" data-zgu-ok><span class="face">Nice</span></button></div>`;
     scr.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); SFX('gift');
-    el.querySelector('[data-zgu-ok]').addEventListener('click', e => { e.stopPropagation(); el.classList.remove('on'); setTimeout(() => el.remove(), 350); });
+    await new Promise(res => el.querySelector('[data-zgu-ok]').addEventListener('click', e => { e.stopPropagation(); el.classList.remove('on'); setTimeout(() => { el.remove(); res(); }, 350); }));
   }
   const avail = n => { const k = openFor(n); return ORDER.filter((s, i) => i < k || G.ach.has(s)); };
 

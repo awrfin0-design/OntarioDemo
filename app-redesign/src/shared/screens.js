@@ -981,7 +981,18 @@
     };
     requestAnimationFrame(frame);
   }
-  mountGL(document);
+  // heavy 3D waits until the loading scene is over, so it plays smoothly
+  window.__afterSplash = fn => { const chk = () => { const sp = document.querySelector('[data-splash]'); if (!sp || sp.hidden) setTimeout(fn, 60); else setTimeout(chk, 200); }; chk(); };
+  window.__afterSplash(() => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => mountGL(document), { timeout: 1500 }) : mountGL(document)), 4800));
+  // the big moments (a level-up, a week done, a new plant, the trophy) take turns: each waits for the one before to be closed
+  {
+    const sl = ms => new Promise(r => setTimeout(r, ms));
+    const big = () => [...document.querySelectorAll('[data-lvlup],.cel,.fin-sheet,.zg-unl')].some(e => !e.hidden && e.isConnected && e.getClientRects().length);
+    let chain = Promise.resolve();
+    const W0 = document.getElementById('wscr') || {};
+    W0.__fxBusy = big;
+    W0.__fxGate = fn => { const run = chain.then(async () => { while (big()) await sl(300); try { await fn(); } catch (e) {} await sl(150); while (big()) await sl(300); await sl(400); }); chain = run.catch(() => {}); return run; };
+  }
   // Every page starts from scratch: nothing about the user is remembered (and any name older versions saved is cleared).
   try { localStorage.removeItem('lv-name'); } catch (e) {}
   // pages can swap the confetti palette (the welcome flow stays in blue and white)

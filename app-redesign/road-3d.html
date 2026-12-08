@@ -1936,6 +1936,13 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 :root[data-roadfx="spatial"] .hm-drop.pp-intro .rf-pads,:root[data-roadfx="spatial"] .pp-map.going .rf-pads{opacity:0!important}
 :root[data-roadfx="spatial"] .hm-drop.pp-intro :is(.rf-koi,.rf-fly),:root[data-roadfx="spatial"] .pp-map.going :is(.rf-koi,.rf-fly){opacity:0!important;visibility:hidden!important}
 :root[data-roadfx="spatial"] .rf-pads{transition:opacity 1.2s ease}
+
+/* the project card, open: one shape in the steps card's colour (its gradient, edge light, ring and 3D slab); what's inside is unchanged */
+.mc-wrap.open:not(:has(>.map-card.gold)){border-radius:24px;background:linear-gradient(165deg,#25428C 0%,#182E69 46%,#11214F 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(141,184,255,.2),0 7px 0 #0A1535,0 7px 0 1px rgba(141,184,255,.14),0 28px 34px -14px rgba(0,0,0,.85);margin-bottom:17px}
+.mc-wrap.open:not(:has(>.map-card.gold)) .map-card{background:transparent!important;box-shadow:none!important}
+.mc-wrap.open:not(:has(>.map-card.gold)) .mc-drop{margin:0!important}
+.mc-wrap.open:not(:has(>.map-card.gold)) .mc-drop>.hm-drop{background:transparent!important;box-shadow:none!important}
+.scr.light .mc-wrap.open:not(:has(>.map-card.gold)){background:linear-gradient(165deg,#FFFFFF 0%,#F5F8FF 55%,#EAF0FD 100%);box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px rgba(47,111,237,.14),0 7px 0 #CFDBF5,0 7px 0 1px rgba(47,111,237,.12),0 28px 34px -16px rgba(30,60,140,.32)}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -6124,7 +6131,18 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     };
     requestAnimationFrame(frame);
   }
-  mountGL(document);
+  // heavy 3D waits until the loading scene is over, so it plays smoothly
+  window.__afterSplash = fn => { const chk = () => { const sp = document.querySelector('[data-splash]'); if (!sp || sp.hidden) setTimeout(fn, 60); else setTimeout(chk, 200); }; chk(); };
+  window.__afterSplash(() => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => mountGL(document), { timeout: 1500 }) : mountGL(document)), 4800));
+  // the big moments (a level-up, a week done, a new plant, the trophy) take turns: each waits for the one before to be closed
+  {
+    const sl = ms => new Promise(r => setTimeout(r, ms));
+    const big = () => [...document.querySelectorAll('[data-lvlup],.cel,.fin-sheet,.zg-unl')].some(e => !e.hidden && e.isConnected && e.getClientRects().length);
+    let chain = Promise.resolve();
+    const W0 = document.getElementById('wscr') || {};
+    W0.__fxBusy = big;
+    W0.__fxGate = fn => { const run = chain.then(async () => { while (big()) await sl(300); try { await fn(); } catch (e) {} await sl(150); while (big()) await sl(300); await sl(400); }); chain = run.catch(() => {}); return run; };
+  }
   // Every page starts from scratch: nothing about the user is remembered (and any name older versions saved is cleared).
   try { localStorage.removeItem('lv-name'); } catch (e) {}
   // pages can swap the confetti palette (the welcome flow stays in blue and white)
@@ -6856,6 +6874,10 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
   setInterval(() => { if (scr.offsetParent !== null || scr.id === 'pscr') tick(); }, 1000);
 
   async function periodHit(pi, btn) {
+    scr.__celPending = (scr.__celPending || 0) + 1;
+    try { await periodHit0(pi, btn); } finally { setTimeout(() => { scr.__celPending--; }, 1200); }
+  }
+  async function periodHit0(pi, btn) {
     const r = btn.getBoundingClientRect(), origin = { getBoundingClientRect: () => r };
     const rd = Math.floor(pi / P.perRound), ps = Array.from({ length: P.perRound }, (_, i) => rd * P.perRound + i);
     const deadline = ps.every(p => yesIn(p) >= target(p));
@@ -6867,7 +6889,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     if (bd && !deadline) bd.textContent = `One ${per === 'year' ? 'week' : unit()} down. Keep it up all the way to your deadline.`;
     const cel = q('.cel'); if (cel) cel.dataset.toast = per === 'year' ? `${yesAll()} of ${times()} this year. Keep the pace.` : `${pName(pi)} hit: ${target(pi)} of ${target(pi)} for ${C().goal || goalName()}.`;
     for (let w = 0; w < 240 && (scr.__eodDue || q('.eod') || scr.__luBusy || (() => { const l = document.querySelector('[data-lvlup]'); return !!l && !l.hidden; })()); w++) await sleep(250);   // after "that's it for today" and the level-up
-    await app.celebrate(origin);
+    await (scr.__fxGate ? scr.__fxGate(() => app.celebrate(origin)) : app.celebrate(origin));
     xpOut(deadline ? 120 : 60, q(`[data-stop="${sel}"]`) || btn, deadline ? 'Deadline met' : per === 'year' ? 'On pace' : `${pName(pi)} hit`);
     [h, pl, nm, bd].forEach((e, i) => { if (e) e.textContent = was[i]; });
   }
@@ -6946,6 +6968,10 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     const tn = q(`[data-stop="${LAST}"]`); if (tn) { tn.classList.add('won'); pop(tn, 'landed', 1300); UI.burst && UI.burst(tn, 40, 10); }
     await sleep(UI.reduce ? 0 : 900);
     scr.__complete && scr.__complete(j);
+    // what finishing earns (XP and a level-up, the week's card, a new plant) goes first; the trophy comes last
+    await sleep(1900);
+    for (let w = 0; w < 400 && (scr.__luBusy || scr.__celPending > 0); w++) await sleep(300);
+    const showTrophy = () => new Promise(done => {
     const c = commits()[j] || {};
     const sh = document.createElement('div'); sh.className = 'fin-sheet';
     sh.innerHTML = `<div class="fin-card" role="dialog" aria-modal="true" aria-labelledby="fin-h"><div class="fin-glow"></div>${TROPHY}<h2 id="fin-h">Commitment complete</h2>
@@ -6953,13 +6979,15 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
       <button class="btn" type="button" data-fin-ok><span class="face">Claim trophy</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
     setTimeout(() => { const cup = sh.querySelector('.fin-cup'); UI.burst && cup && UI.burst(cup, 48, 12); }, 450);
-    const close = () => { sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); };
+    const close = () => { sh.classList.remove('on'); setTimeout(() => { sh.remove(); done(); }, 380); };
     sh.addEventListener('click', e => {
       e.stopPropagation();
       if (e.target.closest('[data-fin-new]')) { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 420); }
       else if (e.target.closest('[data-fin-hide]')) { close(); setTimeout(() => scr.__hideDone && scr.__hideDone(j), 300); }
       else if (e.target.closest('[data-fin-ok]')) { window.SFX && SFX('claim'); close(); }
     });
+    });
+    await (scr.__fxGate ? scr.__fxGate(showTrophy) : showTrophy());
   }
   /* once he's on the day: everything else dims, only that bubble stays lit until it's tapped */
   let spot = null;
@@ -7092,6 +7120,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     dl.classList.add('nudge');
     await new Promise(res => { dlWait = res; });
     dl.classList.remove('nudge'); dl.classList.add('read');
+    document.dispatchEvent(new CustomEvent('path:life'));
     plane.style.transition = ''; camHold = false;
   }
   function dlOpen() { const w = dlWait; openWarn(active, () => { if (w) { dlWait = null; setTimeout(w, 300); } }); }
@@ -7871,7 +7900,7 @@ void main(){
       await wait(750);
       if (xp.cur >= need(xp.lv)) {
         xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0;
-        await levelUp(xp.lv);
+        { const L = xp.lv; await (scr.__fxGate ? scr.__fxGate(() => levelUp(L)) : levelUp(L)); }
         paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = 0; });
       }
     }
@@ -9996,7 +10025,7 @@ void main(){
     // start the clock on the first painted frame, so a slow load never shows a half-built scene or skips the start
     draw(0);
     requestAnimationFrame(() => requestAnimationFrame(t0 => {
-      svg.parentNode.classList.add('go'); root.classList.add('go');
+      root.__goAt = t0; svg.parentNode.classList.add('go'); root.classList.add('go');
       const loop = now => { const t = (now - t0) / 1000; draw(t); if (t < 6 && !root.hidden) requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
     }));
@@ -10268,15 +10297,23 @@ void main(){
     return { renderer, scene, camera, cv, step };
   }
 
-  load().then(() => {
+  // the first slide's star is built while the loading scene holds still on its last frame (so no stutter shows);
+  // the rest once the first slide has written itself, one at a time in idle moments
+  const sp = document.querySelector('[data-splash]'), sl = ms => new Promise(r => setTimeout(r, ms));
+  const still = () => new Promise(r => { if (!sp || sp.hidden) return r(); const chk = () => { if (sp.hidden) return r(); if (sp.__goAt != null) setTimeout(r, Math.max(0, sp.__goAt + 6150 - performance.now())); else requestAnimationFrame(chk); }; chk(); });
+  const firstHost = hosts.find(h => h.closest('.car-slide[data-slide="0"]'));
+  load().then(still).then(async () => {
     const T3 = window.THREE, scenes = [];
-    hosts.forEach(host => {
+    let ix = 0;
+    for (const host of [firstHost, ...hosts.filter(h => h !== firstHost)].filter(Boolean)) {
+      if (ix++ === 1) await new Promise(r => (window.__afterSplash || (f => f()))(() => setTimeout(r, 7500)));
+      else if (ix > 1) await new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 700 }) : setTimeout(r, 120)));
       try {
         const isStar = host.classList.contains('art-star'), isCookie = host.classList.contains('art-cookie'), s = isStar ? star(T3, host) : isCookie ? cookie(T3, host) : host.classList.contains('art-target') ? target(T3, host) : stickman(T3, host);
         if (isStar) host.insertBefore(s.cv, host.querySelector('.s3d')); else host.appendChild(s.cv);
         host.classList.add('gl'); s.host = host; s.step(0, 0); s.renderer.render(s.scene, s.camera); scenes.push(s);
       } catch (e) { /* keep the flat art */ }
-    });
+    }
     if (reduce || !scenes.length) return;
     let last = performance.now();
     // draw only what is on screen: the onboarding screen in front, and the carousel slide in view (hidden ones cost nothing)
@@ -10705,7 +10742,7 @@ void main(){
   const map = () => scr.querySelector('.pp-map');
   if (fx === 'spatial') {
     // water: the map is a pool of moving caustics; a tap sends rings through it
-    (function water() {
+    (window.__afterSplash || (f => f()))(function water() {
       const m = map(); if (!m) return;
       const cv = document.createElement('canvas'); cv.className = 'rf-water'; cv.setAttribute('aria-hidden', 'true');
       const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true }); if (!gl) return;
@@ -10738,21 +10775,25 @@ void main(){
         rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now(), 1], (ri++ % 6) * 4);
       }, true);
       const draw = () => {
-        requestAnimationFrame(draw); if (document.hidden || !m.offsetParent) return;
+        requestAnimationFrame(draw); if (document.hidden) return;
+        { const o = document.querySelector('[data-onb]'); if (o && !o.hidden) return; }
+        if (!m.offsetParent || !m.getClientRects().length) return;
         const r = m.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1) * .5, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
         gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, reduce ? 4 : now()); gl.uniform4fv(uP, rip); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       };
       draw();
-      lilies(m);
-    })();
+      // the lily pads are drawn once the road is actually on screen (they're only seen after the first tour), so nothing earlier stutters
+      const lw = () => { const o = document.querySelector('[data-onb]'); if (m.getClientRects().length && m.offsetParent && !(o && !o.hidden)) (window.requestIdleCallback ? requestIdleCallback(() => lilies(m), { timeout: 1500 }) : setTimeout(() => lilies(m), 300)); else setTimeout(lw, 700); };
+      lw();
+    });
     // lily pads: real 3D (a curled, wavy leaf with veins and a wet gloss, lotus flowers, buds, water beads) rendered
     // once into pictures, then laid on the road's own plane so they drift with the map and keep clear of the road
     function lilies(m) {
       const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
       if (!window.THREE && ![...document.scripts].some(x => x.src === SRC)) { const sc = document.createElement('script'); sc.src = SRC; document.head.appendChild(sc); }
-      const wait = () => window.THREE ? go() : setTimeout(wait, 250); wait();
       let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const wait = () => window.THREE ? go() : setTimeout(wait, 250); wait();
       function sprites() {
         const T3 = window.THREE, S = 300, cv = document.createElement('canvas'); cv.width = cv.height = S;
         let rr; try { rr = new T3.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); } catch (e) { return []; }
@@ -10874,10 +10915,13 @@ void main(){
           KOI('#F4F1EA', '<path d="M12 22 C18 18 27 22 28 30 C22 34 14 32 12 22Z M16 46 C22 42 27 48 24 56 C19 58 15 54 16 46Z" fill="#E8612A"/>')].map(h => {
           const f = document.createElement('i'); f.className = 'rf-koi'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = h; return f; });
         // the koi live in the world (on the road's plane): they swim long, slow lines up or down the pond, through what you see, and on past it
+        const life = () => !m.closest('.pp-intro') && !m.classList.contains('going') && !m.querySelector('.pdl.nudge') && !m.classList.contains('pod');
+        const tm = [0, 0];
         const swim = k => {
+          clearTimeout(tm[k]);
           const f = fish[k];
           if (!f.isConnected || f.parentNode !== plane) { const pb = plane.querySelector('.rf-pads'); pb ? plane.insertBefore(f, pb) : plane.prepend(f); }
-          if (!reduce && m.offsetParent) {
+          if (!reduce && m.offsetParent && life()) {
             const W = plane.clientWidth, mr = m.getBoundingClientRect();
             const seen = [...plane.querySelectorAll('.pnode')].filter(n => { const r = n.getBoundingClientRect(); return r.bottom > mr.top && r.top < mr.bottom; }).map(n => parseFloat(n.style.top)).filter(v => !isNaN(v));
             const cy = seen.length ? seen.reduce((a, b) => a + b, 0) / seen.length : plane.clientHeight / 2;
@@ -10886,11 +10930,14 @@ void main(){
             const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90;
             const kf = P.map((pt, n) => ({ transform: `translate(${pt[0].toFixed(0)}px,${pt[1].toFixed(0)}px) rotate(${ang(P[Math.max(0, n - 1)], P[Math.max(1, n)]).toFixed(0)}deg)`, offset: n / 3 }));
             kf[0].opacity = 0; kf[1].opacity = .45; kf[2].opacity = .45; kf[3].opacity = 0;
+            f.getAnimations().forEach(x => x.cancel());
             f.animate(kf, { duration: 32000 + Math.random() * 14000, easing: 'linear' });
-          }
-          setTimeout(() => swim(k), 36000 + Math.random() * 24000);
+            tm[k] = setTimeout(() => swim(k), 36000 + Math.random() * 24000);
+          } else tm[k] = setTimeout(() => swim(k), 3000);   // not on screen yet: look again soon
         };
         setTimeout(() => swim(0), 1500); setTimeout(() => swim(1), 9000);
+        // the moment Next steps is accepted, the pond comes alive: one koi right away, the other soon after
+        document.addEventListener('path:life', () => { setTimeout(() => swim(0), 1400); setTimeout(() => swim(1), 5200); });
         // touch the water near a pad and it rocks
         m.addEventListener('pointerdown', e => { plane.querySelectorAll('.rf-pad').forEach(p => { const r = p.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) < 110) { p.classList.remove('rock'); void p.offsetWidth; p.classList.add('rock'); } }); }, true);
       }
@@ -11376,9 +11423,11 @@ void main(){
   setInterval(() => {
     const x = scr.__xp && scr.__xp(); if (x && x.lv >= 3) unlock('bonsai');
     if (commits().some(c => c.done)) unlock('jacaranda');
-    if (!unq.length || scr.dataset.phase !== 'home' || document.querySelector('.lvlup.on,.fin-sheet,.zg-pick,.zg-unl,.cel:not([hidden]),.release.on,[data-onb]:not([hidden])')) return;
-    showUnlock(unq.shift());
+    if (unlBusy || !unq.length || scr.dataset.phase !== 'home' || document.querySelector('.zg-pick,.release.on,[data-onb]:not([hidden])')) return;
+    unlBusy = true; const id = unq.shift();
+    (scr.__fxGate ? scr.__fxGate(() => showUnlock(id)) : showUnlock(id)).then(() => { unlBusy = false; });
   }, 1500);
+  let unlBusy = false;
   async function showUnlock(id) {
     await iconsFor([id]);
     const el = document.createElement('div'); el.className = 'zg-unl';
@@ -11386,7 +11435,7 @@ void main(){
       <img src="${icons[id]}" alt=""><h2 id="zgu-h">${esc(SP[id].name)}</h2><p>${esc(ACH[id] || '')}. ${esc(SP[id].note)} It waits in your garden for your next commitment</p>
       <button class="btn" type="button" data-zgu-ok><span class="face">Nice</span></button></div>`;
     scr.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); SFX('gift');
-    el.querySelector('[data-zgu-ok]').addEventListener('click', e => { e.stopPropagation(); el.classList.remove('on'); setTimeout(() => el.remove(), 350); });
+    await new Promise(res => el.querySelector('[data-zgu-ok]').addEventListener('click', e => { e.stopPropagation(); el.classList.remove('on'); setTimeout(() => { el.remove(); res(); }, 350); }));
   }
   const avail = n => { const k = openFor(n); return ORDER.filter((s, i) => i < k || G.ach.has(s)); };
 
@@ -11735,7 +11784,8 @@ void main(){
   const fx = document.documentElement.dataset.roadfx || '';
   const ls = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const lw = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-  let muted = ls('lev-mute', '0') === '1', vol = +ls('lev-sfxv', .7), mvol = +ls('lev-musv', .3);
+  const ss = (k, d) => { try { const v = sessionStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+  let muted = ss('lev-mute', '0') === '1', vol = +ls('lev-sfxv', .7), mvol = +ls('lev-musv', .3);
   let ac = null, out = null, mbus = null, verb = null, mlp = null, mduck = null;
   // the loading scene plays alone: only its own sounds, with the music filtering through underneath
   const inSplash = () => { const sp = scr.querySelector('[data-splash]'); return !!(sp && !sp.hidden && !sp.classList.contains('out')); };
@@ -11823,12 +11873,12 @@ void main(){
     back: () => noise(.3, { vol: .03, f: 2600, to: 500, q: .8, att: .12 }),
     // brand
     sting: () => sting(false),
-    intro: () => { wind(1.6, 0, .015); [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
+    intro: () => { [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
     // the loading scene: each beat is soft and natural; one gust of air as the seed flies; far-off chimes at the end
     spAir: () => {},
-    spFall: () => noise(.5, { vol: .028, f: 2200, to: 700, q: .9, att: .3 }),
+    spFall: () => tone(hz(84), .45, { vol: .03, to: hz(72), glide: .45, att: .05 }),
     spLand: () => { tone(230, .12, { type: 'triangle', vol: .07, to: 160, glide: .1 }); noise(.05, { vol: .04, f: 600, type: 'lowpass' }); },
-    spLaunch: () => { noise(.45, { vol: .035, f: 500, to: 2600, q: .9, att: .18 }); wind(1.3, .05, .02); },
+    spLaunch: () => { tone(180, .1, { type: 'triangle', vol: .06, to: 120, glide: .08, att: .003 }); tone(hz(67), .7, { vol: .035, to: hz(86), glide: .6, at: .04, att: .02 }); },
     spPlant: () => { thud(0, .14); noise(.16, { vol: .04, f: 500, q: .6, at: .01, type: 'lowpass' }); },
     spSprout: () => { bell(hz(84), 0, .025, .8); rustle(.05, .02); },
     spGrow: () => { rustle(0, .03); [72, 76, 79].forEach((n, i) => bell(hz(n), .1 + i * .12, .025, 1)); },
@@ -11904,7 +11954,7 @@ void main(){
     if (HAP[n] && navigator.vibrate && vol > 0) try { navigator.vibrate(HAP[n]); } catch (e) {}
   };
   window.SFX = play;
-  window.SFX.mute = m => { muted = !!m; lw('lev-mute', muted ? '1' : '0'); apply(); music(); paintMute(); };
+  window.SFX.mute = m => { muted = !!m; try { sessionStorage.setItem('lev-mute', muted ? '1' : '0'); } catch (e) {} apply(); music(); paintMute(); };
   window.SFX.vol = v => { vol = Math.max(0, Math.min(1, +v)); lw('lev-sfxv', vol); apply(); };
   window.SFX.music = v => { mvol = Math.max(0, Math.min(1, +v)); lw('lev-musv', mvol); apply(); music(); };
   window.SFX.state = () => ({ muted, vol, mvol });
@@ -11978,8 +12028,11 @@ void main(){
     const go = () => { music(); };
     if (a.state === 'running') go(); else if (first) a.resume().then(go).catch(() => {});
   };
+  // browsers only allow sound after the first touch or key; try at once, then start on the very first one, anywhere on the page
+  try { tryStart(false); } catch (e) {}
   setTimeout(() => { try { tryStart(false); } catch (e) {} }, 300);
-  scr.addEventListener('pointerdown', () => tryStart(true), { capture: true, passive: true });
+  const first = () => { tryStart(true); if (ac && ac.state === 'running') ['pointerdown', 'mousedown', 'touchstart', 'keydown'].forEach(n => document.removeEventListener(n, first, true)); };
+  ['pointerdown', 'mousedown', 'touchstart', 'keydown'].forEach(n => document.addEventListener(n, first, { capture: true, passive: true }));
 
   // ---------- a small mute button through the onboarding ----------
   const SPK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>';

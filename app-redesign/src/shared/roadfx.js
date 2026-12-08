@@ -7,7 +7,7 @@
   const map = () => scr.querySelector('.pp-map');
   if (fx === 'spatial') {
     // water: the map is a pool of moving caustics; a tap sends rings through it
-    (function water() {
+    (window.__afterSplash || (f => f()))(function water() {
       const m = map(); if (!m) return;
       const cv = document.createElement('canvas'); cv.className = 'rf-water'; cv.setAttribute('aria-hidden', 'true');
       const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true }); if (!gl) return;
@@ -40,21 +40,25 @@
         rip.set([(e.clientX - r.left) * dpr, (r.bottom - e.clientY) * dpr, now(), 1], (ri++ % 6) * 4);
       }, true);
       const draw = () => {
-        requestAnimationFrame(draw); if (document.hidden || !m.offsetParent) return;
+        requestAnimationFrame(draw); if (document.hidden) return;
+        { const o = document.querySelector('[data-onb]'); if (o && !o.hidden) return; }
+        if (!m.offsetParent || !m.getClientRects().length) return;
         const r = m.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1) * .5, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
         gl.viewport(0, 0, w, h); gl.uniform2f(uR, w, h); gl.uniform1f(uT, reduce ? 4 : now()); gl.uniform4fv(uP, rip); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       };
       draw();
-      lilies(m);
-    })();
+      // the lily pads are drawn once the road is actually on screen (they're only seen after the first tour), so nothing earlier stutters
+      const lw = () => { const o = document.querySelector('[data-onb]'); if (m.getClientRects().length && m.offsetParent && !(o && !o.hidden)) (window.requestIdleCallback ? requestIdleCallback(() => lilies(m), { timeout: 1500 }) : setTimeout(() => lilies(m), 300)); else setTimeout(lw, 700); };
+      lw();
+    });
     // lily pads: real 3D (a curled, wavy leaf with veins and a wet gloss, lotus flowers, buds, water beads) rendered
     // once into pictures, then laid on the road's own plane so they drift with the map and keep clear of the road
     function lilies(m) {
       const SRC = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
       if (!window.THREE && ![...document.scripts].some(x => x.src === SRC)) { const sc = document.createElement('script'); sc.src = SRC; document.head.appendChild(sc); }
-      const wait = () => window.THREE ? go() : setTimeout(wait, 250); wait();
       let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const wait = () => window.THREE ? go() : setTimeout(wait, 250); wait();
       function sprites() {
         const T3 = window.THREE, S = 300, cv = document.createElement('canvas'); cv.width = cv.height = S;
         let rr; try { rr = new T3.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); } catch (e) { return []; }
@@ -176,10 +180,13 @@
           KOI('#F4F1EA', '<path d="M12 22 C18 18 27 22 28 30 C22 34 14 32 12 22Z M16 46 C22 42 27 48 24 56 C19 58 15 54 16 46Z" fill="#E8612A"/>')].map(h => {
           const f = document.createElement('i'); f.className = 'rf-koi'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = h; return f; });
         // the koi live in the world (on the road's plane): they swim long, slow lines up or down the pond, through what you see, and on past it
+        const life = () => !m.closest('.pp-intro') && !m.classList.contains('going') && !m.querySelector('.pdl.nudge') && !m.classList.contains('pod');
+        const tm = [0, 0];
         const swim = k => {
+          clearTimeout(tm[k]);
           const f = fish[k];
           if (!f.isConnected || f.parentNode !== plane) { const pb = plane.querySelector('.rf-pads'); pb ? plane.insertBefore(f, pb) : plane.prepend(f); }
-          if (!reduce && m.offsetParent) {
+          if (!reduce && m.offsetParent && life()) {
             const W = plane.clientWidth, mr = m.getBoundingClientRect();
             const seen = [...plane.querySelectorAll('.pnode')].filter(n => { const r = n.getBoundingClientRect(); return r.bottom > mr.top && r.top < mr.bottom; }).map(n => parseFloat(n.style.top)).filter(v => !isNaN(v));
             const cy = seen.length ? seen.reduce((a, b) => a + b, 0) / seen.length : plane.clientHeight / 2;
@@ -188,11 +195,14 @@
             const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90;
             const kf = P.map((pt, n) => ({ transform: `translate(${pt[0].toFixed(0)}px,${pt[1].toFixed(0)}px) rotate(${ang(P[Math.max(0, n - 1)], P[Math.max(1, n)]).toFixed(0)}deg)`, offset: n / 3 }));
             kf[0].opacity = 0; kf[1].opacity = .45; kf[2].opacity = .45; kf[3].opacity = 0;
+            f.getAnimations().forEach(x => x.cancel());
             f.animate(kf, { duration: 32000 + Math.random() * 14000, easing: 'linear' });
-          }
-          setTimeout(() => swim(k), 36000 + Math.random() * 24000);
+            tm[k] = setTimeout(() => swim(k), 36000 + Math.random() * 24000);
+          } else tm[k] = setTimeout(() => swim(k), 3000);   // not on screen yet: look again soon
         };
         setTimeout(() => swim(0), 1500); setTimeout(() => swim(1), 9000);
+        // the moment Next steps is accepted, the pond comes alive: one koi right away, the other soon after
+        document.addEventListener('path:life', () => { setTimeout(() => swim(0), 1400); setTimeout(() => swim(1), 5200); });
         // touch the water near a pad and it rocks
         m.addEventListener('pointerdown', e => { plane.querySelectorAll('.rf-pad').forEach(p => { const r = p.getBoundingClientRect(); if (Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) < 110) { p.classList.remove('rock'); void p.offsetWidth; p.classList.add('rock'); } }); }, true);
       }

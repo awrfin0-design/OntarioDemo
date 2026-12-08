@@ -720,6 +720,10 @@
   setInterval(() => { if (scr.offsetParent !== null || scr.id === 'pscr') tick(); }, 1000);
 
   async function periodHit(pi, btn) {
+    scr.__celPending = (scr.__celPending || 0) + 1;
+    try { await periodHit0(pi, btn); } finally { setTimeout(() => { scr.__celPending--; }, 1200); }
+  }
+  async function periodHit0(pi, btn) {
     const r = btn.getBoundingClientRect(), origin = { getBoundingClientRect: () => r };
     const rd = Math.floor(pi / P.perRound), ps = Array.from({ length: P.perRound }, (_, i) => rd * P.perRound + i);
     const deadline = ps.every(p => yesIn(p) >= target(p));
@@ -731,7 +735,7 @@
     if (bd && !deadline) bd.textContent = `One ${per === 'year' ? 'week' : unit()} down. Keep it up all the way to your deadline.`;
     const cel = q('.cel'); if (cel) cel.dataset.toast = per === 'year' ? `${yesAll()} of ${times()} this year. Keep the pace.` : `${pName(pi)} hit: ${target(pi)} of ${target(pi)} for ${C().goal || goalName()}.`;
     for (let w = 0; w < 240 && (scr.__eodDue || q('.eod') || scr.__luBusy || (() => { const l = document.querySelector('[data-lvlup]'); return !!l && !l.hidden; })()); w++) await sleep(250);   // after "that's it for today" and the level-up
-    await app.celebrate(origin);
+    await (scr.__fxGate ? scr.__fxGate(() => app.celebrate(origin)) : app.celebrate(origin));
     xpOut(deadline ? 120 : 60, q(`[data-stop="${sel}"]`) || btn, deadline ? 'Deadline met' : per === 'year' ? 'On pace' : `${pName(pi)} hit`);
     [h, pl, nm, bd].forEach((e, i) => { if (e) e.textContent = was[i]; });
   }
@@ -810,6 +814,10 @@
     const tn = q(`[data-stop="${LAST}"]`); if (tn) { tn.classList.add('won'); pop(tn, 'landed', 1300); UI.burst && UI.burst(tn, 40, 10); }
     await sleep(UI.reduce ? 0 : 900);
     scr.__complete && scr.__complete(j);
+    // what finishing earns (XP and a level-up, the week's card, a new plant) goes first; the trophy comes last
+    await sleep(1900);
+    for (let w = 0; w < 400 && (scr.__luBusy || scr.__celPending > 0); w++) await sleep(300);
+    const showTrophy = () => new Promise(done => {
     const c = commits()[j] || {};
     const sh = document.createElement('div'); sh.className = 'fin-sheet';
     sh.innerHTML = `<div class="fin-card" role="dialog" aria-modal="true" aria-labelledby="fin-h"><div class="fin-glow"></div>${TROPHY}<h2 id="fin-h">Commitment complete</h2>
@@ -817,13 +825,15 @@
       <button class="btn" type="button" data-fin-ok><span class="face">Claim trophy</span></button></div>`;
     scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
     setTimeout(() => { const cup = sh.querySelector('.fin-cup'); UI.burst && cup && UI.burst(cup, 48, 12); }, 450);
-    const close = () => { sh.classList.remove('on'); setTimeout(() => sh.remove(), 380); };
+    const close = () => { sh.classList.remove('on'); setTimeout(() => { sh.remove(); done(); }, 380); };
     sh.addEventListener('click', e => {
       e.stopPropagation();
       if (e.target.closest('[data-fin-new]')) { close(); setTimeout(() => scr.__obAdd && scr.__obAdd(), 420); }
       else if (e.target.closest('[data-fin-hide]')) { close(); setTimeout(() => scr.__hideDone && scr.__hideDone(j), 300); }
       else if (e.target.closest('[data-fin-ok]')) { window.SFX && SFX('claim'); close(); }
     });
+    });
+    await (scr.__fxGate ? scr.__fxGate(showTrophy) : showTrophy());
   }
   /* once he's on the day: everything else dims, only that bubble stays lit until it's tapped */
   let spot = null;
@@ -956,6 +966,7 @@
     dl.classList.add('nudge');
     await new Promise(res => { dlWait = res; });
     dl.classList.remove('nudge'); dl.classList.add('read');
+    document.dispatchEvent(new CustomEvent('path:life'));
     plane.style.transition = ''; camHold = false;
   }
   function dlOpen() { const w = dlWait; openWarn(active, () => { if (w) { dlWait = null; setTimeout(w, 300); } }); }

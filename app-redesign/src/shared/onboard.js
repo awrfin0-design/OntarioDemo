@@ -774,7 +774,7 @@
     // start the clock on the first painted frame, so a slow load never shows a half-built scene or skips the start
     draw(0);
     requestAnimationFrame(() => requestAnimationFrame(t0 => {
-      svg.parentNode.classList.add('go'); root.classList.add('go');
+      root.__goAt = t0; svg.parentNode.classList.add('go'); root.classList.add('go');
       const loop = now => { const t = (now - t0) / 1000; draw(t); if (t < 6 && !root.hidden) requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
     }));

@@ -1191,3 +1191,10 @@
 :root[data-roadfx="spatial"] .hm-drop.pp-intro .rf-pads,:root[data-roadfx="spatial"] .pp-map.going .rf-pads{opacity:0!important}
 :root[data-roadfx="spatial"] .hm-drop.pp-intro :is(.rf-koi,.rf-fly),:root[data-roadfx="spatial"] .pp-map.going :is(.rf-koi,.rf-fly){opacity:0!important;visibility:hidden!important}
 :root[data-roadfx="spatial"] .rf-pads{transition:opacity 1.2s ease}
+
+/* the project card, open: one shape in the steps card's colour (its gradient, edge light, ring and 3D slab); what's inside is unchanged */
+.mc-wrap.open:not(:has(>.map-card.gold)){border-radius:24px;background:linear-gradient(165deg,#25428C 0%,#182E69 46%,#11214F 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(141,184,255,.2),0 7px 0 #0A1535,0 7px 0 1px rgba(141,184,255,.14),0 28px 34px -14px rgba(0,0,0,.85);margin-bottom:17px}
+.mc-wrap.open:not(:has(>.map-card.gold)) .map-card{background:transparent!important;box-shadow:none!important}
+.mc-wrap.open:not(:has(>.map-card.gold)) .mc-drop{margin:0!important}
+.mc-wrap.open:not(:has(>.map-card.gold)) .mc-drop>.hm-drop{background:transparent!important;box-shadow:none!important}
+.scr.light .mc-wrap.open:not(:has(>.map-card.gold)){background:linear-gradient(165deg,#FFFFFF 0%,#F5F8FF 55%,#EAF0FD 100%);box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px rgba(47,111,237,.14),0 7px 0 #CFDBF5,0 7px 0 1px rgba(47,111,237,.12),0 28px 34px -16px rgba(30,60,140,.32)}
