@@ -144,7 +144,7 @@
     const vc = []; for (let i = 0; i <= SEG; i++) cols.forEach(c => vc.push(c.r, c.g, c.b));
     g.setAttribute('color', new T3.Float32BufferAttribute(vc, 3)); g.rotateX(Math.PI / 2);
     const board = new T3.Mesh(g, new T3.MeshPhysicalMaterial({ vertexColors: true, roughness: .5, clearcoat: .15, clearcoatRoughness: .5, envMapIntensity: .3, side: T3.DoubleSide }));
-    const bg = new T3.Group(); bg.add(board); bg.rotation.set(.16, .82, .22); bg.rotation.order = 'YXZ'; bg.position.set(-.5, -.2, 0); scene.add(bg);
+    const bg = new T3.Group(); bg.add(board); bg.rotation.set(-.2, .82, .22); bg.rotation.order = 'YXZ'; bg.position.set(-.5, -.2, 0); scene.add(bg);
     // the dart, built along +x with its tip at the origin
     const steel = new T3.MeshPhysicalMaterial({ color: col(T3, 0xE3E7EE), metalness: 1, roughness: .18, envMapIntensity: 1.4 });
     const dark = new T3.MeshPhysicalMaterial({ color: col(T3, 0x7A8190), metalness: 1, roughness: .3, envMapIntensity: 1.2 });
@@ -171,7 +171,7 @@
     const step = t => {
       if (t0 === null || t - lastT > .35) t0 = t; lastT = t;   // each time the page comes up, the throw starts over
       const u = t - t0, F0 = .9, F1 = 1.18;
-      bg.position.y = -.15 + Math.sin(t * 1.2) * .04; bg.rotation.y = .78 + Math.sin(t * .7) * .04; bg.rotation.z = .3 + Math.sin(t * .9) * .035; bg.rotation.x = .2 + Math.sin(t * .6 + 1) * .03;
+      bg.position.y = -.15 + Math.sin(t * 1.2) * .04; bg.rotation.y = .78 + Math.sin(t * .7) * .04; bg.rotation.z = .3 + Math.sin(t * .9) * .035; bg.rotation.x = -.24 + Math.sin(t * .6 + 1) * .03;
       bg.updateMatrixWorld(); const at = bg.localToWorld(tip.clone());
       const nrm = new T3.Vector3(0, 0, 1).applyQuaternion(bg.quaternion);
       dart.visible = u > F0;

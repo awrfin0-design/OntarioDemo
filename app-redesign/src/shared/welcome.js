@@ -571,7 +571,7 @@
     const mk2 = cls => { const e = document.createElement('div'); e.className = cls; scr.appendChild(e); return e; };
     spot = { card, dim: mk2('spot'), ring: mk2('spot-ring'), tip: mk2('spot-tip') };
     spot.dim.setAttribute('aria-hidden', 'true'); spot.ring.setAttribute('aria-hidden', 'true');
-    spot.tip.innerHTML = `<span>Open your project folder</span>${DOWN}`;
+    spot.tip.innerHTML = `<span>Open your project folder</span>${DOWN}`; card.classList.add('spot-on');
     placeSpot();
     homeView.addEventListener('scroll', placeSpot, { passive: true });
     window.addEventListener('resize', placeSpot);
@@ -586,7 +586,7 @@
   }, true);
   function placeSpot() {
     if (!spot) return;
-    const r = local(spot.card), W = scr.offsetWidth, H = scr.offsetHeight, x = r.x - 6, y = r.y - 6, w = r.w + 12, h = r.h + 12, R = 24;
+    const r = local(spot.card), W = scr.offsetWidth, H = scr.offsetHeight, x = r.x - 12, y = r.y - 12, w = r.w + 24, h = r.h + 24, R = 28;
     const hole = `M${x + R} ${y}H${x + w - R}A${R} ${R} 0 0 1 ${x + w} ${y + R}V${y + h - R}A${R} ${R} 0 0 1 ${x + w - R} ${y + h}H${x + R}A${R} ${R} 0 0 1 ${x} ${y + h - R}V${y + R}A${R} ${R} 0 0 1 ${x + R} ${y}Z`;
     spot.dim.style.clipPath = `path(evenodd, "M0 0H${W}V${H}H0Z${hole}")`;
     Object.assign(spot.ring.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
@@ -596,7 +596,7 @@
   }
   function unspot() {
     if (!spot) return;
-    const s2 = spot; spot = null;
+    const s2 = spot; spot = null; s2.card.classList.remove('spot-on');
     homeView.removeEventListener('scroll', placeSpot); window.removeEventListener('resize', placeSpot);
     [s2.dim, s2.ring, s2.tip].forEach(e => { e.classList.add('out'); setTimeout(() => e.remove(), reduce ? 0 : 320); });
   }
@@ -902,8 +902,8 @@
   const rel = q('[data-release]'), rlSlide = q('[data-rl-slide]'), rlKnob = rlSlide.querySelector('.sl-knob'), rlFill = rlSlide.querySelector('.sl-fill');
   const relQ = [];
   let relCur = null;
-  const relMax = () => rlSlide.clientWidth - rlKnob.offsetWidth - 12;
-  const relAt = x => { rlKnob.style.transform = `translateX(${x}px)`; rlFill.style.width = (x + rlKnob.offsetWidth + 6) + 'px'; };
+  const relMax = () => rlSlide.clientWidth - rlKnob.offsetWidth - 2 * rlKnob.offsetLeft;
+  const relAt = x => { rlKnob.style.transform = `translateX(${x}px)`; rlFill.style.width = (x + rlKnob.offsetWidth + 2 * rlKnob.offsetLeft) + 'px'; };
   function relMode(m) { rel.dataset.mode = m; q('[data-rl-ok]').hidden = m === 'due'; rlSlide.hidden = m !== 'due'; q('[data-rl-later]').hidden = m !== 'due'; }
   // the pledge goes once per miss: 3 days a week, done once, is 2 misses
   const did = n => (n === 0 ? 'didn’t get to it' : `did it ${n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times'}`);

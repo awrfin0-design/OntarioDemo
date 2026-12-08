@@ -1,4 +1,4 @@
-/* The Zen garden. Every commitment is a seed, and every seed grows its own plant.
+/* The Progress garden. Every commitment is a seed, and every seed grows its own plant.
    - The first seed is always a Giant Sequoia; it grows with your main level (the big level-ups are its).
    - From the second seed on you choose the species. More unlock as you make more commitments (3 at a time),
      and a few unlock early through achievements. One unlocked but not yet planted waits in the garden as a seedling,
@@ -51,7 +51,14 @@
   const tierSeed = i => TIER[i];
   const openFor = n => TIER.filter(t => t <= n).length;
   // a few come early, through achievements
-  const ACH = { bonsai: 'Reach level 3', jacaranda: 'Complete a commitment', ginkgo: 'Release a pledge' };
+  const ACH = { bonsai: 'Reach level 3', jacaranda: 'Complete a commitment', ginkgo: 'Release a pledge',
+    cherry: 'First Steps · log 3 check-ins', oak: 'Honesty · be honest about a miss', sunflower: 'Getting Serious · 10 check-ins', succulent: 'All In · make 3 commitments',
+    pine: 'Perfect Week · 7 days without a miss', cactus: 'High Stakes · pledge $20 or more', maple: 'Consistency · 14 days in a row', flytrap: 'Brick by Brick · 50 check-ins',
+    birch: 'Momentum · 100 check-ins', bamboo: 'Reach level 5', willow: 'Diamond · 250 check-ins', olive: 'Reach level 8', fir: 'The Relentless · 90 days in a row',
+    palm: 'The Master · 500 check-ins', cypress: 'Immortal · 1,000 check-ins', joshua: 'Reach level 12', magnolia: 'Reach level 15', baobab: 'Reach level 20' };
+  // every plant opens with an achievement (or, as before, with enough seeds)
+  const PACH = { cherry: 'first', oak: 'honest', sunflower: 'serious', succulent: 'allin', pine: 'week', cactus: 'stakes', maple: 'steady', flytrap: 'brick', birch: 'momentum', willow: 'diamond', fir: 'relentless', palm: 'master', cypress: 'immortal' };
+  const PLV = { bonsai: 3, bamboo: 5, olive: 8, joshua: 12, magnolia: 15, baobab: 20 };
   const G = { honesty: 0, ach: new Set(), seen: new Set() };
 
   /* ---------- growth ---------- */
@@ -486,7 +493,8 @@
     unq.push(id);
   }
   setInterval(() => {
-    const x = scr.__xp && scr.__xp(); if (x && x.lv >= 3) unlock('bonsai');
+    const x = scr.__xp && scr.__xp(); if (x) Object.keys(PLV).forEach(sp => { if (x.lv >= PLV[sp]) unlock(sp); });
+    if (scr.__achList && scr.dataset.ob === 'done') { const won = new Set(scr.__achList().filter(a => a.done).map(a => a.id)); Object.keys(PACH).forEach(sp => { if (won.has(PACH[sp])) unlock(sp); }); }
     if (commits().some(c => c.done)) unlock('jacaranda');
     if (unlBusy || !unq.length || scr.dataset.phase !== 'home' || document.querySelector('.zg-pick,.release.on,[data-onb]:not([hidden])')) return;
     unlBusy = true; const id = unq.shift();
@@ -510,7 +518,7 @@
     SFX('page');
     const all = ['sequoia', ...ORDER, 'honesty'], mine = new Set(roster().filter(o => !o.waiting).map(o => o.sp)), can = new Set(avail(commits().length + 1));
     const el = document.createElement('div'); el.className = 'zg-alm';
-    const how = s => s === 'sequoia' ? 'Your first seed' : s === 'honesty' ? 'Grows with every pledge you release' : ACH[s] ? `Achievement: ${ACH[s]}` : `Opens with seed ${tierSeed(ORDER.indexOf(s))}`;
+    const how = s => s === 'sequoia' ? 'Your first seed' : s === 'honesty' ? 'Grows with every pledge you release' : ACH[s] ? `Achievement: ${ACH[s]}, or seed ${tierSeed(ORDER.indexOf(s))}` : `Opens with seed ${tierSeed(ORDER.indexOf(s))}`;
     el.innerHTML = `<div class="zg-alm-card" role="dialog" aria-modal="true" aria-label="Almanac">
       <div class="zg-alm-top"><div><span class="zg-k">The Almanac</span><h2>Every plant</h2></div><button type="button" class="zg-x" data-alm-x aria-label="Close the almanac"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <p class="zg-alm-sub">${all.length} species. ${mine.size} in your garden.</p>
@@ -552,7 +560,7 @@
     if (view) return;
     const el = document.createElement('div'); el.className = 'zg';
     el.innerHTML = `<div class="zg-stage" data-zg-stage></div>
-      <div class="zg-top"><button type="button" class="zg-x" data-zg-close aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Zen Garden</h2><span class="zg-count" data-zg-count></span><button type="button" class="zg-x zg-alm-b" data-zg-alm aria-label="Almanac"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg></button></div>
+      <div class="zg-top"><button type="button" class="zg-x" data-zg-close aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h2>Progress Garden</h2><span class="zg-count" data-zg-count></span><button type="button" class="zg-x zg-alm-b" data-zg-alm aria-label="Almanac"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg></button></div>
       <button type="button" class="zg-arr l" data-zg-prev aria-label="Previous plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button type="button" class="zg-arr r" data-zg-next aria-label="Next plant"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="zg-info" data-zg-info hidden></div>
@@ -593,57 +601,56 @@
       for (let i = 0; i < 9000; i++) { const x = R2() * 512, y = R2() * 512, l = 24 + R2() * 30; g.strokeStyle = `hsla(${88 + R2() * 30},${40 + R2() * 20}%,${l}%,.55)`; g.lineWidth = .8 + R2(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R2() - .5) * 3, y - 3 - R2() * 5); g.stroke(); }
       const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t;
     })();
-    // the ground: flat where the garden is, rolling gently beyond it, out to the horizon
-    const tg = new T.PlaneGeometry(260, 260, 180, 180); tg.rotateX(-Math.PI / 2);
-    { const P = tg.attributes.position, cols = [], c = new T.Color(); for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), k = Math.min(1, Math.max(0, (r - 16) / 14)); const y = k * (fbm(x * .035, z * .035) - .35) * 7 * Math.min(1, r / 40) - .02; P.setY(i, y); const f = fbm(x * .08 + 9, z * .08); c.setHSL(.26 + f * .05, .34, .22 + f * .08 - k * .02); cols.push(c.r, c.g, c.b); } tg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); tg.computeVertexNormals(); }
+    // the island: not quite round, ringed all the way by a stream. Nothing grows on it but grass, so your plants stand out
+    const rI = an => 15.6 + Math.sin(2 * an + .7) * 1.7 + Math.sin(3 * an + 1.9) * 1.05 + Math.sin(5 * an + .4) * .45;   // the island's shore
+    const wS = an => 2.5 + Math.sin(4 * an + 1.1) * .45;                                                                     // how wide the stream runs
+    const chan = (x, z) => { const an = Math.atan2(z, x), r = Math.hypot(x, z), i0 = rI(an), w = wS(an); return { an, r, i0, w, s: (r - i0) / w }; };
+    const ground = (x, z) => {
+      const c = chan(x, z), k = Math.min(1, Math.max(0, (c.r - c.i0 - c.w - 7) / 14));
+      let y = k * (fbm(x * .035, z * .035) - .35) * 7 * Math.min(1, c.r / 40) - .02;
+      if (c.s > -.18 && c.s < 1.18) y -= .55 * Math.pow(Math.sin(Math.min(1, Math.max(0, (c.s + .18) / 1.36)) * Math.PI), .7);   // the stream bed, with soft banks
+      return y;
+    };
+    const tg = new T.PlaneGeometry(260, 260, 340, 340); tg.rotateX(-Math.PI / 2);
+    { const P = tg.attributes.position, cols = [], c = new T.Color(), mud = new T.Color(0x4A3F30); for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), y = ground(x, z), ch = chan(x, z), k = Math.min(1, Math.max(0, (ch.r - ch.i0 - ch.w - 7) / 14)); P.setY(i, y); const f = fbm(x * .08 + 9, z * .08); c.setHSL(.26 + f * .05, .34, .22 + f * .08 - k * .02); if (y < -.06) c.lerp(mud, Math.min(1, (-.06 - y) * 4)); cols.push(c.r, c.g, c.b); } tg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); tg.computeVertexNormals(); }
     const uv = tg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 40, uv.getY(i) * 40);
     S.add(new T.Mesh(tg, new T.MeshStandardMaterial({ map: meadow, vertexColors: true, roughness: .95 })));
     // a sky that fades from deep blue overhead to a warm haze at the horizon
     { const sky = new T.SphereGeometry(300, 48, 24), P = sky.attributes.position, cols = [], c = new T.Color(), top = new T.Color(0x6FA8E6), mid = new T.Color(0xBFDDF5), hz = new T.Color(0xF3EBDD);
       for (let i = 0; i < P.count; i++) { const y = P.getY(i) / 300; if (y > .12) c.copy(mid).lerp(top, Math.min(1, (y - .12) / .6)); else c.copy(hz).lerp(mid, Math.max(0, y / .12)); cols.push(c.r, c.g, c.b); }
       sky.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); S.add(new T.Mesh(sky, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false, depthWrite: false }))); S.background = null; S.fog.color.set(0xD9E6EE); }
-    // a stream that winds in from the mountains, past the garden, into a pond and away; the water moves
-    const curve = new T.CatmullRomCurve3([[-90, 0, -70], [-40, 0, -34], [-18, 0, -14], [-12, 0, -2], [-6, 0, 8], [4, 0, 10.5], [9, 0, 7], [30, 0, 22], [90, 0, 60]].map(p => new T.Vector3(...p)));
-    const N = 320, pos = [], idx = [], suv = [];
-    for (let i = 0; i <= N; i++) { const u = i / N, p = curve.getPointAt(u), t = curve.getTangentAt(u), w = (u > .3 && u < .7 ? 1.1 : 1.8) + Math.sin(u * 40) * .15; pos.push(p.x - t.z * w, .05, p.z + t.x * w, p.x + t.z * w, .05, p.z - t.x * w); suv.push(0, u * 60, 1, u * 60); if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
-    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); sg.setAttribute('uv', new T.Float32BufferAttribute(suv, 2)); sg.setIndex(idx); sg.computeVertexNormals();
     const ripple = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R2 = rnd(9); g.fillStyle = 'rgb(128,128,255)'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 140; i++) { const x = R2() * 256, y = R2() * 256, r = 6 + R2() * 26; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(150,150,255,.5)'); gr.addColorStop(1, 'rgba(110,110,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); } const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t; })();
     const water = new T.MeshPhysicalMaterial({ color: 0x3F8FC9, roughness: .08, metalness: .1, clearcoat: 1, clearcoatRoughness: .05, normalMap: ripple, normalScale: new T.Vector2(.35, .35), emissive: 0x0b3a5a, emissiveIntensity: .25, side: T.DoubleSide, transparent: true, opacity: .92 });
-    S.add(new T.Mesh(sg, water));
-    const pond = new T.Mesh(new T.CircleGeometry(2.4, 64), water); pond.rotation.x = -Math.PI / 2; pond.position.set(8.4, .06, 6.4); S.add(pond);
-    // pebbles along the water's edge
+    // the stream: one ring of moving water all the way round
+    { const N = 360, pos = [], idx = [], suv = [];
+      for (let i = 0; i <= N; i++) { const an = i / N * Math.PI * 2, c = Math.cos(an), sn = Math.sin(an), r0 = rI(an) - .25, r1 = rI(an) + wS(an) + .25; pos.push(c * r0, -.16, sn * r0, c * r1, -.16, sn * r1); suv.push(0, i / N * 90, 1, i / N * 90); if (i < N) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(suv, 2)); g.setIndex(idx); g.computeVertexNormals();
+      S.add(new T.Mesh(g, water)); }
     const rockGeo = (r, seed, d = 3) => { const g = new T.IcosahedronGeometry(r, d), P = g.attributes.position, v = new T.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = v.clone().normalize(), k = 1 + (fbm(n.x * 2.2 + seed, n.z * 2.2 + n.y * 1.7) - .45) * .55; v.copy(n).multiplyScalar(r * k); v.y *= .62; P.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };
     const stoneM = (c) => new T.MeshStandardMaterial({ color: c, roughness: .85, map: tex().bark, bumpMap: tex().bark, bumpScale: .015 });
-    for (let i = 0; i < 22; i++) { const a = i / 22 * 6.28 + rr() * .2, d = 2.5 + rr() * .25; const r = new T.Mesh(rockGeo(.16 + rr() * .14, i, 2), stoneM([0x4E4B46, 0x44413D, 0x57534D][i % 3])); r.position.set(8.4 + Math.cos(a) * d, .05, 6.4 + Math.sin(a) * d); r.rotation.y = rr() * 6; S.add(r); }
-    // lily pads: notched, with a flower or two
-    for (let i = 0; i < 6; i++) { const lp = mesh(new T.CircleGeometry(.32 + rr() * .12, 32, .25, 5.9), [0x4E9E3E, 0x5AAE48][i % 2], { side: T.DoubleSide, roughness: .4 }); lp.rotation.x = -Math.PI / 2; lp.rotation.z = rr() * 6; lp.position.set(8.4 + (rr() - .5) * 3, .08, 6.4 + (rr() - .5) * 3); S.add(lp); if (i % 3 === 0) { const f = new T.Group(); for (let k = 0; k < 8; k++) { const pt = new T.Mesh(tex().leafGeo, leafMat({ color: k % 2 ? 0xF7C6DA : 0xFBE3EC })); pt.scale.setScalar(.14); pt.rotation.set(0, k * .785, -.7); f.add(pt); } f.position.copy(lp.position).add(new T.Vector3(0, .02, 0)); S.add(f); } }
-    // a little wooden bridge over the stream, with rails
-    const br = new T.Group(), wood = { map: tex().bark, bumpMap: tex().bark, bumpScale: .02, roughness: .8, clearcoat: 0 };
+    // bridges: three little wooden arches across the stream, with rails
+    const wood = { map: tex().bark, bumpMap: tex().bark, bumpScale: .02, roughness: .8, clearcoat: 0 };
+    const bridge = () => { const br = new T.Group();
     for (let i = 0; i < 9; i++) br.add(at(mesh(new T.BoxGeometry(.26, .07, 2.6), [0x9C6B3E, 0x8E6138][i % 2], wood), (i - 4) * .29, .3 + Math.sin(i / 8 * Math.PI) * .3, 0));
     [-1.25, 1.25].forEach(zz => { const rc = new T.CatmullRomCurve3([-1.3, -.65, 0, .65, 1.3].map(x => new T.Vector3(x, .95 + Math.sin((x + 1.3) / 2.6 * Math.PI) * .3, zz))); br.add(new T.Mesh(new T.TubeGeometry(rc, 24, .045, 10), M(0x7A5230, wood))); [-1.2, -.4, .4, 1.2].forEach(x => br.add(at(cyl(.04, .05, .62 + Math.sin((x + 1.3) / 2.6 * Math.PI) * .3, 0x7A5230), x, .33 + Math.sin((x + 1.3) / 2.6 * Math.PI) * .3 - .02, zz))); });
-    br.position.set(-6, 0, 8); br.rotation.y = .9; S.add(br);
-    // stepping stones to the centre: flat, worn, each one different
-    for (let i = 0; i < 6; i++) { const st = new T.Mesh(rockGeo(.42, i * 3 + 1, 3), stoneM(0x5E5950)); st.scale.y = .22; st.position.set(-1.6 - i * .85 + Math.sin(i) * .3, .02, 3.4 + i * .7); st.rotation.y = rr() * 6; S.add(st); }
+    return br; };
+    [.55, 2.75, 4.7].forEach(an => { const br = bridge(), w = wS(an), rc = rI(an) + w / 2; br.scale.set((w + 1.6) / 2.6, 1, .8); br.position.set(Math.cos(an) * rc, -.12, Math.sin(an) * rc); br.rotation.y = -an; S.add(br); });
     // rocks, mossy on top
-    const free = (x, z) => Math.hypot(x, z) > 3.2;
-    for (let i = 0; i < 16; i++) { const a = rr() * 6.28, d = 3.5 + rr() * 12; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z)) continue; const rg = rockGeo(.3 + rr() * .55, i * 7), P = rg.attributes.position, cols = [], c = new T.Color(); for (let k = 0; k < P.count; k++) { const up = P.getY(k) / (P.getX(k) ** 2 + P.getY(k) ** 2 + P.getZ(k) ** 2) ** .5; c.set([0x4B4F52, 0x414548, 0x55595C][i % 3]); if (up > .55) c.lerp(new T.Color(0x41662A), Math.min(1, (up - .55) * 3)); cols.push(c.r, c.g, c.b); } rg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); const r = new T.Mesh(rg, new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, bumpMap: tex().bark, bumpScale: .02 })); r.position.set(x, .08, z); r.rotation.y = rr() * 6; S.add(r); }
-    for (let i = 0; i < 26; i++) { const a = rr() * 6.28, d = 11 + rr() * 5; const b = at(blob(.5 + rr() * .5, [0x4E9A43, 0x5BAA4D, 0x3F8A3A][i % 3]), Math.cos(a) * d, .3, Math.sin(a) * d); S.add(b); }
+    const free = (x, z) => { const c = chan(x, z); return Math.hypot(x, z) > 3.2 && (c.s < -.25 || c.s > 1.3); };
+    for (let i = 0; i < 26; i++) { const a = rr() * 6.28, d = 3.5 + rr() * 22; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z)) continue; const rg = rockGeo(.3 + rr() * .55, i * 7), P = rg.attributes.position, cols = [], c = new T.Color(); for (let k = 0; k < P.count; k++) { const up = P.getY(k) / (P.getX(k) ** 2 + P.getY(k) ** 2 + P.getZ(k) ** 2) ** .5; c.set([0x4B4F52, 0x414548, 0x55595C][i % 3]); if (up > .55) c.lerp(new T.Color(0x41662A), Math.min(1, (up - .55) * 3)); cols.push(c.r, c.g, c.b); } rg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); const r = new T.Mesh(rg, new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, bumpMap: tex().bark, bumpScale: .02 })); r.position.set(x, ground(x, z) + .08, z); r.rotation.y = rr() * 6; S.add(r); }
+    // stones along both banks of the stream
+    for (let i = 0; i < 70; i++) { const an = i / 70 * 6.28 + rr() * .06, side = i % 2, rd = side ? rI(an) + wS(an) + .15 + rr() * .3 : rI(an) - .15 - rr() * .3, x = Math.cos(an) * rd, z = Math.sin(an) * rd;
+      const st = new T.Mesh(rockGeo(.14 + rr() * .2, i * 5 + 3, 2), stoneM([0x4E4B46, 0x44413D, 0x57534D][i % 3])); st.position.set(x, ground(x, z) + .02, z); st.rotation.y = rr() * 6; S.add(st); }
     // grass: thousands of curved blades, gathered in tufts, each its own shade
     { const bg = new T.PlaneGeometry(.05, .4, 1, 4); bg.translate(0, .2, 0); const P = bg.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i) / .4; P.setX(i, P.getX(i) * (1 - y * .85)); P.setZ(i, y * y * .12); } bg.computeVertexNormals();
       const n = 5200, im = new T.InstancedMesh(bg, new T.MeshStandardMaterial({ color: 0xFFFFFF, roughness: .8, side: T.DoubleSide }), n), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), cc = new T.Color(); let k = 0;
-      while (k < n) { const a = rr() * 6.28, d = 2.9 + Math.pow(rr(), .8) * 15, cx = Math.cos(a) * d, cz = Math.sin(a) * d; for (let j = 0; j < 14 && k < n; j++, k++) { const x = cx + (rr() - .5) * .5, z = cz + (rr() - .5) * .5; e.set((rr() - .5) * .5, rr() * 6.3, (rr() - .5) * .5); q.setFromEuler(e); const sc = .6 + rr() * .9; m4.compose(new T.Vector3(x, 0, z), q, new T.Vector3(sc, sc, sc)); im.setMatrixAt(k, m4); cc.setHSL(.24 + rr() * .07, .4 + rr() * .12, .22 + rr() * .12); im.setColorAt(k, cc); } }
+      while (k < n) { const a = rr() * 6.28, d = 2.9 + Math.pow(rr(), .8) * 24, cx = Math.cos(a) * d, cz = Math.sin(a) * d, ch = chan(cx, cz); if (ch.s > -.12 && ch.s < 1.12) continue; for (let j = 0; j < 14 && k < n; j++, k++) { const x = cx + (rr() - .5) * .5, z = cz + (rr() - .5) * .5; e.set((rr() - .5) * .5, rr() * 6.3, (rr() - .5) * .5); q.setFromEuler(e); const sc = .6 + rr() * .9; m4.compose(new T.Vector3(x, ground(x, z), z), q, new T.Vector3(sc, sc, sc)); im.setMatrixAt(k, m4); cc.setHSL(.24 + rr() * .07, .4 + rr() * .12, .22 + rr() * .12); im.setColorAt(k, cc); } }
       S.add(im); }
-    // wildflowers: five petals around a golden heart
-    { const FL = [0xF7A8C8, 0xFFFFFF, 0xF2C94C, 0xB59BF0, 0xF07A5A], n = 70, pet = new T.InstancedMesh(tex().leafGeo, leafMat(), n * 5), hearts = new T.InstancedMesh(new T.SphereGeometry(.028, 12, 8), new T.MeshStandardMaterial({ color: 0xF2B632, roughness: .6 }), n), stems = new T.InstancedMesh(new T.CylinderGeometry(.008, .01, 1, 6), new T.MeshStandardMaterial({ color: 0x4E9A43 }), n), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), cc = new T.Color();
-      for (let i = 0; i < n; i++) { const a = rr() * 6.28, d = 3.4 + rr() * 13, x = Math.cos(a) * d, z = Math.sin(a) * d, h = .16 + rr() * .14, sp = rr() * 6;
-        m4.compose(new T.Vector3(x, h / 2, z), q.identity(), new T.Vector3(1, h, 1)); stems.setMatrixAt(i, m4); m4.compose(new T.Vector3(x, h + .01, z), q, new T.Vector3(1, 1, 1)); hearts.setMatrixAt(i, m4);
-        for (let k = 0; k < 5; k++) { e.set(0, sp + k * 1.2566, .35, 'YXZ'); q.setFromEuler(e); m4.compose(new T.Vector3(x, h, z), q, new T.Vector3(.09, .09, .09)); pet.setMatrixAt(i * 5 + k, m4); pet.setColorAt(i * 5 + k, cc.set(FL[i % 5])); } }
-      S.add(pet, hearts, stems); }
     // the world beyond: a forest of firs in tiers, every one a slightly different height and shade
     { const prof = []; for (let t = 0; t < 5; t++) { const y0 = .6 + t * .62, r0 = 1.25 - t * .22; prof.push(new T.Vector2(r0 * .35, y0 + .02), new T.Vector2(r0, y0), new T.Vector2(r0 * .3, y0 + .78)); } prof.push(new T.Vector2(.001, 3.95));
       const fg = new T.LatheGeometry(prof, 28), P = fg.attributes.position, cols = [], c = new T.Color(); for (let i = 0; i < P.count; i++) { const y = P.getY(i), x = P.getX(i), z = P.getZ(i), a = Math.atan2(z, x), k = 1 + Math.sin(a * 9 + y * 5) * .06; P.setX(i, x * k); P.setZ(i, z * k); c.set(0x2A5E33).lerp(new T.Color(0x4E8E56), Math.min(1, y / 4)); cols.push(c.r, c.g, c.b); } fg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); fg.computeVertexNormals();
       const n = 90, im = new T.InstancedMesh(fg, new T.MeshStandardMaterial({ vertexColors: true, roughness: .85 }), n), tr = new T.InstancedMesh(new T.CylinderGeometry(.12, .18, .8, 10), new T.MeshStandardMaterial({ color: 0x5E3E24, roughness: .9 }), n), m4 = new T.Matrix4(), q = new T.Quaternion(), cc = new T.Color();
-      for (let i = 0; i < n; i++) { const a = rr() * 6.28, d = 22 + rr() * 34, x = Math.cos(a) * d, z = Math.sin(a) * d, r = Math.hypot(x, z), y = Math.min(1, Math.max(0, (r - 16) / 14)) * (fbm(x * .035, z * .035) - .35) * 7 * Math.min(1, r / 40), sc = .8 + rr() * .9; q.setFromAxisAngle(new T.Vector3(0, 1, 0), rr() * 6); m4.compose(new T.Vector3(x, y, z), q, new T.Vector3(sc, sc * (.9 + rr() * .4), sc)); im.setMatrixAt(i, m4); im.setColorAt(i, cc.setScalar(.8 + rr() * .35)); m4.compose(new T.Vector3(x, y + .4 * sc, z), q, new T.Vector3(sc, sc, sc)); tr.setMatrixAt(i, m4); }
+      for (let i = 0; i < n; i++) { const a = rr() * 6.28, d = 30 + rr() * 30, x = Math.cos(a) * d, z = Math.sin(a) * d, y = ground(x, z), sc = .8 + rr() * .9; q.setFromAxisAngle(new T.Vector3(0, 1, 0), rr() * 6); m4.compose(new T.Vector3(x, y, z), q, new T.Vector3(sc, sc * (.9 + rr() * .4), sc)); im.setMatrixAt(i, m4); im.setColorAt(i, cc.setScalar(.8 + rr() * .35)); m4.compose(new T.Vector3(x, y + .4 * sc, z), q, new T.Vector3(sc, sc, sc)); tr.setMatrixAt(i, m4); }
       S.add(im, tr); }
     // mountains: rough ridged rock, snow settling on the upper slopes
     for (let i = 0; i < 16; i++) {
@@ -659,8 +666,7 @@
     const clouds = []; for (let i = 0; i < 7; i++) { const c = new T.Group(); for (let k = 0; k < 9; k++) { const r = 1.4 + rr() * 1.6, p = new T.Mesh(new T.SphereGeometry(r, 32, 20), cloudM); p.position.set((k - 4) * 1.5 + rr(), Math.sin(k / 8 * Math.PI) * 1.4 + rr() * .5, (rr() - .5) * 2); p.scale.y = .7; c.add(p); } c.position.set(-80 + rr() * 160, 32 + rr() * 12, -60 + rr() * 80); clouds.push(c); S.add(c); }
     // soft shadows on the grass under each plant
     const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(10,30,10,.45)'); gr.addColorStop(1, 'rgba(10,30,10,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
-    // a pair of butterflies
-    const flies = []; for (let i = 0; i < 3; i++) { const f = new T.Group(); [-1, 1].forEach(s => { const w = mesh(new T.CircleGeometry(.12, 6), [0xF2C94C, 0xF7A8C8, 0xFFFFFF][i], { side: T.DoubleSide }); w.position.x = s * .1; w.userData.s = s; f.add(w); }); f.userData.p = rr() * 10; flies.push(f); S.add(f); }
+    const flies = [];
 
     /* the plants */
     let plants = [], tags = [];
@@ -823,8 +829,13 @@
   /* ---------- at home: your sprout first, then a small arrow walks you along the rest of your plants ---------- */
   const hero = (() => {
     let idx = 0, box = null, slides = [];
+    const LOCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const H = () => document.querySelector('#wscr .hero');
-    function list() { const all = roster(); return [all[0], all[all.length - 1], ...all.slice(1, -1)]; }   // sprout, Honesty Tree, then one per commitment
+    function list() {   // sprout, Honesty Tree, one per commitment, then every plant still locked, greyed out
+      const all = roster(), open = new Set(avail(commits().length + 1)), have = new Set(all.map(o => o.sp));
+      const locked = ORDER.filter(sp => !open.has(sp) && !have.has(sp)).map((sp, k) => ({ j: -100 - k, sp, goal: null, lv: 6, locked: true }));
+      return [all[0], all[all.length - 1], ...all.slice(1, -1), ...locked];
+    }
     function mount() {
       const h = H(); if (!h || box) return !!box;
       box = document.createElement('div'); box.className = 'hv';
@@ -836,7 +847,7 @@
       h.appendChild(box);
       box.addEventListener('click', e => {
         const a = e.target.closest('[data-hv]'); if (a) { e.stopPropagation(); go(idx + +a.dataset.hv); return; }
-        if (e.target.closest('[data-hv-stage]') && idx > 0) { e.stopPropagation(); const o = slides[idx], i = roster().findIndex(x => x.j === o.j); openGarden(i); }
+        if (e.target.closest('[data-hv-stage]') && idx > 0 && !slides[idx].locked) { e.stopPropagation(); const o = slides[idx], i = roster().findIndex(x => x.j === o.j); openGarden(i); }
       });
       return true;
     }
@@ -849,7 +860,14 @@
       const gr = o.sp === 'honesty' ? (o.lv < 1 ? .05 : Math.min(1, .2 + o.lv * .12)) : growth(o.lv);
       // the home scene renders in sRGB with soft studio light: give the plant its own copy of each colour, converted, so it isn't washed out
       const obj = plant(o.sp, gr, idx + 3), seen = new Map();
-      obj.traverse(m => { if (!m.material) return; if (!seen.has(m.material)) { const c = m.material.clone(); c.color.convertSRGBToLinear(); c.emissive && c.emissive.convertSRGBToLinear(); c.envMapIntensity = .35; seen.set(m.material, c); } m.material = seen.get(m.material); });
+      obj.traverse(m => { if (!m.material) return; if (!seen.has(m.material)) { const c = m.material.clone(); c.color.convertSRGBToLinear(); c.emissive && c.emissive.convertSRGBToLinear(); c.envMapIntensity = .35;
+        if (o.locked) {   // still locked: the plant in flat grey, like a statue waiting for you
+          const l = c.color.r * .3 + c.color.g * .55 + c.color.b * .15, g = .05 + l * .3; c.color.setRGB(g, g, g * 1.08); c.emissive && c.emissive.setRGB(0, 0, 0);
+          if (c.map) c.map = null; c.needsUpdate = true;
+        }
+        seen.set(m.material, c); } m.material = seen.get(m.material);
+        if (o.locked && m.instanceColor) { const A = m.instanceColor.array; for (let i = 0; i < A.length; i += 3) { const l = A[i] * .3 + A[i + 1] * .55 + A[i + 2] * .15; A[i] = A[i + 1] = A[i + 2] = .5 + l * .5; } m.instanceColor.needsUpdate = true; }
+        if (o.locked && m.geometry && m.geometry.attributes.color) m.geometry = m.geometry.clone(), (A => { for (let i = 0; i < A.length; i += 3) { const l = A[i] * .3 + A[i + 1] * .55 + A[i + 2] * .15; A[i] = A[i + 1] = A[i + 2] = l; } })(m.geometry.attributes.color.array); });
       gl._swap(obj);
     }
     function paint() {
@@ -857,9 +875,10 @@
       const o = slides[idx];
       h.classList.toggle('hv-on', idx > 0);
       box.querySelector('.hv-arr.l').hidden = idx === 0; box.querySelector('.hv-arr.r').hidden = idx >= slides.length - 1;
+      h.classList.toggle('hv-locked', !!o.locked);
       box.querySelector('[data-hv-dots]').innerHTML = slides.length > 8 ? `<b>${idx + 1} / ${slides.length}</b>` : slides.map((x, i) => `<i class="${i === idx ? 'on' : ''}${x.sp === 'honesty' ? ' gold' : ''}"></i>`).join('');   // a long row of dots becomes a count
       const lb = box.querySelector('[data-hv-lbl]');
-      lb.innerHTML = idx === 0 ? '' : o.sp === 'honesty' ? `<b>Honesty Tree · Level ${o.lv}</b><span>Grows with released pledges</span>` : o.waiting ? `<b>${esc(SP[o.sp].name)} · Ready to plant</b><span>Choose it for your next commitment</span>` : `<b>${esc(SP[o.sp].name)} · Level ${o.lv}</b><span data-no-tc>${esc(o.goal || '')}</span>`;
+      lb.innerHTML = idx === 0 ? '' : o.locked ? `<b class="hv-lock">${LOCK}${esc(SP[o.sp].name)} · Locked</b><span>${esc(ACH[o.sp] || 'More seeds')}</span>` : o.sp === 'honesty' ? `<b>Honesty Tree · Level ${o.lv}</b><span>Grows with released pledges</span>` : o.waiting ? `<b>${esc(SP[o.sp].name)} · Ready to plant</b><span>Choose it for your next commitment</span>` : `<b>${esc(SP[o.sp].name)} · Level ${o.lv}</b><span data-no-tc>${esc(o.goal || '')}</span>`;
     }
     function go(i) {
       slides = list(); i = Math.max(0, Math.min(slides.length - 1, i)); if (i === idx) return;

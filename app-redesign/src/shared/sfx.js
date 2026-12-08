@@ -87,7 +87,7 @@
 
   const S = {
     // ui: small and soft
-    tok: () => { tone(R(520, 580), .05, { type: 'triangle', vol: .08, to: 400, glide: .04 }); drop(R(700, 820), .01, .03); },
+    tok: () => { const f = R(600, 650); tone(f, .09, { vol: .07, to: f * 1.33, glide: .05, att: .004 }); tone(f / 2, .07, { vol: .035, att: .003 }); tone(f * 2, .12, { vol: .012, at: .02, att: .01 }); },
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
     tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
     page: () => noise(.36, { vol: .03, f: 260, to: 900, q: .7, att: .14, type: 'lowpass' }),
@@ -98,13 +98,13 @@
     intro: () => { [84, 88, 91].forEach((n, i) => chime(hz(n), 1 + i * .5, .015)); },
     // the loading scene: each beat is soft and natural; one gust of air as the seed flies; far-off chimes at the end
     spAir: () => {},
-    spFall: () => tone(hz(84), .45, { vol: .03, to: hz(72), glide: .45, att: .05 }),
+    spFall: () => tone(hz(79), .16, { vol: .018, att: .02 }),
     spLand: () => { tone(230, .12, { type: 'triangle', vol: .07, to: 160, glide: .1 }); noise(.05, { vol: .04, f: 600, type: 'lowpass' }); },
-    spLaunch: () => { tone(180, .1, { type: 'triangle', vol: .06, to: 120, glide: .08, att: .003 }); tone(hz(67), .7, { vol: .035, to: hz(86), glide: .6, at: .04, att: .02 }); },
+    spLaunch: () => { tone(180, .1, { type: 'triangle', vol: .06, to: 120, glide: .08, att: .003 }); tone(hz(74), .22, { vol: .03, to: hz(81), glide: .2, at: .04, att: .01 }); },
     spPlant: () => { thud(0, .14); noise(.16, { vol: .04, f: 500, q: .6, at: .01, type: 'lowpass' }); },
-    spSprout: () => { bell(hz(84), 0, .025, .8); rustle(.05, .02); },
-    spGrow: () => { rustle(0, .03); [72, 76, 79].forEach((n, i) => bell(hz(n), .1 + i * .12, .025, 1)); },
-    spSig: () => { [[88, 0], [93, .28], [91, .55], [96, .9], [86, 1.15]].forEach(([n, t]) => chime(hz(n), t, .016, 1.6)); },
+    spSprout: () => { bell(hz(84), 0, .025, .8); },
+    spGrow: () => { [72, 76, 79].forEach((n, i) => bell(hz(n), .1 + i * .12, .025, 1)); },
+    spSig: () => { [[88, 0], [91, .3], [96, .62]].forEach(([n, t], i) => chime(hz(n), t, .016 + i * .002, i === 2 ? 2.4 : 1.6)); },
     // the speaker
     soundOn: () => { tone(520, .09, { vol: .06, to: 780, glide: .06 }); tone(1040, .14, { vol: .04, at: .08 }); },
     volTick: () => { tone(380 + vol * 900, .05, { type: 'triangle', vol: .04 + vol * .06 }); },

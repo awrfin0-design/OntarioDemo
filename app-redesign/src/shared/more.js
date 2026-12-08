@@ -337,7 +337,7 @@
   // the theme can change from elsewhere: keep the row honest
   scr.addEventListener('theme', () => { if (tab === 'settings' && !page.hidden) paintPage(); if (subKey === 'theme') paintSub(); });
   scr.addEventListener('path:day', () => { if (!page.hidden) paintPage(); });
-  scr.__moTab = setTab; scr.__achHTML = achHTML;
+  scr.__moTab = setTab; scr.__achHTML = achHTML; scr.__achList = achList;
 
   /* ---------- Achievements live on Home now, right under your plant: a row of badges, tap to see them all ---------- */
   /* (moved into the Level sheet: the home card is off) */

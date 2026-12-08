@@ -488,8 +488,8 @@
   // slide to agree
   const sl = q('[data-slide-agree]'), knob = q('.sl-knob', sl), sfill = q('.sl-fill', sl);
   let sd = null;
-  const slMax = () => sl.clientWidth - knob.offsetWidth - 22;   // a little room on the right
-  const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 24) + 'px'; };
+  const slMax = () => sl.clientWidth - knob.offsetWidth - 2 * knob.offsetLeft;   // the same room on the right as on the left
+  const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 2 * knob.offsetLeft) + 'px'; };
   function agreed() {
     window.SFX && SFX('stamp');
     if (sl.classList.contains('ok')) return;

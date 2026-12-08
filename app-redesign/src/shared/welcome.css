@@ -1007,3 +1007,10 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 @keyframes luBeamIn{to{opacity:1}}
 @keyframes luBeams{0%,100%{transform:skewX(-6deg)}50%{transform:skewX(6deg)}}
 .lu-stage .gl{-webkit-mask-image:radial-gradient(60% 58% at 50% 52%,#000 55%,transparent 100%);mask-image:radial-gradient(60% 58% at 50% 52%,#000 55%,transparent 100%)}
+
+/* the project card in its spotlight: no rim, no sheen. The card itself gently breathes so it's plainly the thing to tap */
+.spot-ring{display:none!important}
+.map-card.spot-on,.map-card.spot-on:focus,.map-card.spot-on:focus-visible{outline:none!important;animation:spotBreath 1.7s ease-in-out infinite}
+.map-card.spot-on:focus-visible{box-shadow:none}
+@keyframes spotBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@media (prefers-reduced-motion:reduce){.map-card.spot-on{animation:none}}

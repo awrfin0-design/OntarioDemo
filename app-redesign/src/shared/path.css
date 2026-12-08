@@ -1206,3 +1206,7 @@
 :root[data-roadfx="spatial"] .v3-sparks{display:none!important}
 
 :root[data-roadfx="spatial"] .rf-pad.rf-pad{animation:none;will-change:transform}
+/* the bubble waiting in its spotlight: it grows and shrinks so it's plainly the thing to tap */
+.pnode.spot-lit{animation:spotBob 1.5s ease-in-out infinite!important}
+@keyframes spotBob{0%,100%{scale:1}50%{scale:1.16}}
+@media (prefers-reduced-motion:reduce){.pnode.spot-lit{animation:none!important}}
