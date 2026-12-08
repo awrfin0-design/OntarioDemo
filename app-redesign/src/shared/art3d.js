@@ -96,7 +96,7 @@
     for (let i = 0; i < N; i++) {
       const th = i / N * Math.PI * 2, ux = Math.cos(th), uy = Math.sin(th);
       let r = 1 + Math.sin(th * 7) * .018 + Math.sin(th * 13 + 1) * .012;      // a hand-made edge
-      bites.forEach(([cx, cy, br]) => { const b = ux * cx + uy * cy, d = b * b - (cx * cx + cy * cy) + br * br; if (d > 0) { const t = b - Math.sqrt(d); if (t < r) r = Math.max(.55, t); } });
+      bites.forEach(([cx, cy, br]) => { const b = ux * cx + uy * cy, d = b * b - (cx * cx + cy * cy) + br * br; if (d > 0 && b > 0) { const t = b - Math.sqrt(d); if (t > 0 && t < r) r = Math.max(.55, t); } });
       i ? sh.lineTo(ux * r, uy * r) : sh.moveTo(ux * r, uy * r);
     }
     sh.closePath();
@@ -171,7 +171,7 @@
     const step = t => {
       if (t0 === null || t - lastT > .35) t0 = t; lastT = t;   // each time the page comes up, the throw starts over
       const u = t - t0, F0 = .9, F1 = 1.18;
-      bg.position.y = -.15 + Math.sin(t * 1.2) * .04; bg.rotation.y = .78 + Math.sin(t * .7) * .04;
+      bg.position.y = -.15 + Math.sin(t * 1.2) * .04; bg.rotation.y = .78 + Math.sin(t * .7) * .04; bg.rotation.z = .3 + Math.sin(t * .9) * .035; bg.rotation.x = .2 + Math.sin(t * .6 + 1) * .03;
       bg.updateMatrixWorld(); const at = bg.localToWorld(tip.clone());
       const nrm = new T3.Vector3(0, 0, 1).applyQuaternion(bg.quaternion);
       dart.visible = u > F0;

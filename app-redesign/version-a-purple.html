@@ -2922,6 +2922,31 @@ div:has(>[data-hello])+.head-chips{flex-shrink:0}
 @media (prefers-reduced-motion:reduce){.lvlup.on .lu-fill,.lu-fill::after{animation:none}.lu-rip{display:none}}
 /* step 2's words break as they used to: "Take me to the / project folder", centred like step 1 */
 .steps-card:not(.settled) .step3 .ack .face>span,.st-pill.st-new>span{text-wrap:balance}
+
+/* step 2 asks you to act: it stands out from the other buttons, a bright fill and a slow soft glow */
+html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradient(135deg,#903BF6,#D446E5)!important;box-shadow:inset 0 0 0 1.5px rgba(215,191,254,.55),0 8px 22px -8px rgba(144,59,246,.8)!important;color:#fff!important}
+.steps-card .step3 .ack{position:relative}
+.steps-card .step3 .ack::after{content:"";position:absolute;inset:3px 0;border-radius:999px;pointer-events:none;animation:ackGlow 2.2s ease-in-out infinite}
+@keyframes ackGlow{0%,100%{box-shadow:0 0 0 0 rgba(155,96,250,.55)}60%{box-shadow:0 0 0 9px rgba(155,96,250,0)}}
+@media (prefers-reduced-motion:reduce){.steps-card .step3 .ack::after{animation:none}}
+
+/* level up, deeper water: no flat blue and no rings. The water rises with a real wavy surface and a line of light on it,
+   light falls through it in slow shifting beams, and the plant stands in it without a hard box of soil behind it */
+.lu-fill{background:linear-gradient(180deg,#812EE0 0%,#6E1AB8 22%,#4A0E7A 55%,#1D0633 100%)!important}
+.lu-fill::before{top:-30px!important;height:32px!important;animation:luWave 3.4s linear infinite!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22 C40 6 80 6 120 22 S200 38 240 22 V40 H0Z' fill='%232E6FE0'/%3E%3Cpath d='M0 22 C40 6 80 6 120 22 S200 38 240 22' fill='none' stroke='white' stroke-opacity='.55' stroke-width='2'/%3E%3C/svg%3E") 0 0/240px 32px repeat-x!important}
+.lu-fill::after{top:-22px!important;height:26px!important;opacity:.9!important;animation:luWave2 5.2s linear infinite!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20 C50 34 100 34 150 20 S250 6 300 20 V40 H0Z' fill='%231F55C4' fill-opacity='.8'/%3E%3C/svg%3E") 0 0/300px 26px repeat-x!important}
+@keyframes luWave{to{background-position:240px 0}}
+@keyframes luWave2{to{background-position:-300px 0}}
+.lu-fill>i{display:none}
+.lvlup .lu-beams{position:absolute;inset:-10% -20% 0;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:linear-gradient(100deg,transparent 18%,rgba(189,160,255,.16) 22%,transparent 27%,transparent 40%,rgba(189,160,255,.11) 45%,transparent 52%,transparent 62%,rgba(189,160,255,.14) 66%,transparent 72%);
+  -webkit-mask-image:linear-gradient(180deg,#000 10%,transparent 85%);mask-image:linear-gradient(180deg,#000 10%,transparent 85%);transform-origin:50% 0}
+.lvlup.on .lu-beams{animation:luBeamIn 1s ease-out 1.1s forwards,luBeams 7s ease-in-out 1.1s infinite}
+@keyframes luBeamIn{to{opacity:1}}
+@keyframes luBeams{0%,100%{transform:skewX(-6deg)}50%{transform:skewX(6deg)}}
+.lu-stage .gl{-webkit-mask-image:radial-gradient(60% 58% at 50% 52%,#000 55%,transparent 100%);mask-image:radial-gradient(60% 58% at 50% 52%,#000 55%,transparent 100%)}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -4442,6 +4467,12 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 .zg-alm-it.mine .zg-alm-st{color:#0B3D1F;background:#86EFAC}
 .scr.light .zg-alm-card{background:#fff}.scr.light .zg-alm-top h2,.scr.light .zg-alm-it b{color:#2C0B45}
 .scr.light .zg-alm-it{background:#F5F1FB;box-shadow:inset 0 0 0 1px rgba(30,15,42,.08)}.scr.light .zg-alm-it p,.scr.light .zg-alm-sub{color:#554769}
+
+/* no name tags beside the plants; Go In centred; the two sticks pinned at the bottom of the screen */
+.zg-tags{display:none!important}
+.zg .zg-go.btn{left:0!important;right:0!important;margin:0 auto!important;transform:none!important}
+.zg-pad.l,.zg-pad.r{top:auto!important;bottom:118px}
+.zg-pad.l{left:25%!important}.zg-pad.r{left:75%!important}
 </style>
 <style>
 /* Every button in the app is flat (2D), like the Yes / No on the path: no slab under it, no gloss, no bevel.
@@ -4510,6 +4541,14 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 :is(html,html[data-btn="clash"]) .map-card .t .kind .c-stake{background:var(--bt-fill)!important;color:var(--ob-ink,#fff)!important}
 :is(html,html[data-btn="clash"]) .scr:not(.fab-live) .fab.wide{background:var(--bt-fill)!important;opacity:.5}
 :is(.ob-per,.ob-coin,.sg,.pl-b,.ob-pol button){border-radius:999px!important}
+
+/* Exit on the map stays red (the shared pill rule outranked it) */
+:is(html,html[data-btn="clash"]) .scr .pod-back.pod-back.pod-back.pod-back{background:var(--b2r)!important;color:#fff!important}
+
+/* once tapped, Commitment set and the i go grey: done, nothing more to do there */
+:is(html,html[data-btn="clash"]) .scr .pp-map .pnode.start:is(.done,.set) .pstart.pstart.pstart{background:linear-gradient(135deg,#543A66,#4E345C)!important;color:rgba(255,255,255,.6)!important;filter:none!important}
+:is(html,html[data-btn="clash"]) .scr .pp-map .pdl.read .dls.dls.dls{background:linear-gradient(135deg,#543A66,#4E345C)!important;color:rgba(255,255,255,.6)!important}
+.scr .pp-map .pdl.read .dl-i.dl-i{background:radial-gradient(circle at 35% 28%,#AE9ABD,#735B82 70%)!important}
 </style>
 </head>
 <body>
@@ -4892,7 +4931,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
     </div>
     <div class="lvlup" data-lvlup aria-live="assertive" hidden>
       <span class="lu-stream" aria-hidden="true"></span>
-      <span class="lu-fill" aria-hidden="true"></span>
+      <span class="lu-fill" aria-hidden="true"></span><span class="lu-beams" aria-hidden="true"></span>
       <span class="lu-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       <div class="lu-top"><span class="lu-kicker">Level up</span><b class="lu-num" data-lu-num>2</b></div>
       <div class="lu-stage" data-lu-stage><span class="lu-halo" aria-hidden="true"></span><span class="lu-ring" aria-hidden="true"></span></div>
@@ -7254,7 +7293,8 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
       if (STOPS[s].k === 'start' && gateView().classList.contains('pp-intro') && !B(active).started && !introActive) { qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff(); introRun(active); return; }
       const gated = gateView().classList.contains('pp-gate'); gateTo('card');
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
-      if (POD && STOPS[s].k === 'day' && reach(s)) { const was = podOn && s === sel; podOn = !was; clearTimeout(podT); if (s === sel) render(false); }
+      if (POD && STOPS[s].k === 'day' && (reach(s) || s === STOPS.findIndex(x => x.k === 'day'))) {   // the first bubble always opens, even before its day
+        const was = podOn && s === sel; podOn = !was; clearTimeout(podT); if (s === sel) render(false); }
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
       if (POD) return;
@@ -9671,7 +9711,7 @@ void main(){
   const sl = q('[data-slide-agree]'), knob = q('.sl-knob', sl), sfill = q('.sl-fill', sl);
   let sd = null;
   const slMax = () => sl.clientWidth - knob.offsetWidth - 22;   // a little room on the right
-  const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 11) + 'px'; };
+  const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 24) + 'px'; };
   function agreed() {
     window.SFX && SFX('stamp');
     if (sl.classList.contains('ok')) return;
@@ -9716,7 +9756,7 @@ void main(){
   const gpop = q('[data-goalpop]'), gbtn = q('[data-mygoal]');
   function goalPop(on) { if (!gpop) return; gpop.hidden = !on; gbtn.setAttribute('aria-expanded', on); gbtn.classList.toggle('on', on); }
   gbtn && gbtn.addEventListener('click', e => { e.stopPropagation(); window.SFX && SFX('soft'); goalPop(gpop.hidden); });
-  screens.pledge.__onTyped = () => { if (mode === 'add' || onb.classList.contains('rev')) pledgeAll(); else pledgeSeq(); };
+  screens.pledge.__onTyped = () => { if (onb.classList.contains('rev')) pledgeAll(); else pledgeSeq(); };
   screens.pledge.__enter = () => {
     sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0);
     const gq = q('[data-mygoal-q]'); if (gq) { gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`; }
@@ -10093,7 +10133,7 @@ void main(){
     for (let i = 0; i < N; i++) {
       const th = i / N * Math.PI * 2, ux = Math.cos(th), uy = Math.sin(th);
       let r = 1 + Math.sin(th * 7) * .018 + Math.sin(th * 13 + 1) * .012;      // a hand-made edge
-      bites.forEach(([cx, cy, br]) => { const b = ux * cx + uy * cy, d = b * b - (cx * cx + cy * cy) + br * br; if (d > 0) { const t = b - Math.sqrt(d); if (t < r) r = Math.max(.55, t); } });
+      bites.forEach(([cx, cy, br]) => { const b = ux * cx + uy * cy, d = b * b - (cx * cx + cy * cy) + br * br; if (d > 0 && b > 0) { const t = b - Math.sqrt(d); if (t > 0 && t < r) r = Math.max(.55, t); } });
       i ? sh.lineTo(ux * r, uy * r) : sh.moveTo(ux * r, uy * r);
     }
     sh.closePath();
@@ -10168,7 +10208,7 @@ void main(){
     const step = t => {
       if (t0 === null || t - lastT > .35) t0 = t; lastT = t;   // each time the page comes up, the throw starts over
       const u = t - t0, F0 = .9, F1 = 1.18;
-      bg.position.y = -.15 + Math.sin(t * 1.2) * .04; bg.rotation.y = .78 + Math.sin(t * .7) * .04;
+      bg.position.y = -.15 + Math.sin(t * 1.2) * .04; bg.rotation.y = .78 + Math.sin(t * .7) * .04; bg.rotation.z = .3 + Math.sin(t * .9) * .035; bg.rotation.x = .2 + Math.sin(t * .6 + 1) * .03;
       bg.updateMatrixWorld(); const at = bg.localToWorld(tip.clone());
       const nrm = new T3.Vector3(0, 0, 1).applyQuaternion(bg.quaternion);
       dart.visible = u > F0;
@@ -11006,7 +11046,7 @@ void main(){
   /* ---------- the plants, built from simple shapes (low-poly, flat shaded) ---------- */
   let T = null;
   const mats = new Map();
-  const M = (c, o) => { const k = c + JSON.stringify(o || {}); if (!mats.has(k)) mats.set(k, new T.MeshPhysicalMaterial(Object.assign({ color: c, roughness: .55, clearcoat: .25, clearcoatRoughness: .45 }, o || {}))); return mats.get(k); };
+  const M = (c, o) => { const k = c + JSON.stringify(o || {}); if (!mats.has(k)) { const x = Object.assign({}, o || {}); if (x.bark) { delete x.bark; Object.assign(x, { map: tex().bark, bumpMap: tex().bark, bumpScale: .02, roughness: .85, clearcoat: 0 }); } mats.set(k, new T.MeshPhysicalMaterial(Object.assign({ color: c, roughness: .55, clearcoat: .25, clearcoatRoughness: .45 }, x))); } return mats.get(k); };
   // every rounded shape gets enough segments to read as smooth
   const smooth = g => {
     const P = g.parameters || {};
@@ -11018,9 +11058,68 @@ void main(){
     return g;
   };
   const mesh = (g, c, o) => { const m = new T.Mesh(smooth(g), M(c, o)); m.castShadow = false; return m; };
-  const cyl = (r0, r1, h, c, seg = 28) => { const g = new T.CylinderGeometry(r0, r1, h, Math.max(seg, 24), 4); g.translate(0, h / 2, 0); return mesh(g, c); };
-  const cone = (r, h, c, seg = 32) => { const g = new T.ConeGeometry(r, h, Math.max(seg, r < .08 ? 12 : 32), 4); g.translate(0, h / 2, 0); return mesh(g, c); };
-  const blob = (r, c, o) => mesh(new T.SphereGeometry(r, 40, 28), c, o);
+  const barky = c => { const hsl = {}; new T.Color(c).getHSL(hsl); return (hsl.h > .02 && hsl.h < .15 && hsl.s < .6 && hsl.l < .6) || hsl.l > .88; };
+  const cyl = (r0, r1, h, c, seg = 28) => { const g = new T.CylinderGeometry(r0, r1, h, Math.max(seg, 24), 4); g.translate(0, h / 2, 0); return mesh(g, c, barky(c) && r1 > .05 ? { bark: 1 } : undefined); };
+  const greenish = c => { const hsl = {}; new T.Color(c).getHSL(hsl); return hsl.h > .2 && hsl.h < .45 && hsl.s > .25; };
+  const cone = (r, h, c, seg = 32) => {
+    const g = new T.ConeGeometry(r, h, Math.max(seg, r < .08 ? 12 : 32), 4); g.translate(0, h / 2, 0);
+    if (r < .22 || !greenish(c)) return mesh(g, c);
+    // a conifer tier: a darker core covered in fine needle sprays, lighter toward the tips
+    const grp = new T.Group(), base = new T.Color(c); grp.add(mesh(g, base.clone().multiplyScalar(.6).getHex()));
+    const n = Math.max(40, Math.min(160, Math.round(90 * r * h))), im = new T.InstancedMesh(tex().leafGeo, leafMat(), n);
+    const R3 = rnd((r * 1e4 | 0) + (h * 1e3 | 0)), m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3(), cc = new T.Color(), X = new T.Vector3(1, 0, 0);
+    for (let i = 0; i < n; i++) {
+      const f = Math.sqrt(R3()) * .92, y = h * (1 - f), rr = r * f, th = i * 2.39996 + R3() * .5;
+      const out = new T.Vector3(Math.cos(th), -.35 - R3() * .3, Math.sin(th)).normalize();
+      q.setFromUnitVectors(X, out).multiply(new T.Quaternion().setFromAxisAngle(X, R3() * 6.3));
+      const k = (.1 + .12 * f) * (.8 + R3() * .5); sc.set(k * 1.6, k * .45, k * .9);
+      v.set(Math.cos(th) * rr * .96, y, Math.sin(th) * rr * .96);
+      m4.compose(v, q, sc); im.setMatrixAt(i, m4);
+      cc.copy(base).multiplyScalar(.8 + R3() * .35 + (1 - f) * .15); im.setColorAt(i, cc);
+    }
+    grp.add(im); return grp;
+  };
+  // textures drawn once: a real leaf (the home sprout's: a darker base, a pale midrib, fine side veins) and bark
+  let TX = null;
+  const tex = () => {
+    if (TX) return TX;
+    const leaf = document.createElement('canvas'); leaf.width = 256; leaf.height = 128; let g = leaf.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#8a8a8a'); gr.addColorStop(1, '#ffffff'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineCap = 'round'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 64); g.quadraticCurveTo(128, 62, 240, 64); g.stroke();
+    g.lineWidth = 1.3; for (let i = 1; i < 6; i++) { const x = i * 38; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 18, 64 + sd * 22, x + 40, 64 + sd * 44); g.stroke(); }); }
+    const lt = new T.CanvasTexture(leaf); lt.repeat.set(1 / 1.1, 1); lt.offset.set(0, .5);
+    const bark = document.createElement('canvas'); bark.width = 128; bark.height = 256; g = bark.getContext('2d'); g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, 128, 256);
+    const R2 = rnd(5);
+    for (let i = 0; i < 160; i++) { const x = R2() * 128, w = 1 + R2() * 3, v = 150 + R2() * 105 | 0; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = w; g.beginPath(); g.moveTo(x, 0); for (let y = 0; y <= 256; y += 32) g.lineTo(x + Math.sin(y * .05 + i) * 3, y); g.stroke(); }
+    const bt = new T.CanvasTexture(bark); bt.wrapS = bt.wrapT = T.RepeatWrapping; bt.repeat.set(2, 2);
+    // a leaf, cupped and curving up toward its tip, like the sprout's
+    const lf = new T.Shape(); lf.moveTo(0, 0); lf.bezierCurveTo(.2, .5, .72, .5, 1.1, 0); lf.bezierCurveTo(.72, -.5, .2, -.5, 0, 0);
+    const lg = new T.ShapeGeometry(lf, 8), lp = lg.attributes.position;
+    for (let i = 0; i < lp.count; i++) { const x = lp.getX(i), y = lp.getY(i); lp.setXYZ(i, x, .16 * x * x + .42 * y * y, y); }
+    lg.computeVertexNormals();
+    return (TX = { leaf: lt, bark: bt, leafGeo: lg });
+  };
+  const leafMats = new Map();
+  const leafMat = o => { const k = JSON.stringify(o || {}); if (!leafMats.has(k)) leafMats.set(k, new T.MeshPhysicalMaterial(Object.assign({ map: tex().leaf, roughness: .5, clearcoat: .35, clearcoatRoughness: .35, side: T.DoubleSide }, o || {}))); return leafMats.get(k); };
+  // a crown cluster: a soft shaded core covered in real leaves, each one a slightly different shade
+  const blob = (r, c, o) => {
+    const leafy = o ? !!o.leafy : r >= .2;
+    if (o) { o = Object.assign({}, o); delete o.leafy; if (!Object.keys(o).length) o = undefined; }
+    if (!leafy) return mesh(new T.SphereGeometry(r, 40, 28), c, o);
+    const grp = new T.Group(), base = new T.Color(c);
+    grp.add(mesh(new T.SphereGeometry(r * .86, 32, 22), base.clone().multiplyScalar(.55).getHex(), o));
+    const n = Math.max(26, Math.min(110, Math.round(70 * r * r))), im = new T.InstancedMesh(tex().leafGeo, leafMat(o), n);
+    const R3 = rnd((r * 1e4 | 0) + c % 997), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3(), cc = new T.Color(), up = new T.Vector3(1, 0, 0);
+    for (let i = 0; i < n; i++) {
+      const y = 1 - 2 * (i + .5) / n, rad = Math.sqrt(1 - y * y), th = i * 2.39996 + R3() * .4;
+      v.set(Math.cos(th) * rad, y * .95, Math.sin(th) * rad).normalize();
+      q.setFromUnitVectors(up, v); e.set(R3() * 6.3, 0, 0); q.multiply(new T.Quaternion().setFromEuler(e));
+      const k = r * (.42 + R3() * .16); sc.set(k, k, k);
+      m4.compose(v.clone().multiplyScalar(r * (.72 + R3() * .18)), q, sc); im.setMatrixAt(i, m4);
+      const l = .78 + R3() * .42 + Math.max(0, v.y) * .18; cc.copy(base).multiplyScalar(l); im.setColorAt(i, cc);
+    }
+    grp.add(im); return grp;
+  };
   const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
   const rnd = s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 
@@ -11179,7 +11278,7 @@ void main(){
       });
       ends.push(new T.Vector3(0, 3.55, 0));
       const golds = [0xF5C542, 0xFFD966, 0xE8B530, 0xFBD45A];
-      ends.forEach((e, k) => { for (let i = 0; i < 5; i++) { const r = .42 + R() * .22, a = R() * 6.3, d = R() * .45; g.add(at(blob(r, golds[(i + k) % 4], goldM), e.x + Math.cos(a) * d, e.y + (R() - .2) * .4, e.z + Math.sin(a) * d)); } });
+      ends.forEach((e, k) => { for (let i = 0; i < 5; i++) { const r = .42 + R() * .22, a = R() * 6.3, d = R() * .45; g.add(at(blob(r, golds[(i + k) % 4], Object.assign({ leafy: true }, goldM)), e.x + Math.cos(a) * d, e.y + (R() - .2) * .4, e.z + Math.sin(a) * d)); } });
       // gold leaves hanging below the crown, and light drifting through it
       for (let i = 0; i < 14; i++) { const e = ends[i % ends.length], lf = mesh(new T.CylinderGeometry(.1, .1, .025, 32), 0xFFD54A, { metalness: .8, roughness: .2, emissive: 0x6b4a00, emissiveIntensity: .4 }); lf.position.set(e.x + (R() - .5) * 1.1, e.y - .55 - R() * .4, e.z + (R() - .5) * 1.1); lf.rotation.set(1.2 + R() * .6, R() * 6, R() * .6); g.add(lf); }
       const sp = new T.Group(); sp.userData.spark = true;
@@ -11191,9 +11290,11 @@ void main(){
     const leaf = SP[sp].leaf;
     if (sp === 'cactus') { g.add(at(mesh(new T.SphereGeometry(.16, 8, 6), leaf), 0, .14, 0)); return .4; }
     if (sp === 'succulent') { for (let i = 0; i < 5; i++) { const l = new T.Group(), c = cone(.06, .26, leaf, 5); c.rotation.z = -1.1; l.add(c); l.rotation.y = i * 1.26; g.add(l); } return .3; }
-    g.add(cyl(.025, .035, .42, 0x5DBB4A, 5));
-    [-1, 1].forEach(s => { const l = mesh(new T.SphereGeometry(.15, 7, 4), sp === 'sequoia' || sp === 'pine' || sp === 'fir' ? 0x5DBB4A : leaf); l.scale.set(1, .25, .55); l.position.set(s * .14, .42, 0); l.rotation.z = s * .4; g.add(l); });
-    return .55;
+    const stemC = new T.CatmullRomCurve3([new T.Vector3(0, 0, 0), new T.Vector3(.02, .16, .01), new T.Vector3(-.01, .32, 0), new T.Vector3(0, .44, 0)]);
+    g.add(mesh(new T.TubeGeometry(stemC, 24, .022, 12), 0x5DBB4A));
+    const c = sp === 'sequoia' || sp === 'pine' || sp === 'fir' ? 0x5DBB4A : leaf;
+    [-1, 1].forEach(sd => { const pv = new T.Group(), m = new T.Mesh(tex().leafGeo, leafMat({ color: c })); m.scale.setScalar(.26); m.rotation.set(.55, sd < 0 ? Math.PI : 0, .38); pv.add(m); pv.position.y = .44; g.add(pv); });
+    return .62;
   }
   // one plant at a growth between 0 (just sprouted) and 1 (full size)
   function plant(sp, gr, seed = 7) {
@@ -11205,6 +11306,15 @@ void main(){
     return g;
   }
 
+  // a soft sky-and-ground light box, for gentle reflections and the clearcoat's sheen
+  function envFor(renderer) {
+    const env = new T.Scene(), sky = new T.SphereGeometry(10, 32, 16), cols = [], pos = sky.attributes.position, c = new T.Color(), lo = new T.Color(0x3E5E34), hi = new T.Color(0xF1EAFF);
+    for (let i = 0; i < pos.count; i++) { c.copy(lo).lerp(hi, (pos.getY(i) / 10 + 1) / 2); cols.push(c.r, c.g, c.b); }
+    sky.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); env.add(new T.Mesh(sky, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
+    const sun = new T.Mesh(new T.PlaneGeometry(6, 4), new T.MeshBasicMaterial({ color: 0xFFF6E0, side: T.DoubleSide })); sun.position.set(3, 6, 4); sun.lookAt(0, 0, 0); env.add(sun);
+    return new T.PMREMGenerator(renderer).fromScene(env, .02).texture;
+  }
+
   /* ---------- icons for the picker: each species rendered once ---------- */
   const icons = {};
   async function iconsFor(list) {
@@ -11212,7 +11322,7 @@ void main(){
     const miss = list.filter(s => !icons[s]); if (!miss.length) return icons;
     const cv = document.createElement('canvas'); cv.width = cv.height = 200;
     const r = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setClearColor(0, 0);
-    const sc = new T.Scene(); sc.add(new T.HemisphereLight(0xF1EAFF, 0x40503A, 1)); const d = new T.DirectionalLight(0xFFF1D6, .9); d.position.set(3, 6, 4); sc.add(d);
+    const sc = new T.Scene(); sc.environment = envFor(r); sc.add(new T.HemisphereLight(0xF1EAFF, 0x40503A, 1)); const d = new T.DirectionalLight(0xFFF1D6, .9); d.position.set(3, 6, 4); sc.add(d);
     const cam = new T.PerspectiveCamera(30, 1, .1, 100);
     miss.forEach(s => {
       const p = plant(s, 1, 3); sc.add(p);
@@ -11350,7 +11460,7 @@ void main(){
   function build(el, focus0) {
     const stage = el.querySelector('[data-zg-stage]');
     const R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); stage.appendChild(R.domElement);
-    const S = new T.Scene(); S.background = new T.Color(0xCDBFF7); S.fog = new T.Fog(0xD8CFF5, 34, 120);
+    const S = new T.Scene(); S.environment = envFor(R); S.background = new T.Color(0xCDBFF7); S.fog = new T.Fog(0xD8CFF5, 34, 120);
     const cam = new T.PerspectiveCamera(50, 1, .1, 400);
     S.add(new T.HemisphereLight(0xE8DDFF, 0x3E5E34, .62));
     const sun = new T.DirectionalLight(0xFFE7C2, .82); sun.position.set(18, 30, 12); S.add(sun);
@@ -11475,8 +11585,9 @@ void main(){
       const r = walkUI.getBoundingClientRect(), side = e.clientX - r.left < r.width / 2 ? 'move' : 'look', pad = pads[side];
       if ([...sticks.values()].some(s => s.side === side)) return;
       walkUI.setPointerCapture(e.pointerId);
-      sticks.set(e.pointerId, { side, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY });
-      pad.classList.add('on'); pad.style.left = (e.clientX - r.left) + 'px'; pad.style.top = (e.clientY - r.top) + 'px'; pad.querySelector('.knob').style.transform = '';
+      const pr = pad.getBoundingClientRect();   // the pads stay pinned at the bottom: each stick works from its own centre
+      sticks.set(e.pointerId, { side, x0: pr.left, y0: pr.top, lx: e.clientX, ly: e.clientY });
+      pad.classList.add('on'); pad.querySelector('.knob').style.transform = '';
     });
     walkUI.addEventListener('pointermove', e => {
       const s = sticks.get(e.pointerId); if (!s) return;

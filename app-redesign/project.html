@@ -4235,7 +4235,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       if (STOPS[s].k === 'start' && gateView().classList.contains('pp-intro') && !B(active).started && !introActive) { qa('.nudge').forEach(n => n.classList.remove('nudge')); coachOff(); introRun(active); return; }
       const gated = gateView().classList.contains('pp-gate'); gateTo('card');
       if (STOPS[s].k === 'start' && UI.burst) UI.burst(el, 14, 6);           // the start flag waves you on
-      if (POD && STOPS[s].k === 'day' && reach(s)) { const was = podOn && s === sel; podOn = !was; clearTimeout(podT); if (s === sel) render(false); }
+      if (POD && STOPS[s].k === 'day' && (reach(s) || s === STOPS.findIndex(x => x.k === 'day'))) {   // the first bubble always opens, even before its day
+        const was = podOn && s === sel; podOn = !was; clearTimeout(podT); if (s === sel) render(false); }
       if (s !== sel) { sel = s; render(true); }
       const st = stateOf(s);
       if (POD) return;

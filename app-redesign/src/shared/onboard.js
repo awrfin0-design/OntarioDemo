@@ -489,7 +489,7 @@
   const sl = q('[data-slide-agree]'), knob = q('.sl-knob', sl), sfill = q('.sl-fill', sl);
   let sd = null;
   const slMax = () => sl.clientWidth - knob.offsetWidth - 22;   // a little room on the right
-  const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 11) + 'px'; };
+  const slAt = x => { knob.style.transform = `translateX(${x}px)`; sfill.style.width = (x + knob.offsetWidth + 24) + 'px'; };
   function agreed() {
     window.SFX && SFX('stamp');
     if (sl.classList.contains('ok')) return;
@@ -534,7 +534,7 @@
   const gpop = q('[data-goalpop]'), gbtn = q('[data-mygoal]');
   function goalPop(on) { if (!gpop) return; gpop.hidden = !on; gbtn.setAttribute('aria-expanded', on); gbtn.classList.toggle('on', on); }
   gbtn && gbtn.addEventListener('click', e => { e.stopPropagation(); window.SFX && SFX('soft'); goalPop(gpop.hidden); });
-  screens.pledge.__onTyped = () => { if (mode === 'add' || onb.classList.contains('rev')) pledgeAll(); else pledgeSeq(); };
+  screens.pledge.__onTyped = () => { if (onb.classList.contains('rev')) pledgeAll(); else pledgeSeq(); };
   screens.pledge.__enter = () => {
     sl.classList.remove('ok', 'snap'); q('.sl-lbl', sl).textContent = 'Slide to Agree'; slAt(0);
     const gq = q('[data-mygoal-q]'); if (gq) { gq.textContent = `${lower(ob.goal || 'my goal')} ${freq()}`; }

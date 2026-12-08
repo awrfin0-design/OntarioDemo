@@ -77,7 +77,7 @@
   /* ---------- the plants, built from simple shapes (low-poly, flat shaded) ---------- */
   let T = null;
   const mats = new Map();
-  const M = (c, o) => { const k = c + JSON.stringify(o || {}); if (!mats.has(k)) mats.set(k, new T.MeshPhysicalMaterial(Object.assign({ color: c, roughness: .55, clearcoat: .25, clearcoatRoughness: .45 }, o || {}))); return mats.get(k); };
+  const M = (c, o) => { const k = c + JSON.stringify(o || {}); if (!mats.has(k)) { const x = Object.assign({}, o || {}); if (x.bark) { delete x.bark; Object.assign(x, { map: tex().bark, bumpMap: tex().bark, bumpScale: .02, roughness: .85, clearcoat: 0 }); } mats.set(k, new T.MeshPhysicalMaterial(Object.assign({ color: c, roughness: .55, clearcoat: .25, clearcoatRoughness: .45 }, x))); } return mats.get(k); };
   // every rounded shape gets enough segments to read as smooth
   const smooth = g => {
     const P = g.parameters || {};
@@ -89,9 +89,68 @@
     return g;
   };
   const mesh = (g, c, o) => { const m = new T.Mesh(smooth(g), M(c, o)); m.castShadow = false; return m; };
-  const cyl = (r0, r1, h, c, seg = 28) => { const g = new T.CylinderGeometry(r0, r1, h, Math.max(seg, 24), 4); g.translate(0, h / 2, 0); return mesh(g, c); };
-  const cone = (r, h, c, seg = 32) => { const g = new T.ConeGeometry(r, h, Math.max(seg, r < .08 ? 12 : 32), 4); g.translate(0, h / 2, 0); return mesh(g, c); };
-  const blob = (r, c, o) => mesh(new T.SphereGeometry(r, 40, 28), c, o);
+  const barky = c => { const hsl = {}; new T.Color(c).getHSL(hsl); return (hsl.h > .02 && hsl.h < .15 && hsl.s < .6 && hsl.l < .6) || hsl.l > .88; };
+  const cyl = (r0, r1, h, c, seg = 28) => { const g = new T.CylinderGeometry(r0, r1, h, Math.max(seg, 24), 4); g.translate(0, h / 2, 0); return mesh(g, c, barky(c) && r1 > .05 ? { bark: 1 } : undefined); };
+  const greenish = c => { const hsl = {}; new T.Color(c).getHSL(hsl); return hsl.h > .2 && hsl.h < .45 && hsl.s > .25; };
+  const cone = (r, h, c, seg = 32) => {
+    const g = new T.ConeGeometry(r, h, Math.max(seg, r < .08 ? 12 : 32), 4); g.translate(0, h / 2, 0);
+    if (r < .22 || !greenish(c)) return mesh(g, c);
+    // a conifer tier: a darker core covered in fine needle sprays, lighter toward the tips
+    const grp = new T.Group(), base = new T.Color(c); grp.add(mesh(g, base.clone().multiplyScalar(.6).getHex()));
+    const n = Math.max(40, Math.min(160, Math.round(90 * r * h))), im = new T.InstancedMesh(tex().leafGeo, leafMat(), n);
+    const R3 = rnd((r * 1e4 | 0) + (h * 1e3 | 0)), m4 = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3(), cc = new T.Color(), X = new T.Vector3(1, 0, 0);
+    for (let i = 0; i < n; i++) {
+      const f = Math.sqrt(R3()) * .92, y = h * (1 - f), rr = r * f, th = i * 2.39996 + R3() * .5;
+      const out = new T.Vector3(Math.cos(th), -.35 - R3() * .3, Math.sin(th)).normalize();
+      q.setFromUnitVectors(X, out).multiply(new T.Quaternion().setFromAxisAngle(X, R3() * 6.3));
+      const k = (.1 + .12 * f) * (.8 + R3() * .5); sc.set(k * 1.6, k * .45, k * .9);
+      v.set(Math.cos(th) * rr * .96, y, Math.sin(th) * rr * .96);
+      m4.compose(v, q, sc); im.setMatrixAt(i, m4);
+      cc.copy(base).multiplyScalar(.8 + R3() * .35 + (1 - f) * .15); im.setColorAt(i, cc);
+    }
+    grp.add(im); return grp;
+  };
+  // textures drawn once: a real leaf (the home sprout's: a darker base, a pale midrib, fine side veins) and bark
+  let TX = null;
+  const tex = () => {
+    if (TX) return TX;
+    const leaf = document.createElement('canvas'); leaf.width = 256; leaf.height = 128; let g = leaf.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#8a8a8a'); gr.addColorStop(1, '#ffffff'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineCap = 'round'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 64); g.quadraticCurveTo(128, 62, 240, 64); g.stroke();
+    g.lineWidth = 1.3; for (let i = 1; i < 6; i++) { const x = i * 38; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 18, 64 + sd * 22, x + 40, 64 + sd * 44); g.stroke(); }); }
+    const lt = new T.CanvasTexture(leaf); lt.repeat.set(1 / 1.1, 1); lt.offset.set(0, .5);
+    const bark = document.createElement('canvas'); bark.width = 128; bark.height = 256; g = bark.getContext('2d'); g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, 128, 256);
+    const R2 = rnd(5);
+    for (let i = 0; i < 160; i++) { const x = R2() * 128, w = 1 + R2() * 3, v = 150 + R2() * 105 | 0; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = w; g.beginPath(); g.moveTo(x, 0); for (let y = 0; y <= 256; y += 32) g.lineTo(x + Math.sin(y * .05 + i) * 3, y); g.stroke(); }
+    const bt = new T.CanvasTexture(bark); bt.wrapS = bt.wrapT = T.RepeatWrapping; bt.repeat.set(2, 2);
+    // a leaf, cupped and curving up toward its tip, like the sprout's
+    const lf = new T.Shape(); lf.moveTo(0, 0); lf.bezierCurveTo(.2, .5, .72, .5, 1.1, 0); lf.bezierCurveTo(.72, -.5, .2, -.5, 0, 0);
+    const lg = new T.ShapeGeometry(lf, 8), lp = lg.attributes.position;
+    for (let i = 0; i < lp.count; i++) { const x = lp.getX(i), y = lp.getY(i); lp.setXYZ(i, x, .16 * x * x + .42 * y * y, y); }
+    lg.computeVertexNormals();
+    return (TX = { leaf: lt, bark: bt, leafGeo: lg });
+  };
+  const leafMats = new Map();
+  const leafMat = o => { const k = JSON.stringify(o || {}); if (!leafMats.has(k)) leafMats.set(k, new T.MeshPhysicalMaterial(Object.assign({ map: tex().leaf, roughness: .5, clearcoat: .35, clearcoatRoughness: .35, side: T.DoubleSide }, o || {}))); return leafMats.get(k); };
+  // a crown cluster: a soft shaded core covered in real leaves, each one a slightly different shade
+  const blob = (r, c, o) => {
+    const leafy = o ? !!o.leafy : r >= .2;
+    if (o) { o = Object.assign({}, o); delete o.leafy; if (!Object.keys(o).length) o = undefined; }
+    if (!leafy) return mesh(new T.SphereGeometry(r, 40, 28), c, o);
+    const grp = new T.Group(), base = new T.Color(c);
+    grp.add(mesh(new T.SphereGeometry(r * .86, 32, 22), base.clone().multiplyScalar(.55).getHex(), o));
+    const n = Math.max(26, Math.min(110, Math.round(70 * r * r))), im = new T.InstancedMesh(tex().leafGeo, leafMat(o), n);
+    const R3 = rnd((r * 1e4 | 0) + c % 997), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3(), cc = new T.Color(), up = new T.Vector3(1, 0, 0);
+    for (let i = 0; i < n; i++) {
+      const y = 1 - 2 * (i + .5) / n, rad = Math.sqrt(1 - y * y), th = i * 2.39996 + R3() * .4;
+      v.set(Math.cos(th) * rad, y * .95, Math.sin(th) * rad).normalize();
+      q.setFromUnitVectors(up, v); e.set(R3() * 6.3, 0, 0); q.multiply(new T.Quaternion().setFromEuler(e));
+      const k = r * (.42 + R3() * .16); sc.set(k, k, k);
+      m4.compose(v.clone().multiplyScalar(r * (.72 + R3() * .18)), q, sc); im.setMatrixAt(i, m4);
+      const l = .78 + R3() * .42 + Math.max(0, v.y) * .18; cc.copy(base).multiplyScalar(l); im.setColorAt(i, cc);
+    }
+    grp.add(im); return grp;
+  };
   const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
   const rnd = s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 
@@ -250,7 +309,7 @@
       });
       ends.push(new T.Vector3(0, 3.55, 0));
       const golds = [0xF5C542, 0xFFD966, 0xE8B530, 0xFBD45A];
-      ends.forEach((e, k) => { for (let i = 0; i < 5; i++) { const r = .42 + R() * .22, a = R() * 6.3, d = R() * .45; g.add(at(blob(r, golds[(i + k) % 4], goldM), e.x + Math.cos(a) * d, e.y + (R() - .2) * .4, e.z + Math.sin(a) * d)); } });
+      ends.forEach((e, k) => { for (let i = 0; i < 5; i++) { const r = .42 + R() * .22, a = R() * 6.3, d = R() * .45; g.add(at(blob(r, golds[(i + k) % 4], Object.assign({ leafy: true }, goldM)), e.x + Math.cos(a) * d, e.y + (R() - .2) * .4, e.z + Math.sin(a) * d)); } });
       // gold leaves hanging below the crown, and light drifting through it
       for (let i = 0; i < 14; i++) { const e = ends[i % ends.length], lf = mesh(new T.CylinderGeometry(.1, .1, .025, 32), 0xFFD54A, { metalness: .8, roughness: .2, emissive: 0x6b4a00, emissiveIntensity: .4 }); lf.position.set(e.x + (R() - .5) * 1.1, e.y - .55 - R() * .4, e.z + (R() - .5) * 1.1); lf.rotation.set(1.2 + R() * .6, R() * 6, R() * .6); g.add(lf); }
       const sp = new T.Group(); sp.userData.spark = true;
@@ -262,9 +321,11 @@
     const leaf = SP[sp].leaf;
     if (sp === 'cactus') { g.add(at(mesh(new T.SphereGeometry(.16, 8, 6), leaf), 0, .14, 0)); return .4; }
     if (sp === 'succulent') { for (let i = 0; i < 5; i++) { const l = new T.Group(), c = cone(.06, .26, leaf, 5); c.rotation.z = -1.1; l.add(c); l.rotation.y = i * 1.26; g.add(l); } return .3; }
-    g.add(cyl(.025, .035, .42, 0x5DBB4A, 5));
-    [-1, 1].forEach(s => { const l = mesh(new T.SphereGeometry(.15, 7, 4), sp === 'sequoia' || sp === 'pine' || sp === 'fir' ? 0x5DBB4A : leaf); l.scale.set(1, .25, .55); l.position.set(s * .14, .42, 0); l.rotation.z = s * .4; g.add(l); });
-    return .55;
+    const stemC = new T.CatmullRomCurve3([new T.Vector3(0, 0, 0), new T.Vector3(.02, .16, .01), new T.Vector3(-.01, .32, 0), new T.Vector3(0, .44, 0)]);
+    g.add(mesh(new T.TubeGeometry(stemC, 24, .022, 12), 0x5DBB4A));
+    const c = sp === 'sequoia' || sp === 'pine' || sp === 'fir' ? 0x5DBB4A : leaf;
+    [-1, 1].forEach(sd => { const pv = new T.Group(), m = new T.Mesh(tex().leafGeo, leafMat({ color: c })); m.scale.setScalar(.26); m.rotation.set(.55, sd < 0 ? Math.PI : 0, .38); pv.add(m); pv.position.y = .44; g.add(pv); });
+    return .62;
   }
   // one plant at a growth between 0 (just sprouted) and 1 (full size)
   function plant(sp, gr, seed = 7) {
@@ -276,6 +337,15 @@
     return g;
   }
 
+  // a soft sky-and-ground light box, for gentle reflections and the clearcoat's sheen
+  function envFor(renderer) {
+    const env = new T.Scene(), sky = new T.SphereGeometry(10, 32, 16), cols = [], pos = sky.attributes.position, c = new T.Color(), lo = new T.Color(0x3E5E34), hi = new T.Color(0xEAF4FF);
+    for (let i = 0; i < pos.count; i++) { c.copy(lo).lerp(hi, (pos.getY(i) / 10 + 1) / 2); cols.push(c.r, c.g, c.b); }
+    sky.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); env.add(new T.Mesh(sky, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
+    const sun = new T.Mesh(new T.PlaneGeometry(6, 4), new T.MeshBasicMaterial({ color: 0xFFF6E0, side: T.DoubleSide })); sun.position.set(3, 6, 4); sun.lookAt(0, 0, 0); env.add(sun);
+    return new T.PMREMGenerator(renderer).fromScene(env, .02).texture;
+  }
+
   /* ---------- icons for the picker: each species rendered once ---------- */
   const icons = {};
   async function iconsFor(list) {
@@ -283,7 +353,7 @@
     const miss = list.filter(s => !icons[s]); if (!miss.length) return icons;
     const cv = document.createElement('canvas'); cv.width = cv.height = 200;
     const r = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setClearColor(0, 0);
-    const sc = new T.Scene(); sc.add(new T.HemisphereLight(0xEAF4FF, 0x40503A, 1)); const d = new T.DirectionalLight(0xFFF1D6, .9); d.position.set(3, 6, 4); sc.add(d);
+    const sc = new T.Scene(); sc.environment = envFor(r); sc.add(new T.HemisphereLight(0xEAF4FF, 0x40503A, 1)); const d = new T.DirectionalLight(0xFFF1D6, .9); d.position.set(3, 6, 4); sc.add(d);
     const cam = new T.PerspectiveCamera(30, 1, .1, 100);
     miss.forEach(s => {
       const p = plant(s, 1, 3); sc.add(p);
@@ -421,7 +491,7 @@
   function build(el, focus0) {
     const stage = el.querySelector('[data-zg-stage]');
     const R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); stage.appendChild(R.domElement);
-    const S = new T.Scene(); S.background = new T.Color(0xBFE0F7); S.fog = new T.Fog(0xCFE6F5, 34, 120);
+    const S = new T.Scene(); S.environment = envFor(R); S.background = new T.Color(0xBFE0F7); S.fog = new T.Fog(0xCFE6F5, 34, 120);
     const cam = new T.PerspectiveCamera(50, 1, .1, 400);
     S.add(new T.HemisphereLight(0xDDEEFF, 0x3E5E34, .62));
     const sun = new T.DirectionalLight(0xFFE7C2, .82); sun.position.set(18, 30, 12); S.add(sun);
@@ -546,8 +616,9 @@
       const r = walkUI.getBoundingClientRect(), side = e.clientX - r.left < r.width / 2 ? 'move' : 'look', pad = pads[side];
       if ([...sticks.values()].some(s => s.side === side)) return;
       walkUI.setPointerCapture(e.pointerId);
-      sticks.set(e.pointerId, { side, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY });
-      pad.classList.add('on'); pad.style.left = (e.clientX - r.left) + 'px'; pad.style.top = (e.clientY - r.top) + 'px'; pad.querySelector('.knob').style.transform = '';
+      const pr = pad.getBoundingClientRect();   // the pads stay pinned at the bottom: each stick works from its own centre
+      sticks.set(e.pointerId, { side, x0: pr.left, y0: pr.top, lx: e.clientX, ly: e.clientY });
+      pad.classList.add('on'); pad.querySelector('.knob').style.transform = '';
     });
     walkUI.addEventListener('pointermove', e => {
       const s = sticks.get(e.pointerId); if (!s) return;
