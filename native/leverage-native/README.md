@@ -44,7 +44,7 @@ Scan the QR code with Expo Go, or press `i` / `a` for a simulator.
 - Trophy cabinet with a detail sheet; stats
 - Settings: sound, music, volume, skip to next day, reset
 
-## Later phases
+## Later phases (see PORTING-STATUS.md)
 
 1. Full onboarding flow (pledge, reminders, share)
 2. The road / path animation per commitment

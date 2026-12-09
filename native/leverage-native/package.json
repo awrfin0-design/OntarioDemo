@@ -34,7 +34,10 @@
     "web": "expo start --web",
     "port-plants": "node scripts/port-plants.js",
     "audio-manifest": "node scripts/audio-manifest.js",
-    "names": "node scripts/names.js"
+    "names": "node scripts/names.js",
+    "port-scene": "node scripts/port-scene.js",
+    "bake-textures": "node scripts/bake-textures.js",
+    "port-intro": "node scripts/port-scene.js intro3d.js build intro && node scripts/bake-textures.js intro"
   },
   "private": true
 }
