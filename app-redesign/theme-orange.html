@@ -4528,6 +4528,10 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
 /* locked plants in the home carousel: greyed out, with the achievement that opens them */
 .hv-lbl b.hv-lock{display:inline-flex;align-items:center;gap:5px;color:#E0D8D1}
 .hero.hv-locked .hv-stage{cursor:default}
+
+.hv-lbl em.hv-xp{display:flex;align-items:center;gap:7px;margin-top:4px;font-style:normal;font-size:11px;font-weight:800;color:#ECE7E2;font-variant-numeric:tabular-nums}
+.hv-xp i{display:block;width:86px;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}.hv-xp s{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#5BE08A,#9BF0B4)}
+.scr.light .hv-lbl em.hv-xp{color:#E7470C}.scr.light .hv-xp i{background:rgba(255,77,0,.12)}
 </style>
 <style>
 /* Every button in the app is flat (2D), like the Yes / No on the path: no slab under it, no gloss, no bevel.
@@ -12159,7 +12163,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       h.classList.toggle('hv-locked', !!o.locked);
       box.querySelector('[data-hv-dots]').innerHTML = slides.length > 8 ? `<b>${idx + 1} / ${slides.length}</b>` : slides.map((x, i) => `<i class="${i === idx ? 'on' : ''}${x.sp === 'honesty' ? ' gold' : ''}"></i>`).join('');   // a long row of dots becomes a count
       const lb = box.querySelector('[data-hv-lbl]');
-      lb.innerHTML = idx === 0 ? '' : o.locked ? `<b class="hv-lock">${LOCK}${esc(SP[o.sp].name)} · Locked</b><span>${esc(ACH[o.sp] || 'More seeds')}</span>` : o.sp === 'honesty' ? `<b>Honesty Tree · Level ${o.lv}</b><span>Grows with released pledges</span>` : o.waiting ? `<b>${esc(SP[o.sp].name)} · Ready to plant</b><span>Choose it for your next commitment</span>` : `<b>${esc(SP[o.sp].name)} · Level ${o.lv}</b><span data-no-tc>${esc(o.goal || '')}</span>`;
+      lb.innerHTML = idx === 0 ? '' : o.locked ? `<b class="hv-lock">${LOCK}${esc(SP[o.sp].name)} · Locked</b><span>${esc(ACH[o.sp] || 'More seeds')}</span>` : o.sp === 'honesty' ? `<b>Honesty Tree · Level ${o.lv}</b><span>Grows with released pledges</span>` : o.waiting ? `<b>${esc(SP[o.sp].name)} · Ready to plant</b><span>Choose it for your next commitment</span>` : `<b>${esc(SP[o.sp].name)} · Level ${o.lv}</b><span data-no-tc>${esc(o.goal || '')}</span><em class="hv-xp"><i><s style="width:${Math.min(100, (o.cur || 0) / (o.need || 1) * 100)}%"></s></i>${o.cur || 0}/${o.need} XP</em>`;   // each plant carries its own XP, apart from your level
     }
     function go(i) {
       slides = list(); const n = slides.length, step = i - idx; i = ((i % n) + n) % n; if (i === idx) return;   // past the last plant it comes back round to the first, and back again
