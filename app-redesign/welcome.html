@@ -11953,15 +11953,161 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       }
       return H;
     },
-    oak(g, R) { return B.shaped(g, R, 'spread', [0x3F8F3A, 0x4FA347, 0x377F33], 0x6B4226); },
-    maple(g, R) { return B.shaped(g, R, 'teardrop', [0xE0532E, 0xF07A2E, 0xC0392B, 0xF29C38], 0x5E3B26); },
-    cherry(g, R) {
-      const h = B.shaped(g, R, 'vase', [0xF7A8C8, 0xF4C2D7, 0xEE88B0, 0xFAD1E0], 0x5B3A29);
-      const pg = new T.Group(); pg.userData.petals = true;
-      for (let i = 0; i < 14; i++) { const p = at(mesh(new T.PlaneGeometry(.12, .09), 0xF7B6CF, { side: T.DoubleSide }), (R() - .5) * 3, R() * h, (R() - .5) * 3); p.userData.v = .25 + R() * .3; p.userData.top = h; pg.add(p); }
-      g.add(pg); return h;
+    // ---- grown, not assembled: a recursive branching system, tuned per species ----
+    // grow() lays a limb as a chain of short kinked segments (gnarl), bends it toward the sky or the horizon (tropism),
+    // lets it sag under its own length, and forks it into children along its length as well as at its tip.
+    grow(g, R, sp) {
+      const V = (x, y, z) => new T.Vector3(x, y, z), tips = [], up = V(0, 1, 0);
+      const perp = d => { const a = Math.abs(d.y) < .9 ? up : V(1, 0, 0); return new T.Vector3().crossVectors(d, a).normalize(); };
+      const rot = (d, ang, spin) => { const ax = perp(d).applyAxisAngle(d, spin); return d.clone().applyAxisAngle(ax, ang).normalize(); };
+      // a tapered tube through all of a limb's points: one smooth piece of wood, bark-textured
+      function tube(pts, r0, r1) {
+        const crv = new T.CatmullRomCurve3(pts), N = Math.max(8, pts.length * 5), RS = 10, geo = new T.TubeGeometry(crv, N, 1, RS), P = geo.attributes.position, ctr = crv.getSpacedPoints(N);
+        for (let i = 0; i < P.count; i++) { const ring = Math.floor(i / (RS + 1)), t = ring / N, c = ctr[Math.min(N, ring)], rr = r0 + (r1 - r0) * Math.pow(t, .8); P.setXYZ(i, c.x + (P.getX(i) - c.x) * rr, c.y + (P.getY(i) - c.y) * rr, c.z + (P.getZ(i) - c.z) * rr); }
+        geo.computeVertexNormals(); g.add(new T.Mesh(geo, M(sp.bark, { bark: 1 })));
+        // a little knuckle where it leaves its parent, so joins read as grown, not glued
+        const k = new T.Mesh(new T.SphereGeometry(r0 * 1.05, 12, 8), M(sp.bark, { bark: 1 })); k.position.copy(pts[0]); g.add(k);
+      }
+      function limbTo(p, d, len, r0, r1, depth) {
+        const segs = Math.max(2, Math.round(len / sp.seg)); let q = p.clone(), dir = d.clone(), rr = r0;
+        const pts = [q.clone()];
+        for (let i = 0; i < segs; i++) {
+          dir = rot(dir, (R() - .5) * sp.gnarl, R() * 6.283);                                  // kinks
+          if (sp.trop) dir.lerp(sp.trop, sp.tropK).normalize();                                   // toward light or level
+          dir.y -= sp.sag * (len / 3) * (i / segs);  dir.normalize();                             // long limbs droop under their weight
+          q = q.clone().addScaledVector(dir, len / segs);
+          if (depth > 0 && q.y < (sp.floor || .35)) { q.y = (sp.floor || .35) + R() * .15; dir.y = Math.abs(dir.y) + .25; dir.normalize(); }   // a limb that sweeps low skims the ground, then rises
+          pts.push(q.clone());
+        }
+        tube(pts, r0, r1);
+        return { pts, dir };
+      }
+      function branch(p, d, len, r, depth) {
+        const r1 = Math.max(sp.minR, r * sp.taper), { pts, dir } = limbTo(p, d, len, r, r1, depth);
+        const end = pts[pts.length - 1];
+        if (depth >= sp.depth || r1 <= sp.minR * 1.05) { tips.push({ p: end, d: dir, depth }); return; }
+        // forks at the tip
+        const k = sp.kids(depth, R);
+        for (let i = 0; i < k; i++) branch(end, rot(dir, sp.angle(depth, R), i / k * 6.283 + R() * 1.2), len * sp.lenK(depth, R), r1 * sp.radK, depth + 1);
+        // and side shoots along the limb
+        const side = sp.side ? sp.side(depth, R) : 0;
+        for (let i = 0; i < side; i++) { const t = .3 + R() * .55, at2 = pts[Math.max(1, Math.round(t * (pts.length - 1)))]; branch(at2, rot(dir, sp.angle(depth, R) * 1.1, R() * 6.283), len * sp.lenK(depth, R) * .7, r1 * sp.radK * .8, depth + 1); }
+        if (sp.inner) tips.push({ p: end, d: dir, depth, inner: true });
+      }
+      // the trunk, then the scaffold limbs
+      const base = sp.trunk(R), tr = limbTo(V(0, 0, 0), V(base.lean, base.h, base.lean * .3).normalize(), base.h, base.r, base.r * .78, 0), TP = tr.pts;
+      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + R() * .4; limb(g, V(0, base.r * .9, 0), V(Math.cos(a) * base.r * 2, .02, Math.sin(a) * base.r * 2), base.r * .45, base.r * .1, sp.bark); }   // root flare
+      const L = sp.scaffold(R);
+      for (let i = 0; i < L.length; i++) { const s0 = L[i], k = Math.min(TP.length - 1, Math.round(s0.at * (TP.length - 1))); branch(TP[k].clone(), s0.d, s0.len, base.r * s0.r, 1); }
+      return tips;
     },
-    jacaranda(g, R) { return B.shaped(g, R, 'umbrella', [0x9B7BE0, 0xB59BF0, 0x7E5CC9], 0x5A4033); },
+
+    // OAK: a squat trunk, then a few enormous, wandering, near-horizontal limbs, some longer than the tree is tall,
+    // kinked and dipping before they rise again: every oak a different, slightly unruly shape. Dense, dark, lobed foliage in clumps along them.
+    oak(g, R) {
+      const V = (x, y, z) => new T.Vector3(x, y, z), cols = [0x356F2E, 0x43833A, 0x2B6127, 0x4E9142];
+      const n = 4 + Math.floor(R() * 2), lens = Array.from({ length: n }, () => 2.2 + R() * 2.4);
+      const tips = B.grow(g, R, {
+        bark: 0x5E3E25, seg: .55, gnarl: .55, trop: V(0, .12, 0).normalize(), tropK: .05, sag: .32, minR: .035, taper: .5, radK: .82, depth: 4, inner: true,
+        trunk: R => ({ h: 2.5 + R() * .4, r: .48, lean: (R() - .5) * .35 }), floor: 1.7,
+        scaffold: R => lens.map((len, i) => { const a = i / n * 6.283 + R() * .7, el = .18 + R() * .5; return { at: .82 + R() * .18, d: V(Math.cos(a), el, Math.sin(a)).normalize(), len, r: .52 }; }),
+        kids: d => d < 2 ? 2 : 2 + (R() < .4 ? 1 : 0), angle: d => .55 + R() * .5, lenK: d => .55 + R() * .2, side: d => d < 3 ? 1 + (R() < .5 ? 1 : 0) : 0,
+      });
+      tips.forEach((t, i) => { if (t.p.y < 2.1) return; const r = t.inner ? .52 : .66 + R() * .26; const b = at(blob(r, cols[i % cols.length]), t.p.x, t.p.y + r * .3, t.p.z); b.scale.y = .62 + R() * .15; g.add(b); });
+      return Math.max(...tips.map(t => t.p.y)) + .7;
+    },
+
+    // MAPLE: a strong central leader with many upward-swept limbs at steep angles, a dense rounded-to-pointed crown,
+    // leaves in the full autumn range from wine-red to gold, the outer ones brightest
+    maple(g, R) {
+      const V = (x, y, z) => new T.Vector3(x, y, z), cols = [0xC0392B, 0xE0532E, 0xF07A2E, 0xF29C38, 0x9E2A2B, 0xF4B942];
+      const tips = B.grow(g, R, {
+        bark: 0x4E3324, seg: .5, gnarl: .22, trop: V(0, 1, 0), tropK: .1, sag: .03, minR: .03, taper: .55, radK: .78, depth: 4,
+        trunk: R => ({ h: 1.9, r: .3, lean: 0 }),
+        scaffold: R => [{ at: 1, d: V(0, 1, 0), len: 2.3, r: .85 }, ...Array.from({ length: 6 }, (_, i) => { const a = i / 6 * 6.283 + R() * .5; return { at: .7 + i * .08, d: V(Math.cos(a), 1.3, Math.sin(a)).normalize(), len: 1.6 + R() * .5, r: .55 }; })],
+        kids: d => 2, angle: d => .45 + R() * .25, lenK: d => .62, side: d => d < 2 ? 1 : 0,
+      });
+      tips.forEach((t, i) => { const outer = Math.hypot(t.p.x, t.p.z) > 1.1; g.add(at(blob(.5 + R() * .18, cols[(i + (outer ? 2 : 0)) % cols.length]), t.p.x, t.p.y + .18, t.p.z)); });
+      return Math.max(...tips.map(t => t.p.y)) + .6;
+    },
+
+    // CHERRY (sakura): a short dark trunk with horizontal bands, limbs spreading wide and level in tiers, the outer twigs
+    // arching down; blossom in dense pale-pink clouds held in layers, with deeper pink at the cluster hearts. Petals drift.
+    cherry(g, R) {
+      const V = (x, y, z) => new T.Vector3(x, y, z), cols = [0xF9C9DA, 0xF4B3CB, 0xFBDDE7, 0xEE9DBB];
+      const tips = B.grow(g, R, {
+        bark: 0x3E2620, seg: .5, gnarl: .35, trop: V(0, .05, 0).normalize(), tropK: .08, sag: .5, minR: .025, taper: .5, radK: .78, depth: 4,
+        trunk: R => ({ h: 1.3, r: .3, lean: (R() - .5) * .4 }),
+        scaffold: R => Array.from({ length: 5 }, (_, i) => { const a = i / 5 * 6.283 + R() * .5; return { at: .8 + R() * .2, d: V(Math.cos(a), .55 + R() * .35, Math.sin(a)).normalize(), len: 1.8 + R() * .6, r: .62 }; }),
+        kids: d => 2 + (R() < .5 ? 1 : 0), angle: d => .5 + R() * .4, lenK: d => .66, side: d => d < 3 ? 1 : 0,
+      });
+      tips.forEach((t, i) => { const b = at(blob(.42 + R() * .14, cols[i % cols.length]), t.p.x, t.p.y + .05, t.p.z); b.scale.y = .7; g.add(b); });
+      // the deeper pink of the flower hearts, and petals on the air
+      const pg = new T.Group(); pg.userData.petals = true; const top = Math.max(...tips.map(t => t.p.y));
+      for (let i = 0; i < 18; i++) { const p = at(mesh(new T.PlaneGeometry(.12, .09), 0xF7B6CF, { side: T.DoubleSide }), (R() - .5) * 4, R() * top, (R() - .5) * 4); p.userData.v = .25 + R() * .3; p.userData.top = top; pg.add(p); }
+      g.add(pg); return top + .5;
+    },
+
+    // JACARANDA: a tall, slightly leaning trunk that forks into long, sinuous, open limbs, and a broad, flat, airy canopy
+    // of fern-like foliage, lavender bell-flower clusters hanging from it, and a few fallen flowers on the ground
+    jacaranda(g, R) {
+      const V = (x, y, z) => new T.Vector3(x, y, z);
+      const tips = B.grow(g, R, {
+        bark: 0x4E3A30, seg: .55, gnarl: .4, trop: V(0, 1, 0), tropK: .04, sag: .08, minR: .028, taper: .5, radK: .76, depth: 4,
+        trunk: R => ({ h: 2.4, r: .26, lean: .35 }),
+        scaffold: R => Array.from({ length: 3 }, (_, i) => { const a = i / 3 * 6.283 + R() * .6; return { at: 1, d: V(Math.cos(a) * .7, 1, Math.sin(a) * .7).normalize(), len: 2.2 + R() * .5, r: .7 }; }),
+        kids: d => 2, angle: d => .7 + R() * .3, lenK: d => .6, side: d => 0,
+      });
+      const top = Math.max(...tips.map(t => t.p.y));
+      tips.forEach((t, i) => {
+        const y = top - .35 + (t.p.y - top) * .25;                                                 // they level off into one flat-topped layer
+        const f = at(blob(.6, [0x8E6FD8, 0xA48AE8, 0x7A5BC8][i % 3]), t.p.x * 1.15, y, t.p.z * 1.15); f.scale.y = .42; g.add(f);
+        const fern = at(blob(.38, 0x5C8A3E), t.p.x * 1.15 + (R() - .5) * .4, y - .15, t.p.z * 1.15 + (R() - .5) * .4); fern.scale.y = .35; g.add(fern);
+        for (let k = 0; k < 2; k++) { const bl = at(mesh(new T.ConeGeometry(.05, .14, 8, 1, true), 0xA48AE8, { side: T.DoubleSide }), t.p.x * 1.15 + (R() - .5) * .8, y - .3 - R() * .2, t.p.z * 1.15 + (R() - .5) * .8); bl.rotation.x = Math.PI; g.add(bl); }
+      });
+      for (let i = 0; i < 26; i++) { const a = R() * 6.283, d = 1 + R() * 2.4, bl = at(mesh(new T.CircleGeometry(.05, 8), 0x9D82E2, { side: T.DoubleSide }), Math.cos(a) * d, .02, Math.sin(a) * d); bl.rotation.x = -Math.PI / 2; g.add(bl); }   // a purple carpet
+      return top + .4;
+    },
+
+    // MAGNOLIA (saucer magnolia in bloom): a multi-stemmed small tree with smooth grey bark and upright, candelabra-like branches;
+    // every tip holds one big goblet flower: thick waxy petals, white flushed rose-purple at the base, half-open cups and open stars.
+    magnolia(g, R) {
+      const V = (x, y, z) => new T.Vector3(x, y, z);
+      const tips = B.grow(g, R, {
+        bark: 0x6F6C68, seg: .5, gnarl: .25, inner: true, trop: V(0, 1, 0), tropK: .12, sag: .02, minR: .028, taper: .55, radK: .76, depth: 4,
+        trunk: R => ({ h: .7, r: .26, lean: 0 }),
+        scaffold: R => Array.from({ length: 4 }, (_, i) => { const a = i / 4 * 6.283 + R() * .5; return { at: 1, d: V(Math.cos(a) * .45, 1, Math.sin(a) * .45).normalize(), len: 1.7 + R() * .4, r: .8 }; }),
+        kids: d => 2, angle: d => .42 + R() * .25, lenK: d => .66, side: d => d < 3 ? 1 : 0,
+      });
+      tips.forEach((t, i) => {
+        g.add(B.magFlower(R, t.p, t.d, .42 + R() * .14, R() < .45));
+        if (R() < .35) { const lf = at(blob(.24, 0x3C6E32), t.p.x + (R() - .5) * .3, t.p.y - .2, t.p.z + (R() - .5) * .3); lf.scale.y = .6; g.add(lf); }   // the first leaves just breaking
+      });
+      // fallen petals under it
+      for (let i = 0; i < 16; i++) { const a = R() * 6.283, d = .6 + R() * 1.8, p = at(mesh(new T.SphereGeometry(.09, 10, 6), 0xF4DDE6), Math.cos(a) * d, .02, Math.sin(a) * d); p.scale.set(.6, .12, 1); p.rotation.y = R() * 6; g.add(p); }
+      return Math.max(...tips.map(t => t.p.y)) + .5;
+    },
+    // one magnolia flower: nine thick, cupped, spoon-shaped tepals in three whorls, rose at the base fading to white
+    magFlower(R, p, d, s, open) {
+      const fl = new T.Group(), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().lerp(new T.Vector3(0, 1, 0), .6).normalize());
+      if (!B._tepal) {
+        const gg = new T.SphereGeometry(1, 20, 14, 0, Math.PI), P = gg.attributes.position, cols = [], base = new T.Color(0xB0457A), mid = new T.Color(0xE7A5C3), tip = new T.Color(0xFFF8FB), c = new T.Color();
+        for (let i = 0; i < P.count; i++) {
+          let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const u = (y + 1) / 2;                  // 0 base, 1 tip
+          const w = Math.sin(Math.pow(u, .75) * Math.PI) * .55 + .05;                                // spoon: narrow at the base, broad, rounded tip
+          P.setXYZ(i, x * w, u * 1.0, z * .32 - Math.pow(u, 1.5) * .12);                            // cupped, curling slightly out at the tip
+          c.copy(base).lerp(mid, Math.min(1, u * 2.2)); if (u > .45) c.lerp(tip, (u - .45) / .55); cols.push(c.r, c.g, c.b);
+        }
+        gg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); gg.computeVertexNormals(); B._tepal = gg;
+        B._tepalM = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .45, clearcoat: .35, clearcoatRoughness: .3, side: T.DoubleSide });
+      }
+      [[3, .25, 1], [3, open ? .85 : .5, .95], [3, open ? 1.25 : .75, .85]].forEach(([n, tilt, k], w) => {
+        for (let i = 0; i < n; i++) { const pv = new T.Group(), m = new T.Mesh(B._tepal, B._tepalM); m.scale.setScalar(s * k); m.rotation.x = -tilt; pv.add(m); pv.rotation.y = i / n * 6.283 + w * 1.05; fl.add(pv); }
+      });
+      const cen = new T.Mesh(new T.CylinderGeometry(s * .08, s * .1, s * .5, 10), M(0xE8D27A)); cen.position.y = s * .25; fl.add(cen);
+      const stem = new T.Mesh(new T.CylinderGeometry(s * .06, s * .08, s * .5, 8), M(0x6B6046)); stem.position.y = -s * .2; fl.add(stem);
+      fl.position.copy(p); fl.quaternion.copy(q); return fl;
+    },
     ginkgo(g, R) { g.add(cyl(.16, .3, 3.4, 0x6E5338)); crown(g, [0xE9B934, 0xF0C64A, 0xD39E22], 7, 0, 3.7, 0, .8, .8, R); crown(g, [0xF0C64A, 0xE3AE2E], 4, 0, 2.6, 0, 1, .65, R); return 5.4; },
     birch(g, R) {
       const bm = { map: birchTex(), bumpMap: birchTex(), bumpScale: .015, roughness: .8, clearcoat: 0 };
@@ -12137,12 +12283,6 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       g.add(cyl(.1, .16, .8, 0x5E4632));
       for (let i = 0; i < 7; i++) { const b2 = at(blob(.62 - Math.abs(i - 2.5) * .07, i % 2 ? 0x2F5E3A : 0x356B41), (R() - .5) * .12, 1 + i * .62, (R() - .5) * .12); b2.scale.set(.85, 1.5, .85); g.add(b2); }
       g.add(at(cone(.3, .7, 0x2F5E3A), 0, 5.2, 0)); return 5.9;
-    },
-    magnolia(g, R) {
-      const h = B.shaped(g, R, 'pyramid', [0x3F7F3A, 0x4A8C43, 0x356F33], 0x5E4A3A);
-      for (let i = 0; i < 16; i++) { const fl = new T.Group(); for (let k = 0; k < 5; k++) { const pt = mesh(new T.SphereGeometry(.13, 6, 4), k % 2 ? 0xF6E3EC : 0xFFFFFF); pt.scale.set(.6, 1.1, .35); pt.position.y = .1; const pv2 = new T.Group(); pv2.rotation.set(.5, k * 1.26, 0); pv2.add(pt); fl.add(pv2); }
-        const cl = g.userData.clumps[Math.floor(R() * g.userData.clumps.length)], a = R() * 6.3; fl.position.set(cl.p.x + Math.cos(a) * cl.r * .8, cl.p.y + cl.r * .35, cl.p.z + Math.sin(a) * cl.r * .8); g.add(fl); }
-      return h;
     },
     // fruit trees: a broad crown, then fruit set into its surface, mostly round the sides and underneath where it hangs
     fruitTree(g, R, cols, trunk, fruit, n, fr, o = {}) {
