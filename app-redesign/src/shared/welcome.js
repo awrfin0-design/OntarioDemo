@@ -663,9 +663,34 @@
   const open = new Set();                                                  // folders you've opened
   /* finished goals: a trophy for the cabinet, a golden card, and a Completed folder if you'd rather tuck it away */
   const trophies = [];
-  scr.__complete = j => { const c = commits[j]; if (!c || c.done) return; c.done = true; trophies.unshift({ goal: c.goal, at: new Date() }); buildMapCard(); };
+  scr.__complete = j => { const c = commits[j]; if (!c || c.done) return; c.done = true; trophies.unshift(trophyRec(c, j)); buildMapCard(); };
+  // everything the trophy remembers: when, how it went, what grew
+  function trophyRec(c, j) {
+    const h = (scr.__pathHistory ? scr.__pathHistory() : []).filter(e => e.j === j).sort((x, y) => x.d - y.d), DAY = 864e5;
+    const yes = h.filter(e => e.a === 'yes').length, no = h.filter(e => e.a === 'no').length;
+    let best = 0, run = 0, prev = null; h.forEach(e => { if (e.a === 'yes') { run = prev != null && e.d === prev + 1 && run ? run + 1 : 1; best = Math.max(best, run); } else run = 0; prev = e.d; });
+    const today = scr.__pathDay ? scr.__pathDay() : 0, start = new Date(Date.now() - (today - (c.start || 0)) * DAY);
+    const g = scr.__garden && scr.__garden.roster ? scr.__garden.roster().find(o => o.j === j) : null;
+    return { goal: c.goal, at: new Date(), start, commit: commitText(c), why: c.why, pledge: c.pledge, yes, no, best, days: Math.max(1, today - (c.start || 0) + 1), plant: g ? g.sp : c.plant || null, stage: g && scr.__garden.stage ? scr.__garden.stage(g.lv) : null };
+  }
+  const fmtD = d => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  function trophySheet(i) {
+    const t = trophies[i]; if (!t) return; q('.cab-sheet') && q('.cab-sheet').remove();
+    const pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`, row = (l, v) => `<div class="cs-row"><span>${l}</span><b>${v}</b></div>`;
+    const el = document.createElement('div'); el.className = 'cab-sheet';
+    el.innerHTML = `<div class="cs-card" role="dialog" aria-modal="true" aria-label="Trophy"><button type="button" class="cs-x" data-cs-x aria-label="Close">×</button>
+      <div class="cs-cup">🏆</div><h3>${esc(t.goal)}</h3><p class="cs-sub">Completed ${fmtD(t.at)}</p>
+      ${t.commit ? `<p class="cs-what">${esc(t.commit)}</p>` : ''}
+      <div class="cs-grid">${row('Started', t.start ? fmtD(t.start) : '—')}${row('Finished', fmtD(t.at))}${row('Lasted', pl(t.days || 1, 'day'))}
+        ${row('Check-ins', t.yes != null ? t.yes : '—')}${row('Misses', t.no != null ? t.no : '—')}${row('Best streak', t.best != null ? pl(t.best, 'day') : '—')}
+        ${t.pledge != null ? row('Pledge', '$' + t.pledge + ' per miss') : ''}${t.plant ? row('Grew', esc((window.__speciesName && window.__speciesName(t.plant)) || t.plant) + (t.stage ? ' · ' + t.stage : '')) : ''}</div>
+      ${t.why ? `<p class="cs-why">Why: ${esc(t.why)}</p>` : ''}</div>`;
+    document.querySelector('#wscr').appendChild(el); window.SFX && SFX('sheet'); requestAnimationFrame(() => el.classList.add('on'));
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-cs-x]')) { el.classList.remove('on'); setTimeout(() => el.remove(), 260); } });
+  }
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-trophy]'); if (t) { e.stopPropagation(); trophySheet(+t.dataset.trophy); } }, true);
   scr.__hideDone = j => { const c = commits[j]; if (!c) return; if (!folders.includes('Completed')) { folders.push('Completed'); fcol.Completed = '#F5B301'; } c.folder = 'Completed'; open.delete('Completed'); buildMapCard(); app.toast('Moved to Completed.'); };
-  const cabinetHTML = () => `<div class="cab"><h4>Trophy cabinet</h4>${trophies.length ? `<div class="cab-row">${trophies.map(t => `<div class="cab-t"><span class="cab-cup">🏆</span><b>${esc(t.goal)}</b><small>${t.at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></div>`).join('')}</div>` : '<p class="cab-none">Finish a commitment and its trophy lands here.</p>'}</div>`;
+  const cabinetHTML = () => `<div class="cab"><h4>Trophy cabinet</h4>${trophies.length ? `<div class="cab-row">${trophies.map((t, i) => `<div class="cab-t" data-trophy="${i}" role="button" tabindex="0" aria-label="See this trophy"><span class="cab-cup">🏆</span><b>${esc(t.goal)}</b><small>${t.at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></div>`).join('')}</div>` : '<p class="cab-none">Finish a commitment and its trophy lands here.</p>'}</div>`;
   function buildMapCard() {
     if (drop.closest('[data-map-slot]')) pathView.appendChild(drop);      // the map steps out while the list is redrawn
     if (org) { paintOrgMode(); return q('.map-card'); }

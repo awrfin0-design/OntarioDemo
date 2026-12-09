@@ -2977,6 +2977,21 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 /* no light sweep across the project card */
 .map-card.shine::after,.scr.light .map-card.shine::after{content:none!important;display:none!important;animation:none!important}
 .lv-stats{padding:2px 4px 10px}
+.cab-t[data-trophy]{cursor:pointer;transition:transform .15s}.cab-t[data-trophy]:active{transform:scale(.95)}
+.cab-sheet{position:absolute;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(36,151,228,0);transition:background .25s}
+.cab-sheet.on{background:rgba(36,151,228,.6)}
+.cs-card{position:relative;width:100%;max-width:440px;max-height:86%;overflow:auto;padding:26px 20px 30px;border-radius:24px 24px 0 0;background:linear-gradient(170deg,#1D73B5,#319EE6);border:1px solid rgba(255,201,60,.4);border-bottom:0;color:#fff;text-align:center;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.cab-sheet.on .cs-card{transform:none}
+.cs-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.cs-cup{font-size:56px;filter:drop-shadow(0 6px 18px rgba(255,201,60,.5))}
+.cs-card h3{margin:6px 0 2px;font-size:22px;color:#FFD86B}
+.cs-sub{margin:0 0 12px;font-size:13px;opacity:.75}
+.cs-what{margin:0 0 14px;font-size:14px;line-height:1.4;opacity:.9}
+.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.cs-row{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.cs-row span{display:block;font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em}.cs-row b{font-size:15px}
+.cs-why{margin:14px 0 0;font-size:13px;font-style:italic;opacity:.8}
+.light .cs-card{background:linear-gradient(170deg,#FFFDF4,#F6EED6);color:#2A2210}.light .cs-row{background:rgba(0,0,0,.05)}.light .cs-card h3{color:#9A6A00}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -8479,9 +8494,34 @@ void main(){
   const open = new Set();                                                  // folders you've opened
   /* finished goals: a trophy for the cabinet, a golden card, and a Completed folder if you'd rather tuck it away */
   const trophies = [];
-  scr.__complete = j => { const c = commits[j]; if (!c || c.done) return; c.done = true; trophies.unshift({ goal: c.goal, at: new Date() }); buildMapCard(); };
+  scr.__complete = j => { const c = commits[j]; if (!c || c.done) return; c.done = true; trophies.unshift(trophyRec(c, j)); buildMapCard(); };
+  // everything the trophy remembers: when, how it went, what grew
+  function trophyRec(c, j) {
+    const h = (scr.__pathHistory ? scr.__pathHistory() : []).filter(e => e.j === j).sort((x, y) => x.d - y.d), DAY = 864e5;
+    const yes = h.filter(e => e.a === 'yes').length, no = h.filter(e => e.a === 'no').length;
+    let best = 0, run = 0, prev = null; h.forEach(e => { if (e.a === 'yes') { run = prev != null && e.d === prev + 1 && run ? run + 1 : 1; best = Math.max(best, run); } else run = 0; prev = e.d; });
+    const today = scr.__pathDay ? scr.__pathDay() : 0, start = new Date(Date.now() - (today - (c.start || 0)) * DAY);
+    const g = scr.__garden && scr.__garden.roster ? scr.__garden.roster().find(o => o.j === j) : null;
+    return { goal: c.goal, at: new Date(), start, commit: commitText(c), why: c.why, pledge: c.pledge, yes, no, best, days: Math.max(1, today - (c.start || 0) + 1), plant: g ? g.sp : c.plant || null, stage: g && scr.__garden.stage ? scr.__garden.stage(g.lv) : null };
+  }
+  const fmtD = d => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  function trophySheet(i) {
+    const t = trophies[i]; if (!t) return; q('.cab-sheet') && q('.cab-sheet').remove();
+    const pl = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`, row = (l, v) => `<div class="cs-row"><span>${l}</span><b>${v}</b></div>`;
+    const el = document.createElement('div'); el.className = 'cab-sheet';
+    el.innerHTML = `<div class="cs-card" role="dialog" aria-modal="true" aria-label="Trophy"><button type="button" class="cs-x" data-cs-x aria-label="Close">×</button>
+      <div class="cs-cup">🏆</div><h3>${esc(t.goal)}</h3><p class="cs-sub">Completed ${fmtD(t.at)}</p>
+      ${t.commit ? `<p class="cs-what">${esc(t.commit)}</p>` : ''}
+      <div class="cs-grid">${row('Started', t.start ? fmtD(t.start) : '—')}${row('Finished', fmtD(t.at))}${row('Lasted', pl(t.days || 1, 'day'))}
+        ${row('Check-ins', t.yes != null ? t.yes : '—')}${row('Misses', t.no != null ? t.no : '—')}${row('Best streak', t.best != null ? pl(t.best, 'day') : '—')}
+        ${t.pledge != null ? row('Pledge', '$' + t.pledge + ' per miss') : ''}${t.plant ? row('Grew', esc((window.__speciesName && window.__speciesName(t.plant)) || t.plant) + (t.stage ? ' · ' + t.stage : '')) : ''}</div>
+      ${t.why ? `<p class="cs-why">Why: ${esc(t.why)}</p>` : ''}</div>`;
+    document.querySelector('#wscr').appendChild(el); window.SFX && SFX('sheet'); requestAnimationFrame(() => el.classList.add('on'));
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-cs-x]')) { el.classList.remove('on'); setTimeout(() => el.remove(), 260); } });
+  }
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-trophy]'); if (t) { e.stopPropagation(); trophySheet(+t.dataset.trophy); } }, true);
   scr.__hideDone = j => { const c = commits[j]; if (!c) return; if (!folders.includes('Completed')) { folders.push('Completed'); fcol.Completed = '#F5B301'; } c.folder = 'Completed'; open.delete('Completed'); buildMapCard(); app.toast('Moved to Completed.'); };
-  const cabinetHTML = () => `<div class="cab"><h4>Trophy cabinet</h4>${trophies.length ? `<div class="cab-row">${trophies.map(t => `<div class="cab-t"><span class="cab-cup">🏆</span><b>${esc(t.goal)}</b><small>${t.at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></div>`).join('')}</div>` : '<p class="cab-none">Finish a commitment and its trophy lands here.</p>'}</div>`;
+  const cabinetHTML = () => `<div class="cab"><h4>Trophy cabinet</h4>${trophies.length ? `<div class="cab-row">${trophies.map((t, i) => `<div class="cab-t" data-trophy="${i}" role="button" tabindex="0" aria-label="See this trophy"><span class="cab-cup">🏆</span><b>${esc(t.goal)}</b><small>${t.at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></div>`).join('')}</div>` : '<p class="cab-none">Finish a commitment and its trophy lands here.</p>'}</div>`;
   function buildMapCard() {
     if (drop.closest('[data-map-slot]')) pathView.appendChild(drop);      // the map steps out while the list is redrawn
     if (org) { paintOrgMode(); return q('.map-card'); }
@@ -11542,12 +11582,12 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
   const UNL = [
     ['sunflower', 'garden', 1, 'Find the garden'], ['succulent', 'settings', 1, 'Find Settings'], ['flytrap', 'share', 1, 'Share a commitment'],
     ['oak', 'level', 2, 'Reach level 2'], ['apple', 'streak', 2, 'Check in 2 days in a row'], ['cherry', 'commits', 2, 'Make your 2nd commitment'],
-    ['pine', 'days', 10, 'Use Leverage on 10 days'], ['peach', 'streak', 7, 'Check in a full week in a row'], ['maple', 'level', 5, 'Reach level 5'],
-    ['orange', 'commits', 5, 'Make your 5th commitment'], ['birch', 'days', 30, 'Use Leverage on 30 days'], ['banana', 'streak', 30, 'Check in a month in a row'],
-    ['bamboo', 'level', 10, 'Reach level 10'], ['blackcherry', 'commits', 10, 'Make your 10th commitment'], ['willow', 'days', 60, 'Use Leverage on 60 days'],
-    ['olive', 'days', 90, 'Use Leverage on 90 days'], ['palm', 'streak', 90, 'Check in 3 months in a row'], ['jacaranda', 'level', 15, 'Reach level 15'],
-    ['magnolia', 'commits', 20, 'Make your 20th commitment'], ['fir', 'days', 180, 'Use Leverage on 180 days'], ['cypress', 'streak', 180, 'Check in 6 months in a row'],
-    ['joshua', 'level', 20, 'Reach level 20'], ['bonsai', 'commits', 50, 'Make your 50th commitment'], ['ginkgo', 'days', 365, 'Use Leverage on 365 days'],
+    ['pine', 'days', 10, 'Use Leverage for 10 days'], ['peach', 'streak', 7, 'Check in a full week in a row'], ['maple', 'level', 5, 'Reach level 5'],
+    ['orange', 'commits', 5, 'Make your 5th commitment'], ['birch', 'days', 30, 'Use Leverage for 30 days'], ['banana', 'streak', 30, 'Check in a month in a row'],
+    ['bamboo', 'level', 10, 'Reach level 10'], ['blackcherry', 'commits', 10, 'Make your 10th commitment'], ['willow', 'days', 60, 'Use Leverage for 60 days'],
+    ['olive', 'days', 90, 'Use Leverage for 90 days'], ['palm', 'streak', 90, 'Check in 3 months in a row'], ['jacaranda', 'level', 15, 'Reach level 15'],
+    ['magnolia', 'commits', 20, 'Make your 20th commitment'], ['fir', 'days', 180, 'Use Leverage for 180 days'], ['cypress', 'streak', 180, 'Check in 6 months in a row'],
+    ['joshua', 'level', 20, 'Reach level 20'], ['bonsai', 'commits', 50, 'Make your 50th commitment'], ['ginkgo', 'days', 365, 'Use Leverage for 365 days'],
     ['baobab', 'streak', 365, 'Check in a year in a row'], ['cactus', 'commits', 100, 'Make your 100th commitment']];
   const ORDER = UNL.map(u => u[0]);
   const ACH = Object.fromEntries(UNL.map(u => [u[0], u[3]]));
@@ -11571,6 +11611,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
   /* ---------- care points: hidden, they only show as growth ----------
      +10 per check-in on the plant's own commitment, x1.5 from 3 days in a row, x2 from 7 in a row; +25 when its week or month goal is hit.
      A miss takes nothing away: the plant droops a little until the next check-in. Each stage takes a little longer than the one before. */
+  window.__speciesName = sp => SP[sp] && SP[sp].name;
   const careNeed = lv => 30 + (lv - 1) * 15;
   const care = c => c.care || (c.care = { pts: 0, run: 0, lastD: null, droop: false });
   const careLv = c => { let p = care(c).pts, lv = 1; while (p >= careNeed(lv) && lv < 40) { p -= careNeed(lv); lv++; } return lv; };
@@ -12413,7 +12454,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
   }
   scr.addEventListener('lev:shared', () => found.add('share'));
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-tab="settings"]')) found.add('settings'); }, true);
-  scr.__garden = { mock: list => { G.mock = list; if (view) view.refresh(); }, open: openGarden, close: closeGarden, roster, unlock, avail, openFor, honesty: () => G.honesty, focus: i => view && view.goto && view.goto(i), hero: () => hero, done: () => { scr.dataset.ob = 'done'; hero.sync(); } };
+  scr.__garden = { mock: list => { G.mock = list; if (view) view.refresh(); }, open: openGarden, close: closeGarden, roster, unlock, avail, openFor, honesty: () => G.honesty, stage: lv => STAGE(lv), focus: i => view && view.goto && view.goto(i), hero: () => hero, done: () => { scr.dataset.ob = 'done'; hero.sync(); } };
 
   /* onboarding is over once the first day is answered: then the garden opens up at home */
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => { if (scr.dataset.ob !== 'done') { scr.dataset.ob = 'done'; hero.sync(); } }));

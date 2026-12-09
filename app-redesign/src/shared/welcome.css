@@ -1018,3 +1018,18 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 /* no light sweep across the project card */
 .map-card.shine::after,.scr.light .map-card.shine::after{content:none!important;display:none!important;animation:none!important}
 .lv-stats{padding:2px 4px 10px}
+.cab-t[data-trophy]{cursor:pointer;transition:transform .15s}.cab-t[data-trophy]:active{transform:scale(.95)}
+.cab-sheet{position:absolute;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,20,0);transition:background .25s}
+.cab-sheet.on{background:rgba(2,6,20,.6)}
+.cs-card{position:relative;width:100%;max-width:440px;max-height:86%;overflow:auto;padding:26px 20px 30px;border-radius:24px 24px 0 0;background:linear-gradient(170deg,#1B2A55,#0C1530);border:1px solid rgba(255,201,60,.4);border-bottom:0;color:#fff;text-align:center;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.3,1)}
+.cab-sheet.on .cs-card{transform:none}
+.cs-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.cs-cup{font-size:56px;filter:drop-shadow(0 6px 18px rgba(255,201,60,.5))}
+.cs-card h3{margin:6px 0 2px;font-size:22px;color:#FFD86B}
+.cs-sub{margin:0 0 12px;font-size:13px;opacity:.75}
+.cs-what{margin:0 0 14px;font-size:14px;line-height:1.4;opacity:.9}
+.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.cs-row{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.cs-row span{display:block;font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em}.cs-row b{font-size:15px}
+.cs-why{margin:14px 0 0;font-size:13px;font-style:italic;opacity:.8}
+.light .cs-card{background:linear-gradient(170deg,#FFFDF4,#F6EED6);color:#2A2210}.light .cs-row{background:rgba(0,0,0,.05)}.light .cs-card h3{color:#9A6A00}

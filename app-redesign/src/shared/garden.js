@@ -54,12 +54,12 @@
   const UNL = [
     ['sunflower', 'garden', 1, 'Find the garden'], ['succulent', 'settings', 1, 'Find Settings'], ['flytrap', 'share', 1, 'Share a commitment'],
     ['oak', 'level', 2, 'Reach level 2'], ['apple', 'streak', 2, 'Check in 2 days in a row'], ['cherry', 'commits', 2, 'Make your 2nd commitment'],
-    ['pine', 'days', 10, 'Use Leverage on 10 days'], ['peach', 'streak', 7, 'Check in a full week in a row'], ['maple', 'level', 5, 'Reach level 5'],
-    ['orange', 'commits', 5, 'Make your 5th commitment'], ['birch', 'days', 30, 'Use Leverage on 30 days'], ['banana', 'streak', 30, 'Check in a month in a row'],
-    ['bamboo', 'level', 10, 'Reach level 10'], ['blackcherry', 'commits', 10, 'Make your 10th commitment'], ['willow', 'days', 60, 'Use Leverage on 60 days'],
-    ['olive', 'days', 90, 'Use Leverage on 90 days'], ['palm', 'streak', 90, 'Check in 3 months in a row'], ['jacaranda', 'level', 15, 'Reach level 15'],
-    ['magnolia', 'commits', 20, 'Make your 20th commitment'], ['fir', 'days', 180, 'Use Leverage on 180 days'], ['cypress', 'streak', 180, 'Check in 6 months in a row'],
-    ['joshua', 'level', 20, 'Reach level 20'], ['bonsai', 'commits', 50, 'Make your 50th commitment'], ['ginkgo', 'days', 365, 'Use Leverage on 365 days'],
+    ['pine', 'days', 10, 'Use Leverage for 10 days'], ['peach', 'streak', 7, 'Check in a full week in a row'], ['maple', 'level', 5, 'Reach level 5'],
+    ['orange', 'commits', 5, 'Make your 5th commitment'], ['birch', 'days', 30, 'Use Leverage for 30 days'], ['banana', 'streak', 30, 'Check in a month in a row'],
+    ['bamboo', 'level', 10, 'Reach level 10'], ['blackcherry', 'commits', 10, 'Make your 10th commitment'], ['willow', 'days', 60, 'Use Leverage for 60 days'],
+    ['olive', 'days', 90, 'Use Leverage for 90 days'], ['palm', 'streak', 90, 'Check in 3 months in a row'], ['jacaranda', 'level', 15, 'Reach level 15'],
+    ['magnolia', 'commits', 20, 'Make your 20th commitment'], ['fir', 'days', 180, 'Use Leverage for 180 days'], ['cypress', 'streak', 180, 'Check in 6 months in a row'],
+    ['joshua', 'level', 20, 'Reach level 20'], ['bonsai', 'commits', 50, 'Make your 50th commitment'], ['ginkgo', 'days', 365, 'Use Leverage for 365 days'],
     ['baobab', 'streak', 365, 'Check in a year in a row'], ['cactus', 'commits', 100, 'Make your 100th commitment']];
   const ORDER = UNL.map(u => u[0]);
   const ACH = Object.fromEntries(UNL.map(u => [u[0], u[3]]));
@@ -83,6 +83,7 @@
   /* ---------- care points: hidden, they only show as growth ----------
      +10 per check-in on the plant's own commitment, x1.5 from 3 days in a row, x2 from 7 in a row; +25 when its week or month goal is hit.
      A miss takes nothing away: the plant droops a little until the next check-in. Each stage takes a little longer than the one before. */
+  window.__speciesName = sp => SP[sp] && SP[sp].name;
   const careNeed = lv => 30 + (lv - 1) * 15;
   const care = c => c.care || (c.care = { pts: 0, run: 0, lastD: null, droop: false });
   const careLv = c => { let p = care(c).pts, lv = 1; while (p >= careNeed(lv) && lv < 40) { p -= careNeed(lv); lv++; } return lv; };
@@ -925,7 +926,7 @@
   }
   scr.addEventListener('lev:shared', () => found.add('share'));
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-tab="settings"]')) found.add('settings'); }, true);
-  scr.__garden = { mock: list => { G.mock = list; if (view) view.refresh(); }, open: openGarden, close: closeGarden, roster, unlock, avail, openFor, honesty: () => G.honesty, focus: i => view && view.goto && view.goto(i), hero: () => hero, done: () => { scr.dataset.ob = 'done'; hero.sync(); } };
+  scr.__garden = { mock: list => { G.mock = list; if (view) view.refresh(); }, open: openGarden, close: closeGarden, roster, unlock, avail, openFor, honesty: () => G.honesty, stage: lv => STAGE(lv), focus: i => view && view.goto && view.goto(i), hero: () => hero, done: () => { scr.dataset.ob = 'done'; hero.sync(); } };
 
   /* onboarding is over once the first day is answered: then the garden opens up at home */
   ['path:log', 'path:miss'].forEach(ev => scr.addEventListener(ev, () => { if (scr.dataset.ob !== 'done') { scr.dataset.ob = 'done'; hero.sync(); } }));
