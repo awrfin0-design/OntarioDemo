@@ -8,6 +8,7 @@ import { Bar, Btn, Card, H2, P } from '../components/ui';
 import HeroCarousel from '../components/HeroCarousel';
 import FinishSheet from './FinishSheet';
 import GardenScreen from './GardenScreen';
+import RoadScreen from './RoadScreen';
 import { useStore, today, State } from '../state/store';
 import { Commitment, STAGE, careLv, dateOf, dayOf, growth, isOn, lastDay, levelName, md, need, often } from '../logic/model';
 import { NAMES } from '../three/names';
@@ -22,6 +23,7 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
   const [release, setRelease] = useState<string | null>(null); // …then the release, one at a time
   const [pick, setPick] = useState<Commitment | null>(null);
   const [garden, setGarden] = useState(false);
+  const [road, setRoad] = useState<string | null>(null);
 
   const answer = (c: Commitment, a: 'yes' | 'no') => {
     d({ t: 'answer', id: c.id, a });
@@ -51,7 +53,7 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
         <View style={{ padding: 18, gap: 14 }}>
           {active.length === 0 && <Card><H2>Nothing on yet</H2><P style={{ marginVertical: 8 }}>Make a commitment and plant its seed.</P>
             <Btn title="Commit to something" onPress={onCreate} /></Card>}
-          {active.map(c => <CommitCard key={c.id} c={c} s={s} t={t} onAnswer={a => answer(c, a)} onEnd={() => setPick(c)} />)}
+          {active.map(c => <CommitCard key={c.id} c={c} s={s} t={t} onAnswer={a => answer(c, a)} onEnd={() => setPick(c)} onOpen={() => { sfx('folderOpen'); setRoad(c.id); }} />)}
           {s.dues.length > 0 && <Card style={{ borderColor: C.yellow + '66' }}>
             <H2>Pledges to release</H2>
             {s.dues.map(x => <View key={x.id} style={st.dueRow}>
@@ -85,18 +87,21 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
         onChange={(_, date) => { const c = pick; setPick(null); if (date && c) { d({ t: 'setEnd', id: c.id, day: dayOf(s.epoch, date) }); sfx('tick'); } }} />}
       <FinishSheet />
       <Modal visible={garden} animationType="fade" onRequestClose={() => setGarden(false)}><GardenScreen onClose={() => setGarden(false)} /></Modal>
+      <Modal visible={!!road} animationType="slide" onRequestClose={() => setRoad(null)}>
+        {(() => { const rc = s.commitments.find(x => x.id === road); return rc ? <RoadScreen c={rc} s={s} onClose={() => setRoad(null)} onAnswer={a => { if (a === 'no') setRoad(null); answer(rc, a); }} /> : null; })()}
+      </Modal>
     </SafeAreaView>
   );
 }
 
-function CommitCard({ c, s, t, onAnswer, onEnd }: { c: Commitment; s: State; t: number; onAnswer: (a: 'yes' | 'no') => void; onEnd: () => void }) {
+function CommitCard({ c, s, t, onAnswer, onEnd, onOpen }: { c: Commitment; s: State; t: number; onAnswer: (a: 'yes' | 'no') => void; onEnd: () => void; onOpen: () => void }) {
   const on = isOn(c, t, s.epoch), ans = c.answers[t];
   const v = Object.values(c.answers), yes = v.filter(a => a === 'yes').length;
   const end = lastDay(c);
   const left = end != null ? Math.max(0, end - t) : null;
   return (
     <Card>
-      <Text style={st.goal} numberOfLines={3}>{c.goal}</Text>
+      <Pressable onPress={onOpen}><Text style={st.goal} numberOfLines={3}>{c.goal}  ›</Text></Pressable>
       <Text style={st.often}>{often(c, s.epoch)}{c.pledge ? ` · $${c.pledge} per miss` : ''}</Text>
       <Pressable onPress={onEnd} style={st.end}><Text style={st.endT}>
         {end == null ? 'No end date' : `${c.kind === 'by' ? 'Due' : 'Ends'} ${md(dateOf(s.epoch, end))}`}{left != null ? ` · ${left} days left` : ''} ✎</Text></Pressable>

@@ -21,6 +21,9 @@ The source of truth for the design is the HTML prototype (`app-redesign/src`). T
 | `sfx.js` | Every sound and the music | `assets/audio/`, `src/audio/sfx.ts` |
 | Logic and state | Commitments, calendar, XP, care, growth, success %, trophies, unlocks, saving | `src/logic/model.ts`, `src/state/store.tsx` |
 | Finishing | Trophy / claim or let go / grey bubble burst | `src/screens/FinishSheet.tsx` |
+| `path.js`, `roadfx.js` | The road: winding days, check-in, ripples, two koi, drifting lily pads, dragonfly | `src/screens/RoadScreen.tsx`, `src/components/PondLife.tsx`, lily pads in `assets/images/pond/` |
+| `roadfx.js` water + `glass.js` | Pond water and liquid-glass day bubbles, the same GLSL shaders | `src/components/PondGL.tsx` + `src/three/pondShader.generated.ts` |
+| `welcome.html` / `onboard.js` | Onboarding: intro, achieve, welcome, 100% free, first step, name, commitment, Leverage, I pledge (typewriter, slide to agree), warning, cookies, reminders, share, water your seed | `src/screens/OnboardingScreen.tsx` |
 | Trophy cabinet | Detail sheet per trophy, stats | `src/screens/TrophiesScreen.tsx` |
 
 Scene list and conversion rules: `scripts/scenes.json`. Re-run everything with `npm run port-plants && npm run port-scenes && npm run bake-all`.
@@ -29,8 +32,7 @@ Scene list and conversion rules: `scripts/scenes.json`. Re-run everything with `
 
 | Prototype file | What it is | Plan |
 |---|---|---|
-| `path.js`, `path.css`, `roadfx.js` | The road: days, check-ins, breathing bubbles, koi, lily pads, splashes, 3D ground | RN screen + Reanimated; koi and lily pads as animated SVG |
-| `glass.js` | Liquid-glass day bubbles (GLSL) | Same shader in expo-gl over the road |
-| `onboard.js`, `onboard.css` | The full ~20-page onboarding (pledge, typewriter, slide to agree, reminders, share) using `Art3D` | RN screens |
 | `welcome.js`, `screens.js`, `today.js`, `more.js` + CSS | Commitment hub, Next steps feed, popups, themes | RN screens matched to the prototype |
+| `path.js` extras | Week/month goal popups, catch-up for missed days, road intro tour, zoomed day card, splash on Yes | Add to `RoadScreen.tsx` |
+| `onboard.js` extras | Per-kind pickers styled as the prototype (Every / By / On / times per), reminder time, start/end pages | Today they are in `CreateScreen.tsx` in a simpler layout |
 | Payments, accounts, server | Not in the prototype | Dev team |
