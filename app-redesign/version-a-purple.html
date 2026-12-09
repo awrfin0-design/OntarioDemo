@@ -3682,12 +3682,12 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 
 /* the 3D sunset loading scene: full bleed behind the name, the line drawing hidden */
 .splash .sp-3d{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:0;opacity:0}
-.splash.sp3d{justify-content:flex-end;padding-bottom:15vh;background:#0B0912}
+.splash.sp3d{justify-content:flex-end;padding-bottom:15vh;background:#160622}
 .splash.sp3d .sp-mark{display:none}
 .splash.sp3d .sp-name,.splash.sp3d .sp-sub{position:relative;z-index:1}
-.splash.sp3d .sp-name{font:italic 400 46px "Iowan Old Style","Bitstream Charter",Georgia,serif;letter-spacing:.01em;color:#FFF4E8;text-shadow:0 2px 18px rgba(0,0,0,.45)}
-.splash.sp3d .sp-sub{font:500 11.5px Inter,system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#E2C8CF;margin-top:6px}
-.scr.light .splash.sp3d .sp-name{color:#FFF4E8}
+.splash.sp3d .sp-name{font:italic 400 46px "Iowan Old Style","Bitstream Charter",Georgia,serif;letter-spacing:.01em;color:#FAF2FF;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.splash.sp3d .sp-sub{font:500 11.5px Inter,system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#D6B9EE;margin-top:6px}
+.scr.light .splash.sp3d .sp-name{color:#FAF2FF}
 </style>
 <style>
 /* Progress and Settings tabs */
@@ -9402,29 +9402,42 @@ void main(){
     }
 
     // ---------- the world: sunset sky, stars, three ridges of hills ----------
-    const SIL = 0x120E1C, sil = new T.MeshStandardMaterial({ color: SIL, roughness: .85 });
+    const SIL = 0x160A20, sil = new T.MeshStandardMaterial({ color: SIL, roughness: .85 });
     scene.add(new T.Mesh(new T.SphereGeometry(900, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false,
       uniforms: { sun: { value: new T.Vector3(-.35, .06, -1).normalize() } },
       vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
       fragmentShader: `varying vec3 vP; uniform vec3 sun;
-        void main(){ float h = vP.y; vec3 c = mix(vec3(.98,.58,.32), vec3(.55,.22,.38), smoothstep(0.,.18,h)); c = mix(c, vec3(.16,.11,.30), smoothstep(.15,.45,h)); c = mix(c, vec3(.04,.04,.12), smoothstep(.45,.9,h));
-          float s = max(dot(vP, sun), 0.); c += vec3(1.,.82,.55) * pow(s, 900.) * 3. + vec3(1.,.55,.3) * pow(s, 12.) * .55; gl_FragColor = vec4(c,1.); }` })));
-    scene.fog = new T.Fog(0xC0607A, 40, 230);
+        float h3(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+        float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+          return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+        float fbm(vec3 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * n3(p); p *= 2.03; a *= .5; } return v; }
+        void main(){ vec3 d = normalize(vP); float h = d.y;
+          vec3 c = mix(vec3(.10,.17,.34), vec3(.05,.10,.24), smoothstep(0.,.2,h)); c = mix(c, vec3(.024,.05,.13), smoothstep(.15,.7,h));
+          // the Milky Way: a soft band of light across the sky, broken up by dark dust lanes
+          vec3 G = normalize(vec3(.42, .52, .74)); float g = dot(d, G), band = exp(-g * g / .012), core = exp(-g * g / .0025);
+          float cl = fbm(d * 7.) * .6 + fbm(d * 38.) * .55, dust = smoothstep(.45, .68, fbm(d * 13. + 3.)) * exp(-g * g / .004);
+          vec3 mw = vec3(.5,.58,.85) * band * (.15 + .75 * cl * cl) + vec3(.95,.85,.72) * core * cl * .45 + vec3(.3,.36,.6) * exp(-g * g / .05) * .12;
+          c += mw * (.55 - .45 * dust) * smoothstep(.0, .12, h);
+          // fine stars, denser inside the band
+          float st = 0.; for (int k = 0; k < 2; k++) { vec3 q = d * (150. + float(k) * 110.); vec3 ci = floor(q); float r = h3(ci + float(k) * 7.); vec3 fp = fract(q) - .5 - (vec3(h3(ci + 1.), h3(ci + 2.), h3(ci + 3.)) - .5) * .5; st += smoothstep(.2, 0., length(fp)) * step(.975 - band * .06, r) * (.4 + 1.6 * fract(r * 97.)); }
+          c += vec3(.85,.9,1.) * st * smoothstep(0., .08, h);
+          gl_FragColor = vec4(c,1.); }` })));
+    scene.fog = new T.Fog(0x31164A, 40, 230);
     { const g = new T.BufferGeometry(), p = [], R = rnd(4); for (let i = 0; i < 400; i++) { const th = R() * 6.28, ph = .35 + R() * 1.0; p.push(Math.cos(th) * Math.cos(ph) * 800, Math.sin(ph) * 800, Math.sin(th) * Math.cos(ph) * 800); }
-      g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); scene.add(new T.Points(g, new T.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: .7 }))); }
-    [[70, 9, 0x2E2148, 3], [120, 16, 0x241A3C, 7], [190, 26, 0x1C1430, 11]].forEach(([d, h, c, s]) => {
+      g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); scene.add(new T.Points(g, new T.PointsMaterial({ color: 0xF3E6FF, size: 2.2, sizeAttenuation: false, fog: false, transparent: true, opacity: .9 }))); }
+    [[70, 9, 0x260F3A, 3], [120, 16, 0x200D32, 7], [190, 26, 0x200B30, 11]].forEach(([d, h, c, s]) => {
       const R = rnd(s), geo = new T.PlaneGeometry(700, 60, 140, 1), P = geo.attributes.position, ph = [R() * 6, R() * 6, R() * 6];
       for (let i = 0; i < P.count; i++) { const x = P.getX(i); P.setY(i, P.getY(i) > 0 ? h * (.55 + .25 * Math.sin(x * .035 + ph[0]) + .15 * Math.sin(x * .09 + ph[1]) + .08 * Math.sin(x * .23 + ph[2])) : -2); }
       const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: c })); m.position.set(0, 0, -d); scene.add(m);
     });
-    scene.add(new T.HemisphereLight(0xFFB088, 0x1A1028, .35));
-    const back = new T.DirectionalLight(0xFFB070, 2.2); back.position.set(-14, 6, -30); back.castShadow = true;
+    scene.add(new T.HemisphereLight(0xBA8EE0, 0x180A24, .55));
+    const back = new T.DirectionalLight(0xDFB8FF, 1.3); back.position.set(-14, 6, -30); back.castShadow = true;
     Object.assign(back.shadow.camera, { left: -25, right: 25, top: 25, bottom: -10, near: 1, far: 120 }); back.shadow.mapSize.set(1024, 1024); scene.add(back);
-    const fill = new T.DirectionalLight(0x7A5AA8, .35); fill.position.set(10, 8, 20); scene.add(fill);
+    const fill = new T.DirectionalLight(0x8050B0, .4); fill.position.set(10, 8, 20); scene.add(fill);
     { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
       gr.addColorStop(0, 'rgba(255,236,190,1)'); gr.addColorStop(.12, 'rgba(255,200,130,.9)'); gr.addColorStop(.4, 'rgba(255,130,90,.25)'); gr.addColorStop(1, 'rgba(255,110,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-      const sun = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), blending: T.AdditiveBlending, depthWrite: false, fog: false, transparent: true })); sun.scale.set(70, 70, 1); sun.position.set(-90, 14, -260); scene.add(sun); }
-    const ground = new T.Mesh(new T.CircleGeometry(600, 64), new T.MeshLambertMaterial({ color: 0x141E0E })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+      const sun = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), blending: T.AdditiveBlending, depthWrite: false, fog: false, transparent: true })); sun.scale.set(70, 70, 1); sun.position.set(-90, 14, -260); }
+    const ground = new T.Mesh(new T.CircleGeometry(600, 64), new T.MeshLambertMaterial({ color: 0x0F0A1C })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
     // ---------- a small still lake beside the tree, reflecting the sunset ----------
     const LK = { x: -9.5, z: 9.5, rx: 8, rz: 4.6, a: -60 * D }, uT = { value: 0 }, refl = [], RT = new T.WebGLRenderTarget(Math.round(W * .6), Math.round(H * .6)), uRes = { value: new T.Vector2(W * R3.getPixelRatio(), H * R3.getPixelRatio()) };   // long axis faces the camera
@@ -9434,11 +9447,11 @@ void main(){
         uniforms: { sun: { value: new T.Vector3(-.35, .06, -1).normalize() }, uT, uR: { value: RT.texture }, uRes },
         vertexShader: 'varying vec3 vW; varying vec2 vL; void main(){ vL = position.xy; vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
         fragmentShader: `varying vec3 vW; varying vec2 vL; uniform vec3 sun; uniform float uT; uniform sampler2D uR; uniform vec2 uRes;
-          vec3 sky(vec3 d){ float h = max(d.y,0.); vec3 c = mix(vec3(.98,.58,.32), vec3(.55,.22,.38), smoothstep(0.,.18,h)); c = mix(c, vec3(.16,.11,.30), smoothstep(.15,.45,h)); c = mix(c, vec3(.04,.04,.12), smoothstep(.45,.9,h)); float s = max(dot(d,sun),0.); return c + vec3(1.,.82,.55)*pow(s,400.)*2.5 + vec3(1.,.55,.3)*pow(s,10.)*.5; }
+          vec3 sky(vec3 d){ float h = max(d.y,0.); vec3 c = mix(vec3(.10,.17,.34), vec3(.05,.10,.24), smoothstep(0.,.2,h)); c = mix(c, vec3(.024,.05,.13), smoothstep(.15,.7,h)); vec3 G = normalize(vec3(.42,.52,.74)); float g = dot(d,G); return c + vec3(.5,.58,.8) * exp(-g*g/.028) * .4; }
           void main(){ vec3 v = normalize(vW - cameraPosition);
             vec2 q = vW.xz; float r = sin(q.x*2.3 + uT*1.3)*.5 + sin(q.y*3.1 - uT*1.7 + q.x*.7)*.5 + sin((q.x+q.y)*5.7 + uT*2.2)*.25;
             vec3 n = normalize(vec3(r*.035, 1., cos(q.y*2.7 + uT)*.03));
-            vec3 c = sky(reflect(v, n)) * .9;
+            vec3 c = sky(reflect(v, n)) * 1.5;
             vec2 su = gl_FragCoord.xy / uRes; su.y = 1. - su.y; su.x += r * .006; su.y += r * .012;
             vec4 m = texture2D(uR, su); c = mix(c, vec3(.06,.04,.08), m.a * .92);
             float edge = length(vL / vec2(${LK.rx.toFixed(1)}, ${LK.rz.toFixed(1)}));
@@ -9451,17 +9464,17 @@ void main(){
       const rm = new T.InstancedMesh(rg, sil, reeds.length), M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), Sc = new T.Vector3();
       reeds.forEach((r, i) => { Q.setFromEuler(new T.Euler(r[3], 0, r[3] * .7)); M4.compose(V.set(r[0], 0, r[1]), Q, Sc.set(1, r[2], 1)); rm.setMatrixAt(i, M4); }); rm.castShadow = true; scene.add(rm); refl.push(rm); }
     // ---------- soft green grass, warmed yellow by the low sun, swaying a little ----------
-    { const g = new T.BufferGeometry(), C0 = new T.Color(0x24401A), C1 = new T.Color(0xB8B850), pos = [], col = [];
+    { const g = new T.BufferGeometry(), C0 = new T.Color(0x24401A), C1 = new T.Color(0x86AE58), pos = [], col = [];
       [[-.06, 0], [.06, 0], [-.05, .4], [.05, .4], [-.03, .75], [.03, .75], [.005, 1]].forEach(([x, y]) => { pos.push(x, y, y * y * .12); const c = C0.clone().lerp(C1, y); col.push(c.r, c.g, c.b); });
       g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6]); g.computeVertexNormals();
-      const gm = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: 0x0C1004 });
+      const gm = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: 0x060C08 });
       gm.onBeforeCompile = sh => { sh.uniforms.uT = uT; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vec3 ip = vec3(instanceMatrix[3]); float sw = sin(uT*1.2 + ip.x*.45 + ip.z*.3) + .4*sin(uT*2.5 + ip.x*1.3); transformed.x += sw * .08 * position.y * position.y; transformed.z += sw * .03 * position.y;'); };
       const N = 6000, gi = new T.InstancedMesh(g, gm, N), R = rnd(33), M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), Sc = new T.Vector3(), cc = new T.Color(); let n = 0;
       while (n < N) { const x = -28 + R() * 46, z = -20 + R() * 38; if (inLake(x, z, 1.08)) continue;
         if (Math.hypot(x + 3, z - 1.2) < .6 || Math.hypot(x + .6, z - 2.6) < .75) continue;
         const dc = Math.hypot(x + 30, z - 17) / 30, near = Math.min(1, Math.max(.35, dc)), h = (.14 + R() * .22) * near, w = (1.1 + R() * .9) * near;
         Q.setFromAxisAngle(V.set(0, 1, 0), R() * 6.283); M4.compose(V.set(x, 0, z), Q, Sc.set(w, h * (1 + R() * .3), w)); gi.setMatrixAt(n, M4);
-        cc.setHSL(.2 + R() * .07, .45 + R() * .2, .26 + R() * .14); gi.setColorAt(n++, cc); }
+        cc.setHSL(.25 + R() * .07, .4 + R() * .2, .26 + R() * .12); gi.setColorAt(n++, cc); }
       gi.receiveShadow = true; gi.frustumCulled = false; scene.add(gi); }
     // ---------- two little easter eggs from the garden: a sunflower and a fresh sprout, tiny next to the big tree ----------
     const EGG = [];
