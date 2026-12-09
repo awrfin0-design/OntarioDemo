@@ -2,7 +2,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  Answer, Commitment, Due, Trophy, XP, addXp, bestStreak, careLog, careLv, dayOf, STAGE, successPct, midnight, isOn, lastDay, unlocked, Standing,
+  Answer, Commitment, Due, Trophy, XP, addXp, bestStreak, careLog, careLv, dayOf, STAGE, successPct, midnight, isOn, lastDay, unlocked, Standing, CATCHUP, periodHit,
 } from '../logic/model';
 
 export interface State {
@@ -18,7 +18,7 @@ export interface State {
   found: { garden: number; settings: number; share: number };
   settings: { sound: boolean; music: boolean; volume: number };
   dayShift: number;              // demo/testing only: moves "today" forward
-  pending: { finish?: string };  // a finished run waiting for its trophy screen
+  pending: { finish?: string; goal?: string };  // a finished run waiting for its trophy screen
 }
 
 const KEY = 'leverage-state-v1';
@@ -30,8 +30,8 @@ const initial = (): State => ({
 export type Action =
   | { t: 'load'; s: Partial<State> }
   | { t: 'onboard'; name: string }
-  | { t: 'add'; c: Omit<Commitment, 'id' | 'answers' | 'care' | 'start'> }
-  | { t: 'answer'; id: string; a: Answer }
+  | { t: 'add'; c: Omit<Commitment, 'id' | 'answers' | 'care' | 'start'> & { start?: number } }
+  | { t: 'answer'; id: string; a: Answer; day?: number }
   | { t: 'release'; dueId: string }
   | { t: 'setEnd'; id: string; day: number }
   | { t: 'finish'; id: string }
@@ -40,7 +40,8 @@ export type Action =
   | { t: 'found'; k: keyof State['found'] }
   | { t: 'settings'; s: Partial<State['settings']> }
   | { t: 'nextDay' }
-  | { t: 'reset' };
+  | { t: 'reset' }
+  | { t: 'seen'; k: 'goal' | 'tour' };
 
 export const today = (s: State) => dayOf(s.epoch, new Date()) + s.dayShift;
 
@@ -59,19 +60,22 @@ function reduce(s: State, a: Action): State {
     case 'load': return { ...s, ...a.s, ready: true };
     case 'onboard': return { ...s, name: a.name, onboarded: true };
     case 'add': {
-      const c: Commitment = { ...a.c, id: Math.random().toString(36).slice(2, 10), start: today(s), answers: {}, care: { pts: 0, run: 0, lastD: null, droop: false } };
+      const c: Commitment = { ...a.c, id: Math.random().toString(36).slice(2, 10), start: a.c.start ?? today(s), answers: {}, care: { pts: 0, run: 0, lastD: null, droop: false } };
       return { ...s, commitments: [...s.commitments, c], xp: addXp(s.xp, XP.committed) };
     }
     case 'answer': {
-      const d = today(s), c0 = s.commitments.find(c => c.id === a.id); if (!c0 || c0.answers[d]) return s;
+      const t0 = today(s), d = a.day ?? t0, c0 = s.commitments.find(c => c.id === a.id);
+      if (!c0 || c0.answers[d] || d > t0 || d < t0 - CATCHUP) return s;   // today, or catching up on the last week
       const c = { ...c0, answers: { ...c0.answers, [d]: a.a }, care: careLog(c0.care, d, a.a) };
       let dues = s.dues;
       if (a.a === 'no' && c.pledge > 0) dues = [...dues, { id: Math.random().toString(36).slice(2, 10), cid: c.id, day: d, amount: c.pledge, label: 'Missed' }];   // charged the moment the miss is certain
-      const x = addXp(s.xp, a.a === 'yes' ? XP.yes : XP.honestNo);
+      const hit = a.a === 'yes' && periodHit(c, d, s.epoch) && !periodHit(c0, d, s.epoch);
+      const x = addXp(s.xp, (a.a === 'yes' ? XP.yes : XP.honestNo) + (hit ? XP.periodHit : 0));
       const ns = { ...s, commitments: s.commitments.map(k => (k.id === c.id ? c : k)), dues, xp: { lv: x.lv, cur: x.cur } };
       const end = lastDay(c);
-      return end != null && d >= end ? { ...ns, pending: { finish: c.id } } : ns;
+      return end != null && d >= end ? { ...ns, pending: { finish: c.id } } : hit ? { ...ns, pending: { ...ns.pending, goal: c.id } } : ns;
     }
+    case 'seen': return a.k === 'goal' ? { ...s, pending: { ...s.pending, goal: undefined } } : { ...s, found: { ...s.found, tour: 1 } as any };
     case 'release': return { ...s, dues: s.dues.filter(x => x.id !== a.dueId), honesty: s.honesty + 1 };
     case 'setEnd': return { ...s, commitments: upd(a.id, c => (c.kind === 'by' ? { ...c, by: a.day } : { ...c, until: a.day })) };
     case 'finish': return { ...s, pending: { finish: a.id } };

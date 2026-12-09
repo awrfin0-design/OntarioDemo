@@ -24,15 +24,19 @@ The source of truth for the design is the HTML prototype (`app-redesign/src`). T
 | `path.js`, `roadfx.js` | The road: winding days, check-in, ripples, two koi, drifting lily pads, dragonfly | `src/screens/RoadScreen.tsx`, `src/components/PondLife.tsx`, lily pads in `assets/images/pond/` |
 | `roadfx.js` water + `glass.js` | Pond water and liquid-glass day bubbles, the same GLSL shaders | `src/components/PondGL.tsx` + `src/three/pondShader.generated.ts` |
 | `welcome.html` / `onboard.js` | Onboarding: intro, achieve, welcome, 100% free, first step, name, commitment, Leverage, I pledge (typewriter, slide to agree), warning, cookies, reminders, share, water your seed | `src/screens/OnboardingScreen.tsx` |
+| `path.js` extras | Commitment hub card, day card, catch-up (last 7 days), splash on Yes, week/month goal popup with bonus XP, first-visit road tour | `src/screens/RoadScreen.tsx`, `periodHit` in `src/logic/model.ts` |
+| `onboard.js` commitment pages | I will (suggestions by category), # times per / Every / By / On, Starting / Ending, in order to (suggestions that fit), pledge, choose your seed | `src/screens/CreateScreen.tsx` |
+| `today.js` | Next steps feed: Overdue / Today / Coming up | `NextSteps` in `src/screens/HomeScreen.tsx` |
+| `themes.css` | Four looks: dark blue, sky blue, black and orange, orange | `THEMES` in `src/theme/index.ts`, picker in Settings |
 | Trophy cabinet | Detail sheet per trophy, stats | `src/screens/TrophiesScreen.tsx` |
 
 Scene list and conversion rules: `scripts/scenes.json`. Re-run everything with `npm run port-plants && npm run port-scenes && npm run bake-all`.
 
-## Still to port
+## Still to do
 
-| Prototype file | What it is | Plan |
-|---|---|---|
-| `welcome.js`, `screens.js`, `today.js`, `more.js` + CSS | Commitment hub, Next steps feed, popups, themes | RN screens matched to the prototype |
-| `path.js` extras | Week/month goal popups, catch-up for missed days, road intro tour, zoomed day card, splash on Yes | Add to `RoadScreen.tsx` |
-| `onboard.js` extras | Per-kind pickers styled as the prototype (Every / By / On / times per), reminder time, start/end pages | Today they are in `CreateScreen.tsx` in a simpler layout |
-| Payments, accounts, server | Not in the prototype | Dev team |
+| Item | Notes |
+|---|---|
+| Payments, accounts, server | Not in the prototype. Needed before any pledge is charged (Apple in-app rules apply). |
+| Theme effects | The four looks change colours. The prototype's extra theme effects (sky clouds and jelly buttons, zap sparks, orange sunburst and sticker buttons) are not ported. |
+| Device testing | Builds pass for iOS and Android and `expo-doctor` passes, but nothing has been run on a phone yet. |
+| Lint | `npx expo lint` reports React Compiler style rules (mostly `react-hooks/refs` on the usual `useRef(new Animated.Value())` pattern). They don't stop the build. |

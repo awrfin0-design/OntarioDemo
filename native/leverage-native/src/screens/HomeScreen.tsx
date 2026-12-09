@@ -10,7 +10,7 @@ import FinishSheet from './FinishSheet';
 import GardenScreen from './GardenScreen';
 import RoadScreen from './RoadScreen';
 import { useStore, today, State } from '../state/store';
-import { Commitment, STAGE, careLv, dateOf, dayOf, growth, isOn, lastDay, levelName, md, need, often } from '../logic/model';
+import { CATCHUP, Commitment, STAGE, careLv, dateOf, dayOf, growth, isOn, lastDay, levelName, md, need, often } from '../logic/model';
 import { NAMES } from '../three/names';
 import { sfx, buzz } from '../audio/sfx';
 
@@ -25,8 +25,8 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
   const [garden, setGarden] = useState(false);
   const [road, setRoad] = useState<string | null>(null);
 
-  const answer = (c: Commitment, a: 'yes' | 'no') => {
-    d({ t: 'answer', id: c.id, a });
+  const answer = (c: Commitment, a: 'yes' | 'no', day?: number) => {
+    d({ t: 'answer', id: c.id, a, day });
     if (a === 'yes') { sfx('yes'); buzz.ok(); } else { sfx('no'); buzz.warn(); setEod(c.id); }
   };
   const closeEod = () => {
@@ -53,6 +53,7 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
         <View style={{ padding: 18, gap: 14 }}>
           {active.length === 0 && <Card><H2>Nothing on yet</H2><P style={{ marginVertical: 8 }}>Make a commitment and plant its seed.</P>
             <Btn title="Commit to something" onPress={onCreate} /></Card>}
+          {active.length > 0 && <NextSteps s={s} t={t} open={id => { sfx('folderOpen'); setRoad(id); }} />}
           {active.map(c => <CommitCard key={c.id} c={c} s={s} t={t} onAnswer={a => answer(c, a)} onEnd={() => setPick(c)} onOpen={() => { sfx('folderOpen'); setRoad(c.id); }} />)}
           {s.dues.length > 0 && <Card style={{ borderColor: C.yellow + '66' }}>
             <H2>Pledges to release</H2>
@@ -88,9 +89,35 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
       <FinishSheet />
       <Modal visible={garden} animationType="fade" onRequestClose={() => setGarden(false)}><GardenScreen onClose={() => setGarden(false)} /></Modal>
       <Modal visible={!!road} animationType="slide" onRequestClose={() => setRoad(null)}>
-        {(() => { const rc = s.commitments.find(x => x.id === road); return rc ? <RoadScreen c={rc} s={s} onClose={() => setRoad(null)} onAnswer={a => { if (a === 'no') setRoad(null); answer(rc, a); }} /> : null; })()}
+        {(() => { const rc = s.commitments.find(x => x.id === road); return rc ? <RoadScreen c={rc} s={s} onClose={() => setRoad(null)} onAnswer={(a, n) => { if (a === 'no') setRoad(null); answer(rc, a, n); }} /> : null; })()}
       </Modal>
     </SafeAreaView>
+  );
+}
+
+/** Next steps (today.js): what's overdue, what's due today and what's coming up, across every commitment. */
+function NextSteps({ s, t, open }: { s: State; t: number; open: (id: string) => void }) {
+  const live = s.commitments.filter(c => !c.done);
+  const rows: { k: 'Overdue' | 'Today' | 'Coming up'; c: Commitment; n: number }[] = [];
+  live.forEach(c => { for (let n = t - CATCHUP; n < t; n++) if (n >= c.start && isOn(c, n, s.epoch) && !c.answers[n]) rows.push({ k: 'Overdue', c, n }); });
+  live.forEach(c => { if (isOn(c, t, s.epoch) && !c.answers[t]) rows.push({ k: 'Today', c, n: t }); });
+  live.forEach(c => { for (let n = t + 1; n <= t + 7; n++) if (isOn(c, n, s.epoch)) { rows.push({ k: 'Coming up', c, n }); break; } });
+  if (!rows.length) return <Card style={{ marginBottom: 14 }}><H2>Next steps</H2><P>All caught up. Nice work.</P></Card>;
+  const col = { Overdue: C.yellow, Today: C.blue, 'Coming up': C.dim };
+  return (
+    <Card style={{ marginBottom: 14, gap: 8 }}>
+      <H2>Next steps</H2>
+      {(['Overdue', 'Today', 'Coming up'] as const).map(k => {
+        const r = rows.filter(x => x.k === k); if (!r.length) return null;
+        return <View key={k} style={{ gap: 6 }}>
+          <Text style={[st.feedK, { color: col[k] }]}>{k}</Text>
+          {r.slice(0, 4).map((x, i) => <Pressable key={i} style={st.feedRow} onPress={() => open(x.c.id)}>
+            <Text style={st.feedT} numberOfLines={1}>{x.c.goal}</Text>
+            <Text style={st.feedD}>{x.n === t ? 'today' : x.n === t + 1 ? 'tomorrow' : md(dateOf(s.epoch, x.n))} ›</Text>
+          </Pressable>)}
+        </View>;
+      })}
+    </Card>
   );
 }
 
@@ -141,4 +168,8 @@ const st = StyleSheet.create({
   dueT: { color: C.text, fontFamily: F.sb, fontSize: 15 },
   dim: { flex: 1, backgroundColor: 'rgba(3,7,20,.7)', justifyContent: 'center', padding: 24 },
   pop: { gap: 4 },
+  feedK: { fontFamily: F.b, fontSize: 12, textTransform: 'uppercase', letterSpacing: .6, marginTop: 4 },
+  feedRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,.05)', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, gap: 8 },
+  feedT: { flex: 1, color: C.text, fontFamily: F.sb, fontSize: 15 },
+  feedD: { color: C.sub, fontFamily: F.m, fontSize: 13 },
 });

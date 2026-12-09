@@ -6,17 +6,21 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
-import { C, F, FONTS } from './src/theme';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { C, F, FONTS, THEMES, applyTheme, ThemeKey } from './src/theme';
 import { StoreProvider, useStore } from './src/state/store';
 import { configure, initAudio, startMusic } from './src/audio/sfx';
-import HomeScreen from './src/screens/HomeScreen';
-import CreateScreen from './src/screens/CreateScreen';
-import SettingsScreen from './src/screens/SettingsScreen';
-import OnboardingScreen from './src/screens/OnboardingScreen';
 
 const Tab = createBottomTabNavigator();
-const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: C.bg, card: '#0A1330', border: C.line, primary: C.blue, text: C.text } };
+const navTheme = () => ({ ...DarkTheme, colors: { ...DarkTheme.colors, background: C.bg, card: '#0A1330', border: C.line, primary: C.blue, text: C.text } });
 const Icon = ({ t, on }: { t: string; on: boolean }) => <Text style={{ fontSize: 20, opacity: on ? 1 : .5 }}>{t}</Text>;
+
+// Screens load only after the saved theme is applied (their styles read the colours when they load).
+let HomeScreen: any, CreateScreen: any, SettingsScreen: any, OnboardingScreen: any;
+const loadScreens = () => {
+  HomeScreen = require('./src/screens/HomeScreen').default; CreateScreen = require('./src/screens/CreateScreen').default;
+  SettingsScreen = require('./src/screens/SettingsScreen').default; OnboardingScreen = require('./src/screens/OnboardingScreen').default;
+};
 
 function Root() {
   const { s } = useStore();
@@ -26,8 +30,8 @@ function Root() {
   if (!s.ready) return <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: 'center' }}><ActivityIndicator color={C.blue} /></View>;
   if (!s.onboarded) return <OnboardingScreen />;
   return (
-    <NavigationContainer theme={theme}>
-      <Tab.Navigator screenOptions={{ headerShown: false, tabBarStyle: { backgroundColor: '#0A1330', borderTopColor: C.line, height: 84 },
+    <NavigationContainer theme={navTheme()}>
+      <Tab.Navigator screenOptions={{ headerShown: false, tabBarStyle: { backgroundColor: C.bg2, borderTopColor: C.line, height: 84 },
         tabBarActiveTintColor: '#fff', tabBarInactiveTintColor: C.dim, tabBarLabelStyle: { fontFamily: F.sb, fontSize: 12 } }}>
         <Tab.Screen name="Home" options={{ tabBarIcon: ({ focused }) => <Icon t="🌱" on={focused} /> }}>
           {({ navigation }) => <HomeScreen onCreate={() => navigation.navigate('Commit')} />}
@@ -43,11 +47,13 @@ function Root() {
 
 export default function App() {
   const [fontsOk] = useFonts(FONTS);
-  if (!fontsOk) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
+  const [themed, setThemed] = React.useState(false);
+  useEffect(() => { AsyncStorage.getItem('lev.theme').then(k => { if (k) applyTheme(k as ThemeKey); }).catch(() => {}).finally(() => { loadScreens(); setThemed(true); }); }, []);
+  if (!fontsOk || !themed) return <View style={{ flex: 1, backgroundColor: C.bg }} />;
   return (
     <SafeAreaProvider>
       <StoreProvider>
-        <StatusBar style="light" />
+        <StatusBar style={THEMES[(require('./src/theme').THEME as ThemeKey)].bar} />
         <Root />
       </StoreProvider>
     </SafeAreaProvider>

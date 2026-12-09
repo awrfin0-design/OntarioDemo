@@ -127,3 +127,24 @@ export const UNLOCKS: [string, keyof Standing, number, string][] = [
   ['joshua', 'level', 20, 'Reach level 20'], ['bonsai', 'commits', 50, 'Make your 50th commitment'], ['ginkgo', 'days', 365, 'Use Leverage for 365 days'],
   ['baobab', 'streak', 365, 'Check in a year in a row'], ['cactus', 'commits', 100, 'Make your 100th commitment']];
 export const unlocked = (s: Standing) => ['sequoia', ...UNLOCKS.filter(([, k, n]) => s[k] >= n).map(u => u[0])];
+
+/* ---------- goals per period, catch-up ---------- */
+export const CATCHUP = 7;   // days you can still answer after the fact
+const weekStart = (epoch: number, n: number) => n - dateOf(epoch, n).getDay();
+/** Did this answer complete the current week's (or month's) goal? Returns e.g. "This week's goal" or null. */
+export function periodHit(c: Commitment, n: number, epoch: number): string | null {
+  const yes = (a: number, b: number) => { let k = 0; for (let i = a; i <= b; i++) if (c.answers[i] === 'yes') k++; return k; };
+  if (c.kind === 'times') {
+    const d = dateOf(epoch, n);
+    const [a, b, lbl] = c.per === 'day' ? [n, n, "Today's goal"] : c.per === 'month'
+      ? [n - d.getDate() + 1, n - d.getDate() + new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), "This month's goal"]
+      : [weekStart(epoch, n), weekStart(epoch, n) + (c.per === 'fortnight' ? 13 : 6), "This week's goal"];
+    return yes(a, b) >= c.times ? lbl : null;
+  }
+  if (c.kind === 'every') {
+    const a = Math.max(c.start, weekStart(epoch, n)), b = weekStart(epoch, n) + 6;
+    for (let i = a; i <= b; i++) if (isOn(c, i, epoch) && c.answers[i] !== 'yes') return null;
+    return "This week's goal";
+  }
+  return null;
+}
