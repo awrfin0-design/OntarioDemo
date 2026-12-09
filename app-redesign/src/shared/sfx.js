@@ -122,7 +122,8 @@
     // the reminder bell: a small brass desk bell, struck twice, the second softer
     bellring: () => { bell(hz(86), 0, .05, 2.4); bell(hz(86), .34, .03, 2.6); },
     lever: () => { for (let i = 0; i < 5; i++) noise(.03, { vol: .03, f: R(600, 900), q: 2, at: i * .06 }); thud(.36, .2); },
-    party: () => { noise(.35, { vol: .02, f: 500, to: 1400, q: .6, att: .12, type: 'lowpass' }); [84, 88, 91, 96].forEach((n, i) => tone(hz(n), .7, { vol: .01, at: .1 + i * .09, att: .03, lp: 2400 })); },
+    // the 100% Free page: the original buzzy rising vibrato, only its first part (no click, no coins after it)
+    party: () => { tone(330, .5, { type: 'sawtooth', vol: .06, to: 520, glide: .25, vib: 9, lp: 2200 }); tone(331, .5, { type: 'square', vol: .03, to: 522, glide: .25, lp: 1600 }); },
     // the cookie: one crisp bite (a snap, then fine crumbs), and a soft chew after
     crunch: () => { noise(.025, { vol: .06, f: 2600, q: .9, att: .002 }); for (let i = 0; i < 14; i++) noise(R(.008, .02), { vol: R(.015, .035), f: R(2500, 6000), q: R(2, 4), at: .02 + i * R(.012, .022), att: .001 }); noise(.12, { vol: .02, f: 700, q: .8, at: .42, att: .03 }); noise(.1, { vol: .015, f: 650, q: .8, at: .66, att: .03 }); },
     seed: () => { thud(0, .16); noise(.18, { vol: .03, f: 900, q: .6, at: .02 }); },

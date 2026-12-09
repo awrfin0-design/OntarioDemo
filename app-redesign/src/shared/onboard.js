@@ -774,6 +774,8 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fired = beats.length; draw(6); svg.parentNode.classList.add('go'); root.classList.add('go'); return; }
     // start the clock on the first painted frame, so a slow load never shows a half-built scene or skips the start
     draw(0);
+    // the 3D sunset version of the same scene: loads while the home screen shows; if it can't, the line drawing plays
+    const i3p = window.LevIntro3D ? window.LevIntro3D(root) : Promise.resolve(null);
     const muted = (() => { try { return sessionStorage.getItem('lev-mute') === '1'; } catch (e) { return false; } })();
     // a phone home screen first: tapping the Leverage icon opens the app (that tap is also what lets the browser play sound)
     if (!navigator.webdriver && !root.__homeShown) {
@@ -811,11 +813,11 @@
         setTimeout(() => { hs.remove(); z.classList.add('out'); setTimeout(() => z.remove(), 500); begin(); }, 520);
       });
     } else begin();
-    function begin() { requestAnimationFrame(() => requestAnimationFrame(t0 => {
+    function begin() { Promise.race([i3p, new Promise(r => setTimeout(() => r(null), 2500))]).then(i3 => { if (i3) root.classList.add('sp3d'); requestAnimationFrame(() => requestAnimationFrame(t0 => {
       root.__goAt = t0; svg.parentNode.classList.add('go'); root.classList.add('go');
-      const loop = now => { const t = (now - t0) / 1000; draw(t); if (t < 6 && !root.hidden) requestAnimationFrame(loop); };
+      const loop = now => { const t = (now - t0) / 1000; draw(t); if (i3) i3.render(t); if (t < 7 && !root.hidden) requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
-    })); }
+    })); }); }
   }
 })();
 

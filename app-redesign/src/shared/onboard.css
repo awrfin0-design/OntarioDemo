@@ -698,3 +698,12 @@
 .onb:has(.hs) .snd-mute,.scr:has(.hs) .snd-mute{visibility:hidden}
 .hs-bar{padding-top:58px}.hs-grid{padding-top:28px}
 .hs-lev i svg{width:100%;height:100%;display:block}
+
+/* the 3D sunset loading scene: full bleed behind the name, the line drawing hidden */
+.splash .sp-3d{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:0;opacity:0}
+.splash.sp3d{justify-content:flex-end;padding-bottom:15vh;background:#0B0912}
+.splash.sp3d .sp-mark{display:none}
+.splash.sp3d .sp-name,.splash.sp3d .sp-sub{position:relative;z-index:1}
+.splash.sp3d .sp-name{font:italic 400 46px "Iowan Old Style","Bitstream Charter",Georgia,serif;letter-spacing:.01em;color:#FFF4E8;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.splash.sp3d .sp-sub{font:500 11.5px Inter,system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#E2C8CF;margin-top:6px}
+.scr.light .splash.sp3d .sp-name{color:#FFF4E8}
