@@ -476,6 +476,7 @@
     const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt && bt.classList.add('in'); } };
     setTimeout(step, 380);
   }
+  scr.addEventListener('path:refresh', () => { try { render(false); } catch (e) {} });   // the end date moved on the card: redraw the road to it
   function render(moved) { { const c0 = commits()[0]; scr.classList.toggle('fab-live', !!(c0 && B(0).ans && B(0).ans[c0.start || 0])); }
     { const dl = q('[data-dl]'); if (dl) dl.classList.toggle('in', !!B(active).started); }
     ensure();
@@ -827,8 +828,12 @@
     spotOff(true); if (POD && podOn) { podOn = false; render(false); }
     camHold = false; sel = LAST; render(false);
     if (!UI.reduce) { await sleep(500); await manWalk(Math.max(0, manAt >= 0 ? manAt : at), LAST); }
-    const tn = q(`[data-stop="${LAST}"]`); if (tn) { tn.classList.add('won'); pop(tn, 'landed', 1300); UI.burst && UI.burst(tn, 40, 10); }
+    // how it went, as a share of its check-ins: 100% earns the trophy outright, 40–99% may claim it, under 40% the bubble bursts
+    const A = B(j).ans, vals = Object.keys(A).map(k => A[k]).filter(Boolean), yes = vals.filter(v => v === 'yes').length;
+    const pct = vals.length ? Math.round(yes / vals.length * 100) : 0;
+    const tn = q(`[data-stop="${LAST}"]`); if (tn) { tn.classList.add(pct >= 40 ? 'won' : 'lost'); pop(tn, 'landed', 1300); if (pct >= 100) UI.burst && UI.burst(tn, 40, 10); }
     await sleep(UI.reduce ? 0 : 900);
+    if (pct < 100) { await settleShort(j, pct); return; }
     scr.__complete && scr.__complete(j);
     // what finishing earns (XP and a level-up, the week's card, a new plant) goes first; the trophy comes last
     await sleep(1900);
@@ -851,6 +856,46 @@
     });
     await (scr.__fxGate ? scr.__fxGate(showTrophy) : showTrophy());
   }
+  /* a goal that ended short. 40–99%: your call whether it earns the trophy. Under 40%: the trophy greys, breaks into bubbles and they pop, gently */
+  const GREYCUP = TROPHY.replace('class="fin-cup"', 'class="fin-cup grey"');
+  function settleShort(j, pct) {
+    return new Promise(done => {
+      const c = commits()[j] || {}, goal = String(c.goal || 'Your goal').replace(/[&<>]/g, ''), opt = pct >= 40;
+      const sh = document.createElement('div'); sh.className = 'fin-sheet short';
+      sh.innerHTML = `<div class="fin-card grey" role="dialog" aria-modal="true" aria-labelledby="fin-h">${GREYCUP}<div class="fin-bub" aria-hidden="true"></div>
+        <h2 id="fin-h">${opt ? 'You finished' : 'Not this time'}</h2>
+        <p><b>${goal}</b>: you kept <b>${pct}%</b> of your check-ins.${opt ? ' Do you want to keep the trophy?' : ''}</p>
+        <div class="fin-acts">${opt ? `<button class="btn" type="button" data-fin-claim><span class="face">Claim trophy</span></button><button class="btn ghost fin-ghost" type="button" data-fin-pass><span class="face">Let it go</span></button>`
+          : `<button class="btn" type="button" data-fin-done><span class="face">Got it</span></button>`}</div></div>`;
+      scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
+      const card = sh.querySelector('.fin-card'), cup = sh.querySelector('.fin-cup'), bub = sh.querySelector('.fin-bub');
+      const close = () => { sh.classList.remove('on'); setTimeout(() => { sh.remove(); done(); }, 380); };
+      // the cup gives way to a handful of soap bubbles that drift up and pop one by one
+      const burst = () => new Promise(res => {
+        card.classList.add('bursting'); window.SFX && SFX('soft');
+        if (UI.reduce) { cup.style.opacity = 0; return res(); }
+        const n = 13; for (let i = 0; i < n; i++) {
+          const b = document.createElement('i'), sz = 10 + Math.random() * 22, x = (Math.random() - .5) * 120, y = (Math.random() - .5) * 70;
+          Object.assign(b.style, { width: sz + 'px', height: sz + 'px', left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)` }); bub.appendChild(b);
+          const life = 900 + i * 140 + Math.random() * 200;
+          b.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .25 },
+            { transform: `translate(-50%,calc(-50% - ${30 + Math.random() * 40}px)) scale(1)`, opacity: 1, offset: .85 },
+            { transform: `translate(-50%,calc(-50% - ${40 + Math.random() * 40}px)) scale(1.6)`, opacity: 0 }], { duration: life, easing: 'ease-out', fill: 'forwards' });
+          setTimeout(() => { window.SFX && SFX('bubble'); }, life * .86);
+        }
+        setTimeout(res, 900 + n * 140 + 300);
+      });
+      const fail = async () => { scr.__fail && scr.__fail(j, pct); await burst(); };
+      sh.addEventListener('click', async e => {
+        e.stopPropagation();
+        if (e.target.closest('[data-fin-claim]')) { window.SFX && SFX('claim'); card.classList.remove('grey'); cup.classList.remove('grey'); UI.burst && UI.burst(cup, 40, 10); scr.__complete && scr.__complete(j, pct); setTimeout(close, 900); }
+        else if (e.target.closest('[data-fin-pass]')) { sh.querySelector('.fin-acts').style.visibility = 'hidden'; await fail(); close(); }
+        else if (e.target.closest('[data-fin-done]')) close();
+      });
+      if (!opt) { sh.querySelector('.fin-acts').style.visibility = 'hidden'; setTimeout(async () => { await fail(); sh.querySelector('.fin-acts').style.visibility = ''; }, UI.reduce ? 0 : 900); }
+    });
+  }
+  scr.__settleShort = settleShort;   // for tests
   /* once he's on the day: everything else dims, only that bubble stays lit until it's tapped */
   let spot = null;
   function spotOn(node) {

@@ -87,7 +87,7 @@
   const careNeed = lv => 30 + (lv - 1) * 15;
   const care = c => c.care || (c.care = { pts: 0, run: 0, lastD: null, droop: false });
   const careLv = c => { let p = care(c).pts, lv = 1; while (p >= careNeed(lv) && lv < 40) { p -= careNeed(lv); lv++; } return lv; };
-  const STAGE = lv => lv <= 1 ? 'Sprout' : lv <= 3 ? 'Sapling' : lv <= 6 ? 'Young tree' : lv <= 9 ? 'Full tree' : 'In bloom';
+  const STAGE = lv => lv <= 1 ? 'Sprout' : lv <= 3 ? 'Sapling' : lv <= 6 ? 'Young' : lv <= 9 ? 'Fully grown' : 'In bloom';
   // what's in the garden: one plant per commitment, then the Honesty Tree
   function roster() {
     const out = commits().map((c, j) => {
@@ -214,10 +214,10 @@
   let FL = null;
   const fleshGeo = () => {
     if (FL) return FL;
-    const g = new T.SphereGeometry(1, 24, 16), P = g.attributes.position, cols = [], pale = new T.Color(0x86B8A0), deep = new T.Color(0x4A8470), tip = new T.Color(0xD96F92), c = new T.Color();
+    const g = new T.SphereGeometry(1, 24, 16), P = g.attributes.position, cols = [], pale = new T.Color(0x6FA88E), deep = new T.Color(0x2E6A55), tip = new T.Color(0xC8507A), c = new T.Color();
     for (let i = 0; i < P.count; i++) {
       let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const u = (x + 1) / 2;   // 0 at the base, 1 at the tip
-      const w = Math.sin(Math.min(1, u * 1.15) * Math.PI) * .9 + .1 * (1 - u); z *= .56 * Math.pow(w, .7) + .03; y = y * .22 * (w + .25) + .22 * u * u; x = u * 1.0;
+      const w = Math.sin(Math.min(1, u * 1.15) * Math.PI) * .9 + .1 * (1 - u); z *= .4 * Math.pow(w, .7) + .02; y = y * .15 * (w + .25) + .2 * u * u; x = u * 1.0;
       P.setXYZ(i, x, y, z);
       c.copy(deep).lerp(pale, Math.min(1, u * 1.4)); if (u > .78) c.lerp(tip, (u - .78) / .22); cols.push(c.r, c.g, c.b);
     }
@@ -268,15 +268,88 @@
       limb(g, top, new T.Vector3(R() * .2, h + 1.5, R() * .2), .16, .05, trunk);
       crown(g, cols, n, 0, h + .9, 0, spread, r, R, o); return h + 2.2;
     },
-    oak(g, R) { return B.broad(g, R, [0x3F8F3A, 0x4FA347, 0x377F33], 0x6B4226, 2.4, 1.45, 1.1, 8); },
-    maple(g, R) { return B.broad(g, R, [0xE0532E, 0xF07A2E, 0xC0392B, 0xF29C38], 0x5E3B26, 2.5, 1.3, 1, 8); },
+    // each leafy species has its own architecture, so no two read as the same oval:
+    //  spread (oak): a short heavy trunk, massive near-horizontal limbs, a broad flat-topped crown wider than it is tall
+    //  teardrop (maple): a central leader, dense, widest a third of the way up, tapering to a point
+    //  vase (cherry): a low trunk fanning into arching limbs, separate puffs of blossom on their outer ends, airy and wide on top
+    //  umbrella (jacaranda): a tall clear trunk forking into long limbs that carry a thin, flat, very wide canopy
+    //  pyramid (magnolia): a skirt of foliage nearly to the ground, tapering in even tiers to the tip
+    //  goblet (apple, peach): an open centre, limbs up and out, foliage in a ring with a hollow middle
+    //  globe (orange): a short trunk and a dense, compact ball of glossy foliage
+    //  column (black cherry): tall and narrow, upright, foliage stacked close along the leader
+    shaped(g, R, form, cols, trunk, o) {
+      const V = (x, y, z) => new T.Vector3(x, y, z), C = g.userData.clumps = [];
+      const put = (p, r, i, sy = 1) => { const b = at(blob(r, cols[i % cols.length], o), p.x, p.y, p.z); b.scale.y *= sy; g.add(b); C.push({ p: p.clone(), r }); };
+      const flare = (rr, k = 5) => { for (let i = 0; i < k; i++) { const a = i / k * 6.283 + R() * .4; limb(g, V(0, rr * .9, 0), V(Math.cos(a) * rr * 1.6, .02, Math.sin(a) * rr * 1.6), rr * .38, rr * .12, trunk); } };
+      let H = 4;
+      if (form === 'spread') {
+        const h = 1.7; limb(g, V(0, 0, 0), V(.1, h, 0), .5, .36, trunk); flare(.5, 6);
+        const L = 6; for (let i = 0; i < L; i++) {
+          const a = i / L * 6.283 + R() * .5, out = 2.1 + R() * .7, mid = V(Math.cos(a) * out * .5, h + .55 + R() * .3, Math.sin(a) * out * .5), end = V(Math.cos(a) * out, h + .9 + R() * .5, Math.sin(a) * out);
+          limb(g, V(0, h - .2, 0), mid, .26, .15, trunk); limb(g, mid, end, .15, .06, trunk);
+          put(end.clone().add(V(0, .35, 0)), .95 + R() * .2, i, .72); put(mid.clone().add(V(0, .65, 0)), .8, i + 1, .7);
+          const tw = end.clone().add(V(Math.cos(a + 1.2) * .7, .2, Math.sin(a + 1.2) * .7)); limb(g, end, tw, .06, .02, trunk); put(tw.add(V(0, .3, 0)), .7, i + 2, .72);
+        }
+        put(V(0, h + 1.7, 0), 1.1, 0, .62); put(V(.6, h + 1.6, -.5), .9, 1, .62); H = h + 2.4;
+      } else if (form === 'teardrop') {
+        const h = 1.9; limb(g, V(0, 0, 0), V(0, h + 3.4, 0), .3, .05, trunk); flare(.3);
+        const tiers = 7; for (let t = 0; t < tiers; t++) {
+          const f = t / (tiers - 1), y = h + .2 + f * 3.1, rad = (f < .3 ? 1.15 + f * 1.4 : 1.57 * Math.pow((1 - f) / .7, .85)) + .12, k = Math.max(1, Math.round(rad * 4.2));
+          for (let i = 0; i < k; i++) { const a = i / k * 6.283 + t * .7 + R() * .3, p = V(Math.cos(a) * rad, y + (R() - .5) * .2, Math.sin(a) * rad); if (rad > .4) limb(g, V(0, y - .3, 0), p, .09, .03, trunk); put(p, .55 + rad * .2, i + t, .9); }
+        }
+        put(V(0, h + 3.5, 0), .42, 2); H = h + 3.9;
+      } else if (form === 'vase') {
+        const h = 1.2; limb(g, V(0, 0, 0), V(0, h, 0), .3, .24, trunk); flare(.3);
+        const L = 5; for (let i = 0; i < L; i++) {
+          const a = i / L * 6.283 + R() * .4, m = V(Math.cos(a) * 1.1, h + 1.5, Math.sin(a) * 1.1), e = V(Math.cos(a) * 2.4, h + 2.2 + R() * .4, Math.sin(a) * 2.4);
+          limb(g, V(0, h - .1, 0), m, .2, .1, trunk); limb(g, m, e, .1, .04, trunk);
+          put(m.clone().lerp(e, .45).add(V(0, .35, 0)), .62, i, .78); put(e.clone().add(V(0, .3, 0)), .78, i + 1, .74);
+          const d = e.clone().add(V(Math.cos(a + .9) * .8, -.35, Math.sin(a + .9) * .8)); limb(g, e, d, .04, .015, trunk); put(d, .52, i + 2, .8);   // the tips arch over and dip
+        }
+        put(V(0, h + 2.6, 0), .6, 3, .7); H = h + 3.2;
+      } else if (form === 'umbrella') {
+        const h = 2.7; limb(g, V(0, 0, 0), V(.05, h, 0), .28, .2, trunk); flare(.28);
+        const L = 4, top = h + 2.3; for (let i = 0; i < L; i++) {
+          const a = i / L * 6.283 + R() * .5, e = V(Math.cos(a) * 1.5, top, Math.sin(a) * 1.5); limb(g, V(0, h - .1, 0), e, .16, .06, trunk);
+          for (let k = 0; k < 2; k++) { const b = a + (k ? .5 : -.5), t2 = V(Math.cos(b) * 2.4, top + .15, Math.sin(b) * 2.4); limb(g, e, t2, .05, .02, trunk); }
+        }
+        const n = 16; for (let i = 0; i < n; i++) { const a = i * 2.39996, d = 2.6 * Math.sqrt((i + .5) / n), p = V(Math.cos(a) * d, top + .35 + (1 - d / 2.6) * .25 + (R() - .5) * .15, Math.sin(a) * d); put(p, .72, i, .5); }
+        H = top + .9;
+      } else if (form === 'pyramid') {
+        const h = .7; limb(g, V(0, 0, 0), V(0, h + 4.2, 0), .26, .04, trunk); flare(.26, 4);
+        const tiers = 7; for (let t = 0; t < tiers; t++) {
+          const f = t / (tiers - 1), y = h + .15 + f * 3.8, rad = 1.85 * (1 - f) + .12, k = Math.max(1, Math.round(rad * 4));
+          for (let i = 0; i < k; i++) { const a = i / k * 6.283 + t * .9 + R() * .3, p = V(Math.cos(a) * rad, y, Math.sin(a) * rad); if (rad > .35) limb(g, V(0, y - .1, 0), p, .07, .025, trunk); put(p, .5 + (1 - f) * .3, i + t, .78); }
+        }
+        H = h + 4.5;
+      } else if (form === 'goblet' || form === 'goblet-low') {
+        const low = form === 'goblet-low', h = low ? 1 : 1.4, w = low ? 2.1 : 1.7; limb(g, V(0, 0, 0), V(0, h, 0), .27, .2, trunk); flare(.27);
+        const L = 4; for (let i = 0; i < L; i++) {
+          const a = i / L * 6.283 + R() * .3 + .4, e = V(Math.cos(a) * w, h + (low ? 1.5 : 1.9), Math.sin(a) * w); limb(g, V(0, h - .1, 0), e, .16, .06, trunk);
+          put(e.clone().add(V(0, .3, 0)), .85, i, .8); put(e.clone().lerp(V(0, h, 0), .4).add(V(0, .2, 0)).add(V(Math.cos(a + .8) * .6, 0, Math.sin(a + .8) * .6)), .7, i + 1, .8);
+        }
+        const n = 8; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .2, p = V(Math.cos(a) * w * 1.08, h + (low ? 2 : 2.4) + (R() - .5) * .3, Math.sin(a) * w * 1.08); put(p, .62, i + 2, .78); }   // a ring, hollow in the middle
+        H = h + (low ? 2.8 : 3.2);
+      } else if (form === 'globe') {
+        const h = 1.2; limb(g, V(0, 0, 0), V(0, h + .6, 0), .24, .16, trunk); flare(.24);
+        const n = 26, cy = h + 1.55; for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, rr = Math.sqrt(1 - y * y), a = i * 2.39996; put(V(Math.cos(a) * rr * 1.35, cy + y * 1.2, Math.sin(a) * rr * 1.35), .52, i, .95); }
+        H = cy + 1.7;
+      } else if (form === 'column') {
+        const h = 1.6; limb(g, V(0, 0, 0), V(0, h + 3.6, 0), .25, .05, trunk); flare(.25);
+        for (let t = 0; t < 8; t++) { const y = h + .1 + t * .48, rad = .75 - Math.abs(t - 3) * .07, k = 4; for (let i = 0; i < k; i++) { const a = i / k * 6.283 + t * .8, p = V(Math.cos(a) * rad, y, Math.sin(a) * rad); limb(g, V(0, y - .2, 0), p, .06, .02, trunk); put(p, .5, i + t, .9); } }
+        put(V(0, h + 4, 0), .4, 1); H = h + 4.4;
+      }
+      return H;
+    },
+    oak(g, R) { return B.shaped(g, R, 'spread', [0x3F8F3A, 0x4FA347, 0x377F33], 0x6B4226); },
+    maple(g, R) { return B.shaped(g, R, 'teardrop', [0xE0532E, 0xF07A2E, 0xC0392B, 0xF29C38], 0x5E3B26); },
     cherry(g, R) {
-      const h = B.broad(g, R, [0xF7A8C8, 0xF4C2D7, 0xEE88B0, 0xFAD1E0], 0x5B3A29, 2.2, 1.55, .95, 9);
+      const h = B.shaped(g, R, 'vase', [0xF7A8C8, 0xF4C2D7, 0xEE88B0, 0xFAD1E0], 0x5B3A29);
       const pg = new T.Group(); pg.userData.petals = true;
       for (let i = 0; i < 14; i++) { const p = at(mesh(new T.PlaneGeometry(.12, .09), 0xF7B6CF, { side: T.DoubleSide }), (R() - .5) * 3, R() * h, (R() - .5) * 3); p.userData.v = .25 + R() * .3; p.userData.top = h; pg.add(p); }
       g.add(pg); return h;
     },
-    jacaranda(g, R) { return B.broad(g, R, [0x9B7BE0, 0xB59BF0, 0x7E5CC9], 0x5A4033, 2.6, 1.5, .95, 9); },
+    jacaranda(g, R) { return B.shaped(g, R, 'umbrella', [0x9B7BE0, 0xB59BF0, 0x7E5CC9], 0x5A4033); },
     ginkgo(g, R) { g.add(cyl(.16, .3, 3.4, 0x6E5338)); crown(g, [0xE9B934, 0xF0C64A, 0xD39E22], 7, 0, 3.7, 0, .8, .8, R); crown(g, [0xF0C64A, 0xE3AE2E], 4, 0, 2.6, 0, 1, .65, R); return 5.4; },
     birch(g, R) {
       const bm = { map: birchTex(), bumpMap: birchTex(), bumpScale: .015, roughness: .8, clearcoat: 0 };
@@ -358,12 +431,12 @@
     },
     succulent(g, R) {
       // an echeveria: plump, waxy leaves spiralling out from the centre, the inner ones smaller and more upright
-      const n = 38, im = new T.InstancedMesh(fleshGeo(), new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, clearcoat: .45, clearcoatRoughness: .3 }), n), m4 = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion(), cc = new T.Color();
+      const n = 38, im = new T.InstancedMesh(fleshGeo(), new T.MeshPhysicalMaterial({ color: 0x7FB59A, vertexColors: true, roughness: .55, clearcoat: .25, clearcoatRoughness: .4 }), n), m4 = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion(), cc = new T.Color();
       for (let i = 0; i < n; i++) {
         const f = 1 - i / n, a = i * 2.39996, len = .22 + .5 * Math.pow(f, .8), tilt = .28 + (1 - f) * 1.0;
         e.set(0, -a, tilt, 'YXZ'); q.setFromEuler(e);
         m4.compose(new T.Vector3(Math.cos(a) * .03, .04 + (1 - f) * .14, Math.sin(a) * .03), q, new T.Vector3(len, len * 1.1, len * 1.05)); im.setMatrixAt(i, m4);
-        cc.setHSL(.36 + R() * .05, .28 + R() * .1, .5 + f * .08 + R() * .05); im.setColorAt(i, cc);
+        cc.setScalar(.82 + f * .12 + R() * .1); im.setColorAt(i, cc);
       }
       const sh = mesh(new T.SphereGeometry(.75, 8, 6), 0); sh.visible = false; sh.position.y = .3; g.add(sh);
       g.add(im); g.scale.setScalar(1.5); return 1.2;
@@ -454,17 +527,17 @@
       g.add(at(cone(.3, .7, 0x2F5E3A), 0, 5.2, 0)); return 5.9;
     },
     magnolia(g, R) {
-      const h = B.broad(g, R, [0x3F7F3A, 0x4A8C43, 0x356F33], 0x5E4A3A, 2.3, 1.4, 1, 8);
+      const h = B.shaped(g, R, 'pyramid', [0x3F7F3A, 0x4A8C43, 0x356F33], 0x5E4A3A);
       for (let i = 0; i < 16; i++) { const fl = new T.Group(); for (let k = 0; k < 5; k++) { const pt = mesh(new T.SphereGeometry(.13, 6, 4), k % 2 ? 0xF6E3EC : 0xFFFFFF); pt.scale.set(.6, 1.1, .35); pt.position.y = .1; const pv2 = new T.Group(); pv2.rotation.set(.5, k * 1.26, 0); pv2.add(pt); fl.add(pv2); }
-        const a = R() * 6.3, r2 = .6 + R() * 1.1; fl.position.set(Math.cos(a) * r2, h - 1.3 + R() * 1.4, Math.sin(a) * r2); g.add(fl); }
+        const cl = g.userData.clumps[Math.floor(R() * g.userData.clumps.length)], a = R() * 6.3; fl.position.set(cl.p.x + Math.cos(a) * cl.r * .8, cl.p.y + cl.r * .35, cl.p.z + Math.sin(a) * cl.r * .8); g.add(fl); }
       return h;
     },
     // fruit trees: a broad crown, then fruit set into its surface, mostly round the sides and underneath where it hangs
     fruitTree(g, R, cols, trunk, fruit, n, fr, o = {}) {
-      const h = B.broad(g, R, cols, trunk, 2.3, 1.35, 1.0, 8), cy = 3.3;
+      const h = B.shaped(g, R, o.form || 'globe', cols, trunk), CL = g.userData.clumps;
       const mat = Object.assign({ roughness: .35, clearcoat: .8, clearcoatRoughness: .15 }, o.m || {});
       for (let i = 0; i < n; i++) {
-        const a = R() * 6.3, y = -.75 + R() * 1.05, rad = Math.sqrt(1 - y * y), x = Math.cos(a) * rad * 2.1, z = Math.sin(a) * rad * 2.1, py = cy + y * 1.4;
+        const cl = CL[i % CL.length], a = R() * 6.3, y = -.75 + R() * 1.05, rad = Math.sqrt(1 - y * y), x = cl.p.x + Math.cos(a) * rad * cl.r * .85, z = cl.p.z + Math.sin(a) * rad * cl.r * .85, py = cl.p.y + y * cl.r * .7;
         const f = new T.Group(); f.position.set(x, py, z);
         const ball = mesh(new T.SphereGeometry(fr * (.85 + R() * .3), 28, 20), fruit[i % fruit.length], mat); ball.scale.y = o.tall || .95; f.add(ball);
         if (o.pair) { const b2 = ball.clone(); b2.position.set(fr * 1.6, -fr * .4, 0); f.add(b2); const st = new T.CatmullRomCurve3([new T.Vector3(0, fr, 0), new T.Vector3(fr * .9, fr * 3, 0), new T.Vector3(fr * 1.6, fr * .6, 0)]); f.add(new T.Mesh(new T.TubeGeometry(st, 10, .012, 5), M(0x5E7A2E))); }
@@ -474,10 +547,10 @@
       }
       return h;
     },
-    apple(g, R) { return B.fruitTree(g, R, [0x4F9A3A, 0x5CAA45, 0x427F32], 0x6B4A2E, [0xB80C24, 0xA00A20, 0xC8202E, 0x8DB02A], 22, .21); },
-    blackcherry(g, R) { return B.fruitTree(g, R, [0x3E8A3A, 0x47963F, 0x356F33], 0x4A2E22, [0x4A0A16, 0x5E0B1C, 0x3A0812], 22, .1, { pair: true, m: { roughness: .2, clearcoat: 1, clearcoatRoughness: .05 } }); },
+    apple(g, R) { return B.fruitTree(g, R, [0x4F9A3A, 0x5CAA45, 0x427F32], 0x6B4A2E, [0xB80C24, 0xA00A20, 0xC8202E, 0x8DB02A], 22, .21, { form: 'goblet' }); },
+    blackcherry(g, R) { return B.fruitTree(g, R, [0x3E8A3A, 0x47963F, 0x356F33], 0x4A2E22, [0x4A0A16, 0x5E0B1C, 0x3A0812], 22, .1, { form: 'column', pair: true, m: { roughness: .2, clearcoat: 1, clearcoatRoughness: .05 } }); },
     orange(g, R) { return B.fruitTree(g, R, [0x2F7A34, 0x3A8A3C, 0x276A2E], 0x5E4632, [0xE8650A, 0xEF7410, 0xD95A06], 20, .21, { m: { roughness: .55, clearcoat: .3, bumpMap: tex().bark, bumpScale: .004 } }); },
-    peach(g, R) { return B.fruitTree(g, R, [0x5A9E3E, 0x66AD47, 0x4C8C35], 0x6A4A36, [0xF08A56, 0xF29A66], 18, .2, { blush: 0xD8453A, m: { roughness: .7, clearcoat: .1 } }); },
+    peach(g, R) { return B.fruitTree(g, R, [0x5A9E3E, 0x66AD47, 0x4C8C35], 0x6A4A36, [0xF08A56, 0xF29A66], 18, .2, { form: 'goblet-low', blush: 0xD8453A, m: { roughness: .7, clearcoat: .1 } }); },
     banana(g, R) {
       // a soft green pseudostem, huge paddle leaves arching out, and a bunch of bananas with its purple bud hanging below
       const H = 2.5; g.add(cyl(.17, .26, H, 0x5E7A34));
@@ -540,11 +613,32 @@
     });
     return obj;
   }
+  // a sapling: a slim young stem with its first few leaves, the species' colour, not a shrunken adult tree
+  const SAPLING = new Set(['oak', 'maple', 'cherry', 'jacaranda', 'ginkgo', 'birch', 'willow', 'bonsai', 'baobab', 'olive', 'cypress', 'magnolia', 'apple', 'blackcherry', 'orange', 'peach', 'honesty', 'sequoia', 'pine', 'fir']);
+  function sapling(g, sp, R, k) {
+    const H = 1.2 + k * .9, bark = sp === 'birch' ? 0xE6E1D6 : sp === 'sequoia' ? 0x8A4B2E : 0x6E5236, V = (x, y, z) => new T.Vector3(x, y, z);
+    if (sp === 'sequoia' || sp === 'pine' || sp === 'fir' || sp === 'cypress') {
+      limb(g, V(0, 0, 0), V(0, H, 0), .07, .02, bark);
+      const c = sp === 'cypress' ? 0x356B41 : sp === 'sequoia' ? 0x3E6B3A : 0x2F5E3A, tiers = 3 + Math.round(k * 2);
+      for (let i = 0; i < tiers; i++) { const f = i / tiers; g.add(at(cone((.42 - f * .3) * (sp === 'cypress' ? .55 : 1), .5, c), 0, .35 + f * (H - .3), 0)); }
+      return H + .3;
+    }
+    const leafC = sp === 'honesty' ? [0xF5C542, 0xE8B530] : [SP[sp].leaf, new T.Color(SP[sp].leaf).multiplyScalar(.85).getHex()];
+    const top = V((R() - .5) * .15, H, (R() - .5) * .15); limb(g, V(0, 0, 0), top, .06, .025, bark);
+    const tw = 2 + Math.round(k * 2);
+    for (let i = 0; i < tw; i++) {
+      const a = i * 2.4 + R(), y = H * (.45 + i / tw * .45), e = V(Math.cos(a) * (.3 + k * .2), y + .22, Math.sin(a) * (.3 + k * .2));
+      limb(g, V(0, y, 0), e, .025, .01, bark); g.add(at(blob(.17 + k * .06, leafC[i % 2], { leafy: true }), e.x, e.y + .04, e.z));
+    }
+    g.add(at(blob(.22 + k * .08, leafC[0], { leafy: true }), top.x, top.y + .08, top.z));
+    return H + .35;
+  }
   // one plant at a growth between 0 (just sprouted) and 1 (full size)
   function plant(sp, gr, seed = 7) {
     const g = new T.Group(), inner = new T.Group(); g.add(inner);
     let h;
     if (gr < .1) { h = sprout(inner, sp); inner.scale.setScalar(2.4); h *= 2.4; }
+    else if (gr < .3 && SAPLING.has(sp)) { h = sapling(inner, sp, rnd(seed * 31 + 5), (gr - .1) / .2); }
     else { h = (B[sp] || B.oak)(inner, rnd(seed * 97 + 13)); const s = .22 + .78 * Math.min(1, (gr - .1) / .9); inner.scale.multiplyScalar(s); h *= s; }
     g.userData = { sp, h, sway: seed * .7 };
     return g;
@@ -809,7 +903,7 @@
     function place() {
       plants.forEach(p => S.remove(p.obj)); plants = [];
       roster().forEach((o, i) => {
-        const grey = o.sp === 'honesty' && o.lv < 1, gr = o.sp === 'honesty' ? (grey ? .55 : Math.min(1, .3 + o.lv * .12)) : growth(o.lv);   // the Honesty Tree waits in grey until your first released pledge
+        const grey = o.sp === 'honesty' && o.lv < 1, gr = o.sp === 'honesty' ? (grey ? .05 : growth(o.lv + 1)) : growth(o.lv);   // the Honesty Tree waits in grey until your first released pledge
         const obj = plant(o.sp, gr, i + 3), [x, z] = o.sp === 'honesty' ? honestySlot : SLOT(i); if (grey) stone(obj);
         obj.position.set(x, 0, z); obj.rotation.y = i * 1.3;
         const sr = Math.max(.45, obj.userData.h * .32), sh = new T.Mesh(new T.PlaneGeometry(sr * 2, sr * 2), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; obj.add(sh);
@@ -992,7 +1086,7 @@
       const o = slides[idx], gl = host(); if (!gl || !gl._swap) return;
       if (idx === 0) { gl._swap(null); return; }
       await three(); T = T || THREE;
-      const grey = o.locked || (o.sp === 'honesty' && o.lv < 1), gr = o.sp === 'honesty' ? (o.lv < 1 ? .55 : Math.min(1, .3 + o.lv * .12)) : growth(o.lv);
+      const grey = o.locked || (o.sp === 'honesty' && o.lv < 1), gr = o.sp === 'honesty' ? (o.lv < 1 ? .05 : growth(o.lv + 1)) : growth(o.lv);
       // the home scene renders in sRGB with soft studio light: give the plant its own copy of each colour, converted, so it isn't washed out
       const obj = plant(o.sp, gr, idx + 3), seen = new Map();
       obj.traverse(m => { if (!m.material) return; if (!seen.has(m.material)) { const c = m.material.clone(); c.color.convertSRGBToLinear(); c.emissive && c.emissive.convertSRGBToLinear(); c.envMapIntensity = .35;

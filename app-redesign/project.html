@@ -1955,6 +1955,25 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pnode.spot-lit{animation:spotBob 1.5s ease-in-out infinite!important}
 @keyframes spotBob{0%,100%{scale:1}50%{scale:1.16}}
 @media (prefers-reduced-motion:reduce){.pnode.spot-lit{animation:none!important}}
+
+/* a goal that ended short: a grey card and cup; under 40% the cup breaks into bubbles that pop */
+.fin-card.grey{color:#E4E9F2;background:linear-gradient(160deg,#5B6474,#3C4452 60%,#2C323D);box-shadow:0 24px 50px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.fin-card.grey h2{color:#F2F5FA}.fin-card.grey p{color:#C9D1DE}
+.fin-cup.grey{filter:grayscale(1) brightness(.92) contrast(.9)}
+.fin-card.bursting .fin-cup{transition:opacity .6s ease .1s,transform .7s ease;opacity:0;transform:scale(.86)}
+.fin-card{transition:background .5s}
+.fin-bub{position:absolute;left:0;right:0;top:18px;height:120px;pointer-events:none}
+.fin-bub i{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),rgba(255,255,255,.12) 38%,rgba(190,210,240,.18) 70%,rgba(255,255,255,.5));box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);opacity:0}
+.fin-acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.map-card.failed{filter:grayscale(.9) brightness(.82)}
+.fail-k{background:rgba(120,130,150,.35)!important;color:#E4E9F2!important}
+.stop.lost .coin3d,.stop.lost{filter:grayscale(.85)}
+.mc-wrap:has(>.map-card.failed){filter:grayscale(.9) brightness(.85)}
+
+/* the end date on the card: a small pill, the whole thing is the date picker */
+.c-end{position:relative;display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#DCE8FF;background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4);cursor:pointer;width:max-content}
+.c-end input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.scr.light .c-end{color:#1D4ED8;background:rgba(47,111,237,.1)}
 </style>
 </head>
 <body>
@@ -3016,7 +3035,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       host._swap = obj => {
         bits.splice(0).forEach(p => root.remove(p.m));
         if (alt) { root.remove(alt); alt = null; }
-        if (obj) { const h = Math.max(.5, obj.userData.h || 2), k = Math.min(2.1 / h, 1.4); obj.scale.setScalar(k * .6); obj.position.y = .3; obj.userData.k = k; obj.userData.fitH = h * k; obj.userData.born = nowS; alt = obj; root.add(obj); }
+        if (obj) { const bx = new THREE.Box3().setFromObject(obj), wd = Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z), h = Math.max(.5, obj.userData.h || 2, wd * .78), k = Math.min(2.1 / h, 1.4); obj.scale.setScalar(k * .6); obj.position.y = .3; obj.userData.k = k; obj.userData.fitH = h * k; obj.userData.born = nowS; alt = obj; root.add(obj); }
         plant.visible = !alt;
       };
       // tap a plant at home and it answers in its own way: petals, falling leaves, a fruit, a coconut, a snap, gold dust
@@ -3631,6 +3650,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt && bt.classList.add('in'); } };
     setTimeout(step, 380);
   }
+  scr.addEventListener('path:refresh', () => { try { render(false); } catch (e) {} });   // the end date moved on the card: redraw the road to it
   function render(moved) { { const c0 = commits()[0]; scr.classList.toggle('fab-live', !!(c0 && B(0).ans && B(0).ans[c0.start || 0])); }
     { const dl = q('[data-dl]'); if (dl) dl.classList.toggle('in', !!B(active).started); }
     ensure();
@@ -3982,8 +4002,12 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     spotOff(true); if (POD && podOn) { podOn = false; render(false); }
     camHold = false; sel = LAST; render(false);
     if (!UI.reduce) { await sleep(500); await manWalk(Math.max(0, manAt >= 0 ? manAt : at), LAST); }
-    const tn = q(`[data-stop="${LAST}"]`); if (tn) { tn.classList.add('won'); pop(tn, 'landed', 1300); UI.burst && UI.burst(tn, 40, 10); }
+    // how it went, as a share of its check-ins: 100% earns the trophy outright, 40–99% may claim it, under 40% the bubble bursts
+    const A = B(j).ans, vals = Object.keys(A).map(k => A[k]).filter(Boolean), yes = vals.filter(v => v === 'yes').length;
+    const pct = vals.length ? Math.round(yes / vals.length * 100) : 0;
+    const tn = q(`[data-stop="${LAST}"]`); if (tn) { tn.classList.add(pct >= 40 ? 'won' : 'lost'); pop(tn, 'landed', 1300); if (pct >= 100) UI.burst && UI.burst(tn, 40, 10); }
     await sleep(UI.reduce ? 0 : 900);
+    if (pct < 100) { await settleShort(j, pct); return; }
     scr.__complete && scr.__complete(j);
     // what finishing earns (XP and a level-up, the week's card, a new plant) goes first; the trophy comes last
     await sleep(1900);
@@ -4006,6 +4030,46 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
     });
     await (scr.__fxGate ? scr.__fxGate(showTrophy) : showTrophy());
   }
+  /* a goal that ended short. 40–99%: your call whether it earns the trophy. Under 40%: the trophy greys, breaks into bubbles and they pop, gently */
+  const GREYCUP = TROPHY.replace('class="fin-cup"', 'class="fin-cup grey"');
+  function settleShort(j, pct) {
+    return new Promise(done => {
+      const c = commits()[j] || {}, goal = String(c.goal || 'Your goal').replace(/[&<>]/g, ''), opt = pct >= 40;
+      const sh = document.createElement('div'); sh.className = 'fin-sheet short';
+      sh.innerHTML = `<div class="fin-card grey" role="dialog" aria-modal="true" aria-labelledby="fin-h">${GREYCUP}<div class="fin-bub" aria-hidden="true"></div>
+        <h2 id="fin-h">${opt ? 'You finished' : 'Not this time'}</h2>
+        <p><b>${goal}</b>: you kept <b>${pct}%</b> of your check-ins.${opt ? ' Do you want to keep the trophy?' : ''}</p>
+        <div class="fin-acts">${opt ? `<button class="btn" type="button" data-fin-claim><span class="face">Claim trophy</span></button><button class="btn ghost fin-ghost" type="button" data-fin-pass><span class="face">Let it go</span></button>`
+          : `<button class="btn" type="button" data-fin-done><span class="face">Got it</span></button>`}</div></div>`;
+      scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
+      const card = sh.querySelector('.fin-card'), cup = sh.querySelector('.fin-cup'), bub = sh.querySelector('.fin-bub');
+      const close = () => { sh.classList.remove('on'); setTimeout(() => { sh.remove(); done(); }, 380); };
+      // the cup gives way to a handful of soap bubbles that drift up and pop one by one
+      const burst = () => new Promise(res => {
+        card.classList.add('bursting'); window.SFX && SFX('soft');
+        if (UI.reduce) { cup.style.opacity = 0; return res(); }
+        const n = 13; for (let i = 0; i < n; i++) {
+          const b = document.createElement('i'), sz = 10 + Math.random() * 22, x = (Math.random() - .5) * 120, y = (Math.random() - .5) * 70;
+          Object.assign(b.style, { width: sz + 'px', height: sz + 'px', left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)` }); bub.appendChild(b);
+          const life = 900 + i * 140 + Math.random() * 200;
+          b.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .25 },
+            { transform: `translate(-50%,calc(-50% - ${30 + Math.random() * 40}px)) scale(1)`, opacity: 1, offset: .85 },
+            { transform: `translate(-50%,calc(-50% - ${40 + Math.random() * 40}px)) scale(1.6)`, opacity: 0 }], { duration: life, easing: 'ease-out', fill: 'forwards' });
+          setTimeout(() => { window.SFX && SFX('bubble'); }, life * .86);
+        }
+        setTimeout(res, 900 + n * 140 + 300);
+      });
+      const fail = async () => { scr.__fail && scr.__fail(j, pct); await burst(); };
+      sh.addEventListener('click', async e => {
+        e.stopPropagation();
+        if (e.target.closest('[data-fin-claim]')) { window.SFX && SFX('claim'); card.classList.remove('grey'); cup.classList.remove('grey'); UI.burst && UI.burst(cup, 40, 10); scr.__complete && scr.__complete(j, pct); setTimeout(close, 900); }
+        else if (e.target.closest('[data-fin-pass]')) { sh.querySelector('.fin-acts').style.visibility = 'hidden'; await fail(); close(); }
+        else if (e.target.closest('[data-fin-done]')) close();
+      });
+      if (!opt) { sh.querySelector('.fin-acts').style.visibility = 'hidden'; setTimeout(async () => { await fail(); sh.querySelector('.fin-acts').style.visibility = ''; }, UI.reduce ? 0 : 900); }
+    });
+  }
+  scr.__settleShort = settleShort;   // for tests
   /* once he's on the day: everything else dims, only that bubble stays lit until it's tapped */
   let spot = null;
   function spotOn(node) {

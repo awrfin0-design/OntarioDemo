@@ -1815,7 +1815,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       host._swap = obj => {
         bits.splice(0).forEach(p => root.remove(p.m));
         if (alt) { root.remove(alt); alt = null; }
-        if (obj) { const h = Math.max(.5, obj.userData.h || 2), k = Math.min(2.1 / h, 1.4); obj.scale.setScalar(k * .6); obj.position.y = .3; obj.userData.k = k; obj.userData.fitH = h * k; obj.userData.born = nowS; alt = obj; root.add(obj); }
+        if (obj) { const bx = new THREE.Box3().setFromObject(obj), wd = Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z), h = Math.max(.5, obj.userData.h || 2, wd * .78), k = Math.min(2.1 / h, 1.4); obj.scale.setScalar(k * .6); obj.position.y = .3; obj.userData.k = k; obj.userData.fitH = h * k; obj.userData.born = nowS; alt = obj; root.add(obj); }
         plant.visible = !alt;
       };
       // tap a plant at home and it answers in its own way: petals, falling leaves, a fruit, a coconut, a snap, gold dust

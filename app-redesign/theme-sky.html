@@ -1955,6 +1955,25 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pnode.spot-lit{animation:spotBob 1.5s ease-in-out infinite!important}
 @keyframes spotBob{0%,100%{scale:1}50%{scale:1.16}}
 @media (prefers-reduced-motion:reduce){.pnode.spot-lit{animation:none!important}}
+
+/* a goal that ended short: a grey card and cup; under 40% the cup breaks into bubbles that pop */
+.fin-card.grey{color:#E4E9F2;background:linear-gradient(160deg,#5B6474,#1C6DAC 60%,#1E75B7);box-shadow:0 24px 50px -20px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.18)}
+.fin-card.grey h2{color:#F2F5FA}.fin-card.grey p{color:#C9D1DE}
+.fin-cup.grey{filter:grayscale(1) brightness(.92) contrast(.9)}
+.fin-card.bursting .fin-cup{transition:opacity .6s ease .1s,transform .7s ease;opacity:0;transform:scale(.86)}
+.fin-card{transition:background .5s}
+.fin-bub{position:absolute;left:0;right:0;top:18px;height:120px;pointer-events:none}
+.fin-bub i{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),rgba(255,255,255,.12) 38%,rgba(190,210,240,.18) 70%,rgba(255,255,255,.5));box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);opacity:0}
+.fin-acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.map-card.failed{filter:grayscale(.9) brightness(.82)}
+.fail-k{background:rgba(120,130,150,.35)!important;color:#E4E9F2!important}
+.stop.lost .coin3d,.stop.lost{filter:grayscale(.85)}
+.mc-wrap:has(>.map-card.failed){filter:grayscale(.9) brightness(.85)}
+
+/* the end date on the card: a small pill, the whole thing is the date picker */
+.c-end{position:relative;display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#DCE8FF;background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4);cursor:pointer;width:max-content}
+.c-end input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.scr.light .c-end{color:#1D4ED8;background:rgba(47,111,237,.1)}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -3700,7 +3719,7 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 .splash.sp3d{justify-content:flex-end;padding-bottom:15vh;background:#2A9AE5}
 .splash.sp3d .sp-mark{display:none}
 .splash.sp3d .sp-name,.splash.sp3d .sp-sub{position:relative;z-index:1}
-.splash.sp3d .sp-name{font:italic 400 46px "Iowan Old Style","Bitstream Charter",Georgia,serif;letter-spacing:.01em;color:#F2F5FF;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.splash.sp3d .sp-name{font:700 44px Inter,system-ui,-apple-system,sans-serif;letter-spacing:-.02em;color:#F2F5FF;text-shadow:0 2px 18px rgba(0,0,0,.45)}
 .splash.sp3d .sp-sub{font:500 11.5px Inter,system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#B9C8EE;margin-top:6px}
 .scr.light .splash.sp3d .sp-name{color:#F2F5FF}
 </style>
@@ -4661,6 +4680,10 @@ html[data-btnv="c"] body .scr :is(.kind .kd,.c-stake,.map-card .t .kind .c-stake
 html[data-btnv="c"] body .scr :is(.btn.dim,.ob-cta.dim) .face.face{background:var(--b2)!important;opacity:.72!important;filter:saturate(.8)!important;box-shadow:var(--cx-sh2)!important}
 html[data-btnv="c"] body .scr .ob-cta.dim{opacity:1!important;filter:none!important;background:none!important;box-shadow:none!important}
 html[data-btnv="c"] body .scr:not(.fab-live) .fab.wide.wide{opacity:.8!important}
+/* selected vs not: unselected options sit back (darker, muted text), the selected one is bright with a white ring */
+html body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button):not(.on):not(.on):not(.on){filter:saturate(.55) brightness(.68);color:rgba(220,230,255,.72)!important}
+html body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button).on.on.on{filter:brightness(1.12) saturate(1.15);color:#fff!important;box-shadow:0 0 0 2.5px #fff,0 0 18px rgba(120,160,255,.55),inset 0 1px 0 rgba(255,255,255,.45)!important}
+html body .scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button):not(.on):not(.on):not(.on){filter:saturate(.6) brightness(1.04);opacity:.7}
 </style>
 </head>
 <body>
@@ -6167,7 +6190,7 @@ html[data-btnv="c"] body .scr:not(.fab-live) .fab.wide.wide{opacity:.8!important
       host._swap = obj => {
         bits.splice(0).forEach(p => root.remove(p.m));
         if (alt) { root.remove(alt); alt = null; }
-        if (obj) { const h = Math.max(.5, obj.userData.h || 2), k = Math.min(2.1 / h, 1.4); obj.scale.setScalar(k * .6); obj.position.y = .3; obj.userData.k = k; obj.userData.fitH = h * k; obj.userData.born = nowS; alt = obj; root.add(obj); }
+        if (obj) { const bx = new THREE.Box3().setFromObject(obj), wd = Math.max(bx.max.x - bx.min.x, bx.max.z - bx.min.z), h = Math.max(.5, obj.userData.h || 2, wd * .78), k = Math.min(2.1 / h, 1.4); obj.scale.setScalar(k * .6); obj.position.y = .3; obj.userData.k = k; obj.userData.fitH = h * k; obj.userData.born = nowS; alt = obj; root.add(obj); }
         plant.visible = !alt;
       };
       // tap a plant at home and it answers in its own way: petals, falling leaves, a fruit, a coconut, a snap, gold dust
@@ -6782,6 +6805,7 @@ html[data-btnv="c"] body .scr:not(.fab-live) .fab.wide.wide{opacity:.8!important
     const step = () => { if (id !== typeT || !qe.isConnected) return; i++; qe.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(step, 26 + (/[ ,?]/.test(txt[i - 1]) ? 40 : 0)); else { qe.classList.remove('typing'); bt && bt.classList.add('in'); } };
     setTimeout(step, 380);
   }
+  scr.addEventListener('path:refresh', () => { try { render(false); } catch (e) {} });   // the end date moved on the card: redraw the road to it
   function render(moved) { { const c0 = commits()[0]; scr.classList.toggle('fab-live', !!(c0 && B(0).ans && B(0).ans[c0.start || 0])); }
     { const dl = q('[data-dl]'); if (dl) dl.classList.toggle('in', !!B(active).started); }
     ensure();
@@ -7133,8 +7157,12 @@ html[data-btnv="c"] body .scr:not(.fab-live) .fab.wide.wide{opacity:.8!important
     spotOff(true); if (POD && podOn) { podOn = false; render(false); }
     camHold = false; sel = LAST; render(false);
     if (!UI.reduce) { await sleep(500); await manWalk(Math.max(0, manAt >= 0 ? manAt : at), LAST); }
-    const tn = q(`[data-stop="${LAST}"]`); if (tn) { tn.classList.add('won'); pop(tn, 'landed', 1300); UI.burst && UI.burst(tn, 40, 10); }
+    // how it went, as a share of its check-ins: 100% earns the trophy outright, 40–99% may claim it, under 40% the bubble bursts
+    const A = B(j).ans, vals = Object.keys(A).map(k => A[k]).filter(Boolean), yes = vals.filter(v => v === 'yes').length;
+    const pct = vals.length ? Math.round(yes / vals.length * 100) : 0;
+    const tn = q(`[data-stop="${LAST}"]`); if (tn) { tn.classList.add(pct >= 40 ? 'won' : 'lost'); pop(tn, 'landed', 1300); if (pct >= 100) UI.burst && UI.burst(tn, 40, 10); }
     await sleep(UI.reduce ? 0 : 900);
+    if (pct < 100) { await settleShort(j, pct); return; }
     scr.__complete && scr.__complete(j);
     // what finishing earns (XP and a level-up, the week's card, a new plant) goes first; the trophy comes last
     await sleep(1900);
@@ -7157,6 +7185,46 @@ html[data-btnv="c"] body .scr:not(.fab-live) .fab.wide.wide{opacity:.8!important
     });
     await (scr.__fxGate ? scr.__fxGate(showTrophy) : showTrophy());
   }
+  /* a goal that ended short. 40–99%: your call whether it earns the trophy. Under 40%: the trophy greys, breaks into bubbles and they pop, gently */
+  const GREYCUP = TROPHY.replace('class="fin-cup"', 'class="fin-cup grey"');
+  function settleShort(j, pct) {
+    return new Promise(done => {
+      const c = commits()[j] || {}, goal = String(c.goal || 'Your goal').replace(/[&<>]/g, ''), opt = pct >= 40;
+      const sh = document.createElement('div'); sh.className = 'fin-sheet short';
+      sh.innerHTML = `<div class="fin-card grey" role="dialog" aria-modal="true" aria-labelledby="fin-h">${GREYCUP}<div class="fin-bub" aria-hidden="true"></div>
+        <h2 id="fin-h">${opt ? 'You finished' : 'Not this time'}</h2>
+        <p><b>${goal}</b>: you kept <b>${pct}%</b> of your check-ins.${opt ? ' Do you want to keep the trophy?' : ''}</p>
+        <div class="fin-acts">${opt ? `<button class="btn" type="button" data-fin-claim><span class="face">Claim trophy</span></button><button class="btn ghost fin-ghost" type="button" data-fin-pass><span class="face">Let it go</span></button>`
+          : `<button class="btn" type="button" data-fin-done><span class="face">Got it</span></button>`}</div></div>`;
+      scr.appendChild(sh); requestAnimationFrame(() => sh.classList.add('on'));
+      const card = sh.querySelector('.fin-card'), cup = sh.querySelector('.fin-cup'), bub = sh.querySelector('.fin-bub');
+      const close = () => { sh.classList.remove('on'); setTimeout(() => { sh.remove(); done(); }, 380); };
+      // the cup gives way to a handful of soap bubbles that drift up and pop one by one
+      const burst = () => new Promise(res => {
+        card.classList.add('bursting'); window.SFX && SFX('soft');
+        if (UI.reduce) { cup.style.opacity = 0; return res(); }
+        const n = 13; for (let i = 0; i < n; i++) {
+          const b = document.createElement('i'), sz = 10 + Math.random() * 22, x = (Math.random() - .5) * 120, y = (Math.random() - .5) * 70;
+          Object.assign(b.style, { width: sz + 'px', height: sz + 'px', left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)` }); bub.appendChild(b);
+          const life = 900 + i * 140 + Math.random() * 200;
+          b.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .25 },
+            { transform: `translate(-50%,calc(-50% - ${30 + Math.random() * 40}px)) scale(1)`, opacity: 1, offset: .85 },
+            { transform: `translate(-50%,calc(-50% - ${40 + Math.random() * 40}px)) scale(1.6)`, opacity: 0 }], { duration: life, easing: 'ease-out', fill: 'forwards' });
+          setTimeout(() => { window.SFX && SFX('bubble'); }, life * .86);
+        }
+        setTimeout(res, 900 + n * 140 + 300);
+      });
+      const fail = async () => { scr.__fail && scr.__fail(j, pct); await burst(); };
+      sh.addEventListener('click', async e => {
+        e.stopPropagation();
+        if (e.target.closest('[data-fin-claim]')) { window.SFX && SFX('claim'); card.classList.remove('grey'); cup.classList.remove('grey'); UI.burst && UI.burst(cup, 40, 10); scr.__complete && scr.__complete(j, pct); setTimeout(close, 900); }
+        else if (e.target.closest('[data-fin-pass]')) { sh.querySelector('.fin-acts').style.visibility = 'hidden'; await fail(); close(); }
+        else if (e.target.closest('[data-fin-done]')) close();
+      });
+      if (!opt) { sh.querySelector('.fin-acts').style.visibility = 'hidden'; setTimeout(async () => { await fail(); sh.querySelector('.fin-acts').style.visibility = ''; }, UI.reduce ? 0 : 900); }
+    });
+  }
+  scr.__settleShort = settleShort;   // for tests
   /* once he's on the day: everything else dims, only that bubble stays lit until it's tapped */
   let spot = null;
   function spotOn(node) {
@@ -8486,15 +8554,31 @@ void main(){
   }
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
-    return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}${c.done ? ' gold' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        <span class="t">${c.done ? '<i class="gold-k">🏆 Completed</i>' : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span></span>
+    return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}${c.done ? (c.failed ? ' failed' : ' gold') : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
+        <span class="t">${c.done ? (c.failed ? `<i class="gold-k fail-k">Not completed · ${c.pct}%</i>` : '<i class="gold-k">🏆 Completed</i>') : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span>${endChip(c, j)}</span>
         <span class="r">${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
   }
   const open = new Set();                                                  // folders you've opened
   /* finished goals: a trophy for the cabinet, a golden card, and a Completed folder if you'd rather tuck it away */
   const trophies = [];
-  scr.__complete = j => { const c = commits[j]; if (!c || c.done) return; c.done = true; trophies.unshift(trophyRec(c, j)); buildMapCard(); };
+  // the end date, on the card: tap it to move it. "Every..." and "# times..." end on c.until, "By..." is due on c.by
+  const isoOf = n => { const d = dOf(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  function endChip(c, j) {
+    if (c.done || c.kind === 'on') return '';
+    const n = c.kind === 'by' ? c.by : c.until, today = scr.__pathDay ? scr.__pathDay() : 0, min = isoOf(Math.max(today, c.start || 0) + 1);
+    const lbl = n == null ? 'No end date' : `${c.kind === 'by' ? 'Due' : 'Ends'} ${mdOf(n)}${dOf(n).getFullYear() !== 2026 ? ', ' + dOf(n).getFullYear() : ''}`;
+    return `<label class="c-end" aria-label="${esc(lbl)}. Tap to change the end date."><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${esc(lbl)}<input type="date" data-end-pick="${j}" min="${min}" max="2028-12-31"${n != null ? ` value="${isoOf(n)}"` : ''}></label>`;
+  }
+  scr.addEventListener('change', e => {
+    const el = e.target.closest && e.target.closest('[data-end-pick]'); if (!el || !el.value) return;
+    const c = commits[+el.dataset.endPick]; if (!c) return;
+    const [y, m, d] = el.value.split('-').map(Number), n = Math.round((new Date(y, m - 1, d) - dOf(0)) / 864e5);
+    if (c.kind === 'by') c.by = n; else c.until = n;
+    window.SFX && SFX('soft'); buildMapCard(); scr.dispatchEvent(new CustomEvent('path:refresh'));
+  });
+  scr.__complete = (j, pct) => { const c = commits[j]; if (!c || c.done) return; c.done = true; c.pct = pct == null ? 100 : pct; trophies.unshift(Object.assign(trophyRec(c, j), { pct: c.pct })); buildMapCard(); };
+  scr.__fail = (j, pct) => { const c = commits[j]; if (!c || c.done) return; c.done = true; c.failed = true; c.pct = pct; buildMapCard(); };
   // everything the trophy remembers: when, how it went, what grew
   function trophyRec(c, j) {
     const h = (scr.__pathHistory ? scr.__pathHistory() : []).filter(e => e.j === j).sort((x, y) => x.d - y.d), DAY = 864e5;
@@ -8513,7 +8597,7 @@ void main(){
       <div class="cs-cup">🏆</div><h3>${esc(t.goal)}</h3><p class="cs-sub">Completed ${fmtD(t.at)}</p>
       ${t.commit ? `<p class="cs-what">${esc(t.commit)}</p>` : ''}
       <div class="cs-grid">${row('Started', t.start ? fmtD(t.start) : '—')}${row('Finished', fmtD(t.at))}${row('Lasted', pl(t.days || 1, 'day'))}
-        ${row('Check-ins', t.yes != null ? t.yes : '—')}${row('Misses', t.no != null ? t.no : '—')}${row('Best streak', t.best != null ? pl(t.best, 'day') : '—')}
+        ${t.pct != null ? row('Success', t.pct + '%') : ''}${row('Check-ins', t.yes != null ? t.yes : '—')}${row('Misses', t.no != null ? t.no : '—')}${row('Best streak', t.best != null ? pl(t.best, 'day') : '—')}
         ${t.pledge != null ? row('Pledge', '$' + t.pledge + ' per miss') : ''}${t.plant ? row('Grew', esc((window.__speciesName && window.__speciesName(t.plant)) || t.plant) + (t.stage ? ' · ' + t.stage : '')) : ''}</div>
       ${t.why ? `<p class="cs-why">Why: ${esc(t.why)}</p>` : ''}</div>`;
     document.querySelector('#wscr').appendChild(el); window.SFX && SFX('sheet'); requestAnimationFrame(() => el.classList.add('on'));
@@ -8823,11 +8907,11 @@ void main(){
   rlKnob.addEventListener('pointerup', relUp); rlKnob.addEventListener('pointercancel', relUp);
   rlKnob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); relDone(); } });
   // it waits its turn: a level-up, a celebration or the streak being doused plays out first
-  const busyFx = () => ['[data-lvlup]', '[data-streakfx]', '.cel'].some(sl => { const el = q(sl); return el && !el.hidden; });
+  const busyFx = () => scr.__eodDue || !!q('.eod') || ['[data-lvlup]', '[data-streakfx]', '.cel'].some(sl => { const el = q(sl); return el && !el.hidden; });
   // a period that settled short: its release waits its turn
   scr.addEventListener('path:miss', async e => {
     const it = Object.assign({}, e.detail);
-    await wait(150); while (busyFx()) await wait(250);
+    await wait(1100); while (busyFx()) await wait(250); await wait(450);   // after "That's it for today" is closed, with a breath between
     if (rel.hidden) relShow(it); else relQ.push(it);
   });
 
@@ -11615,7 +11699,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
   const careNeed = lv => 30 + (lv - 1) * 15;
   const care = c => c.care || (c.care = { pts: 0, run: 0, lastD: null, droop: false });
   const careLv = c => { let p = care(c).pts, lv = 1; while (p >= careNeed(lv) && lv < 40) { p -= careNeed(lv); lv++; } return lv; };
-  const STAGE = lv => lv <= 1 ? 'Sprout' : lv <= 3 ? 'Sapling' : lv <= 6 ? 'Young tree' : lv <= 9 ? 'Full tree' : 'In bloom';
+  const STAGE = lv => lv <= 1 ? 'Sprout' : lv <= 3 ? 'Sapling' : lv <= 6 ? 'Young' : lv <= 9 ? 'Fully grown' : 'In bloom';
   // what's in the garden: one plant per commitment, then the Honesty Tree
   function roster() {
     const out = commits().map((c, j) => {
@@ -11742,10 +11826,10 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
   let FL = null;
   const fleshGeo = () => {
     if (FL) return FL;
-    const g = new T.SphereGeometry(1, 24, 16), P = g.attributes.position, cols = [], pale = new T.Color(0x86B8A0), deep = new T.Color(0x4A8470), tip = new T.Color(0xD96F92), c = new T.Color();
+    const g = new T.SphereGeometry(1, 24, 16), P = g.attributes.position, cols = [], pale = new T.Color(0x6FA88E), deep = new T.Color(0x2E6A55), tip = new T.Color(0xC8507A), c = new T.Color();
     for (let i = 0; i < P.count; i++) {
       let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const u = (x + 1) / 2;   // 0 at the base, 1 at the tip
-      const w = Math.sin(Math.min(1, u * 1.15) * Math.PI) * .9 + .1 * (1 - u); z *= .56 * Math.pow(w, .7) + .03; y = y * .22 * (w + .25) + .22 * u * u; x = u * 1.0;
+      const w = Math.sin(Math.min(1, u * 1.15) * Math.PI) * .9 + .1 * (1 - u); z *= .4 * Math.pow(w, .7) + .02; y = y * .15 * (w + .25) + .2 * u * u; x = u * 1.0;
       P.setXYZ(i, x, y, z);
       c.copy(deep).lerp(pale, Math.min(1, u * 1.4)); if (u > .78) c.lerp(tip, (u - .78) / .22); cols.push(c.r, c.g, c.b);
     }
@@ -11796,15 +11880,88 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       limb(g, top, new T.Vector3(R() * .2, h + 1.5, R() * .2), .16, .05, trunk);
       crown(g, cols, n, 0, h + .9, 0, spread, r, R, o); return h + 2.2;
     },
-    oak(g, R) { return B.broad(g, R, [0x3F8F3A, 0x4FA347, 0x377F33], 0x6B4226, 2.4, 1.45, 1.1, 8); },
-    maple(g, R) { return B.broad(g, R, [0xE0532E, 0xF07A2E, 0xC0392B, 0xF29C38], 0x5E3B26, 2.5, 1.3, 1, 8); },
+    // each leafy species has its own architecture, so no two read as the same oval:
+    //  spread (oak): a short heavy trunk, massive near-horizontal limbs, a broad flat-topped crown wider than it is tall
+    //  teardrop (maple): a central leader, dense, widest a third of the way up, tapering to a point
+    //  vase (cherry): a low trunk fanning into arching limbs, separate puffs of blossom on their outer ends, airy and wide on top
+    //  umbrella (jacaranda): a tall clear trunk forking into long limbs that carry a thin, flat, very wide canopy
+    //  pyramid (magnolia): a skirt of foliage nearly to the ground, tapering in even tiers to the tip
+    //  goblet (apple, peach): an open centre, limbs up and out, foliage in a ring with a hollow middle
+    //  globe (orange): a short trunk and a dense, compact ball of glossy foliage
+    //  column (black cherry): tall and narrow, upright, foliage stacked close along the leader
+    shaped(g, R, form, cols, trunk, o) {
+      const V = (x, y, z) => new T.Vector3(x, y, z), C = g.userData.clumps = [];
+      const put = (p, r, i, sy = 1) => { const b = at(blob(r, cols[i % cols.length], o), p.x, p.y, p.z); b.scale.y *= sy; g.add(b); C.push({ p: p.clone(), r }); };
+      const flare = (rr, k = 5) => { for (let i = 0; i < k; i++) { const a = i / k * 6.283 + R() * .4; limb(g, V(0, rr * .9, 0), V(Math.cos(a) * rr * 1.6, .02, Math.sin(a) * rr * 1.6), rr * .38, rr * .12, trunk); } };
+      let H = 4;
+      if (form === 'spread') {
+        const h = 1.7; limb(g, V(0, 0, 0), V(.1, h, 0), .5, .36, trunk); flare(.5, 6);
+        const L = 6; for (let i = 0; i < L; i++) {
+          const a = i / L * 6.283 + R() * .5, out = 2.1 + R() * .7, mid = V(Math.cos(a) * out * .5, h + .55 + R() * .3, Math.sin(a) * out * .5), end = V(Math.cos(a) * out, h + .9 + R() * .5, Math.sin(a) * out);
+          limb(g, V(0, h - .2, 0), mid, .26, .15, trunk); limb(g, mid, end, .15, .06, trunk);
+          put(end.clone().add(V(0, .35, 0)), .95 + R() * .2, i, .72); put(mid.clone().add(V(0, .65, 0)), .8, i + 1, .7);
+          const tw = end.clone().add(V(Math.cos(a + 1.2) * .7, .2, Math.sin(a + 1.2) * .7)); limb(g, end, tw, .06, .02, trunk); put(tw.add(V(0, .3, 0)), .7, i + 2, .72);
+        }
+        put(V(0, h + 1.7, 0), 1.1, 0, .62); put(V(.6, h + 1.6, -.5), .9, 1, .62); H = h + 2.4;
+      } else if (form === 'teardrop') {
+        const h = 1.9; limb(g, V(0, 0, 0), V(0, h + 3.4, 0), .3, .05, trunk); flare(.3);
+        const tiers = 7; for (let t = 0; t < tiers; t++) {
+          const f = t / (tiers - 1), y = h + .2 + f * 3.1, rad = (f < .3 ? 1.15 + f * 1.4 : 1.57 * Math.pow((1 - f) / .7, .85)) + .12, k = Math.max(1, Math.round(rad * 4.2));
+          for (let i = 0; i < k; i++) { const a = i / k * 6.283 + t * .7 + R() * .3, p = V(Math.cos(a) * rad, y + (R() - .5) * .2, Math.sin(a) * rad); if (rad > .4) limb(g, V(0, y - .3, 0), p, .09, .03, trunk); put(p, .55 + rad * .2, i + t, .9); }
+        }
+        put(V(0, h + 3.5, 0), .42, 2); H = h + 3.9;
+      } else if (form === 'vase') {
+        const h = 1.2; limb(g, V(0, 0, 0), V(0, h, 0), .3, .24, trunk); flare(.3);
+        const L = 5; for (let i = 0; i < L; i++) {
+          const a = i / L * 6.283 + R() * .4, m = V(Math.cos(a) * 1.1, h + 1.5, Math.sin(a) * 1.1), e = V(Math.cos(a) * 2.4, h + 2.2 + R() * .4, Math.sin(a) * 2.4);
+          limb(g, V(0, h - .1, 0), m, .2, .1, trunk); limb(g, m, e, .1, .04, trunk);
+          put(m.clone().lerp(e, .45).add(V(0, .35, 0)), .62, i, .78); put(e.clone().add(V(0, .3, 0)), .78, i + 1, .74);
+          const d = e.clone().add(V(Math.cos(a + .9) * .8, -.35, Math.sin(a + .9) * .8)); limb(g, e, d, .04, .015, trunk); put(d, .52, i + 2, .8);   // the tips arch over and dip
+        }
+        put(V(0, h + 2.6, 0), .6, 3, .7); H = h + 3.2;
+      } else if (form === 'umbrella') {
+        const h = 2.7; limb(g, V(0, 0, 0), V(.05, h, 0), .28, .2, trunk); flare(.28);
+        const L = 4, top = h + 2.3; for (let i = 0; i < L; i++) {
+          const a = i / L * 6.283 + R() * .5, e = V(Math.cos(a) * 1.5, top, Math.sin(a) * 1.5); limb(g, V(0, h - .1, 0), e, .16, .06, trunk);
+          for (let k = 0; k < 2; k++) { const b = a + (k ? .5 : -.5), t2 = V(Math.cos(b) * 2.4, top + .15, Math.sin(b) * 2.4); limb(g, e, t2, .05, .02, trunk); }
+        }
+        const n = 16; for (let i = 0; i < n; i++) { const a = i * 2.39996, d = 2.6 * Math.sqrt((i + .5) / n), p = V(Math.cos(a) * d, top + .35 + (1 - d / 2.6) * .25 + (R() - .5) * .15, Math.sin(a) * d); put(p, .72, i, .5); }
+        H = top + .9;
+      } else if (form === 'pyramid') {
+        const h = .7; limb(g, V(0, 0, 0), V(0, h + 4.2, 0), .26, .04, trunk); flare(.26, 4);
+        const tiers = 7; for (let t = 0; t < tiers; t++) {
+          const f = t / (tiers - 1), y = h + .15 + f * 3.8, rad = 1.85 * (1 - f) + .12, k = Math.max(1, Math.round(rad * 4));
+          for (let i = 0; i < k; i++) { const a = i / k * 6.283 + t * .9 + R() * .3, p = V(Math.cos(a) * rad, y, Math.sin(a) * rad); if (rad > .35) limb(g, V(0, y - .1, 0), p, .07, .025, trunk); put(p, .5 + (1 - f) * .3, i + t, .78); }
+        }
+        H = h + 4.5;
+      } else if (form === 'goblet' || form === 'goblet-low') {
+        const low = form === 'goblet-low', h = low ? 1 : 1.4, w = low ? 2.1 : 1.7; limb(g, V(0, 0, 0), V(0, h, 0), .27, .2, trunk); flare(.27);
+        const L = 4; for (let i = 0; i < L; i++) {
+          const a = i / L * 6.283 + R() * .3 + .4, e = V(Math.cos(a) * w, h + (low ? 1.5 : 1.9), Math.sin(a) * w); limb(g, V(0, h - .1, 0), e, .16, .06, trunk);
+          put(e.clone().add(V(0, .3, 0)), .85, i, .8); put(e.clone().lerp(V(0, h, 0), .4).add(V(0, .2, 0)).add(V(Math.cos(a + .8) * .6, 0, Math.sin(a + .8) * .6)), .7, i + 1, .8);
+        }
+        const n = 8; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .2, p = V(Math.cos(a) * w * 1.08, h + (low ? 2 : 2.4) + (R() - .5) * .3, Math.sin(a) * w * 1.08); put(p, .62, i + 2, .78); }   // a ring, hollow in the middle
+        H = h + (low ? 2.8 : 3.2);
+      } else if (form === 'globe') {
+        const h = 1.2; limb(g, V(0, 0, 0), V(0, h + .6, 0), .24, .16, trunk); flare(.24);
+        const n = 26, cy = h + 1.55; for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, rr = Math.sqrt(1 - y * y), a = i * 2.39996; put(V(Math.cos(a) * rr * 1.35, cy + y * 1.2, Math.sin(a) * rr * 1.35), .52, i, .95); }
+        H = cy + 1.7;
+      } else if (form === 'column') {
+        const h = 1.6; limb(g, V(0, 0, 0), V(0, h + 3.6, 0), .25, .05, trunk); flare(.25);
+        for (let t = 0; t < 8; t++) { const y = h + .1 + t * .48, rad = .75 - Math.abs(t - 3) * .07, k = 4; for (let i = 0; i < k; i++) { const a = i / k * 6.283 + t * .8, p = V(Math.cos(a) * rad, y, Math.sin(a) * rad); limb(g, V(0, y - .2, 0), p, .06, .02, trunk); put(p, .5, i + t, .9); } }
+        put(V(0, h + 4, 0), .4, 1); H = h + 4.4;
+      }
+      return H;
+    },
+    oak(g, R) { return B.shaped(g, R, 'spread', [0x3F8F3A, 0x4FA347, 0x377F33], 0x6B4226); },
+    maple(g, R) { return B.shaped(g, R, 'teardrop', [0xE0532E, 0xF07A2E, 0xC0392B, 0xF29C38], 0x5E3B26); },
     cherry(g, R) {
-      const h = B.broad(g, R, [0xF7A8C8, 0xF4C2D7, 0xEE88B0, 0xFAD1E0], 0x5B3A29, 2.2, 1.55, .95, 9);
+      const h = B.shaped(g, R, 'vase', [0xF7A8C8, 0xF4C2D7, 0xEE88B0, 0xFAD1E0], 0x5B3A29);
       const pg = new T.Group(); pg.userData.petals = true;
       for (let i = 0; i < 14; i++) { const p = at(mesh(new T.PlaneGeometry(.12, .09), 0xF7B6CF, { side: T.DoubleSide }), (R() - .5) * 3, R() * h, (R() - .5) * 3); p.userData.v = .25 + R() * .3; p.userData.top = h; pg.add(p); }
       g.add(pg); return h;
     },
-    jacaranda(g, R) { return B.broad(g, R, [0x9B7BE0, 0xB59BF0, 0x7E5CC9], 0x5A4033, 2.6, 1.5, .95, 9); },
+    jacaranda(g, R) { return B.shaped(g, R, 'umbrella', [0x9B7BE0, 0xB59BF0, 0x7E5CC9], 0x5A4033); },
     ginkgo(g, R) { g.add(cyl(.16, .3, 3.4, 0x6E5338)); crown(g, [0xE9B934, 0xF0C64A, 0xD39E22], 7, 0, 3.7, 0, .8, .8, R); crown(g, [0xF0C64A, 0xE3AE2E], 4, 0, 2.6, 0, 1, .65, R); return 5.4; },
     birch(g, R) {
       const bm = { map: birchTex(), bumpMap: birchTex(), bumpScale: .015, roughness: .8, clearcoat: 0 };
@@ -11886,12 +12043,12 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     },
     succulent(g, R) {
       // an echeveria: plump, waxy leaves spiralling out from the centre, the inner ones smaller and more upright
-      const n = 38, im = new T.InstancedMesh(fleshGeo(), new T.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, clearcoat: .45, clearcoatRoughness: .3 }), n), m4 = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion(), cc = new T.Color();
+      const n = 38, im = new T.InstancedMesh(fleshGeo(), new T.MeshPhysicalMaterial({ color: 0x7FB59A, vertexColors: true, roughness: .55, clearcoat: .25, clearcoatRoughness: .4 }), n), m4 = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion(), cc = new T.Color();
       for (let i = 0; i < n; i++) {
         const f = 1 - i / n, a = i * 2.39996, len = .22 + .5 * Math.pow(f, .8), tilt = .28 + (1 - f) * 1.0;
         e.set(0, -a, tilt, 'YXZ'); q.setFromEuler(e);
         m4.compose(new T.Vector3(Math.cos(a) * .03, .04 + (1 - f) * .14, Math.sin(a) * .03), q, new T.Vector3(len, len * 1.1, len * 1.05)); im.setMatrixAt(i, m4);
-        cc.setHSL(.36 + R() * .05, .28 + R() * .1, .5 + f * .08 + R() * .05); im.setColorAt(i, cc);
+        cc.setScalar(.82 + f * .12 + R() * .1); im.setColorAt(i, cc);
       }
       const sh = mesh(new T.SphereGeometry(.75, 8, 6), 0); sh.visible = false; sh.position.y = .3; g.add(sh);
       g.add(im); g.scale.setScalar(1.5); return 1.2;
@@ -11982,17 +12139,17 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       g.add(at(cone(.3, .7, 0x2F5E3A), 0, 5.2, 0)); return 5.9;
     },
     magnolia(g, R) {
-      const h = B.broad(g, R, [0x3F7F3A, 0x4A8C43, 0x356F33], 0x5E4A3A, 2.3, 1.4, 1, 8);
+      const h = B.shaped(g, R, 'pyramid', [0x3F7F3A, 0x4A8C43, 0x356F33], 0x5E4A3A);
       for (let i = 0; i < 16; i++) { const fl = new T.Group(); for (let k = 0; k < 5; k++) { const pt = mesh(new T.SphereGeometry(.13, 6, 4), k % 2 ? 0xF6E3EC : 0xFFFFFF); pt.scale.set(.6, 1.1, .35); pt.position.y = .1; const pv2 = new T.Group(); pv2.rotation.set(.5, k * 1.26, 0); pv2.add(pt); fl.add(pv2); }
-        const a = R() * 6.3, r2 = .6 + R() * 1.1; fl.position.set(Math.cos(a) * r2, h - 1.3 + R() * 1.4, Math.sin(a) * r2); g.add(fl); }
+        const cl = g.userData.clumps[Math.floor(R() * g.userData.clumps.length)], a = R() * 6.3; fl.position.set(cl.p.x + Math.cos(a) * cl.r * .8, cl.p.y + cl.r * .35, cl.p.z + Math.sin(a) * cl.r * .8); g.add(fl); }
       return h;
     },
     // fruit trees: a broad crown, then fruit set into its surface, mostly round the sides and underneath where it hangs
     fruitTree(g, R, cols, trunk, fruit, n, fr, o = {}) {
-      const h = B.broad(g, R, cols, trunk, 2.3, 1.35, 1.0, 8), cy = 3.3;
+      const h = B.shaped(g, R, o.form || 'globe', cols, trunk), CL = g.userData.clumps;
       const mat = Object.assign({ roughness: .35, clearcoat: .8, clearcoatRoughness: .15 }, o.m || {});
       for (let i = 0; i < n; i++) {
-        const a = R() * 6.3, y = -.75 + R() * 1.05, rad = Math.sqrt(1 - y * y), x = Math.cos(a) * rad * 2.1, z = Math.sin(a) * rad * 2.1, py = cy + y * 1.4;
+        const cl = CL[i % CL.length], a = R() * 6.3, y = -.75 + R() * 1.05, rad = Math.sqrt(1 - y * y), x = cl.p.x + Math.cos(a) * rad * cl.r * .85, z = cl.p.z + Math.sin(a) * rad * cl.r * .85, py = cl.p.y + y * cl.r * .7;
         const f = new T.Group(); f.position.set(x, py, z);
         const ball = mesh(new T.SphereGeometry(fr * (.85 + R() * .3), 28, 20), fruit[i % fruit.length], mat); ball.scale.y = o.tall || .95; f.add(ball);
         if (o.pair) { const b2 = ball.clone(); b2.position.set(fr * 1.6, -fr * .4, 0); f.add(b2); const st = new T.CatmullRomCurve3([new T.Vector3(0, fr, 0), new T.Vector3(fr * .9, fr * 3, 0), new T.Vector3(fr * 1.6, fr * .6, 0)]); f.add(new T.Mesh(new T.TubeGeometry(st, 10, .012, 5), M(0x5E7A2E))); }
@@ -12002,10 +12159,10 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       }
       return h;
     },
-    apple(g, R) { return B.fruitTree(g, R, [0x4F9A3A, 0x5CAA45, 0x427F32], 0x6B4A2E, [0xB80C24, 0xA00A20, 0xC8202E, 0x8DB02A], 22, .21); },
-    blackcherry(g, R) { return B.fruitTree(g, R, [0x3E8A3A, 0x47963F, 0x356F33], 0x4A2E22, [0x4A0A16, 0x5E0B1C, 0x3A0812], 22, .1, { pair: true, m: { roughness: .2, clearcoat: 1, clearcoatRoughness: .05 } }); },
+    apple(g, R) { return B.fruitTree(g, R, [0x4F9A3A, 0x5CAA45, 0x427F32], 0x6B4A2E, [0xB80C24, 0xA00A20, 0xC8202E, 0x8DB02A], 22, .21, { form: 'goblet' }); },
+    blackcherry(g, R) { return B.fruitTree(g, R, [0x3E8A3A, 0x47963F, 0x356F33], 0x4A2E22, [0x4A0A16, 0x5E0B1C, 0x3A0812], 22, .1, { form: 'column', pair: true, m: { roughness: .2, clearcoat: 1, clearcoatRoughness: .05 } }); },
     orange(g, R) { return B.fruitTree(g, R, [0x2F7A34, 0x3A8A3C, 0x276A2E], 0x5E4632, [0xE8650A, 0xEF7410, 0xD95A06], 20, .21, { m: { roughness: .55, clearcoat: .3, bumpMap: tex().bark, bumpScale: .004 } }); },
-    peach(g, R) { return B.fruitTree(g, R, [0x5A9E3E, 0x66AD47, 0x4C8C35], 0x6A4A36, [0xF08A56, 0xF29A66], 18, .2, { blush: 0xD8453A, m: { roughness: .7, clearcoat: .1 } }); },
+    peach(g, R) { return B.fruitTree(g, R, [0x5A9E3E, 0x66AD47, 0x4C8C35], 0x6A4A36, [0xF08A56, 0xF29A66], 18, .2, { form: 'goblet-low', blush: 0xD8453A, m: { roughness: .7, clearcoat: .1 } }); },
     banana(g, R) {
       // a soft green pseudostem, huge paddle leaves arching out, and a bunch of bananas with its purple bud hanging below
       const H = 2.5; g.add(cyl(.17, .26, H, 0x5E7A34));
@@ -12068,11 +12225,32 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     });
     return obj;
   }
+  // a sapling: a slim young stem with its first few leaves, the species' colour, not a shrunken adult tree
+  const SAPLING = new Set(['oak', 'maple', 'cherry', 'jacaranda', 'ginkgo', 'birch', 'willow', 'bonsai', 'baobab', 'olive', 'cypress', 'magnolia', 'apple', 'blackcherry', 'orange', 'peach', 'honesty', 'sequoia', 'pine', 'fir']);
+  function sapling(g, sp, R, k) {
+    const H = 1.2 + k * .9, bark = sp === 'birch' ? 0xE6E1D6 : sp === 'sequoia' ? 0x8A4B2E : 0x6E5236, V = (x, y, z) => new T.Vector3(x, y, z);
+    if (sp === 'sequoia' || sp === 'pine' || sp === 'fir' || sp === 'cypress') {
+      limb(g, V(0, 0, 0), V(0, H, 0), .07, .02, bark);
+      const c = sp === 'cypress' ? 0x356B41 : sp === 'sequoia' ? 0x3E6B3A : 0x2F5E3A, tiers = 3 + Math.round(k * 2);
+      for (let i = 0; i < tiers; i++) { const f = i / tiers; g.add(at(cone((.42 - f * .3) * (sp === 'cypress' ? .55 : 1), .5, c), 0, .35 + f * (H - .3), 0)); }
+      return H + .3;
+    }
+    const leafC = sp === 'honesty' ? [0xF5C542, 0xE8B530] : [SP[sp].leaf, new T.Color(SP[sp].leaf).multiplyScalar(.85).getHex()];
+    const top = V((R() - .5) * .15, H, (R() - .5) * .15); limb(g, V(0, 0, 0), top, .06, .025, bark);
+    const tw = 2 + Math.round(k * 2);
+    for (let i = 0; i < tw; i++) {
+      const a = i * 2.4 + R(), y = H * (.45 + i / tw * .45), e = V(Math.cos(a) * (.3 + k * .2), y + .22, Math.sin(a) * (.3 + k * .2));
+      limb(g, V(0, y, 0), e, .025, .01, bark); g.add(at(blob(.17 + k * .06, leafC[i % 2], { leafy: true }), e.x, e.y + .04, e.z));
+    }
+    g.add(at(blob(.22 + k * .08, leafC[0], { leafy: true }), top.x, top.y + .08, top.z));
+    return H + .35;
+  }
   // one plant at a growth between 0 (just sprouted) and 1 (full size)
   function plant(sp, gr, seed = 7) {
     const g = new T.Group(), inner = new T.Group(); g.add(inner);
     let h;
     if (gr < .1) { h = sprout(inner, sp); inner.scale.setScalar(2.4); h *= 2.4; }
+    else if (gr < .3 && SAPLING.has(sp)) { h = sapling(inner, sp, rnd(seed * 31 + 5), (gr - .1) / .2); }
     else { h = (B[sp] || B.oak)(inner, rnd(seed * 97 + 13)); const s = .22 + .78 * Math.min(1, (gr - .1) / .9); inner.scale.multiplyScalar(s); h *= s; }
     g.userData = { sp, h, sway: seed * .7 };
     return g;
@@ -12337,7 +12515,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     function place() {
       plants.forEach(p => S.remove(p.obj)); plants = [];
       roster().forEach((o, i) => {
-        const grey = o.sp === 'honesty' && o.lv < 1, gr = o.sp === 'honesty' ? (grey ? .55 : Math.min(1, .3 + o.lv * .12)) : growth(o.lv);   // the Honesty Tree waits in grey until your first released pledge
+        const grey = o.sp === 'honesty' && o.lv < 1, gr = o.sp === 'honesty' ? (grey ? .05 : growth(o.lv + 1)) : growth(o.lv);   // the Honesty Tree waits in grey until your first released pledge
         const obj = plant(o.sp, gr, i + 3), [x, z] = o.sp === 'honesty' ? honestySlot : SLOT(i); if (grey) stone(obj);
         obj.position.set(x, 0, z); obj.rotation.y = i * 1.3;
         const sr = Math.max(.45, obj.userData.h * .32), sh = new T.Mesh(new T.PlaneGeometry(sr * 2, sr * 2), new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .03; obj.add(sh);
@@ -12520,7 +12698,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
       const o = slides[idx], gl = host(); if (!gl || !gl._swap) return;
       if (idx === 0) { gl._swap(null); return; }
       await three(); T = T || THREE;
-      const grey = o.locked || (o.sp === 'honesty' && o.lv < 1), gr = o.sp === 'honesty' ? (o.lv < 1 ? .55 : Math.min(1, .3 + o.lv * .12)) : growth(o.lv);
+      const grey = o.locked || (o.sp === 'honesty' && o.lv < 1), gr = o.sp === 'honesty' ? (o.lv < 1 ? .05 : growth(o.lv + 1)) : growth(o.lv);
       // the home scene renders in sRGB with soft studio light: give the plant its own copy of each colour, converted, so it isn't washed out
       const obj = plant(o.sp, gr, idx + 3), seen = new Map();
       obj.traverse(m => { if (!m.material) return; if (!seen.has(m.material)) { const c = m.material.clone(); c.color.convertSRGBToLinear(); c.emissive && c.emissive.convertSRGBToLinear(); c.envMapIntensity = .35;
@@ -12660,6 +12838,8 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     // ui: small and soft
     tok: () => { const f = R(430, 490); tone(f, .055, { vol: .055, to: f * 1.9, glide: .022, att: .003, lp: 2400 }); tone(f * .5, .05, { vol: .02, att: .003 }); noise(.07, { vol: .012, f: 1600, type: 'lowpass', att: .01 }); },   // a soft bubble with a breath of air
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
+    // a soap bubble popping: a tiny, high, quick blip, never harsh
+    bubble: () => tone(900 + Math.random() * 500, .035, { type: 'sine', vol: .045, to: 1800 + Math.random() * 600 }),
     tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
     page: () => noise(.36, { vol: .03, f: 260, to: 900, q: .7, att: .14, type: 'lowpass' }),
     reveal: () => { tone(R(780, 880), .16, { vol: .045 }); noise(.12, { vol: .015, f: 5000, type: 'highpass' }); },

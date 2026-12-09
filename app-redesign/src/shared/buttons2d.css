@@ -100,3 +100,7 @@ html[data-btnv="c"] body .scr :is(.kind .kd,.c-stake,.map-card .t .kind .c-stake
 html[data-btnv="c"] body .scr :is(.btn.dim,.ob-cta.dim) .face.face{background:var(--b2)!important;opacity:.72!important;filter:saturate(.8)!important;box-shadow:var(--cx-sh2)!important}
 html[data-btnv="c"] body .scr .ob-cta.dim{opacity:1!important;filter:none!important;background:none!important;box-shadow:none!important}
 html[data-btnv="c"] body .scr:not(.fab-live) .fab.wide.wide{opacity:.8!important}
+/* selected vs not: unselected options sit back (darker, muted text), the selected one is bright with a white ring */
+html body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button):not(.on):not(.on):not(.on){filter:saturate(.55) brightness(.68);color:rgba(220,230,255,.72)!important}
+html body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button).on.on.on{filter:brightness(1.12) saturate(1.15);color:#fff!important;box-shadow:0 0 0 2.5px #fff,0 0 18px rgba(120,160,255,.55),inset 0 1px 0 rgba(255,255,255,.45)!important}
+html body .scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button):not(.on):not(.on):not(.on){filter:saturate(.6) brightness(1.04);opacity:.7}

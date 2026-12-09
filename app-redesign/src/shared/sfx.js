@@ -92,6 +92,8 @@
     // ui: small and soft
     tok: () => { const f = R(430, 490); tone(f, .055, { vol: .055, to: f * 1.9, glide: .022, att: .003, lp: 2400 }); tone(f * .5, .05, { vol: .02, att: .003 }); noise(.07, { vol: .012, f: 1600, type: 'lowpass', att: .01 }); },   // a soft bubble with a breath of air
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
+    // a soap bubble popping: a tiny, high, quick blip, never harsh
+    bubble: () => tone(900 + Math.random() * 500, .035, { type: 'sine', vol: .045, to: 1800 + Math.random() * 600 }),
     tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
     page: () => noise(.36, { vol: .03, f: 260, to: 900, q: .7, att: .14, type: 'lowpass' }),
     reveal: () => { tone(R(780, 880), .16, { vol: .045 }); noise(.12, { vol: .015, f: 5000, type: 'highpass' }); },

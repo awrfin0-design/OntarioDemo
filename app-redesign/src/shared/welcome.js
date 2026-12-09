@@ -655,15 +655,31 @@
   }
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
-    return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}${c.done ? ' gold' : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        <span class="t">${c.done ? '<i class="gold-k">🏆 Completed</i>' : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span></span>
+    return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}${c.done ? (c.failed ? ' failed' : ' gold') : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
+        <span class="t">${c.done ? (c.failed ? `<i class="gold-k fail-k">Not completed · ${c.pct}%</i>` : '<i class="gold-k">🏆 Completed</i>') : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span>${endChip(c, j)}</span>
         <span class="r">${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
   }
   const open = new Set();                                                  // folders you've opened
   /* finished goals: a trophy for the cabinet, a golden card, and a Completed folder if you'd rather tuck it away */
   const trophies = [];
-  scr.__complete = j => { const c = commits[j]; if (!c || c.done) return; c.done = true; trophies.unshift(trophyRec(c, j)); buildMapCard(); };
+  // the end date, on the card: tap it to move it. "Every..." and "# times..." end on c.until, "By..." is due on c.by
+  const isoOf = n => { const d = dOf(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  function endChip(c, j) {
+    if (c.done || c.kind === 'on') return '';
+    const n = c.kind === 'by' ? c.by : c.until, today = scr.__pathDay ? scr.__pathDay() : 0, min = isoOf(Math.max(today, c.start || 0) + 1);
+    const lbl = n == null ? 'No end date' : `${c.kind === 'by' ? 'Due' : 'Ends'} ${mdOf(n)}${dOf(n).getFullYear() !== 2026 ? ', ' + dOf(n).getFullYear() : ''}`;
+    return `<label class="c-end" aria-label="${esc(lbl)}. Tap to change the end date."><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${esc(lbl)}<input type="date" data-end-pick="${j}" min="${min}" max="2028-12-31"${n != null ? ` value="${isoOf(n)}"` : ''}></label>`;
+  }
+  scr.addEventListener('change', e => {
+    const el = e.target.closest && e.target.closest('[data-end-pick]'); if (!el || !el.value) return;
+    const c = commits[+el.dataset.endPick]; if (!c) return;
+    const [y, m, d] = el.value.split('-').map(Number), n = Math.round((new Date(y, m - 1, d) - dOf(0)) / 864e5);
+    if (c.kind === 'by') c.by = n; else c.until = n;
+    window.SFX && SFX('soft'); buildMapCard(); scr.dispatchEvent(new CustomEvent('path:refresh'));
+  });
+  scr.__complete = (j, pct) => { const c = commits[j]; if (!c || c.done) return; c.done = true; c.pct = pct == null ? 100 : pct; trophies.unshift(Object.assign(trophyRec(c, j), { pct: c.pct })); buildMapCard(); };
+  scr.__fail = (j, pct) => { const c = commits[j]; if (!c || c.done) return; c.done = true; c.failed = true; c.pct = pct; buildMapCard(); };
   // everything the trophy remembers: when, how it went, what grew
   function trophyRec(c, j) {
     const h = (scr.__pathHistory ? scr.__pathHistory() : []).filter(e => e.j === j).sort((x, y) => x.d - y.d), DAY = 864e5;
@@ -682,7 +698,7 @@
       <div class="cs-cup">🏆</div><h3>${esc(t.goal)}</h3><p class="cs-sub">Completed ${fmtD(t.at)}</p>
       ${t.commit ? `<p class="cs-what">${esc(t.commit)}</p>` : ''}
       <div class="cs-grid">${row('Started', t.start ? fmtD(t.start) : '—')}${row('Finished', fmtD(t.at))}${row('Lasted', pl(t.days || 1, 'day'))}
-        ${row('Check-ins', t.yes != null ? t.yes : '—')}${row('Misses', t.no != null ? t.no : '—')}${row('Best streak', t.best != null ? pl(t.best, 'day') : '—')}
+        ${t.pct != null ? row('Success', t.pct + '%') : ''}${row('Check-ins', t.yes != null ? t.yes : '—')}${row('Misses', t.no != null ? t.no : '—')}${row('Best streak', t.best != null ? pl(t.best, 'day') : '—')}
         ${t.pledge != null ? row('Pledge', '$' + t.pledge + ' per miss') : ''}${t.plant ? row('Grew', esc((window.__speciesName && window.__speciesName(t.plant)) || t.plant) + (t.stage ? ' · ' + t.stage : '')) : ''}</div>
       ${t.why ? `<p class="cs-why">Why: ${esc(t.why)}</p>` : ''}</div>`;
     document.querySelector('#wscr').appendChild(el); window.SFX && SFX('sheet'); requestAnimationFrame(() => el.classList.add('on'));
@@ -992,11 +1008,11 @@
   rlKnob.addEventListener('pointerup', relUp); rlKnob.addEventListener('pointercancel', relUp);
   rlKnob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); relDone(); } });
   // it waits its turn: a level-up, a celebration or the streak being doused plays out first
-  const busyFx = () => ['[data-lvlup]', '[data-streakfx]', '.cel'].some(sl => { const el = q(sl); return el && !el.hidden; });
+  const busyFx = () => scr.__eodDue || !!q('.eod') || ['[data-lvlup]', '[data-streakfx]', '.cel'].some(sl => { const el = q(sl); return el && !el.hidden; });
   // a period that settled short: its release waits its turn
   scr.addEventListener('path:miss', async e => {
     const it = Object.assign({}, e.detail);
-    await wait(150); while (busyFx()) await wait(250);
+    await wait(1100); while (busyFx()) await wait(250); await wait(450);   // after "That's it for today" is closed, with a breath between
     if (rel.hidden) relShow(it); else relQ.push(it);
   });
 
