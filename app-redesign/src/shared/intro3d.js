@@ -72,6 +72,12 @@
     { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
       gr.addColorStop(0, 'rgba(255,236,190,1)'); gr.addColorStop(.12, 'rgba(255,200,130,.9)'); gr.addColorStop(.4, 'rgba(255,130,90,.25)'); gr.addColorStop(1, 'rgba(255,110,80,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
       const sun = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), blending: T.AdditiveBlending, depthWrite: false, fog: false, transparent: true })); sun.scale.set(70, 70, 1); sun.position.set(-90, 14, -260); }
+    // the moon: a soft glow with a pale disc and faint grey seas, low over the hills
+    { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d'), C = 256;
+      let gr = g.createRadialGradient(C, C, 0, C, C, C); gr.addColorStop(0, 'rgba(210,225,255,.55)'); gr.addColorStop(.14, 'rgba(170,195,255,.28)'); gr.addColorStop(.45, 'rgba(120,150,230,.07)'); gr.addColorStop(1, 'rgba(100,130,220,0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+      gr = g.createRadialGradient(C - 12, C - 12, 4, C, C, 46); gr.addColorStop(0, '#FBFCFF'); gr.addColorStop(1, '#D9E1F2'); g.fillStyle = gr; g.beginPath(); g.arc(C, C, 46, 0, 6.283); g.fill();
+      g.fillStyle = 'rgba(150,162,190,.35)'; [[-14, -10, 14], [12, 6, 11], [-4, 18, 8], [16, -16, 6], [-20, 12, 5]].forEach(([x, y, r]) => { g.beginPath(); g.arc(C + x, C + y, r, 0, 6.283); g.fill(); });
+      const moon = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), depthWrite: false, fog: false, transparent: true })); moon.scale.set(80, 80, 1); moon.position.set(215, 78, -175); scene.add(moon); }
     const ground = new T.Mesh(new T.CircleGeometry(600, 64), new T.MeshLambertMaterial({ color: 0x0A141C })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
     // ---------- a small still lake beside the tree, reflecting the sunset ----------
