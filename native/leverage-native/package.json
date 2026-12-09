@@ -37,7 +37,9 @@
     "names": "node scripts/names.js",
     "port-scene": "node scripts/port-scene.js",
     "bake-textures": "node scripts/bake-textures.js",
-    "port-intro": "node scripts/port-scene.js intro3d.js build intro && node scripts/bake-textures.js intro"
+    "port-intro": "node scripts/port-scene.js intro3d.js build intro && node scripts/bake-textures.js intro",
+    "port-scenes": "node scripts/port-scene.js",
+    "bake-all": "for s in intro art kintsugi garden; do node scripts/bake-textures.js $s; done; for v in sprout-blue sprout trophy trophy-blue coin; do node scripts/bake-textures.js hero $v; done"
   },
   "private": true
 }

@@ -4,10 +4,12 @@
 // Usage: node scripts/bake-textures.js <scene>
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const scene = process.argv[2];
+const FILE0 = process.argv[2], variant = process.argv[3];   // e.g. hero sprout-blue: the home plant scene in its welcome look
+const scene = variant ? `${FILE0}-${variant}` : FILE0;
+const FILE = FILE0 === 'garden' ? 'plants' : FILE0;   // the garden world lives in the plants module
 const ROOT = path.join(__dirname, '..');
 const three = fs.readFileSync(path.join(ROOT, '../leverage-webview/web/vendor/three.r128.min.js'), 'utf8');
-const mod = fs.readFileSync(path.join(ROOT, `src/three/${scene}.generated.js`), 'utf8').replace('export function create', 'window.__create = function create');
+const mod = fs.readFileSync(path.join(ROOT, `src/three/${FILE}.generated.js`), 'utf8').replace('export function createPlants', 'window.__plants = function createPlants').replace('export function create(', 'window.__create = function create(');
 
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
@@ -15,16 +17,18 @@ const mod = fs.readFileSync(path.join(ROOT, `src/three/${scene}.generated.js`), 
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.setContent('<html><body style="margin:0"></body></html>');
   await p.addScriptTag({ content: three }); await p.addScriptTag({ content: mod });
-  const pngs = await p.evaluate(() => {
+  const pngs = await p.evaluate(variant => {
     const used = [], all = [];
     const R = new THREE.WebGLRenderer({ antialias: true }); document.body.appendChild(R.domElement);
     const ENV = { W: 390, H: 844, dpr: 1, renderer: R,
       canvas: () => { const c = document.createElement('canvas'); c.__n = all.length; all.push(c); return c; },
       tex: c => { used.push(c.__n); return new THREE.CanvasTexture(c); } };
-    const api = window.__create(THREE, ENV, { clientWidth: 390, clientHeight: 844 });
+    if (window.__plants) { const t = () => new THREE.Texture(); window.__plants(THREE, { leaf: t(), bark: t(), birch: t() }, ENV).world(R); }
+    else { const api = window.__create(THREE, ENV, { clientWidth: 390, clientHeight: 844, level: 20, host: variant && { dataset: { gl: variant, level: '1' }, clientWidth: 390, clientHeight: 500, closest: () => null, addEventListener() {}, hasAttribute: () => true } });
     if (api && api.render) api.render(3);
+    else if (api) Object.values(api).forEach(f => { if (typeof f === 'function') { const x = f(THREE, {}); x.step && x.step(1, .016); } }); }
     return [...new Set(used)].map(n => [n, all[n].toDataURL('image/png'), all[n].width, all[n].height]);
-  });
+  }, variant);
   if (errs.length) throw new Error(errs.join('\n'));
   const dir = path.join(ROOT, 'assets/textures', scene); fs.mkdirSync(dir, { recursive: true });
   const lines = pngs.map(([n, url, w, h]) => {

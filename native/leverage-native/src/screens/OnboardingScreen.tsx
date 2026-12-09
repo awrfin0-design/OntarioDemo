@@ -1,4 +1,4 @@
-// First launch: the intro (title over a growing sequoia, with the intro sound), then your name, then your first commitment.
+// First launch: the starry-night 3D intro, your name, your first commitment, then watering its seed.
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,6 +7,7 @@ import { C, F, R } from '../theme';
 import { Btn, H1, P } from '../components/ui';
 import IntroScene from '../components/IntroScene';
 import CreateScreen from './CreateScreen';
+import WaterSeedScreen from './WaterSeedScreen';
 import { useStore } from '../state/store';
 import { playIntro, startMusic } from '../audio/sfx';
 
@@ -18,7 +19,8 @@ export default function OnboardingScreen() {
   useEffect(() => {
   }, []);
 
-  if (step === 2) return <CreateScreen first onDone={() => { d({ t: 'onboard', name: name.trim() }); startMusic(); }} />;
+  if (step === 2) return <CreateScreen first onDone={() => setStep(3)} />;
+  if (step === 3) return <WaterSeedScreen onDone={() => { d({ t: 'onboard', name: name.trim() }); startMusic(); }} />;
   return (
     <LinearGradient colors={['#020614', '#060D22', '#0B1736']} style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1, padding: 24 }}>

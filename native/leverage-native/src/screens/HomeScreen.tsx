@@ -5,8 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { C, F, R } from '../theme';
 import { Bar, Btn, Card, H2, P } from '../components/ui';
-import PlantView from '../components/PlantView';
+import HeroCarousel from '../components/HeroCarousel';
 import FinishSheet from './FinishSheet';
+import GardenScreen from './GardenScreen';
 import { useStore, today, State } from '../state/store';
 import { Commitment, STAGE, careLv, dateOf, dayOf, growth, isOn, lastDay, levelName, md, need, often } from '../logic/model';
 import { NAMES } from '../three/names';
@@ -20,6 +21,7 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
   const [eod, setEod] = useState<string | null>(null);   // "That's it for today" shown first…
   const [release, setRelease] = useState<string | null>(null); // …then the release, one at a time
   const [pick, setPick] = useState<Commitment | null>(null);
+  const [garden, setGarden] = useState(false);
 
   const answer = (c: Commitment, a: 'yes' | 'no') => {
     d({ t: 'answer', id: c.id, a });
@@ -41,25 +43,10 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
           <Text style={st.hi}>Hi {s.name || 'there'}</Text>
           <Text style={st.lv}>Level {s.xp.lv} · {levelName(s.xp.lv)}</Text>
           <Bar v={s.xp.cur / need(s.xp.lv)} color={C.blue} />
+          <Btn small kind="green" title="Garden" sound="folderOpen" style={{ alignSelf: 'flex-end', marginTop: 8 }} onPress={() => setGarden(true)} />
         </View>
 
-        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
-          {s.commitments.length === 0 && <View style={{ width: W }}><PlantView sp="sequoia" growth={.05} style={{ height: 280 }} /></View>}
-          {s.commitments.map((c, i) => {
-            const lv = careLv(c);
-            return (
-              <View key={c.id} style={{ width: W, alignItems: 'center' }}>
-                <PlantView sp={c.plant} growth={growth(lv)} seed={i + 3} droop={c.care.droop} style={{ height: 280 }} />
-                <Text style={st.pn}>{NAMES[c.plant] || c.plant} · {STAGE(lv)}</Text>
-                {c.care.droop && <Text style={st.thirsty}>A little thirsty</Text>}
-              </View>
-            );
-          })}
-          {honesty && <View style={{ width: W, alignItems: 'center' }}>
-            <PlantView sp="honesty" growth={s.honesty ? growth(s.honesty + 1) : .05} style={{ height: 280 }} />
-            <Text style={st.pn}>Honesty Tree · {s.honesty ? `Level ${s.honesty}` : 'Grows when you release a pledge'}</Text>
-          </View>}
-        </ScrollView>
+        <HeroCarousel s={s} />
 
         <View style={{ padding: 18, gap: 14 }}>
           {active.length === 0 && <Card><H2>Nothing on yet</H2><P style={{ marginVertical: 8 }}>Make a commitment and plant its seed.</P>
@@ -97,6 +84,7 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
         display={Platform.OS === 'ios' ? 'inline' : 'default'}
         onChange={(_, date) => { const c = pick; setPick(null); if (date && c) { d({ t: 'setEnd', id: c.id, day: dayOf(s.epoch, date) }); sfx('tick'); } }} />}
       <FinishSheet />
+      <Modal visible={garden} animationType="fade" onRequestClose={() => setGarden(false)}><GardenScreen onClose={() => setGarden(false)} /></Modal>
     </SafeAreaView>
   );
 }

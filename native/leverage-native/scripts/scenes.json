@@ -1,0 +1,77 @@
+[
+ {
+  "name": "intro",
+  "src": "intro3d.js",
+  "from": "function build(root) {",
+  "ret": "build(root)"
+ },
+ {
+  "name": "art",
+  "src": "art3d.js",
+  "from": "function studio(",
+  "to": "  // the first slide's star is built",
+  "ret": "{ star, cookie, target, stickman }"
+ },
+ {
+  "name": "kintsugi",
+  "src": "kintsugi.js",
+  "from": "  const NAMES",
+  "to": "  window.LeverageKintsugi",
+  "ret": "(() => { const k = mount(root, { animate: true, level: root.level || 1 }); return { ...k, render: t => (ENV.loop ? ENV.loop(t * 1000) : k.render()) }; })()",
+  "extra": [
+   [
+    "window\\.ENV",
+    "ENV"
+   ],
+   [
+    "host\\.clientWidth \\|\\| 400",
+    "ENV.W"
+   ],
+   [
+    "host\\.clientHeight \\|\\| 400",
+    "ENV.H"
+   ],
+   [
+    "host\\.appendChild\\(renderer\\.domElement\\);",
+    ""
+   ],
+   [
+    "render\\(\\); raf = requestAnimationFrame\\(loop\\); \\}; raf = requestAnimationFrame\\(loop\\);",
+    "render(); }; ENV.loop = loop;"
+   ]
+  ]
+ },
+ {
+  "name": "hero",
+  "src": "screens.js",
+  "from": "  function studio(T3, renderer) {",
+  "to": "  // heavy 3D waits until the loading scene is over",
+  "ret": "(() => { const host = root.host; mount(host); return host._api; })()",
+  "extra": [
+   [
+    "    host\\.innerHTML = ''; host\\.appendChild\\(renderer\\.domElement\\);[\\s\\S]*?requestAnimationFrame\\(frame\\);\\n  \\}",
+    "    host._api = { renderer, scene, camera, update, render: (t, dt) => { update(t, dt || .016); renderer.render(scene, camera); } };\n  }"
+   ],
+   [
+    "card\\.getBoundingClientRect\\(\\)",
+    "({ left: 0, width: 1 })"
+   ],
+   [
+    "window\\.SFX && SFX\\(",
+    "ENV.sfx("
+   ],
+   [
+    "window\\.SFX",
+    "ENV.sfx"
+   ],
+   [
+    "\\bSFX\\(",
+    "ENV.sfx("
+   ],
+   [
+    "window\\.ENV",
+    "ENV"
+   ]
+  ]
+ }
+]

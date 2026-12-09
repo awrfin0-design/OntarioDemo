@@ -12,23 +12,25 @@ The source of truth for the design is the HTML prototype (`app-redesign/src`). T
 | Prototype file | What it is | React Native |
 |---|---|---|
 | `intro3d.js` | Starry-night intro: figure, lever, seed, tree, lake, moon, Milky Way | `src/components/IntroScene.tsx` + `src/three/intro.generated.js` |
-| `garden.js` (plant builders) | All 28 species at every growth stage | `src/three/plants.generated.js`, `src/components/PlantView.tsx` |
-| `sfx.js` | Every sound effect and the music | `assets/audio/` (recorded), `src/audio/sfx.ts` |
-| Fonts | Inter | `assets/fonts/` |
-| Logic | Commitments, calendar, XP, care points, growth stages, success %, trophies, seed unlocks | `src/logic/model.ts` |
-| State | Saved on the phone | `src/state/store.tsx` |
-| Screens (simplified, to be matched to the prototype) | Home, create commitment, trophies, settings, finish outcomes | `src/screens/` |
+| `art3d.js` | Onboarding 3D art: star, cookie, target, stick person | `src/components/Art3D.tsx` + `src/three/art.generated.js` |
+| `kintsugi.js` | The honesty bowl mended with silver | `src/components/KintsugiBowl.tsx` + `src/three/kintsugi.generated.js` |
+| `screens.js` (3D mount) | Home plant scene: seed, husk, growth stages, wet soil, tap reactions; 3D coin and trophy | `src/components/Hero3D.tsx`, `HeroCarousel.tsx` + `src/three/hero.generated.js` |
+| `welcome.js` (water) | Water your seed: can, spray, three taps, sprout | `src/screens/WaterSeedScreen.tsx` |
+| `garden.js` (world + build) | Walk-around garden: island, stream, bridges, grass, trees, mountains, clouds; orbit, tap, arrows, Go In with thumb sticks | `src/screens/GardenScreen.tsx` + `world()` in `src/three/plants.generated.js` |
+| `garden.js` (plants) | All 28 species at every growth stage | `src/three/plants.generated.js`, `src/components/PlantView.tsx` |
+| `sfx.js` | Every sound and the music | `assets/audio/`, `src/audio/sfx.ts` |
+| Logic and state | Commitments, calendar, XP, care, growth, success %, trophies, unlocks, saving | `src/logic/model.ts`, `src/state/store.tsx` |
+| Finishing | Trophy / claim or let go / grey bubble burst | `src/screens/FinishSheet.tsx` |
+| Trophy cabinet | Detail sheet per trophy, stats | `src/screens/TrophiesScreen.tsx` |
+
+Scene list and conversion rules: `scripts/scenes.json`. Re-run everything with `npm run port-plants && npm run port-scenes && npm run bake-all`.
 
 ## Still to port
 
 | Prototype file | What it is | Plan |
 |---|---|---|
-| `garden.js` (garden scene) | The walk-around 3D garden, joysticks, seed watering, Honesty Tree | Convert the scene with `port-scene`; rebuild the joysticks and panels as RN views |
-| `roadfx.js` | Road effects: breathing bubbles, koi, lily pads, splashes, 3D ground | Koi and lily pads as Reanimated + SVG; the 3D ground via `port-scene` |
-| `glass.js` | Liquid-glass day bubbles (GLSL) | Same shader in expo-gl, positioned over the RN road |
-| `art3d.js` | Onboarding 3D art: star, cookie, target, stick person | Convert each scene with `port-scene` |
-| `kintsugi.js` | The honesty bowl | Convert with `port-scene` |
-| `path.js`, `path.css` | The road: days, check-ins, trophy finish, bubble burst | RN components + Reanimated |
-| `onboard.js`, `onboard.css` | The full onboarding (about 20 pages, pledge, typewriter, slide to agree) | RN screens |
-| `welcome.js`, `screens.js`, `today.js`, `more.js` + CSS | Home, commitment hub, Next steps feed, popups, settings, themes | RN screens matched to screenshots of the prototype |
-| Payments, accounts, server | Not in the prototype | To be built by the dev team |
+| `path.js`, `path.css`, `roadfx.js` | The road: days, check-ins, breathing bubbles, koi, lily pads, splashes, 3D ground | RN screen + Reanimated; koi and lily pads as animated SVG |
+| `glass.js` | Liquid-glass day bubbles (GLSL) | Same shader in expo-gl over the road |
+| `onboard.js`, `onboard.css` | The full ~20-page onboarding (pledge, typewriter, slide to agree, reminders, share) using `Art3D` | RN screens |
+| `welcome.js`, `screens.js`, `today.js`, `more.js` + CSS | Commitment hub, Next steps feed, popups, themes | RN screens matched to the prototype |
+| Payments, accounts, server | Not in the prototype | Dev team |

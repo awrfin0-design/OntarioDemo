@@ -15,7 +15,9 @@ type Props = {
   /** seconds; return the scene time for each frame (default: time since start) */
   clock?: (elapsed: number) => number;
   style?: ViewStyle;
-  onReady?: () => void;
+  onReady?: (scene: any) => void;
+  /** extra values the scene reads from its host (e.g. the bowl's level) */
+  root?: Record<string, any>;
 };
 
 /** A stand-in for the browser canvas. Drawing calls are ignored: the result is already baked. */
@@ -24,7 +26,7 @@ function fakeCanvas() {
   return { width: 0, height: 0, style: {}, getContext: () => noop };
 }
 
-async function bakedTexture(b: { file: number; w: number; h: number }) {
+export async function bakedTexture(b: { file: number; w: number; h: number }) {
   const a = Asset.fromModule(b.file); await a.downloadAsync();
   const t = new THREE.Texture();
   (t as any).image = { data: a, localUri: a.localUri || a.uri, width: b.w, height: b.h };
@@ -32,7 +34,7 @@ async function bakedTexture(b: { file: number; w: number; h: number }) {
   return t;
 }
 
-export default function SceneView({ create, textures, clock, style, onReady }: Props) {
+export default function SceneView({ create, textures, clock, style, onReady, root }: Props) {
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
 
@@ -49,9 +51,9 @@ export default function SceneView({ create, textures, clock, style, onReady }: P
       canvas: () => { const c: any = fakeCanvas(); c.__n = n++; return c; },
       tex: (c: any) => loaded[c.__n] || new THREE.Texture(),
     };
-    const scene = create(THREE, ENV, { clientWidth: W / dpr, clientHeight: H / dpr });
+    const scene = create(THREE, ENV, { clientWidth: W / dpr, clientHeight: H / dpr, ...root });
     renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-    onReady?.();
+    onReady?.(scene);
     const t0 = Date.now();
     const loop = () => {
       if (!live.current) return;
