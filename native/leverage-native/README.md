@@ -35,7 +35,7 @@ Scan the QR code with Expo Go, or press `i` / `a` for a simulator.
 
 ## What phase 1 covers
 
-- Onboarding: intro (sequoia + intro sound + "Leverage"), name, first commitment
+- Onboarding: the starry-night 3D intro (same scene as the prototype), name, first commitment
 - Home: level and XP, swipeable 3D plants (one per commitment, plus the Honesty Tree), tap a plant for its reaction
 - Commitment cards: Yes / No check-in, last 7 days, movable end date
 - "That's it for today", then the pledge release, one at a time
@@ -49,7 +49,6 @@ Scan the QR code with Expo Go, or press `i` / `a` for a simulator.
 1. Full onboarding flow (pledge, reminders, share)
 2. The road / path animation per commitment
 3. The 3D garden you walk around in
-4. The starry-night 3D intro scene
-5. Real payments for pledges (Apple requires in-app purchase or an approved payment flow), accounts and a server
+4. Real payments for pledges (Apple requires in-app purchase or an approved payment flow), accounts and a server
 
 Not yet tested on a physical phone.
