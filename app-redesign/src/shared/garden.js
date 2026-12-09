@@ -80,12 +80,19 @@
   const commits = () => (scr.__commits ? scr.__commits() : []);
   const plantOf = (c, j) => c.plant || (j === 0 ? 'sequoia' : 'oak');
   const pxp = c => c.pxp || (c.pxp = { lv: 1, cur: 0 });
+  /* ---------- care points: hidden, they only show as growth ----------
+     +10 per check-in on the plant's own commitment, x1.5 from 3 days in a row, x2 from 7 in a row; +25 when its week or month goal is hit.
+     A miss takes nothing away: the plant droops a little until the next check-in. Each stage takes a little longer than the one before. */
+  const careNeed = lv => 30 + (lv - 1) * 15;
+  const care = c => c.care || (c.care = { pts: 0, run: 0, lastD: null, droop: false });
+  const careLv = c => { let p = care(c).pts, lv = 1; while (p >= careNeed(lv) && lv < 40) { p -= careNeed(lv); lv++; } return lv; };
+  const STAGE = lv => lv <= 1 ? 'Sprout' : lv <= 3 ? 'Sapling' : lv <= 6 ? 'Young tree' : lv <= 9 ? 'Full tree' : 'In bloom';
   // what's in the garden: one plant per commitment, then the Honesty Tree
   function roster() {
     const out = commits().map((c, j) => {
       const sp = plantOf(c, j);
       if (j === 0) { const x = scr.__xp ? scr.__xp() : { lv: 1, cur: 0, need: 100 }; return { j, sp, goal: c.goal, lv: x.lv, cur: x.cur, need: x.need }; }
-      const p = pxp(c); return { j, sp, goal: c.goal, lv: p.lv, cur: p.cur, need: need(p.lv) };
+      const lv = careLv(c); return { j, sp, goal: c.goal, lv, cur: 0, need: 1, droop: care(c).droop };
     });
     if (G.mock) G.mock.forEach((m, i) => out.push({ j: 100 + i, sp: m.sp, goal: m.goal, lv: m.lv, cur: 20, need: need(m.lv) }));   // the demo can fill the garden
     const used = new Set(out.map(o => o.sp));
@@ -557,14 +564,22 @@
   }
 
   /* ---------- XP for each plant: the same curve as the first, no fanfare ---------- */
-  scr.__plantXP = (j, n, from) => {
-    const c = commits()[j]; if (!c || j < 1 || !(n > 0)) return;
-    const p = pxp(c), sp = plantOf(c, j); flyLeaf(from, sp);
-    p.cur += n; let grew = false;
-    while (p.cur >= need(p.lv) && p.lv < 99) { p.cur -= need(p.lv); p.lv++; grew = true; }
-    if (grew) setTimeout(() => toast(`<b>${esc(SP[sp].name)}</b> grew to level ${p.lv}`), 1700);
-    if (view) view.refresh();
-  };
+  function careAdd(j, pts, from) {
+    const c = commits()[j]; if (!c || j < 1) return;
+    const before = careLv(c), sp = plantOf(c, j); care(c).pts += pts; if (from) flyLeaf(from, sp);
+    const after = careLv(c); if (STAGE(after) !== STAGE(before)) setTimeout(() => toast(`<b>${esc(SP[sp].name)}</b> is now a ${STAGE(after).toLowerCase()}`), 1700);
+    if (view) view.refresh(); hero.sync && hero.sync();
+  }
+  // a goal hit (a week, a month, a deadline) is a bonus for that plant
+  scr.__plantXP = (j, n, from) => { if (n >= 60) careAdd(j, 25, from); };
+  // every check-in on the plant's own commitment
+  scr.addEventListener('path:log', e => {
+    const { d, j, a } = e.detail || {}; const c = commits()[j]; if (!c || j < 1 || a === 'undo') return; const k = care(c);
+    if (a === 'no') { k.run = 0; k.droop = true; k.lastD = d; if (view) view.refresh(); return; }
+    if (a !== 'yes') return;
+    k.run = k.lastD === d - 1 ? k.run + 1 : 1; k.lastD = d; k.droop = false;
+    careAdd(j, 10 * (k.run >= 7 ? 2 : k.run >= 3 ? 1.5 : 1));
+  });
   // the Honesty Tree: one level for every pledge released
   document.addEventListener('leverage:honest', e => {
     if (!e.detail || e.detail.kind !== 'paid') return;
@@ -788,7 +803,7 @@
       if (o.sp === 'honesty') info.innerHTML = `<span class="zg-k">Honesty Tree</span><h3>Level ${o.lv}</h3><p>${o.lv ? `${o.lv} pledge${o.lv > 1 ? 's' : ''} released.` : 'No pledges released yet.'} It grows one level each time you release a pledge, and nothing else grows it.</p>`;
       else if (o.waiting) info.innerHTML = `<span class="zg-k">${esc(sp.name)} · Unlocked</span><h3>Ready to plant</h3><p>Every plant stands for a commitment. Choose it for your next one and it grows as you keep it.</p>`;
       else info.innerHTML = `<span class="zg-k">${esc(sp.name)}</span><h3 data-no-tc>${esc(o.goal || 'Your commitment')}</h3>
-        <div class="zg-lv"><b>Level ${o.lv}</b><span>${o.need - o.cur} XP to level ${o.lv + 1}</span></div><div class="zg-bar"><i style="width:${Math.min(100, o.cur / o.need * 100)}%"></i></div>`;
+        <div class="zg-lv"><b>${o.j === 0 ? 'Level ' + o.lv : STAGE(o.lv)}</b><span>${o.j === 0 ? (o.need - o.cur) + ' XP to level ' + (o.lv + 1) : o.droop ? 'A little thirsty: check in to perk it up' : 'Grows with every check-in'}</span></div>${o.j === 0 ? `<div class="zg-bar"><i style="width:${Math.min(100, o.cur / o.need * 100)}%"></i></div>` : ''}`;
     }
     function setFocus(i) {
       focus = i; SFX(i >= 0 && plants[i] && plants[i].o.sp === 'honesty' && plants[i].o.lv >= 1 ? 'goldcoin' : 'soft');
@@ -957,6 +972,7 @@
         seen.set(m.material, c); } m.material = seen.get(m.material);
         if (grey && m.instanceColor) { const A = m.instanceColor.array; for (let i = 0; i < A.length; i += 3) { const l = A[i] * .3 + A[i + 1] * .55 + A[i + 2] * .15; A[i] = A[i + 1] = A[i + 2] = .5 + l * .5; } m.instanceColor.needsUpdate = true; }
         if (grey && m.geometry && m.geometry.attributes.color) m.geometry = m.geometry.clone(), (A => { for (let i = 0; i < A.length; i += 3) { const l = A[i] * .3 + A[i + 1] * .55 + A[i + 2] * .15; A[i] = A[i + 1] = A[i + 2] = l; } })(m.geometry.attributes.color.array); });
+      if (o.droop) obj.rotation.z = .14;   // missed: it leans, a little tired, until the next check-in
       gl._swap(obj);
     }
     function paint() {
@@ -967,7 +983,7 @@
       h.classList.toggle('hv-locked', !!o.locked);
       box.querySelector('[data-hv-dots]').innerHTML = slides.length > 8 ? `<b>${idx + 1} / ${slides.length}</b>` : slides.map((x, i) => `<i class="${i === idx ? 'on' : ''}${x.sp === 'honesty' ? ' gold' : ''}"></i>`).join('');   // a long row of dots becomes a count
       const lb = box.querySelector('[data-hv-lbl]');
-      lb.innerHTML = idx === 0 ? '' : o.locked ? `<b class="hv-lock">${LOCK}${esc(SP[o.sp].name)} · Locked</b><span>${esc(ACH[o.sp] || 'More seeds')}</span>` : o.sp === 'honesty' ? `<b>Honesty Tree · Level ${o.lv}</b><span>Grows with released pledges</span>` : o.waiting ? `<b>${esc(SP[o.sp].name)} · Ready to plant</b><span>Choose it for your next commitment</span>` : `<b>${esc(SP[o.sp].name)} · Level ${o.lv}</b><span data-no-tc>${esc(o.goal || '')}</span><em class="hv-xp"><i><s style="width:${Math.min(100, (o.cur || 0) / (o.need || 1) * 100)}%"></s></i>${o.cur || 0}/${o.need} XP</em>`;   // each plant carries its own XP, apart from your level
+      lb.innerHTML = idx === 0 ? '' : o.locked ? `<b class="hv-lock">${LOCK}${esc(SP[o.sp].name)} · Locked</b><span>${esc(ACH[o.sp] || 'More seeds')}</span>` : o.sp === 'honesty' ? `<b>Honesty Tree · Level ${o.lv}</b><span>Grows with released pledges</span>` : o.waiting ? `<b>${esc(SP[o.sp].name)} · Ready to plant</b><span>Choose it for your next commitment</span>` : `<b>${esc(SP[o.sp].name)} · ${STAGE(o.lv)}</b><span data-no-tc>${esc(o.goal || '')}</span>${o.droop ? '<span class="hv-thirst">A little thirsty</span>' : ''}`;   // its care points stay hidden: you see them as growth
     }
     function go(i) {
       slides = list(); const n = slides.length, step = i - idx; i = ((i % n) + n) % n; if (i === idx) return;   // past the last plant it comes back round to the first, and back again

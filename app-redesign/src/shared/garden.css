@@ -151,3 +151,4 @@
 .hv-lbl em.hv-xp{display:flex;align-items:center;gap:7px;margin-top:4px;font-style:normal;font-size:11px;font-weight:800;color:#CFE0FF;font-variant-numeric:tabular-nums}
 .hv-xp i{display:block;width:86px;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}.hv-xp s{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#5BE08A,#9BF0B4)}
 .scr.light .hv-lbl em.hv-xp{color:#1E3A8A}.scr.light .hv-xp i{background:rgba(15,23,42,.12)}
+.hv-lbl .hv-thirst{display:block;font-size:11px;opacity:.75;margin-top:2px}
