@@ -484,7 +484,7 @@
   };
   function sprout(g, sp) {
     const leaf = SP[sp].leaf;
-    if (sp === 'cactus') { g.add(at(mesh(new T.SphereGeometry(.16, 8, 6), leaf), 0, .14, 0)); return .4; }
+    if (sp === 'cactus') { g.add(ribbed(.11, .36, 0x2F6B3E, 10)); spines(g, .11, .36, 0, 0, 10, 26, rnd(7)); return .4; }   // a baby saguaro: a short ribbed column, already spiny
     if (sp === 'succulent') { for (let i = 0; i < 5; i++) { const l = new T.Group(), c = cone(.06, .26, leaf, 5); c.rotation.z = -1.1; l.add(c); l.rotation.y = i * 1.26; g.add(l); } return .3; }
     const stemC = new T.CatmullRomCurve3([new T.Vector3(0, 0, 0), new T.Vector3(.02, .16, .01), new T.Vector3(-.01, .32, 0), new T.Vector3(0, .44, 0)]);
     g.add(mesh(new T.TubeGeometry(stemC, 24, .022, 12), 0x5DBB4A));
