@@ -3014,10 +3014,55 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
       // the carousel at home: another plant stands where the sprout grows; the field, grass and pebbles stay the same
       let alt = null;
       host._swap = obj => {
+        bits.splice(0).forEach(p => root.remove(p.m));
         if (alt) { root.remove(alt); alt = null; }
         if (obj) { const h = Math.max(.5, obj.userData.h || 2), k = Math.min(2.1 / h, 1.4); obj.scale.setScalar(k * .6); obj.position.y = .3; obj.userData.k = k; obj.userData.fitH = h * k; obj.userData.born = nowS; alt = obj; root.add(obj); }
         plant.visible = !alt;
       };
+      // tap a plant at home and it answers in its own way: petals, falling leaves, a fruit, a coconut, a snap, gold dust
+      const bits = [], BG = {
+        petal: new T3.CircleGeometry(.05, 6), leaf: (() => { const sh = new T3.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(.05, .04, .1, 0); sh.quadraticCurveTo(.05, -.035, 0, 0); return new T3.ShapeGeometry(sh, 5); })(),
+        fruit: new T3.SphereGeometry(.07, 12, 9), nut: new T3.SphereGeometry(.11, 12, 9), spark: new T3.OctahedronGeometry(.035), drop: new T3.SphereGeometry(.03, 8, 6), needle: new T3.CylinderGeometry(.006, .006, .09, 3)
+      };
+      const KIND = {
+        cherry: ['petal', [0xFFC2D6, 0xFFE0EA], 14], magnolia: ['petal', [0xF7D7E8, 0xFFFFFF], 12], jacaranda: ['petal', [0xA98BE8, 0xC7B2F5], 16], peach: ['fruit', [0xF6A66B], 1, 'petal', [0xFFC9C0]],
+        apple: ['fruit', [0xD8343A], 1, 'leaf', [0x5DA53A]], orange: ['fruit', [0xF28A1C], 1, 'leaf', [0x3E8A2E]], blackcherry: ['fruit', [0x5A0F1E], 2, 'leaf', [0x3E7A2C]],
+        banana: ['fruit', [0xF2D24A], 1, 'leaf', [0x6FB34A]], palm: ['nut', [0x6B4A2A], 1, 'leaf', [0x4F9A3A]],
+        maple: ['leaf', [0xD8431E, 0xF07A2A], 12], ginkgo: ['leaf', [0xF2C838, 0xE8B020], 12], oak: ['leaf', [0x6A9A3A, 0x9A7A30], 10], birch: ['leaf', [0xC8D84A, 0x8AB83A], 10],
+        willow: ['leaf', [0x8AC05A, 0xB0D070], 14], olive: ['leaf', [0x8A9A6A, 0x6A7A50], 10], baobab: ['leaf', [0x7AA04A], 8], bonsai: ['leaf', [0x4F8A3A, 0x6FA34A], 8], bamboo: ['leaf', [0x7FBF4A, 0xA0D060], 12],
+        pine: ['needle', [0x2F6A3A], 14], fir: ['needle', [0x2A5A36], 14], cypress: ['needle', [0x2E5E3A], 12], sequoia: ['leaf', [0x4F8A3A], 8],
+        sunflower: ['petal', [0xF2C230, 0xFFD84A], 10], succulent: ['drop', [0xBFE6FF], 10], cactus: ['petal', [0xFF6FA0, 0xFFD0E0], 8], saguaro: ['petal', [0xFFFFFF, 0xFFF2B0], 8], joshua: ['petal', [0xF4F0C8], 8],
+        flytrap: ['snap', [], 0], honesty: ['spark', [0xFFD86A, 0xFFF1B8], 22]
+      };
+      function spawn(type, cols, n, topH) {
+        for (let i = 0; i < n; i++) {
+          const m = new T3.Mesh(BG[type], new T3.MeshStandardMaterial({ color: cols[i % cols.length], roughness: .6, side: T3.DoubleSide, transparent: true, emissive: type === 'spark' ? cols[0] : 0, emissiveIntensity: type === 'spark' ? .9 : 0 }));
+          const a = Math.random() * 6.283, r = Math.random() * .45, y = topH * (type === 'fruit' || type === 'nut' ? .62 + Math.random() * .2 : .5 + Math.random() * .45);
+          m.scale.setScalar(type === "fruit" || type === "nut" ? 1.3 : 1.8); m.position.set(Math.cos(a) * r, y + .3, Math.sin(a) * r); m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+          const heavy = type === 'fruit' || type === 'nut' || type === 'drop', up = type === 'spark';
+          bits.push({ m, v: new T3.Vector3((Math.random() - .5) * (heavy ? .3 : .6), up ? .5 + Math.random() * .6 : heavy ? .4 : .1 + Math.random() * .3, (Math.random() - .5) * (heavy ? .3 : .6)),
+            g: up ? -.15 : heavy ? 5 : 1.1, drag: heavy ? 0 : 1.6, spin: (Math.random() - .5) * 8, life: up ? 1.6 : heavy ? 2.4 : 2.6, t: 0, heavy, b: 0 });
+          root.add(m);
+        }
+      }
+      let react = 0;
+      host._react = sp => {
+        if (!alt) return; const k = KIND[sp] || ['leaf', [0x5DA53A], 8], topH = alt.userData.fitH || 1.5;
+        react = 1; hop = sp === 'flytrap' ? .9 : .6; spinV += .12;
+        if (k[0] === 'snap') { alt.userData.snap = nowS; window.SFX && SFX('crunch'); return; }
+        spawn(k[0], k[1], k[2], topH); if (k[3]) spawn(k[3], k[4], 4, topH);
+        window.SFX && SFX(sp === 'honesty' ? 'goldcoin' : k[0] === 'fruit' || k[0] === 'nut' ? 'land' : k[0] === 'drop' ? 'ripple' : 'soft');
+      };
+      function stepBits(dt) {
+        for (let i = bits.length - 1; i >= 0; i--) { const p = bits[i]; p.t += dt;
+          if (!p.heavy) p.v.x += Math.sin(p.t * 3 + i) * dt * .4;
+          p.v.y -= p.g * dt; p.v.multiplyScalar(1 - Math.min(.5, p.drag * dt)); p.m.position.addScaledVector(p.v, dt);
+          if (p.m.position.y < .32 && p.v.y < 0) { p.m.position.y = .32; if (p.heavy && p.b < 2) { p.v.y *= -.35; p.v.x *= .6; p.v.z *= .6; p.b++; if (p.b === 1 && window.SFX) SFX('tok'); } else { p.v.set(0, 0, 0); p.spin = 0; } }
+          p.m.rotation.x += p.spin * dt; p.m.rotation.z += p.spin * .7 * dt;
+          const fade = Math.min(1, (p.life - p.t) / .6); p.m.material.opacity = Math.max(0, fade);
+          if (p.t >= p.life) { root.remove(p.m); p.m.material.dispose(); bits.splice(i, 1); }
+        }
+      }
       const tanF = Math.tan(15 * Math.PI / 180);
       update = (s2, dt) => {
         nowS = s2; cxp += (tx - cxp) * .06;
@@ -3027,6 +3072,8 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
           alt.rotation.y += (dt || .016) * .35; alt.scale.setScalar(alt.userData.k * (.6 + .4 * (1 - Math.pow(1 - a, 3))));
           alt.traverse(m => { if (m.userData.spark) m.children.forEach((q2, n) => q2.scale.setScalar(.6 + Math.sin(s2 * 3 + n) * .4)); if (m.userData.petals) m.children.forEach(q2 => { q2.position.y -= q2.userData.v * (dt || .016); if (q2.position.y < 0) q2.position.y = q2.userData.top; }); });
         }
+        if (bits.length) stepBits(Math.min(.05, dt || .016));
+        if (alt && alt.userData.snap != null) { const q = (s2 - alt.userData.snap) / .5; if (q < 1) { const sq = Math.sin(q * Math.PI); alt.scale.set(alt.userData.k * (1 + sq * .25), alt.userData.k * (1 - sq * .3), alt.userData.k * (1 + sq * .25)); } else alt.userData.snap = null; }
         wet += (wetT - wet) * Math.min(1, (dt || .016) * 2.5);
         soilMat.color.copy(soilDry).lerp(soilWet, wet); soilMat.roughness = pano ? 1 : 1 - .55 * wet; coatMat.clearcoatRoughness = .3 - .22 * wet;
         spinV *= .94; spin += spinV; hop = Math.max(0, hop - .028);

@@ -928,7 +928,7 @@
     function mount() {
       const h = H(); if (!h || box) return !!box;
       box = document.createElement('div'); box.className = 'hv';
-      box.innerHTML = `<div class="hv-stage" data-hv-stage role="button" tabindex="-1" aria-label="Open this plant in your garden"></div>
+      box.innerHTML = `<div class="hv-stage" data-hv-stage role="button" tabindex="-1" aria-label="Tap the plant"></div>
         <div class="hv-lbl" data-hv-lbl></div>
         <button type="button" class="hv-arr l" data-hv="-1" aria-label="Previous plant"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <button type="button" class="hv-arr r" data-hv="1" aria-label="Next plant"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -936,7 +936,7 @@
       h.appendChild(box);
       box.addEventListener('click', e => {
         const a = e.target.closest('[data-hv]'); if (a) { e.stopPropagation(); go(idx + +a.dataset.hv); return; }
-        if (e.target.closest('[data-hv-stage]') && idx > 0 && !slides[idx].locked) { e.stopPropagation(); const o = slides[idx], i = roster().findIndex(x => x.j === o.j); openGarden(i); }
+        if (e.target.closest('[data-hv-stage]') && idx > 0 && !slides[idx].locked) { e.stopPropagation(); const o = slides[idx], gl = host(); if (o.sp === 'honesty' && o.lv < 1) { window.SFX && SFX('soft'); return; } gl && gl._react && gl._react(o.sp); }
       });
       return true;
     }

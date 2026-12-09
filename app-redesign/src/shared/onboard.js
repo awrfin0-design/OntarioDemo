@@ -271,7 +271,9 @@
     q('[data-pl-qt]').textContent = `How many times will you ${g} in ${now0 ? 'those' : 'that'} ${left === 1 ? 'day' : left + ' days'}?`;
     const dots = q('[data-pl-dots]'), dk = PLN.max + ':' + ob.short + ':' + PLN.touched;
     if (dots.dataset.k !== dk) { dots.dataset.k = dk; dots.innerHTML = Array.from({ length: PLN.max }, (_, n) => `<button type="button" class="pl-dot${PLN.touched && n + 1 === ob.short ? ' on' : ''}" data-pl-n="${n + 1}" role="radio" aria-checked="${PLN.touched && n + 1 === ob.short}">${n + 1}</button>`).join('') + `<button type="button" class="pl-zero${PLN.touched && ob.short === 0 ? ' on' : ''}" data-pl-n="0" role="radio" aria-checked="${PLN.touched && ob.short === 0}">None, start next ${w === 'two-week period' ? 'period' : w}</button>`; }
-    if (ob.kind === 'every' && ob.days && ob.days.length) {
+    const everyDay = (ob.kind === 'times' && ob.per === 'day') || (ob.kind === 'every' && ob.days && ob.days.length === 7);
+    if (everyDay) q('[data-ln="1"]').innerHTML = now0 ? `Your first check-in is <b>today</b>, then every day after.` : `Then <b>every day</b> after that.`;
+    else if (ob.kind === 'every' && ob.days && ob.days.length) {
       const wk = now0 ? 'this' : 'that', rest = [];
       for (let d = s; d <= fb; d++) if (ob.days.includes(dOf(d).getDay())) rest.push(d);
       const names = a => { const n = a.map(d => WD[dOf(d).getDay()]); return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; };
