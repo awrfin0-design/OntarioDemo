@@ -59,15 +59,17 @@ export default function FolderMap({ w, h, goal, d0, award, origin, onLogged, onS
   const WT = useState(() => new Animated.Value(0))[0];   // the stickman along the road: 0 the start flag, 1 day 1, 2 day 2…
   const GAP = 86;
   // the days: a gentle S-curve up the water from the start flag
-  const days = useMemo(() => Array.from({ length: 9 }, (_, i) => ({ n: i + 1, d: new Date(d0.getTime() + i * 864e5), x: w / 2 + Math.sin(i * 1.05 + .4) * w * .2, y: -(i + 1) * GAP })), [w, d0]);
-  const startP = { x: w / 2 + Math.sin(-.65) * w * .2, y: 0 };
+  const days = useMemo(() => Array.from({ length: 16 }, (_, i) => ({ n: i + 1, d: new Date(d0.getTime() + i * 864e5), x: w / 2 + Math.sin(i * 1.05 + 1.2) * w * .2, y: -(i + 2) * GAP })), [w, d0]);
+  // the start (Commitment set) and the Next steps stop on the way to day 1
+  const startP = { x: w / 2, y: 0 }, nsP = { x: w / 2, y: -GAP * 1.05 };
+  const ROUTE = [startP, nsP, ...days];
   // world → screen: the focus point sits at 72% down the box
   const toS = (p: { x: number; y: number }, zz = z.current, f = fy.current) => ({ x: w / 2 + (p.x - w / 2) * zz, y: h * .72 + (p.y + f * GAP) * zz });
   const [, force] = useState(0);
   useEffect(() => {
     const upd = () => {
       (ctl.current as any).w = w;
-      ctl.current.lenses = stage === 'start' ? [] : days.map(dy => { const s = toS(dy); return { x: s.x, y: h - s.y, r: 22 * z.current, st: dy.n === 1 ? (logged ? 2 : 1) : (stage === 'zoom' || stage === 'logged' ? 10 : 0) }; });
+      ctl.current.lenses = stage === 'start' ? [] : days.map(dy => { const s = toS(dy); return { x: s.x, y: h - s.y, r: 22 * z.current, st: dy.n === 1 ? (logged ? 2 : 1) : (stage === 'zoom' || stage === 'logged' || stage === 'live' ? 10 : 0) }; }).filter(l => l.y > -60 && l.y < h + 60);
       force(k => (k + 1) % 1e6);
     };
     const a = Z.addListener(({ value }) => { z.current = value; upd(); }), b = FY.addListener(({ value }) => { fy.current = value; upd(); }), c = WT.addListener(({ value }) => { wt.current = value; upd(); });
@@ -79,23 +81,33 @@ export default function FolderMap({ w, h, goal, d0, award, origin, onLogged, onS
   const T = (v: Animated.Value, to: number, ms: number, e = Easing.bezier(.45, 0, .25, 1)) => new Promise<void>(r => Animated.timing(v, { toValue: to, duration: ms, easing: e, useNativeDriver: false }).start(() => r()));
 
   /* Get started → Commitment set: +10 XP, the camera pulls back over the week, then settles on day 1 with Next steps */
+  const [nsDone, setNsDone] = useState(false);
+  const [spark, setSpark] = useState(0);
   const getStarted = async () => {
-    sfx('start'); buzz.ok(); setStage('set');
+    // the button turns into the grey "Commitment set" stop, he appears on it with a burst, +10 XP
+    sfx('start'); buzz.ok(); setStage('set'); setSpark(k => k + 1);
     award(10, 'Commitment set', { x: origin.x + w / 2, y: origin.y + h * .72 });
-    await wait(400);
-    await T(WT, .55, 1400, Easing.inOut(Easing.quad));
-    await Promise.all([T(Z, .78, 2200), T(FY, 3.6, 2200)]);
     await wait(900);
-    await Promise.all([T(Z, 1.25, 1500), T(FY, .6, 1500)]);
+    // the camera pulls back and runs up the coming weeks, then comes back down
+    await Promise.all([T(Z, .62, 1800), T(FY, 4, 1800)]);
+    await T(FY, 9, 2000);
+    await wait(500);
+    await Promise.all([T(Z, 1.5, 2000), T(FY, .7, 2000)]);
+    // he walks up to Next steps
+    await T(WT, 1, 1500, Easing.inOut(Easing.quad));
     setStage('ns');
   };
   const openNs = () => { sfx('sheet'); showNs(ackNs); };
-  const ackNs = async () => { setStage('live'); await Promise.all([T(Z, 1.4, 700), T(FY, 1, 700), T(WT, .86, 1300, Easing.inOut(Easing.quad))]); };
+  const ackNs = async () => {
+    setNsDone(true); setStage('live');
+    await Promise.all([T(Z, 1.6, 900), T(FY, 1.6, 900)]);
+    await T(WT, 2, 1400, Easing.inOut(Easing.quad));            // on to day 1, which then waits alone
+  };
   const tapDay = async (n: number) => {
     if (n !== 1 || (stage !== 'live')) return;
     sfx('tok'); buzz.tap(); ctl.current.tapLens(0);
     setStage('zoom');
-    await Promise.all([T(Z, 2.3, 650), T(FY, 1 - h * .5 / (GAP * 2.3), 650)]);
+    await Promise.all([T(Z, 2.3, 650), T(FY, 2 - h * .5 / (GAP * 2.3), 650)]);
   };
   const yes = async () => {
     sfx('yes'); buzz.ok(); setLogged(true); setStage('logged');
@@ -106,10 +118,11 @@ export default function FolderMap({ w, h, goal, d0, award, origin, onLogged, onS
   };
 
   const s0 = toS(startP), bubble = days.map(dy => ({ ...dy, s: toS(dy) }));
-  const pathD = useMemo(() => { const pts = [startP, ...days, { x: w / 2, y: -(days.length + 2) * GAP }];
+  const pathD = useMemo(() => { const pts = [{ x: startP.x - 30, y: GAP * .8 }, ...ROUTE, { x: w / 2, y: -(days.length + 3) * GAP }];
     return (zz: number, f: number) => pts.map((p, i) => { const s = toS(p, zz, f); return (i ? 'L' : 'M') + s.x.toFixed(1) + ' ' + s.y.toFixed(1); }).join(''); },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [days, w, h]);
+  const nsS = toS(nsP);
   const zoomed = stage === 'zoom' || stage === 'logged';
   const day1 = days[0].d;
 
@@ -128,22 +141,18 @@ export default function FolderMap({ w, h, goal, d0, award, origin, onLogged, onS
           ? <Svg width={22 * z.current} height={22 * z.current} viewBox="0 0 24 24"><Path d={CHK} stroke="#fff" strokeWidth={3.4} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
           : <Text style={{ fontFamily: F.bl, fontSize: 13 * z.current, color: zoomed && b.n !== 1 ? 'rgba(255,255,255,.3)' : '#fff', textShadowColor: 'rgba(0,0,0,.4)', textShadowRadius: 3 }}>{b.n}</Text>}
       </Pressable>
-      {!zoomed && <Text pointerEvents="none" style={[st.dl, { left: b.s.x + (b.x > w / 2 ? -86 : 26) * Math.min(1.4, z.current), top: b.s.y + 14 * z.current, fontSize: 9 * Math.min(1.5, z.current), textAlign: b.x > w / 2 ? 'right' : 'left' }]}>{WD[b.d.getDay()]} {b.d.getDate()}</Text>}
-      {!zoomed && b.n === 7 && <Text pointerEvents="none" style={[st.wk, { left: 0, top: b.s.y - 40 * z.current }]}>WEEK 2</Text>}
+      {!zoomed && stage !== 'live' && <Text pointerEvents="none" style={[st.dl, { left: b.s.x + (b.x > w / 2 ? -86 : 26) * Math.min(1.4, z.current), top: b.s.y + 14 * z.current, fontSize: 9 * Math.min(1.5, z.current), textAlign: b.x > w / 2 ? 'right' : 'left' }]}>{WD[b.d.getDay()]} {b.d.getDate()}</Text>}
+      {!zoomed && (b.n === 6 || b.n === 13) && <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: b.s.y - GAP * z.current / 2, height: 1, backgroundColor: 'rgba(220,232,255,.35)' }}><Text style={[st.wk, { left: 0, top: -9 }]}>WEEK {b.n === 6 ? 2 : 3}</Text></View>}
     </React.Fragment>)}
     {stage === 'start' && <Text pointerEvents="none" style={[st.dl, { right: 18, top: 22, fontSize: 17, color: 'rgba(255,255,255,.18)' }]}>{WD[day1.getDay()]} {day1.getDate()}</Text>}
 
-    {stage !== 'start' && <Walker p={toS(along([startP, ...days], wt.current))} k={Math.min(1.6, z.current)} walking={stage === 'set' || stage === 'live'} />}
-    {/* Get started / Commitment set */}
-    {stage === 'start' && <View style={{ position: 'absolute', left: 20, right: 20, top: s0.y - 36 }}>
-      <BigPill icon={FLAG} title="GET STARTED" onPress={getStarted} />
-    </View>}
-    {stage === 'set' && <View pointerEvents="none" style={[st.setPill, { left: s0.x - 78, top: s0.y - 14 }]}>
-      <Svg width={13} height={13} viewBox="0 0 24 24"><Path d={FLAG} stroke="rgba(220,232,255,.85)" strokeWidth={2.6} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
-      <Text style={st.setT}>COMMITMENT SET</Text>
-    </View>}
-    {stage === 'ns' && <View style={{ position: 'absolute', left: 20, right: 20, bottom: 96 }}><BigPill info title="NEXT STEPS" onPress={openNs} /></View>}
-
+    {/* Get started → the grey Commitment set stop; the Next steps stop; both sit on the road and scale with the camera */}
+    {!zoomed && <Stop p={s0} k={Math.min(.95, w / 300) * z.current / 2.6} done={stage !== 'start'} icon={stage === 'start' ? FLAG : CHK} title={stage === 'start' ? 'GET STARTED' : 'COMMITMENT SET'} onPress={stage === 'start' ? getStarted : undefined} />}
+    {stage !== 'start' && !zoomed && <Stop p={nsS} k={Math.min(.95, w / 300) * z.current / 2.6 * (stage === 'ns' ? 1.4 : 1.1)} info done={nsDone} title="NEXT STEPS" onPress={stage === 'ns' ? openNs : undefined} />}
+    {stage !== 'start' && <View pointerEvents="none" style={StyleSheet.absoluteFill}><Walker p={toS(along(ROUTE, wt.current))} k={Math.min(1.7, z.current * .75)} walking={wt.current % 1 > .02 && wt.current % 1 < .98} /></View>}
+    {spark > 0 && <Spark key={spark} p={s0} />}
+    {stage === 'live' && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(3,8,24,.35)' }]} />}
+    {stage === 'live' && <View pointerEvents="none" style={st.cal}><Svg width={16} height={16} viewBox="0 0 24 24"><Path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" stroke="#BFD5FF" strokeWidth={2} fill="none" strokeLinejoin="round" /></Svg></View>}
     {/* the day zoom: Exit, Back / Next, and the question */}
     {zoomed && <>
       <View style={st.zRow}>
@@ -157,6 +166,26 @@ export default function FolderMap({ w, h, goal, d0, award, origin, onLogged, onS
   </View>;
 }
 
+/** A stop on the road: the big glowing pill (Get started / Next steps), grey once done (Commitment set). */
+function Stop({ p, k, title, icon, info, done, onPress }: { p: { x: number; y: number }; k: number; title: string; icon?: string; info?: boolean; done?: boolean; onPress?: () => void }) {
+  const W = 290, H = 72;
+  return <View pointerEvents={onPress ? 'auto' : 'none'} style={{ position: 'absolute', left: p.x - W / 2, top: p.y - H / 2, width: W, height: H, transform: [{ scale: k }] }}>
+    {done ? <View style={[st.big, { backgroundColor: info ? 'rgba(120,135,170,.55)' : 'rgba(150,160,185,.5)', borderColor: 'rgba(255,255,255,.25)' }]}>
+        {info ? <View style={[st.iDot, { backgroundColor: 'rgba(255,255,255,.12)' }]}><Text style={{ color: '#fff', fontFamily: F.bl, fontStyle: 'italic', fontSize: 26 }}>i</Text></View>
+          : <Svg width={24} height={24} viewBox="0 0 24 24"><Path d={icon!} stroke="rgba(255,255,255,.85)" strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>}
+        <Text style={[st.bigT, { color: 'rgba(255,255,255,.75)', fontSize: 22 }]}>{title}</Text>
+      </View>
+      : <BigPill icon={icon} info={info} title={title} onPress={onPress || (() => {})} />}
+  </View>;
+}
+/** The sparkle burst when the commitment is set. */
+function Spark({ p }: { p: { x: number; y: number } }) {
+  const v = useState(() => new Animated.Value(0))[0];
+  const pts = useState(() => Array.from({ length: 22 }, (_, i) => ({ a: i / 22 * Math.PI * 2, r: 50 + (i * 37) % 60 })))[0];
+  useEffect(() => { Animated.timing(v, { toValue: 1, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [v]);
+  return <>{pts.map((q, i) => <Animated.View key={i} pointerEvents="none" style={{ position: 'absolute', left: p.x, top: p.y, width: 4, height: 4, borderRadius: 2, backgroundColor: '#DCE8FF',
+    opacity: v.interpolate({ inputRange: [0, .2, 1], outputRange: [0, 1, 0] }), transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(q.a) * q.r] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(q.a) * q.r * .6] }) }] }} />)}</>;
+}
 /** A point t of the way along the road (0 the start, 1 day 1, …). */
 function along(pts: { x: number; y: number }[], t: number) {
   const i = Math.min(pts.length - 2, Math.max(0, Math.floor(t))), f = t - i;
@@ -166,11 +195,12 @@ function along(pts: { x: number; y: number }[], t: number) {
 function Walker({ p, k, walking }: { p: { x: number; y: number }; k: number; walking: boolean }) {
   const [ph, setPh] = useState(0);
   useEffect(() => { const id = setInterval(() => setPh(x => x + 1), 110); return () => clearInterval(id); }, []);
-  const sw = walking ? Math.sin(ph * .9) * 26 : 0, W = 22 * k, H = 34 * k;
+  const sw = walking ? Math.sin(ph * .9) * 24 : 0, W = 22 * k, H = 34 * k;
   const limb = (a: number, ox: number, oy: number, len: number) => `M${ox} ${oy}l${Math.sin(a * Math.PI / 180) * len} ${Math.cos(a * Math.PI / 180) * len}`;
   return <Svg pointerEvents="none" width={W} height={H} viewBox="0 0 22 34" style={{ position: 'absolute', left: p.x - W / 2, top: p.y - H + 2 * k - (walking ? Math.abs(Math.sin(ph * .9)) * 1.5 * k : 0) }}>
-    <Path d={'M11 11v10' + limb(sw, 11, 21, 11) + limb(-sw, 11, 21, 11) + limb(-sw * .8, 11, 13, 8) + limb(sw * .8, 11, 13, 8)} stroke="#fff" strokeWidth={2.4} strokeLinecap="round" fill="none" />
-    <Path d="M11 2.2a4 4 0 1 1 0 8 4 4 0 1 1 0-8z" fill="#fff" />
+    <Path d={limb(sw, 8.5, 24, 9) + limb(-sw, 13.5, 24, 9) + limb(-sw * .7, 5, 15, 7) + limb(sw * .7, 17, 15, 7)} stroke="#fff" strokeWidth={2.2} strokeLinecap="round" fill="none" />
+    <Path d="M6.5 13.5a4.5 4.5 0 0 1 9 0V22a2.5 2.5 0 0 1-2.5 2.5h-4A2.5 2.5 0 0 1 6.5 22z" stroke="#fff" strokeWidth={2} fill="rgba(10,25,70,.85)" />
+    <Path d="M11 1.6a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 1 1 0-9.2z" stroke="#fff" strokeWidth={2} fill="rgba(10,25,70,.85)" />
   </Svg>;
 }
 
@@ -208,15 +238,28 @@ function Ask({ goal, d, logged, onYes, top }: { goal: string; d: Date; logged: b
   return <View style={[st.ask, { top }]}>
     <Text style={st.askK}>TODAY · {WDL[d.getDay()].toUpperCase()}, {MO[d.getMonth()]} {d.getDate()}</Text>
     <Text style={st.askQ}>{t}</Text>
-    <Animated.View style={{ flexDirection: 'row', gap: 10, marginTop: 14, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
+    <Animated.View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 14, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
       {logged
-        ? <View style={[st.yn, { backgroundColor: 'rgba(34,197,94,.2)', borderColor: 'rgba(74,222,128,.6)', flex: 1 }]}><Text style={st.ynT}>Yes</Text></View>
+        ? <YN label="Yes" onPress={() => {}} />
         : <>
-          <Pressable style={{ flex: 1 }} onPress={() => sfx('tok')}><View style={[st.yn, { borderColor: 'rgba(251,191,36,.6)', backgroundColor: 'rgba(251,191,36,.12)' }]}><Text style={st.ynT}>No, not on {day}</Text></View></Pressable>
-          <Pressable style={{ flex: 1 }} onPress={onYes}><LinearGradient colors={['rgb(74,222,128)', 'rgb(22,163,74)']} style={[st.yn, { borderColor: 'rgba(255,255,255,.4)' }]}><Text style={st.ynT}>Yes, on {day}</Text></LinearGradient></Pressable>
+          <YN no label="No" onPress={() => sfx('tok')} />
+          <YN label="Yes" onPress={onYes} />
         </>}
     </Animated.View>
   </View>;
+}
+
+/** The No / Yes pills under the question (path.css .act.x.ny / .act): amber with a ring, green with a tick; 3D ledge. */
+function YN({ no, label, onPress }: { no?: boolean; label: string; onPress: () => void }) {
+  const [dn, setDn] = useState(false);
+  const c = no ? ['#FFE07A', '#FBBF24', '#D98A06'] : ['#86EFAC', '#22C55E', '#15803D'], ink = no ? '#5B3500' : '#fff';
+  return <Pressable onPressIn={() => setDn(true)} onPressOut={() => setDn(false)} onPress={() => { buzz.tap(); onPress(); }}
+    style={{ width: 104, height: 42, borderRadius: 999, backgroundColor: no ? '#9A5B00' : '#14532D', paddingBottom: dn ? 1 : 4, marginTop: dn ? 3 : 0 }}>
+    <LinearGradient colors={c as any} locations={[0, .5, 1]} start={{ x: .3, y: 0 }} end={{ x: .7, y: 1 }} style={{ flex: 1, borderRadius: 999, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderWidth: 1, borderColor: 'rgba(255,255,255,.45)' }}>
+      <Svg width={16} height={16} viewBox="0 0 24 24">{no ? <Path d="M12 4a8 8 0 1 1 0 16 8 8 0 1 1 0-16z" stroke={ink} strokeWidth={3} fill="none" /> : <Path d={CHK} stroke={ink} strokeWidth={3.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />}</Svg>
+      <Text style={{ color: ink, fontFamily: F.xb, fontSize: 15.5 }}>{label}</Text>
+    </LinearGradient>
+  </Pressable>;
 }
 
 /** The Next steps sheet (path.js openWarn): two slides, typed in; slide 1 waits for a tap between sentences. */
@@ -313,6 +356,7 @@ const st = StyleSheet.create({
   iDot: { position: 'absolute', left: 8, width: 54, height: 54, borderRadius: 27, backgroundColor: 'rgba(255,255,255,.18)', borderWidth: 2, borderColor: 'rgba(255,255,255,.6)', alignItems: 'center', justifyContent: 'center' },
   setPill: { position: 'absolute', width: 156, height: 28, borderRadius: 99, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: 'rgba(47,111,237,.35)', borderWidth: 1, borderColor: 'rgba(141,184,255,.45)' },
   setT: { fontFamily: F.bl, fontSize: 11, letterSpacing: 1.3, color: 'rgba(220,232,255,.9)' },
+  cal: { position: 'absolute', top: 12, right: 12, width: 30, height: 30, borderRadius: 9, backgroundColor: 'rgba(47,111,237,.3)', borderWidth: 1, borderColor: 'rgba(141,184,255,.4)', alignItems: 'center', justifyContent: 'center' },
   zRow: { position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', gap: 8 },
   pill: { height: 34, borderRadius: 999, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1.5, borderColor: 'rgba(255,255,255,.35)' },
   pillT: { color: '#fff', fontFamily: F.xb, fontSize: 14 },

@@ -25,6 +25,7 @@ const NAME_MAX = 12;
 const cleanName = (v: string) => v.trim().replace(/\s+/g, ' ').slice(0, NAME_MAX).trim().replace(/^./, c => c.toUpperCase());
 // where things sit (from the prototype's layout at 366×820)
 const MAPTOP = 338;
+const SPOUT = { x: SW * .53 + 20, y: 292 }, SEED = { x: SW * .5 - 6, y: 352 };   // where the can pours, and the seed
 const STAGE = { top: 169.6, h: SH - 169.6 - 58 }, HERO = { top: 144, h: 262 };
 
 type Phase = 'seed' | 'name' | 'steps' | 'home' | 'map';
@@ -61,6 +62,9 @@ export default function FirstRun({ onDone }: { onDone: (name: string) => void })
   const headIn = useState(() => new Animated.Value(0))[0];
   const stepsIn = useState(() => new Animated.Value(0))[0];
   const cardIn = useState(() => new Animated.Value(0))[0];
+  const burst = useState(() => Array.from({ length: 36 }, (_, i) => ({ a: (i / 36) * Math.PI * 2 + Math.random() * .3, r: 50 + Math.random() * 90 })))[0];
+  const bv = useState(() => new Animated.Value(0))[0];
+  const burstGo = () => { bv.setValue(0); Animated.timing(bv, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); };
   const drops = useState(() => Array.from({ length: 26 }, () => ({ v: new Animated.Value(0), x: Math.random(), d: Math.random() })))[0];
 
   const award = useCallback((n: number, label: string, from: { x: number; y: number }) => {
@@ -77,7 +81,7 @@ export default function FirstRun({ onDone }: { onDone: (name: string) => void })
     Animated.timing(can, { toValue: 1, duration: 320, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     await wait(320);
     sfx('pour'); buzz.tap();
-    drops.forEach((dr, i) => { dr.v.setValue(0); Animated.timing(dr.v, { toValue: 1, duration: 520 + dr.d * 260, delay: i * 18, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(); });
+    drops.forEach((dr, i) => { dr.v.setValue(0); Animated.timing(dr.v, { toValue: 1, duration: 360 + dr.d * 160, delay: i * 22, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(); });
     await wait(420);
     host.current?._water?.();
     host.current?._setStage?.(k === 1 ? .33 : k === 2 ? .66 : 1);
@@ -87,7 +91,7 @@ export default function FirstRun({ onDone }: { onDone: (name: string) => void })
     Animated.timing(can, { toValue: 0, duration: 300, useNativeDriver: true }).start();
     busy.current = false;
     if (k < 3) return;
-    setTitle('It sprouted!'); setSub('Your goal is live'); sfx('sprouted'); buzz.ok();
+    setTitle('It Sprouted!'); burstGo(); setSub('Your goal is live'); sfx('sprouted'); buzz.ok();
     await wait(1700);
     toHome();
   };
@@ -174,16 +178,23 @@ export default function FirstRun({ onDone }: { onDone: (name: string) => void })
       <Animated.View pointerEvents="none" style={[st.can, {
         opacity: can, transform: [
           { translateX: can.interpolate({ inputRange: [0, 1], outputRange: [70, 0] }) }, { translateY: can.interpolate({ inputRange: [0, 1], outputRange: [-60, 0] }) },
-          { rotate: can.interpolate({ inputRange: [0, 1], outputRange: ['18deg', '-32deg'] }) }, { scale: can.interpolate({ inputRange: [0, 1], outputRange: [.8, 1] }) }],
+          { rotate: can.interpolate({ inputRange: [0, 1], outputRange: ['18deg', '-32deg'] }) }, { scale: can.interpolate({ inputRange: [0, 1], outputRange: [.5, .62] }) }],
       }]}>
         <View style={st.handle} />
         <LinearGradient colors={['#1B43A8', '#8DB8FF', '#2F6FED', '#DCE8FF', '#1D4ED8']} locations={[0, .3, .55, .74, 1]} start={{ x: 0, y: .5 }} end={{ x: 1, y: .5 }} style={st.body}><View style={st.shine} /></LinearGradient>
         <LinearGradient colors={['#8DB8FF', '#1B43A8']} style={st.spout}><LinearGradient colors={['#DCE8FF', '#2F6FED']} start={{ x: 0, y: .5 }} end={{ x: 1, y: .5 }} style={st.rose} /></LinearGradient>
       </Animated.View>
       {drops.map((dr, i) => <Animated.View key={i} pointerEvents="none" style={[st.drop, {
-        left: SW * .5 + (dr.x - .5) * 70, top: STAGE.top + STAGE.h * .2,
-        opacity: dr.v.interpolate({ inputRange: [0, .1, .85, 1], outputRange: [0, .95, .9, 0] }),
-        transform: [{ translateY: dr.v.interpolate({ inputRange: [0, 1], outputRange: [0, 150 + dr.d * 60] }) }, { translateX: dr.v.interpolate({ inputRange: [0, 1], outputRange: [0, (dr.x - .5) * 40] }) }],
+        left: SPOUT.x + (dr.x - .5) * 8, top: SPOUT.y,
+        opacity: dr.v.interpolate({ inputRange: [0, .08, .8, 1], outputRange: [0, 1, .9, 0] }),
+        transform: [{ translateX: dr.v.interpolate({ inputRange: [0, 1], outputRange: [0, SEED.x - SPOUT.x + (dr.x - .5) * 34] }) },
+          { translateY: dr.v.interpolate({ inputRange: [0, 1], outputRange: [0, SEED.y - SPOUT.y + dr.d * 14] }) }, { rotate: '-35deg' }],
+      }]} />)}
+      {burst.map((b, i) => <Animated.View key={'b' + i} pointerEvents="none" style={[st.bdrop, {
+        left: SEED.x, top: SEED.y - 20,
+        opacity: bv.interpolate({ inputRange: [0, .1, .7, 1], outputRange: [0, 1, .8, 0] }),
+        transform: [{ translateX: bv.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(b.a) * b.r] }) },
+          { translateY: bv.interpolate({ inputRange: [0, .5, 1], outputRange: [0, Math.sin(b.a) * b.r - 30, Math.sin(b.a) * b.r + 40] }) }],
       }]} />)}
     </>}
 
@@ -377,12 +388,13 @@ const st = StyleSheet.create({
   dots: { position: 'absolute', bottom: 46, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 9 },
   dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.16)' },
   dotOn: { backgroundColor: '#fff', shadowColor: '#BFD5FF', shadowOpacity: .9, shadowRadius: 14, transform: [{ scale: 1.15 }] },
-  can: { position: 'absolute', left: '60%', top: STAGE.top + STAGE.h * .08, width: 104, height: 80, shadowColor: '#000', shadowOpacity: .5, shadowRadius: 14, shadowOffset: { width: 0, height: 12 } },
+  can: { position: 'absolute', left: SW * .53, top: 258, width: 104, height: 80, shadowColor: '#000', shadowOpacity: .5, shadowRadius: 14, shadowOffset: { width: 0, height: 12 } },
   body: { position: 'absolute', left: 30, top: 26, width: 60, height: 46, borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 },
   shine: { position: 'absolute', left: 6, right: 6, top: 8, height: 5, borderRadius: 99, backgroundColor: 'rgba(255,255,255,.4)' },
   handle: { position: 'absolute', left: 52, top: 8, width: 40, height: 34, borderWidth: 6, borderColor: '#2F6FED', borderBottomWidth: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   spout: { position: 'absolute', left: 2, top: 30, width: 44, height: 9, borderRadius: 5, transform: [{ rotate: '-32deg' }] },
   rose: { position: 'absolute', left: -8, top: -5, width: 16, height: 19, borderTopLeftRadius: 5, borderBottomLeftRadius: 5, borderTopRightRadius: 3, borderBottomRightRadius: 3 },
+  bdrop: { position: 'absolute', width: 5, height: 5, borderRadius: 3, backgroundColor: 'rgba(200,225,255,.95)' },
   drop: { position: 'absolute', width: 3, height: 12, borderRadius: 2, backgroundColor: 'rgba(220,234,255,.95)' },
   nameCard: { position: 'absolute', left: 18.7, right: 20, top: 376 },
   ncTitle: { fontFamily: F.bl, fontSize: 21, lineHeight: 25.2, letterSpacing: -.42, color: 'rgb(234,240,255)' },
