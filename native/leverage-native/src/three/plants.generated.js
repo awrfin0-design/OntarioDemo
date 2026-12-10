@@ -763,7 +763,7 @@ export function createPlants(THREE, TEX, ENV = { canvas: () => ({ getContext: ()
       if (c.s > -.18 && c.s < 1.18) y -= .55 * Math.pow(Math.sin(Math.min(1, Math.max(0, (c.s + .18) / 1.36)) * Math.PI), .7);   // the stream bed, with soft banks
       return y;
     };
-    const tg = new T.PlaneGeometry(260, 260, 340, 340); tg.rotateX(-Math.PI / 2);
+    const tg = new T.PlaneGeometry(260, 260, 250, 250); tg.rotateX(-Math.PI / 2);
     { const P = tg.attributes.position, cols = [], c = new T.Color(), mud = new T.Color(0x4A3F30); for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), y = ground(x, z), ch = chan(x, z), k = Math.min(1, Math.max(0, (ch.r - ch.i0 - ch.w - 7) / 14)); P.setY(i, y); const f = fbm(x * .08 + 9, z * .08); c.setHSL(.26 + f * .05, .34, .22 + f * .08 - k * .02); if (y < -.06) c.lerp(mud, Math.min(1, (-.06 - y) * 4)); cols.push(c.r, c.g, c.b); } tg.setAttribute('color', new T.Float32BufferAttribute(cols, 3)); tg.computeVertexNormals(); }
     const uv = tg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 40, uv.getY(i) * 40);
     S.add(new T.Mesh(tg, new T.MeshStandardMaterial({ map: meadow, vertexColors: true, roughness: .95 })));
