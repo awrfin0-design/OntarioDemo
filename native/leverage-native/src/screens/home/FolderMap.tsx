@@ -107,7 +107,7 @@ export default function FolderMap({ w, h, goal, d0, award, origin, onLogged, onS
     if (n !== 1 || (stage !== 'live')) return;
     sfx('tok'); buzz.tap(); ctl.current.tapLens(0);
     setStage('zoom');
-    await Promise.all([T(Z, 2.3, 650), T(FY, 2 - h * .5 / (GAP * 2.3), 650)]);
+    await Promise.all([T(Z, 1.6, 650), T(FY, 2 - h * .56 / (GAP * 1.6), 650)]);
   };
   const yes = async () => {
     sfx('yes'); buzz.ok(); setLogged(true); setStage('logged');
@@ -149,7 +149,7 @@ export default function FolderMap({ w, h, goal, d0, award, origin, onLogged, onS
     {/* Get started → the grey Commitment set stop; the Next steps stop; both sit on the road and scale with the camera */}
     {!zoomed && <Stop p={s0} k={Math.min(.95, w / 300) * z.current / 2.6} done={stage !== 'start'} icon={stage === 'start' ? FLAG : CHK} title={stage === 'start' ? 'GET STARTED' : 'COMMITMENT SET'} onPress={stage === 'start' ? getStarted : undefined} />}
     {stage !== 'start' && !zoomed && <Stop p={nsS} k={Math.min(.95, w / 300) * z.current / 2.6 * (stage === 'ns' ? 1.4 : 1.1)} info done={nsDone} title="NEXT STEPS" onPress={stage === 'ns' ? openNs : undefined} />}
-    {stage !== 'start' && <View pointerEvents="none" style={StyleSheet.absoluteFill}><Walker p={toS(along(ROUTE, wt.current))} k={Math.min(1.7, z.current * .75)} walking={wt.current % 1 > .02 && wt.current % 1 < .98} /></View>}
+    {stage !== 'start' && !zoomed && <View pointerEvents="none" style={StyleSheet.absoluteFill}><Walker p={toS(along(ROUTE, wt.current))} k={Math.min(1.7, z.current * .75)} walking={wt.current % 1 > .02 && wt.current % 1 < .98} /></View>}
     {spark > 0 && <Spark key={spark} p={s0} />}
     {stage === 'live' && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(3,8,24,.35)' }]} />}
     {stage === 'live' && <View pointerEvents="none" style={st.cal}><Svg width={16} height={16} viewBox="0 0 24 24"><Path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" stroke="#BFD5FF" strokeWidth={2} fill="none" strokeLinejoin="round" /></Svg></View>}
@@ -161,7 +161,7 @@ export default function FolderMap({ w, h, goal, d0, award, origin, onLogged, onS
         <Pill title="Back" icon="M15 6l-6 6 6 6" onPress={() => {}} />
         <Pill title="Next" icon="M9 6l6 6-6 6" right onPress={() => {}} />
       </View>
-      <Ask goal={goal} d={day1} logged={logged} onYes={yes} top={h * .34} />
+      <Ask goal={goal} d={day1} logged={logged} onYes={yes} top={h * .3} />
     </>}
   </View>;
 }
