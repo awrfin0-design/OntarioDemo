@@ -37,3 +37,6 @@ export const buzz = {
   warn: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {}),
   heavy: () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {}),
 };
+/** The onboarding mute button (sfx.js .snd-mute): flips all sound; turning it back on plays "soundOn". */
+export function toggleMute(): boolean { on = !on; if (on) sfx('soundOn'); return !on; }
+export function isMuted() { return !on; }

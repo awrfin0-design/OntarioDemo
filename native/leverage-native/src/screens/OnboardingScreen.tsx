@@ -10,6 +10,7 @@ import { C, F, R } from '../theme';
 import { Btn, P } from '../components/ui';
 import IntroScene from '../components/IntroScene';
 import Art3D from '../components/Art3D';
+import Carousel from './onboarding/Carousel';
 import CreateScreen from './CreateScreen';
 import WaterSeedScreen from './WaterSeedScreen';
 import { useStore } from '../state/store';
@@ -63,8 +64,8 @@ function SlideToAgree({ onDone }: { onDone: () => void }) {
   );
 }
 
-type Pg = 'intro' | 'achieve' | 'welcome' | 'free' | 'first' | 'name' | 'create' | 'leverage' | 'pledge' | 'warning' | 'cookies' | 'remind' | 'share' | 'water';
-const ORDER: Pg[] = ['intro', 'achieve', 'welcome', 'free', 'first', 'name', 'create', 'leverage', 'pledge', 'warning', 'cookies', 'remind', 'share', 'water'];
+type Pg = 'intro' | 'achieve' | 'name' | 'create' | 'leverage' | 'pledge' | 'warning' | 'cookies' | 'remind' | 'share' | 'water';
+const ORDER: Pg[] = ['intro', 'achieve', 'name', 'create', 'leverage', 'pledge', 'warning', 'cookies', 'remind', 'share', 'water'];
 
 export default function OnboardingScreen() {
   const { s, d } = useStore();
@@ -78,29 +79,11 @@ export default function OnboardingScreen() {
 
   if (pg === 'create') return <CreateScreen first onDone={next} />;
   if (pg === 'water') return <WaterSeedScreen onDone={() => { d({ t: 'onboard', name: name.trim() }); startMusic(); }} />;
-  if (pg === 'intro') return <View style={{ flex: 1, backgroundColor: C.bg }}><IntroScene />
-    <View style={{ position: 'absolute', left: 24, right: 24, bottom: 40 }}><Btn title="Begin" onPress={next} sound="next" /></View></View>;
+  if (pg === 'achieve') return <Carousel onDone={next} />;
+  if (pg === 'intro') return <View style={{ flex: 1, backgroundColor: C.bg }}><IntroScene onDone={next} /></View>;
 
   const page = (() => {
     switch (pg) {
-      case 'achieve': return <>
-        <Art3D kind="target" />
-        <TW style={st.big} text="What will you achieve..." onDone={() => setTyped(true)} />
-        <In show={typed}><P style={st.c}>When you do those things you wish you were doing, but have been avoiding?</P>
-          <Btn title="Continue" style={st.cta} onPress={next} /></In></>;
-      case 'welcome': return <>
-        <Text style={st.small}>Welcome to</Text><Text style={st.huge}>Leverage</Text>
-        <View style={{ gap: 6, marginTop: 18 }}>{['Results. Faster.', 'Backed by Science', 'Made with Love in the U.S.'].map(x => <Text key={x} style={st.li}>{x}</Text>)}</View>
-        <Btn title="Continue" style={st.cta} onPress={next} /></>;
-      case 'free': return <>
-        <Art3D kind="star" />
-        <View style={{ gap: 6, marginTop: 8 }}>{['No Fees', 'No Subscriptions', 'No Ads'].map(x => <Text key={x} style={st.li}>✓ {x}</Text>)}</View>
-        <Text style={st.big}>Leverage is 100% Free</Text>
-        <Btn title="Continue" style={st.cta} sound="party" onPress={next} /></>;
-      case 'first': return <>
-        <Art3D kind="stickman" />
-        <TW style={st.big} text="Let's Take The First Step!" onDone={() => setTyped(true)} />
-        <In show={typed}><Btn title="Continue" style={st.cta} onPress={next} /></In></>;
       case 'name': return <>
         <Text style={st.big}>What should we call you?</Text>
         <P style={st.c}>Just a first name is fine.</P>
