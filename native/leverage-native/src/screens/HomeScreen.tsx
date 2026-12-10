@@ -44,7 +44,7 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
       <Aurora />
       <ThemeFX />
       <ScrollView contentContainerStyle={{ paddingBottom: 120, paddingTop: 60 }}>
-        <View style={{ paddingHorizontal: 20 }}>
+        <View style={{ paddingHorizontal: 20, zIndex: 3, elevation: 3 }}>
           <Hello name={s.name || 'there'} lv={s.xp.lv} date={longDate(dateOf(s.epoch, t))} />
           <XpRow lv={s.xp.lv} cur={s.xp.cur} />
           <Btn small kind="green" title="Garden" sound="folderOpen" style={{ position: 'absolute', left: 20, top: 92, zIndex: 3 }} onPress={() => setGarden(true)} />

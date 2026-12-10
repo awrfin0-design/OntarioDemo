@@ -51,7 +51,12 @@ export default function GardenScreen({ onClose, focus0 }: { onClose: () => void;
     ENV.__noop = new Proxy(function () {}, { get: (_t, k): any => (k === 'addColorStop' ? () => {} : ENV.__noop), apply: () => ENV.__noop });
     const K = (createPlants as any)(THREE, tex, ENV);
     const { S, cam, clouds, flies, shadowTex, water, ripple } = K.world(R);
-    cam.aspect = W / H; cam.updateProjectionMatrix();
+    cam.aspect = W / H; cam.far = Math.max(cam.far, 900); cam.updateProjectionMatrix();
+    // the HTML lights this world with a sky environment map (PMREM), which expo-gl can't build: a sky-coloured fill stands in for it
+    S.background = new THREE.Color(0xBFDDF5);
+    // textures the HTML paints on a browser canvas (the meadow, haze) have no image here: drop them so the lawn shows its own colours instead of black
+    S.traverse((o: any) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      ms.forEach((m: any) => ['map', 'alphaMap', 'bumpMap', 'normalMap', 'roughnessMap'].forEach(k => { const t = m[k]; if (t && !(t.image && (typeof t.image.width === 'number' || t.image.data instanceof Uint8Array || typeof t.image.localUri === 'string'))) { m[k] = null; m.needsUpdate = true; } })); }); S.add(new THREE.HemisphereLight(0xEAF4FF, 0x40503A, .75));
 
     // the plants, placed as in the HTML garden: a spiral from the centre, the Honesty Tree off to one side
     const SLOT = (i: number) => { if (i === 0) return [0, 0]; const a = i * 2.39996 + .6, dd = 4.3 + Math.sqrt(i) * 1.7; return [Math.cos(a) * dd, Math.sin(a) * dd]; };
@@ -185,7 +190,8 @@ export default function GardenScreen({ onClose, focus0 }: { onClose: () => void;
           {!!roster[i].goal && <Text style={st.tagS} numberOfLines={1}>{roster[i].goal}</Text>}
         </Pressable>) : null)}
       <SafeAreaView edges={['top']} style={st.top} pointerEvents="box-none">
-        {!walking && <Pressable style={st.x} onPress={() => { sfx('back'); onClose(); }}><Text style={st.xT}>✕</Text></Pressable>}
+        {!walking && <Pressable style={st.x} onPress={() => { sfx('back'); onClose(); }}><Text style={st.xT}>‹</Text></Pressable>}
+        {!walking && <Text style={st.title} pointerEvents="none">Progress{'\n'}Garden</Text>}
         {!walking && <Text style={st.count}>{roster.length} plant{roster.length > 1 ? 's' : ''}</Text>}
       </SafeAreaView>
       {!walking && <>
@@ -221,6 +227,7 @@ export default function GardenScreen({ onClose, focus0 }: { onClose: () => void;
 
 // the same measurements as garden.css
 const st = StyleSheet.create({
+  title: { position: 'absolute', top: 50, left: 66, color: '#fff', fontFamily: F.xb, fontSize: 24, lineHeight: 26, textShadowColor: 'rgba(0,0,0,.35)', textShadowRadius: 6 },
   wrap: { flex: 1, backgroundColor: '#BFE0F7' },
   top: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 },
   x: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(8,19,45,.55)', alignItems: 'center', justifyContent: 'center', marginTop: 8 },
