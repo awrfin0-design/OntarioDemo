@@ -20,7 +20,7 @@ const IMG = {
   lfR: require('../../../assets/images/onboarding/seed-lf-r.png'),
 };
 // --ob-* tokens of the light onboarding (computed)
-export const OB = { ink: 'rgb(11,26,69)', sub: 'rgb(74,91,133)', acc: '#2F6FED', fieldb: 'rgba(47,111,237,0.22)' };
+import { OB } from './kit';
 const SPRING = Easing.bezier(0.34, 1.56, 0.64, 1), EASE = Easing.bezier(0.2, 0.8, 0.2, 1), INOUT = Easing.bezier(0.42, 0, 0.58, 1);
 const loop = (v: Animated.Value, ms: number, delay = 0) => Animated.loop(Animated.sequence([
   Animated.timing(v, { toValue: 1, duration: ms / 2, easing: INOUT, useNativeDriver: true }),
@@ -209,7 +209,7 @@ export default function Carousel({ onDone }: { onDone: () => void }) {
       </View>
       <View style={st.foot}>
         <View style={st.dots}>{dots.map((d, k) => <Animated.View key={k} style={[st.dot, {
-          width: d.interpolate({ inputRange: [0, 1], outputRange: [8, 26] }), backgroundColor: d.interpolate({ inputRange: [0, 1], outputRange: [OB.fieldb, OB.ink] }) }]} />)}</View>
+          width: d.interpolate({ inputRange: [0, 1], outputRange: [8, 26] }), backgroundColor: d.interpolate({ inputRange: [0, 1], outputRange: [OB.fieldb, OB.acc] }) }]} />)}</View>
         <Animated.View style={{ opacity: hold.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: hold.interpolate({ inputRange: [0, 1], outputRange: [0, 10] }) }] }} pointerEvents={held ? 'none' : 'auto'}>
           <Pressable onPress={next} style={({ pressed }) => [st.cta, pressed && { transform: [{ translateY: 1 }, { scale: 0.985 }] }]}>
             <View style={st.face} pointerEvents="none"><Image source={IMG.face} style={{ width: '100%', height: '100%' }} /></View>
@@ -224,16 +224,16 @@ export default function Carousel({ onDone }: { onDone: () => void }) {
 }
 
 /* the small sound button through the onboarding (sfx.js .snd-mute), baked from the HTML */
-const SPK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="rgb(29,78,216)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>';
+const SPK = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#BFD5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>';
 export function Mute() {
   const [m, setM] = useState(isMuted());
   return <Pressable onPress={() => setM(toggleMute())} hitSlop={6} style={{ position: 'absolute', right: 14, top: 55, width: 38, height: 38, borderRadius: 19,
-    backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: 'rgba(47,111,237,0.25)', alignItems: 'center', justifyContent: 'center' }}>
+    backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(141,184,255,0.25)', alignItems: 'center', justifyContent: 'center' }}>
     <SvgXml width={20} height={20} xml={SPK + (m ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>' : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>')} /></Pressable>;
 }
 
 const st = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#F1F5FE' },
+  root: { flex: 1, backgroundColor: '#050B1F' },
   scr: { flex: 1, paddingTop: 66, paddingHorizontal: 24, paddingBottom: 34 },
   trackWrap: { flex: 1, marginHorizontal: -24, overflow: 'hidden' },
   track: { flex: 1, flexDirection: 'row' },
@@ -246,5 +246,5 @@ const st = StyleSheet.create({
   face: { position: 'absolute', left: -24, top: -24, right: -24, bottom: -24 },
   fillClip: { ...StyleSheet.absoluteFill as any, borderRadius: 999, overflow: 'hidden' },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.2)' },
-  lbl: { fontFamily: F.xb, fontSize: 16.5, color: OB.ink, textShadowColor: 'rgba(0,0,0,0.25)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 },
+  lbl: { fontFamily: F.xb, fontSize: 16.5, color: '#fff', textShadowColor: 'rgba(0,0,0,0.25)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 },
 });

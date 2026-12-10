@@ -11,6 +11,7 @@ import { Btn, P } from '../components/ui';
 import IntroScene from '../components/IntroScene';
 import Art3D from '../components/Art3D';
 import Carousel from './onboarding/Carousel';
+import Flow from './onboarding/Flow';
 import CreateScreen from './CreateScreen';
 import WaterSeedScreen from './WaterSeedScreen';
 import { useStore } from '../state/store';
@@ -65,7 +66,7 @@ function SlideToAgree({ onDone }: { onDone: () => void }) {
 }
 
 type Pg = 'intro' | 'achieve' | 'name' | 'create' | 'leverage' | 'pledge' | 'warning' | 'cookies' | 'remind' | 'share' | 'water';
-const ORDER: Pg[] = ['intro', 'achieve', 'name', 'create', 'leverage', 'pledge', 'warning', 'cookies', 'remind', 'share', 'water'];
+const ORDER: Pg[] = ['intro', 'achieve', 'flow' as Pg, 'water'];
 
 export default function OnboardingScreen() {
   const { s, d } = useStore();
@@ -80,6 +81,7 @@ export default function OnboardingScreen() {
   if (pg === 'create') return <CreateScreen first onDone={next} />;
   if (pg === 'water') return <WaterSeedScreen onDone={() => { d({ t: 'onboard', name: name.trim() }); startMusic(); }} />;
   if (pg === 'achieve') return <Carousel onDone={next} />;
+  if ((pg as string) === 'flow') return <Flow onFinish={o => { const t = 0; d({ t: 'add', c: { goal: o.goal, why: o.why, kind: o.kind, per: o.per as any, times: o.times, days: o.days, by: o.kind === 'by' ? o.by : null, on: o.kind === 'on' ? o.on : [], until: o.until, pledge: o.pledge, plant: 'sequoia', start: o.start ?? t } as any }); next(); }} />;
   if (pg === 'intro') return <View style={{ flex: 1, backgroundColor: C.bg }}><IntroScene onDone={next} /></View>;
 
   const page = (() => {

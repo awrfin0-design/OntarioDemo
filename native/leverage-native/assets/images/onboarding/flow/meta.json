@@ -1,0 +1,50 @@
+{
+ "vd-scene": [
+  0,
+  0,
+  318,
+  230
+ ],
+ "vd-plank": [
+  9.75,
+  79.6,
+  298.5,
+  92.65
+ ],
+ "vd-pivot": [
+  129.1,
+  128.8,
+  59.8,
+  52.9
+ ],
+ "vdSaw": [
+  38.25,
+  52.899993896484375,
+  241.5,
+  138.00003051757812
+ ],
+ "vdPlankRot": "none",
+ "iosSvg": "<svg viewBox=\"0 0 160 170\" width=\"160\" height=\"170\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<defs><linearGradient id=\"shF\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFFFFF\"></stop><stop offset=\"1\" stop-color=\"#BFD5FF\"></stop></linearGradient></defs>\n<g class=\"ios-box\"><path d=\"M54 66H40a10 10 0 0 0-10 10v66a10 10 0 0 0 10 10h80a10 10 0 0 0 10-10V76a10 10 0 0 0-10-10h-14\" stroke=\"#0E2A78\" stroke-width=\"15\" transform=\"translate(5 7)\"></path>\n<path d=\"M54 66H40a10 10 0 0 0-10 10v66a10 10 0 0 0 10 10h80a10 10 0 0 0 10-10V76a10 10 0 0 0-10-10h-14\" stroke=\"url(#shF)\" stroke-width=\"13\"></path></g>\n<g class=\"ios-arrow\"><path d=\"M80 104V20M56 42l24-24 24 24\" stroke=\"#0E2A78\" stroke-width=\"15\" transform=\"translate(5 7)\"></path><path d=\"M80 104V20M56 42l24-24 24 24\" stroke=\"url(#shF)\" stroke-width=\"13\"></path></g></svg>",
+ "iosAnim": [
+  ".art-ios 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s backwards artIn",
+  ".ios-arrow 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite iosUp",
+  ".ios-box none"
+ ],
+ "armsSvg": "<svg class=\"st-arms\" viewBox=\"0 0 170 170\" width=\"170\" height=\"170\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<g class=\"arm-l\"><path d=\"M46 96Q30 90 22 70\" stroke=\"#B86E00\" stroke-width=\"9\"></path><path d=\"M46 96Q30 90 22 70\" stroke=\"#FFC926\" stroke-width=\"6\"></path><g transform=\"translate(-126 -62)\"><g class=\"bell\"><g transform=\"rotate(-18 147 128)\"><path d=\"M147 131c-8.5 0-12.5 7-12.5 15v5.5l-4.5 5.2h34l-4.5-5.2V146c0-8-4-15-12.5-15z\" fill=\"#8DB8FF\" stroke=\"#173E9E\" stroke-width=\"2.6\" stroke-linejoin=\"round\"></path><path d=\"M141 140c.6-3 2.4-5 4.6-5.6\" stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\" opacity=\".85\"></path><rect x=\"129\" y=\"155.5\" width=\"36\" height=\"4\" rx=\"2\" fill=\"#5E94FA\" stroke=\"#173E9E\" stroke-width=\"2.2\"></rect><circle cx=\"147\" cy=\"162.5\" r=\"3.6\" fill=\"#173E9E\"></circle><path d=\"M168 138q4 5 0 11M173 134q7 9 0 19M126 138q-4 5 0 11M121 134q-7 9 0 19\" stroke=\"#BFD5FF\" stroke-width=\"2.4\" stroke-linecap=\"round\" class=\"bell-ring\"></path></g><circle cx=\"147\" cy=\"128\" r=\"6.5\" fill=\"#FFD84A\" stroke=\"#B86E00\" stroke-width=\"2.5\"></circle></g></g></g>\n<g class=\"arm-r\"><path d=\"M124 96Q140 104 146 120\" stroke=\"#B86E00\" stroke-width=\"9\"></path><path d=\"M124 96Q140 104 146 120\" stroke=\"#FFC926\" stroke-width=\"6\"></path>\n<circle cx=\"146\" cy=\"122\" r=\"7\" fill=\"#FFD84A\" stroke=\"#B86E00\" stroke-width=\"2.5\"></circle></g></svg>",
+ "armsAnim": [
+  ".arm-l 1.4s ease-in-out infinite armWave | origin 46px 96px | box {}",
+  ".arm-r none | origin 0px 0px | box {}",
+  ".bell 1.4s ease-in-out infinite bellRing | origin 147px 122px | box {}",
+  ".st-arms none | origin 85px 85px | box {}"
+ ],
+ "starBox": [
+  174.466064453125,
+  173.77572631835938,
+  0,
+  0
+ ],
+ "riSvgs": [
+  "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#2F6FED\" stroke-width=\"2.4\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 4v16M12 4v16M19 4v16\"></path><circle cx=\"5\" cy=\"9\" r=\"2.2\" fill=\"#2F6FED\"></circle><circle cx=\"12\" cy=\"15\" r=\"2.2\" fill=\"#2F6FED\"></circle><circle cx=\"19\" cy=\"7\" r=\"2.2\" fill=\"#2F6FED\"></circle></svg>",
+  "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#2F6FED\" stroke-width=\"2.6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 20v-6M12 20V8M18 20v-9\"></path></svg>"
+ ]
+}
