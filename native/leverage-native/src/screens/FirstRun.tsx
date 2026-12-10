@@ -14,7 +14,8 @@ import Hero3D, { HeroHost } from '../components/Hero3D';
 import { sfx, buzz } from '../audio/sfx';
 import { F } from '../theme';
 import { useStore, today } from '../state/store';
-import { dateOf } from '../logic/model';
+import { dateOf, need } from '../logic/model';
+import FolderMap, { Eod, LevelUp, NextSteps } from './home/FolderMap';
 import { Aurora, BlueBtn, Card3d, CommitCard, CommitHead, Hello, Step, TabBar, XpFly, XpRow, longDate } from './home/parts';
 
 const { width: SW, height: SH } = Dimensions.get('window');
@@ -23,9 +24,10 @@ const SPRING = Easing.bezier(.34, 1.56, .64, 1), EASE = Easing.bezier(.2, .8, .2
 const NAME_MAX = 12;
 const cleanName = (v: string) => v.trim().replace(/\s+/g, ' ').slice(0, NAME_MAX).trim().replace(/^./, c => c.toUpperCase());
 // where things sit (from the prototype's layout at 366×820)
+const MAPTOP = 338;
 const STAGE = { top: 169.6, h: SH - 169.6 - 58 }, HERO = { top: 144, h: 262 };
 
-type Phase = 'seed' | 'name' | 'steps' | 'home';
+type Phase = 'seed' | 'name' | 'steps' | 'home' | 'map';
 type Fly = { k: number; n: number; label: string; from: { x: number; y: number } };
 
 export default function FirstRun({ onDone }: { onDone: (name: string) => void }) {
@@ -44,6 +46,11 @@ export default function FirstRun({ onDone }: { onDone: (name: string) => void })
   const [reward, setReward] = useState(false);
   const [card, setCard] = useState(false);
   const [flies, setFlies] = useState<Fly[]>([]);
+  const [eod, setEod] = useState(false);
+  const [ns, setNs] = useState<null | (() => void)>(null);
+  const [lvl, setLvl] = useState(false);
+  const [garden, setGarden] = useState(false);
+  const open = useState(() => new Animated.Value(0))[0];   // the page runs down to the open folder
   const date = longDate(dateOf(s.epoch, today(s)));
 
   // the seed stage → hero slot morph, the intro text, the name card, the steps card, the head
@@ -119,6 +126,12 @@ export default function FirstRun({ onDone }: { onDone: (name: string) => void })
     setReward(true); sfx('gift');
   };
 
+  /* 7. open the folder: the page runs down to it, the card opens onto the map */
+  const openFolder = () => {
+    sfx('folderOpen'); buzz.tap(); setPhase('map');
+    Animated.timing(open, { toValue: 1, duration: 650, easing: EASE, useNativeDriver: true }).start();
+  };
+
   /* 5 → 6. claim the reward: the card is pulled down into the page, the commitment card arrives, spotlit */
   const claim = async () => {
     setReward(false);
@@ -138,10 +151,10 @@ export default function FirstRun({ onDone }: { onDone: (name: string) => void })
 
     {/* home: greeting + XP row (they arrive after the name), the hero, the cards */}
     <View style={{ position: 'absolute', left: 20, right: 20, top: 60 }}>
-      {phase !== 'seed' && phase !== 'name' && <Animated.View style={{ opacity: headIn, transform: [{ translateY: headIn.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) }] }}>
+      {phase !== 'seed' && phase !== 'name' && phase !== 'map' && <Animated.View style={{ opacity: headIn, transform: [{ translateY: headIn.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) }] }}>
         <Hello name={hello} lv={s.xp.lv} date={date} />
       </Animated.View>}
-      {phase !== 'seed' && <View style={{ position: 'absolute', left: 0, right: 0, top: phase === 'name' ? 34 : 63 }}><XpRow lv={s.xp.lv} cur={s.xp.cur} /></View>}
+      {phase !== 'seed' && phase !== 'map' && <View style={{ position: 'absolute', left: 0, right: 0, top: phase === 'name' ? 34 : 63 }}><XpRow lv={s.xp.lv} cur={s.xp.cur} /></View>}
     </View>
 
     {/* the seed's stage; on the way home it shrinks toward the hero slot while the home plant (the same scene,
@@ -152,7 +165,7 @@ export default function FirstRun({ onDone }: { onDone: (name: string) => void })
         { scale: morph.interpolate({ inputRange: [0, 1], outputRange: [1, HERO.h / STAGE.h * 1.35] }) }] }}>
       <Hero3D kind="sprout-blue" level={0} style={{ flex: 1, height: undefined }} onReady={h => { host.current = h; }} onTap={water} />
     </Animated.View> : null}
-    {phase !== 'seed' && <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: HERO.top, height: HERO.h, opacity: morph.interpolate({ inputRange: [0, .55, 1], outputRange: [0, 0, 1] }) }}>
+    {phase !== 'seed' && <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: HERO.top, height: HERO.h, opacity: morph.interpolate({ inputRange: [0, .55, 1], outputRange: [0, 0, 1] }), transform: [{ translateY: open.interpolate({ inputRange: [0, 1], outputRange: [0, 30 - HERO.top] }) }] }}>
       <Hero3D kind="sprout-blue" level={1} zoom={.74} style={{ flex: 1, height: undefined }} onTap={() => {}} />
     </Animated.View>}
 
@@ -212,18 +225,36 @@ export default function FirstRun({ onDone }: { onDone: (name: string) => void })
     </Animated.View>}
 
     {/* 6. home: the commitments section and the card */}
-    {card && c && <Animated.View style={[st.commits, { opacity: cardIn, transform: [{ translateY: cardIn.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }] }]}>
+    {card && c && phase === 'home' && <Animated.View style={[st.commits, { opacity: cardIn, transform: [{ translateY: cardIn.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }] }]}>
       <CommitHead n={1} />
-      <CommitCard goal={c.goal} why={c.why} kind="Every day" stake={'$' + c.pledge} end="No end date" glow onPress={() => { sfx('folderOpen'); onDone(hello); }} />
+      <CommitCard goal={c.goal} why={c.why} kind="Every day" stake={'$' + c.pledge} end="No end date" glow onPress={openFolder} />
     </Animated.View>}
-    {card && <Spot onPress={() => { sfx('folderOpen'); onDone(hello); }} />}
+    {card && phase === 'home' && <Spot onPress={openFolder} />}
+    {phase === 'map' && c && <Animated.View style={{ position: 'absolute', left: 20, right: 20, top: MAPTOP - 38, opacity: open }}>
+      <CommitHead n={1} />
+      <Card3d>
+        <View style={{ paddingTop: 16, paddingLeft: 14, paddingRight: 12, paddingBottom: 12, gap: 5 }}>
+          <Text style={st.cT}>{c.goal}</Text><Text style={st.cW}>{c.why}</Text>
+          <View style={{ flexDirection: 'row', gap: 6 }}><ChipS t="Every day" /><ChipS t={'$' + c.pledge} /></View>
+          <View style={st.cEnd}><Text style={st.cEndT}>No end date</Text></View>
+          <Svg width={26} height={26} viewBox="0 0 24 24" style={{ position: 'absolute', right: 12, top: 52 }}><Path d="M6 9l6 6 6-6" stroke="rgb(141,184,255)" strokeWidth={2.6} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
+        </View>
+        <FolderMap w={SW - 42} h={SH - MAPTOP - 148} goal={c.goal} d0={dateOf(s.epoch, today(s))} award={award} origin={{ x: 21, y: MAPTOP + 140 }}
+          onLogged={() => setEod(true)} showNs={ack => setNs(() => ack)} />
+      </Card3d>
+    </Animated.View>}
+    {phase === 'map' && <Animated.View style={[st.mini, { opacity: open }]}><View style={{ flex: 1 }}><XpRow lv={s.xp.lv} cur={s.xp.cur} /></View></Animated.View>}
+    {garden && <Pressable onPress={() => { sfx('folderOpen'); require('./HomeScreen').openGarden.now = true; onDone(hello); }} style={st.gChip}><Text style={st.gChipT}>Garden</Text><Text style={st.gChipN}>1/27</Text></Pressable>}
 
     {phase !== 'seed' && <TabBar on="home" go={() => {}} />}
 
+    {ns && <NextSteps onAck={() => { const a = ns; setNs(null); a(); }} />}
+    {eod && <Eod onOk={() => { setEod(false); setTimeout(() => setLvl(true), 350); }} />}
+    {lvl && <LevelUp lv={s.xp.lv} name="Sprout" mod="+ A new leaf and a taller stem" note={`${need(s.xp.lv)} XP to level ${s.xp.lv + 1}`} onDone={() => { setLvl(false); setGarden(true); sfx('reveal'); }} />}
     {/* 5. the reward */}
     {reward && <Reward goal={c?.goal || ''} onGo={claim} />}
 
-    {flies.map(f => <XpFly key={f.k} n={f.n} label={f.label} from={f.from} to={{ x: 20 + 60, y: (phase === 'name' ? 94 : 123) + 7 }} onEnd={() => setFlies(x => x.filter(y => y.k !== f.k))} />)}
+    {flies.map(f => <XpFly key={f.k} n={f.n} label={f.label} from={f.from} to={{ x: 20 + 60, y: phase === 'map' ? 22 : (phase === 'name' ? 94 : 123) + 7 }} onEnd={() => setFlies(x => x.filter(y => y.k !== f.k))} />)}
   </View>;
 }
 
@@ -326,7 +357,18 @@ function Reward({ goal, onGo }: { goal: string; onGo: () => void }) {
   </Animated.View>;
 }
 
+const ChipS = ({ t }: { t: string }) => <LinearGradient colors={['rgb(29,58,134)', 'rgb(38,44,120)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.chip}><Text style={st.chipT}>{t}</Text></LinearGradient>;
 const st = StyleSheet.create({
+  cT: { fontFamily: F.xb, fontSize: 17, lineHeight: 20.4, color: 'rgb(234,240,255)' },
+  cW: { fontFamily: F.sb, fontStyle: 'italic', fontSize: 13, color: 'rgb(191,213,255)', opacity: .9 },
+  chip: { height: 24, borderRadius: 99, paddingHorizontal: 10, justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(191,219,254,0.28)' },
+  chipT: { fontFamily: F.b, fontSize: 12, color: 'rgb(230,236,255)' },
+  cEnd: { alignSelf: 'flex-start', marginTop: 4, height: 23, borderRadius: 999, paddingHorizontal: 10, justifyContent: 'center', backgroundColor: 'rgba(47,111,237,0.28)', borderWidth: 1, borderColor: 'rgba(141,184,255,0.4)' },
+  cEndT: { fontFamily: F.xb, fontSize: 12, color: 'rgb(220,232,255)' },
+  mini: { position: 'absolute', top: 14, left: 20, right: 20, flexDirection: 'row' },
+  gChip: { position: 'absolute', top: 44, left: 20, height: 34, borderRadius: 999, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgb(22,163,74)', borderWidth: 1.5, borderColor: 'rgba(187,247,208,.6)', shadowColor: 'rgb(74,222,128)', shadowOpacity: .7, shadowRadius: 12 },
+  gChipT: { color: '#fff', fontFamily: F.xb, fontSize: 14 },
+  gChipN: { color: 'rgba(255,255,255,.8)', fontFamily: F.b, fontSize: 12 },
   introHead: { position: 'absolute', top: 74, left: 24, right: 24, alignItems: 'center' },
   tag: { height: 22, borderRadius: 99, paddingHorizontal: 12, justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(191,219,254,0.28)' },
   tagT: { fontFamily: F.xb, fontSize: 10.5, letterSpacing: 1.05, color: 'rgb(230,236,255)' },

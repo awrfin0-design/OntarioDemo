@@ -15,13 +15,16 @@ import { CATCHUP, Commitment, dateOf, dayOf, isOn, lastDay, md, often } from '..
 import { sfx, buzz } from '../audio/sfx';
 
 
+/** Set by the first run when its Garden chip is tapped: home opens straight into the garden. */
+export const openGarden = { now: false };
+
 export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
   const { s, d } = useStore();
   const t = today(s);
   const [eod, setEod] = useState<string | null>(null);   // "That's it for today" shown first…
   const [release, setRelease] = useState<string | null>(null); // …then the release, one at a time
   const [pick, setPick] = useState<Commitment | null>(null);
-  const [garden, setGarden] = useState(false);
+  const [garden, setGarden] = useState(() => { const g = openGarden.now; openGarden.now = false; return g; });
   const [road, setRoad] = useState<string | null>(null);
 
   const answer = (c: Commitment, a: 'yes' | 'no', day?: number) => {
