@@ -2,6 +2,7 @@
 // "I will..." (type or pick a suggestion) → how: "# times per…" / "Every…" / "By…" / "On…" → that kind's page
 // → "Starting… / Ending…" → "in order to" (suggestions that fit the goal) → pledge per miss → "Choose your seed".
 import React, { useState } from 'react';
+import ThemeFX from '../components/ThemeFX';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -68,7 +69,7 @@ export default function CreateScreen({ onDone, first }: { onDone: () => void; fi
     else if (k === 'start') setStart(n); else if (k === 'end') setEnd(n);
     sfx('tick');
   };
-  const Echo = () => <Text style={st.echo}>I will <Text style={st.echoB}>{goal.trim().charAt(0).toLowerCase() + goal.trim().slice(1)}</Text>{pg !== 'how' && pg !== 'every' && pg !== 'times' && pg !== 'by' && pg !== 'on' ? ` ${freq()}` : ''}</Text>;
+  const echo = () => <Text style={st.echo}>I will <Text style={st.echoB}>{goal.trim().charAt(0).toLowerCase() + goal.trim().slice(1)}</Text>{pg !== 'how' && pg !== 'every' && pg !== 'times' && pg !== 'by' && pg !== 'on' ? ` ${freq()}` : ''}</Text>;
 
   const page = (() => {
     switch (pg) {
@@ -76,16 +77,16 @@ export default function CreateScreen({ onDone, first }: { onDone: () => void; fi
         <H1>{first ? 'I will...' : 'Commit to something'}</H1>
         {!first && <Text style={st.lab}>I will...</Text>}
         <TextInput value={goal} onChangeText={setGoal} placeholder="Hit the gym" placeholderTextColor={C.dim} style={st.in} maxLength={60} />
-        <P>(Don't worry, you can change it later)</P>
+        <P>(Don’t worry, you can change it later)</P>
         <View style={st.row}>{CATS.map(([n], i) => <Opt key={n} label={n} on={cat === i} onPress={() => setCat(i)} />)}</View>
         <View style={st.row}>{CATS[cat][1].map(g => <Pressable key={g} style={st.sg} onPress={() => { setGoal(g); sfx('tick', .5); }}><Text style={st.sgT}>{g}</Text></Pressable>)}</View>
         <Btn title="Continue" style={st.cta} disabled={!goal.trim()} onPress={() => go('how')} /></>;
       case 'how': return <>
-        <Echo /><H1>How often?</H1>
+        {echo()}<H1>How often?</H1>
         {([['times', '# times per…'], ['every', 'Every…'], ['by', 'By…'], ['on', 'On…']] as [Kind, string][]).map(([k, l]) =>
           <Btn key={k} title={l} kind={k === kind ? 'blue' : 'ghost'} onPress={() => { setKind(k); go(k as Pg); }} />)}</>;
       case 'every': return <>
-        <Echo /><H1>Every...</H1>
+        {echo()}<H1>Every...</H1>
         <View style={st.row}>
           <Opt label="Day" on={days.length === 7} onPress={() => setDays([0, 1, 2, 3, 4, 5, 6])} />
           <Opt label="Weekdays" on={days.join() === '1,2,3,4,5'} onPress={() => setDays([1, 2, 3, 4, 5])} />
@@ -96,7 +97,7 @@ export default function CreateScreen({ onDone, first }: { onDone: () => void; fi
         <P>Tap more days to add them. Every one of these days counts.</P>
         <Btn title="Continue" style={st.cta} disabled={!days.length} onPress={() => go('plan')} /></>;
       case 'times': return <>
-        <Echo /><H1>times per...</H1>
+        {echo()}<H1>times per...</H1>
         <View style={st.stepper}>
           <Btn small kind="ghost" title="−" onPress={() => setTimes(n => Math.max(1, n - 1))} />
           <Text style={st.big}>{times}</Text>
@@ -105,20 +106,20 @@ export default function CreateScreen({ onDone, first }: { onDone: () => void; fi
         <View style={st.row}>{PERS.filter(p => p[0] !== 'year').map(([p, l]) => <Opt key={p} label={l} on={per === p} onPress={() => setPer(p)} />)}</View>
         <Btn title="Continue" style={st.cta} onPress={() => go('plan')} /></>;
       case 'by': return <>
-        <Echo /><H1>By...</H1>
+        {echo()}<H1>By...</H1>
         <View style={st.row}>{[[1, 'Tomorrow'], [6, 'In a week'], [13, 'In 2 weeks'], [29, 'In a month']].map(([k, l]) =>
           <Opt key={l} label={l as string} on={by === t + (k as number)} onPress={() => setBy(t + (k as number))} />)}</View>
         <Btn small kind="ghost" title={`Or pick a date · ${md(dateOf(s.epoch, by))}`} onPress={() => setPicker('by')} />
         <P>Done once, any day before it.</P>
         <Btn title="Continue" style={st.cta} onPress={() => go('why')} /></>;
       case 'on': return <>
-        <Echo /><H1>On...</H1>
+        {echo()}<H1>On...</H1>
         <View style={st.row}>{on.map(n => <Opt key={n} label={`${md(dateOf(s.epoch, n))}  ✕`} on onPress={() => setOn(on.filter(x => x !== n))} />)}</View>
         <Btn small kind="ghost" title="Add another date" onPress={() => setPicker('on')} />
         <P>Pick one or more. Each date is its own check-in.</P>
         <Btn title="Continue" style={st.cta} disabled={!on.length} onPress={() => go('why')} /></>;
       case 'plan': return <>
-        <Echo />
+        {echo()}
         <H1>Starting…</H1>
         <View style={st.row}>
           <Opt label="Now" on={start === 'now'} onPress={() => setStart('now')} />
@@ -131,13 +132,13 @@ export default function CreateScreen({ onDone, first }: { onDone: () => void; fi
         </View>
         <Btn title="Continue" style={st.cta} onPress={() => go('why')} /></>;
       case 'why': return <>
-        <Echo /><H1>in order to</H1>
+        {echo()}<H1>in order to</H1>
         <TextInput value={why} onChangeText={setWhy} placeholder="feel good" placeholderTextColor={C.dim} style={st.in} maxLength={80} />
         <Text style={st.lab}>Suggestions</Text>
         <View style={st.row}>{whyList(goal).map(w => <Pressable key={w} style={st.sg} onPress={() => { setWhy(w); sfx('tick', .5); }}><Text style={st.sgT}>{w}</Text></Pressable>)}</View>
         <Btn title="Continue" style={st.cta} disabled={!why.trim()} onPress={() => go('pledge')} /></>;
       case 'pledge': return <>
-        <Text style={st.echo}>"I will {goal.trim().toLowerCase()} {freq()} in order to {why.trim()}."</Text>
+        <Text style={st.echo}>“I will {goal.trim().toLowerCase()} {freq()} in order to {why.trim()}.”</Text>
         <H1>I pledge...</H1>
         <View style={st.stepper}>
           <Btn small kind="ghost" title="−" onPress={() => setPledge(n => Math.max(0, n - 5))} />
@@ -160,6 +161,7 @@ export default function CreateScreen({ onDone, first }: { onDone: () => void; fi
 
   return (
     <SafeAreaView style={st.wrap} edges={['top']}>
+      <ThemeFX />
       <ScrollView contentContainerStyle={st.pad} keyboardShouldPersistTaps="handled">
         {page}
         {back[pg] && <Btn title="Back" kind="ghost" small style={{ marginTop: 6 }} sound="back" onPress={() => setPg(back[pg]!)} />}

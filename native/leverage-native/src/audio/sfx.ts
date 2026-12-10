@@ -10,10 +10,10 @@ const pool: Record<string, AudioPlayer> = {};
 
 export function configure(o: { sound: boolean; music: boolean; volume: number }) {
   on = o.sound; vol = o.volume;
-  if (o.music !== music) { music = o.music; music ? startMusic() : stopMusic(); }
+  if (o.music !== music) { music = o.music; if (music) startMusic(); else stopMusic(); }
   if (bed) bed.volume = vol * .35;
 }
-export async function initAudio() { try { await setAudioModeAsync({ playsInSilentMode: false }); } catch (e) {} }
+export async function initAudio() { try { await setAudioModeAsync({ playsInSilentMode: false }); } catch {} }
 
 export function sfx(name: string, gain = 1) {
   if (!on || !SFX_FILES[name]) return;
@@ -21,15 +21,15 @@ export function sfx(name: string, gain = 1) {
     let p = pool[name];
     if (!p) p = pool[name] = createAudioPlayer(SFX_FILES[name]);
     p.volume = Math.min(1, vol * gain); p.seekTo(0); p.play();
-    if (CUT[name]) setTimeout(() => { try { p.pause(); } catch (e) {} }, CUT[name]);
-  } catch (e) {}
+    if (CUT[name]) setTimeout(() => { try { p.pause(); } catch {} }, CUT[name]);
+  } catch {}
 }
-export function playIntro() { if (on) try { const p = createAudioPlayer(MUSIC_FILES.intro); p.volume = vol; p.play(); } catch (e) {} }
+export function playIntro() { if (on) try { const p = createAudioPlayer(MUSIC_FILES.intro); p.volume = vol; p.play(); } catch {} }
 export function startMusic() {
   if (!music) return;
-  try { if (!bed) { bed = createAudioPlayer(MUSIC_FILES.ambient); bed.loop = true; } bed.volume = vol * .35; bed.play(); } catch (e) {}
+  try { if (!bed) { bed = createAudioPlayer(MUSIC_FILES.ambient); bed.loop = true; } bed.volume = vol * .35; bed.play(); } catch {}
 }
-export function stopMusic() { try { bed?.pause(); } catch (e) {} }
+export function stopMusic() { try { bed?.pause(); } catch {} }
 
 export const buzz = {
   tap: () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}),

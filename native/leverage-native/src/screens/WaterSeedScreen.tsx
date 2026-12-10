@@ -18,8 +18,8 @@ export default function WaterSeedScreen({ onDone }: { onDone: () => void }) {
   const [title, setTitle] = useState('Water your seed');
   const [msg, setMsg] = useState('Tap it 3 times to bring your goal to life');
   const busy = useRef(false);
-  const can = useRef(new Animated.Value(0)).current;           // 0 out of sight, 1 tipped in
-  const drops = useRef(Array.from({ length: 26 }, () => ({ v: new Animated.Value(0), x: Math.random(), d: Math.random() }))).current;
+  const can = useState(() => new Animated.Value(0))[0];           // 0 out of sight, 1 tipped in
+  const drops = useState(() => Array.from({ length: 26 }, () => ({ v: new Animated.Value(0), x: Math.random(), d: Math.random() })))[0];
 
   const spray = () => drops.forEach((dr, i) => {
     dr.v.setValue(0);

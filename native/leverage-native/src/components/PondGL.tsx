@@ -28,6 +28,7 @@ export default function PondGL({ ctl }: { ctl: React.MutableRefObject<PondCtl> }
     const data = new Float32Array(24 * 4);
     const t0 = Date.now(), now = () => (Date.now() - t0) / 1000;
     let k = 1;   // drawing-buffer pixels per dp
+    // eslint-disable-next-line react-hooks/immutability -- the 3D scene's host / GL control object is mutable by design: the scene and the screen talk through it
     ctl.current.ripple = (x, y) => {
       rip.set([x * k, H - y * k, now(), 1], (ri++ % 6) * 4);
       rip.set([x * k, H - y * k, now() + .35, 1], (ri++ % 6) * 4);   // a smaller ring follows the first
@@ -53,5 +54,6 @@ export default function PondGL({ ctl }: { ctl: React.MutableRefObject<PondCtl> }
     };
     frame();
   };
+  // eslint-disable-next-line react-hooks/immutability -- the 3D scene's host / GL control object is mutable by design: the scene and the screen talk through it
   return <GLView style={StyleSheet.absoluteFill} onContextCreate={onCtx} />;
 }

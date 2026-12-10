@@ -94,6 +94,7 @@ export default function GardenScreen({ onClose, focus0 }: { onClose: () => void;
     };
     if (focus0 != null) setFocus(focus0);
 
+    // eslint-disable-next-line react-hooks/purity -- Date.now() here runs inside the GL context callback, not during render
     let last = Date.now(), fence = 0, frame = 0;
     const pv = new THREE.Vector3();
     const loop = () => {
@@ -139,11 +140,13 @@ export default function GardenScreen({ onClose, focus0 }: { onClose: () => void;
   // drag to turn, pinch to zoom, tap to pick
   const look = useMemo(() => {
     let lx = 0, ly = 0, moved = 0, pinch = 0;
+    // eslint-disable-next-line react-hooks/refs -- the gesture handlers read these refs when touched, not while rendering
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: (e: GestureResponderEvent) => { lx = e.nativeEvent.pageX; ly = e.nativeEvent.pageY; moved = 0; pinch = 0; },
       onPanResponderMove: (e: GestureResponderEvent) => {
         const t = e.nativeEvent.touches;
+        // eslint-disable-next-line react-hooks/immutability -- the 3D scene's host / GL control object is mutable by design: the scene and the screen talk through it
         if (t.length === 2) { const dd = Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY); if (pinch) ctl.current.zoom?.(pinch / dd); pinch = dd; moved = 99; return; }
         const { pageX: x, pageY: y } = e.nativeEvent; moved += Math.abs(x - lx) + Math.abs(y - ly);
         ctl.current.turn?.(x - lx, y - ly); lx = x; ly = y;
@@ -167,6 +170,7 @@ export default function GardenScreen({ onClose, focus0 }: { onClose: () => void;
       onPanResponderRelease: () => { setSticks(v => ({ ...v, [side]: null })); if (side === 'move') ctl.current.move?.(0, 0); },
     });
   };
+  // eslint-disable-next-line react-hooks/refs -- the gesture handlers read these refs when touched, not while rendering
   const moveStick = useMemo(() => stick('move'), []), lookStick = useMemo(() => stick('look'), []);
 
   const o = focus >= 0 ? roster[focus] : null;

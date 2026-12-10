@@ -1,11 +1,15 @@
 // Settings: sound, music, volume, the trophy cabinet, plus testing tools (next day, reset).
 import React, { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, DevSettings, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { C, F, R, THEME, THEMES, ThemeKey } from '../theme';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Updates from 'expo-updates';
-import { DevSettings } from 'react-native';
+import { C, F, R, THEME, THEMES, ThemeKey } from '../theme';
+import { Btn, Card, H1, H2 } from '../components/ui';
+import TrophiesScreen from './TrophiesScreen';
+import { useStore } from '../state/store';
+import ThemeFX from '../components/ThemeFX';
+import { sfx } from '../audio/sfx';
 
 // A new look restarts the app's JS so every screen picks up the colours (see App.tsx).
 async function pickTheme(k: ThemeKey) {
@@ -13,18 +17,15 @@ async function pickTheme(k: ThemeKey) {
   try { await AsyncStorage.setItem('lev.theme', k); } catch { }
   try { await Updates.reloadAsync(); } catch { DevSettings.reload(); }
 }
-import { Btn, Card, H1, H2 } from '../components/ui';
-import TrophiesScreen from './TrophiesScreen';
-import { useStore } from '../state/store';
-import { sfx } from '../audio/sfx';
 
 export default function SettingsScreen() {
   const { s, d } = useStore();
   const [tab, setTab] = useState<'settings' | 'trophies'>('settings');
-  useEffect(() => { if (!s.found.settings) d({ t: 'found', k: 'settings' }); }, []);
+  useEffect(() => { if (!s.found.settings) d({ t: 'found', k: 'settings' }); }, [d, s.found.settings]);
   const set = (o: Partial<typeof s.settings>) => d({ t: 'settings', s: o });
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
+      <ThemeFX />
       <View style={st.seg}>
         {(['settings', 'trophies'] as const).map(k => <Pressable key={k} onPress={() => { setTab(k); sfx('tick', .5); }} style={[st.segB, tab === k && st.segOn]}>
           <Text style={[st.segT, tab === k && { color: '#fff' }]}>{k === 'settings' ? 'Settings' : 'Trophies'}</Text></Pressable>)}

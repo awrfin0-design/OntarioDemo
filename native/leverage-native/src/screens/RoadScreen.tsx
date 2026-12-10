@@ -22,8 +22,8 @@ type Stop = { kind: 'start' | 'week' | 'day' | 'finish'; n: number; label: strin
 
 /** Rings that spread from a bubble when you answer Yes (the HTML's splash). */
 function Splash({ x, y, k }: { x: number; y: number; k: number }) {
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => { v.setValue(0); Animated.timing(v, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [k]);
+  const v = useState(() => new Animated.Value(0))[0];
+  useEffect(() => { v.setValue(0); Animated.timing(v, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [k, v]);
   return <>{[0, 1, 2].map(i => <Animated.View key={i} pointerEvents="none" style={[st.ring, { left: x - 40, top: y - 40,
     opacity: v.interpolate({ inputRange: [0, .15 + i * .1, 1], outputRange: [0, .9 - i * .2, 0] }),
     transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [.4, 1.6 + i * .5] }) }] }]} />)}</>;
@@ -53,7 +53,7 @@ export default function RoadScreen({ c, s, onAnswer, onClose }: { c: Commitment;
     let y = PAD + 40;
     out.forEach((p, i) => { p.x = W * (50 + Math.sin(i * .9) * 30) / 100; p.y = y; y += p.kind === 'day' ? GAP : DLG * .7; });
     return out;
-  }, [c.start, c.until, c.by, t, s.epoch]);
+  }, [c, t, s.epoch]);
   const H = (stops[stops.length - 1]?.y ?? 0) + PAD + 60;
   const days = stops.filter(p => p.kind === 'day');
   const todayStop = days.find(p => p.n === t) ?? days.find(p => p.n > t) ?? days[days.length - 1];
@@ -63,8 +63,11 @@ export default function RoadScreen({ c, s, onAnswer, onClose }: { c: Commitment;
   const stOf = (n: number) => c.answers[n] === 'yes' ? 2 : c.answers[n] === 'no' ? (c.pledge ? 4 : 3) : n === t ? 1 : n < t ? 14 : 0;
 
   // lenses in GL coordinates (y grows upwards)
-  ctl.current.lenses = days.map(p => ({ x: p.x, y: VH - (p.y + hubH - scroll + TOP), r: R, st: tour >= 0 && p !== todayStop ? stOf(p.n) + (stOf(p.n) >= 10 ? 0 : 10) : stOf(p.n) }))
-    .filter(l => l.y > -60 && l.y < VH + 60);
+  // hand the GL view this frame's bubbles (after render, so render itself stays pure)
+  useEffect(() => {
+    ctl.current.lenses = days.map(p => ({ x: p.x, y: VH - (p.y + hubH - scroll + TOP), r: R, st: tour >= 0 && p !== todayStop ? stOf(p.n) + (stOf(p.n) >= 10 ? 0 : 10) : stOf(p.n) }))
+      .filter(l => l.y > -60 && l.y < VH + 60);
+  });
 
   const path = stops.map((p, i) => {
     if (!i) return `M${p.x} ${p.y}`;
@@ -77,6 +80,7 @@ export default function RoadScreen({ c, s, onAnswer, onClose }: { c: Commitment;
     if (tour !== 0 || !todayStop) return;
     const id = setTimeout(() => { sv.current?.scrollTo({ y: Math.max(0, hubH + todayStop.y - VH * .45), animated: true }); setTour(1); }, 900);
     return () => clearTimeout(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }, [hubH]);
   const endTour = () => { setTour(-1); d({ t: 'seen', k: 'tour' }); sfx('ack'); };
 
@@ -136,7 +140,7 @@ export default function RoadScreen({ c, s, onAnswer, onClose }: { c: Commitment;
             {splash && <Splash {...splash} />}
             {tour === 1 && todayStop && <View style={[st.tip, { top: todayStop.y + R + 30, left: 20, right: 20 }]}>
               <Text style={st.tipH}>This is your road</Text>
-              <Text style={st.tipT}>Each bubble is a day you check in. Tap today's bubble to answer, and come back here any time from Home.</Text>
+              <Text style={st.tipT}>Each bubble is a day you check in. Tap today’s bubble to answer, and come back here any time from Home.</Text>
               <Btn small title="Got it" style={{ marginTop: 10, alignSelf: 'flex-end' }} onPress={endTour} /></View>}
           </Pressable>
         </ScrollView>

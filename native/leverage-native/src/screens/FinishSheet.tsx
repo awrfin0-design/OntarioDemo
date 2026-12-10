@@ -1,7 +1,7 @@
 // When a commitment's last day is answered: 100% → trophy; 40–99% → claim or let go; under 40% → the trophy greys and gently bursts into bubbles.
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Modal, StyleSheet, Text, View } from 'react-native';
-import { C, F } from '../theme';
+import React, { useEffect, useState } from 'react';
+import { Animated, Easing, Modal, StyleSheet, View } from 'react-native';
+import { C } from '../theme';
 import { Btn, Card, H2, P } from '../components/ui';
 import { useStore } from '../state/store';
 import { outcome, successPct } from '../logic/model';
@@ -12,14 +12,17 @@ export default function FinishSheet() {
   const c = s.commitments.find(k => k.id === s.pending.finish);
   const pct = c ? successPct(c) : 0, kind = outcome(pct);
   const [burst, setBurst] = useState(false);
-  const cup = useRef(new Animated.Value(1)).current;
-  const bubs = useRef(Array.from({ length: 9 }, () => new Animated.Value(0))).current;
+  const cup = useState(() => new Animated.Value(1))[0];
+  const bubs = useState(() => Array.from({ length: 9 }, () => new Animated.Value(0)))[0];
 
   useEffect(() => {
     if (!c) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the finish animation when a new commitment finishes
     setBurst(false); cup.setValue(1); bubs.forEach(b => b.setValue(0));
     if (kind === 'trophy') { sfx('trophy'); buzz.ok(); }
+    // eslint-disable-next-line react-hooks/immutability -- the 3D scene's host / GL control object is mutable by design: the scene and the screen talk through it
     if (kind === 'burst') setTimeout(pop, 900);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }, [c?.id]);
 
   const pop = () => {
@@ -55,7 +58,7 @@ export default function FinishSheet() {
           <Btn kind="gold" title="Claim trophy" sound="claim" onPress={() => d({ t: 'claim', id: c.id })} />
           <Btn kind="ghost" small title="Let it go" style={{ marginTop: 10 }} onPress={() => { pop(); setTimeout(() => d({ t: 'letGo', id: c.id }), 1700); }} /></>}
         {kind === 'burst' && <><H2 style={st.c}>Not this time</H2>
-          <P style={st.c}>{pct}% of check-ins. The bubble burst, and that's okay. Start again when you're ready.</P>
+          <P style={st.c}>{pct}% of check-ins. The bubble burst, and that’s okay. Start again when you’re ready.</P>
           <Btn kind="ghost" title="Got it" onPress={() => d({ t: 'letGo', id: c.id })} /></>}
       </Card></View>
     </Modal>

@@ -25,6 +25,7 @@ export default function HeroCarousel({ s }: { s: State }) {
     const h = host.current; if (!h) return;
     if (i === 0 || !cur) { h._swap?.(null); h._setStage?.(first ? Math.min(5, 1 + careLv(first) / 3) : 1); return; }
     getPlants().then((K: any) => { const gr = cur.sp === 'honesty' ? (cur.lv ? growth(cur.lv + 1) : .05) : growth(cur.lv); const o = K.plant(cur.sp, gr, i + 3); if (cur.sp === 'honesty' && !cur.lv) K.stone(o); h._swap?.(o); });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }, [i, cur?.sp, cur?.lv]);
 
   const go = (d: number) => { if (items.length < 2) return; sfx('swoosh', .6); buzz.tap(); setI((i + d + items.length) % items.length); };

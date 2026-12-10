@@ -19,34 +19,45 @@ import { sfx, buzz, startMusic } from '../audio/sfx';
 function TW({ text, style, ms = 55, onDone }: { text: string; style?: any; ms?: number; onDone?: () => void }) {
   const [n, setN] = useState(0);
   useEffect(() => {
-    setN(0); let i = 0;
+    let i = 0;   // each page has its own heading, so a new text means a fresh component
     const id = setInterval(() => { i++; setN(i); if (i % 2) sfx('tick'); if (i >= text.length) { clearInterval(id); onDone?.(); } }, ms);
     return () => clearInterval(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }, [text]);
   return <Text style={style}>{text.slice(0, n)}<Text style={{ opacity: 0 }}>{text.slice(n)}</Text></Text>;
 }
 
 /** Buttons slide up into place once the heading has typed out. */
 function In({ show, children }: { show: boolean; children: React.ReactNode }) {
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => { if (show) Animated.timing(v, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [show]);
+  const v = useState(() => new Animated.Value(0))[0];
+  useEffect(() => { if (show) Animated.timing(v, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(); }, [show, v]);
   return <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }] }} pointerEvents={show ? 'auto' : 'none'}>{children}</Animated.View>;
 }
 
 /** "Slide to Agree": drag the knob to the end. */
 function SlideToAgree({ onDone }: { onDone: () => void }) {
-  const x = useRef(new Animated.Value(0)).current, wRef = useRef(0), K = 56;
-  const pr = useRef(PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onPanResponderMove: (_, g) => x.setValue(Math.max(0, Math.min(g.dx, wRef.current - K - 8))),
-    onPanResponderRelease: (_, g) => {
-      if (g.dx > wRef.current - K - 30) { Animated.timing(x, { toValue: wRef.current - K - 8, duration: 120, useNativeDriver: true }).start(); buzz.ok(); sfx('stamp'); setTimeout(onDone, 300); }
+  const x = useState(() => new Animated.Value(0))[0], wRef = useRef(0), K = 56;
+  // eslint-disable-next-line react-hooks/refs -- the gesture handlers read these refs when touched, not while rendering
+  const pr = useState(() => {
+    const max = () => wRef.current - K - 8;
+    let dx = 0, done = false;
+    // release and interruption end the same way, so the knob never sticks halfway
+    const end = () => {
+      if (done) return;
+      if (dx > max() - 22) { done = true; Animated.timing(x, { toValue: max(), duration: 120, useNativeDriver: true }).start(); buzz.ok(); sfx('stamp'); setTimeout(onDone, 300); }
       else Animated.spring(x, { toValue: 0, useNativeDriver: true }).start();
-    },
-  })).current;
+    };
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => { dx = 0; },
+      onPanResponderMove: (_, g) => { dx = Math.max(0, Math.min(g.dx, max())); x.setValue(dx); },
+      onPanResponderRelease: end, onPanResponderTerminate: end,
+    });
+  })[0];
   return (
     <View style={st.slide} onLayout={e => { wRef.current = e.nativeEvent.layout.width; }}>
-      <Text style={st.slideT}>Slide to Agree</Text>
+      <Text style={st.slideT} selectable={false}>Slide to Agree</Text>
       <Animated.View {...pr.panHandlers} style={[st.knob, { transform: [{ translateX: x }] }]}><Text style={st.knobT}>›</Text></Animated.View>
     </View>
   );
@@ -96,8 +107,8 @@ export default function OnboardingScreen() {
         <TextInput value={name} onChangeText={setName} placeholder="Your name" placeholderTextColor={C.dim} style={st.in} maxLength={20} autoFocus />
         <Btn title="Continue" style={st.cta} disabled={!name.trim()} onPress={next} /></>;
       case 'leverage': return <>
-        <Text style={st.small}>We'll use...</Text><Text style={[st.huge, { letterSpacing: 4 }]}>LEVERAGE</Text>
-        <P style={st.c}>It's simple. When <Text style={{ color: C.red }}>pain</Text> &gt; <Text style={{ color: C.green }}>pleasure</Text>, we change our actions.</P>
+        <Text style={st.small}>We’ll use...</Text><Text style={[st.huge, { letterSpacing: 4 }]}>LEVERAGE</Text>
+        <P style={st.c}>It’s simple. When <Text style={{ color: C.red }}>pain</Text> &gt; <Text style={{ color: C.green }}>pleasure</Text>, we change our actions.</P>
         <P style={{ ...st.c, color: C.dim }}>Loss aversion: losing $20 feels about twice as strong as gaining $20.</P>
         <Btn title="Continue to my commitment" style={st.cta} onPress={next} /></>;
       case 'pledge': return <>
@@ -107,14 +118,14 @@ export default function OnboardingScreen() {
           <P style={st.c}>to pay each time I miss my goal: {c?.goal}</P>
           <View style={st.note}><Text style={st.noteH}>NOT a fee</Text>
             <P>You are NOT paying anything right now.</P>
-            <P>HONOR SYSTEM. You'll only pay if you miss your goal and authorize release of funds at that time.</P>
+            <P>HONOR SYSTEM. You’ll only pay if you miss your goal and authorize release of funds at that time.</P>
             <P>The Leverage app is 100% FREE. No upsells or forced fees anywhere.</P></View>
           <SlideToAgree onDone={next} />
         </In></>;
       case 'warning': return <>
         <TW style={[st.big, { color: C.yellow }]} text="Warning" onDone={() => setTyped(true)} />
         <In show={typed}>
-          <P style={st.c}>You must tap "Success" or "Missed" no later than {grace} days after EACH deadline. If not, the commitment is considered missed and you'll be requested to release funds.</P>
+          <P style={st.c}>You must tap “Success” or “Missed” no later than {grace} days after EACH deadline. If not, the commitment is considered missed and you’ll be requested to release funds.</P>
           <View style={st.stepper}><Text style={st.li}>Adjust to...</Text>
             <Btn small kind="ghost" title="−" onPress={() => setGrace(g => Math.max(1, g - 1))} /><Text style={st.li}>{grace} days</Text>
             <Btn small kind="ghost" title="+" onPress={() => setGrace(g => Math.min(14, g + 1))} /></View>
@@ -122,7 +133,7 @@ export default function OnboardingScreen() {
       case 'cookies': return <>
         <Art3D kind="cookie" />
         <Text style={st.big}>Yum... Cookies!</Text>
-        <P style={st.c}>Allowing "Tracking" lets us use data to...</P>
+        <P style={st.c}>Allowing “Tracking” lets us use data to...</P>
         <P style={st.c}>• Suggest commitments that fit you best{'\n'}• Improve the app for you with anonymized bug reports and analytics</P>
         <Btn title="Continue" style={st.cta} onPress={next} /></>;
       case 'remind': return <>

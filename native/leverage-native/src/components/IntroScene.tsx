@@ -1,6 +1,6 @@
 // The starry-night 3D intro: figure, lever, seed, the tree growing by the lake, the moon and the Milky Way.
 // Same scene code as the HTML app (src/three/intro.generated.js), with the intro sound and the title fading in.
-import React, { useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import SceneView from '../three/SceneView';
 // @ts-ignore generated JS
@@ -12,12 +12,13 @@ import { F } from '../theme';
 const END = 7.2; // seconds: the scene holds its last frame after this
 
 export default function IntroScene({ onDone }: { onDone?: () => void }) {
-  const title = useRef(new Animated.Value(0)).current;
+  const title = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     playIntro();
     Animated.timing(title, { toValue: 1, duration: 1200, delay: 4800, useNativeDriver: true }).start();
     const k = setTimeout(() => onDone?.(), (END + 1.2) * 1000);
     return () => clearTimeout(k);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }, []);
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: '#060D22' }]}>

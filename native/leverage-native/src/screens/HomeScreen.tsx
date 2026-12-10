@@ -1,6 +1,7 @@
 // Home: your level, a swipeable row of 3D plants (one per commitment), and each commitment's card with today's check-in.
-import React, { useEffect, useState } from 'react';
-import { Dimensions, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import ThemeFX from '../components/ThemeFX';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { C, F, R } from '../theme';
@@ -10,11 +11,9 @@ import FinishSheet from './FinishSheet';
 import GardenScreen from './GardenScreen';
 import RoadScreen from './RoadScreen';
 import { useStore, today, State } from '../state/store';
-import { CATCHUP, Commitment, STAGE, careLv, dateOf, dayOf, growth, isOn, lastDay, levelName, md, need, often } from '../logic/model';
-import { NAMES } from '../three/names';
+import { CATCHUP, Commitment, dateOf, dayOf, isOn, lastDay, levelName, md, need, often } from '../logic/model';
 import { sfx, buzz } from '../audio/sfx';
 
-const W = Dimensions.get('window').width;
 
 export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
   const { s, d } = useStore();
@@ -36,10 +35,10 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
   };
   const due = s.dues.find(x => x.id === release);
   const active = s.commitments.filter(c => !c.done);
-  const honesty = s.honesty > 0 || s.dues.length > 0;
 
   return (
     <SafeAreaView style={st.wrap} edges={['top']}>
+      <ThemeFX />
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         <View style={st.head}>
           <Text style={st.hi}>Hi {s.name || 'there'}</Text>
@@ -68,7 +67,7 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
       {/* 1: "That's it for today" */}
       <Modal transparent visible={!!eod} animationType="fade" onRequestClose={closeEod}>
         <View style={st.dim}><Card style={st.pop}>
-          <H2 style={{ textAlign: 'center' }}>That's it for today</H2>
+          <H2 style={{ textAlign: 'center' }}>That’s it for today</H2>
           <P style={{ textAlign: 'center', marginVertical: 10 }}>Thanks for being honest. Tomorrow is a fresh start.</P>
           <Btn title="Got it" onPress={closeEod} />
         </Card></View>

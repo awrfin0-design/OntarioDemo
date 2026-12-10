@@ -7,7 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { C, F, FONTS, THEMES, applyTheme, ThemeKey } from './src/theme';
+import { C, F, FONTS, THEME, THEMES, applyTheme, ThemeKey } from './src/theme';
 import { StoreProvider, useStore } from './src/state/store';
 import { configure, initAudio, startMusic } from './src/audio/sfx';
 
@@ -18,7 +18,9 @@ const Icon = ({ t, on }: { t: string; on: boolean }) => <Text style={{ fontSize:
 // Screens load only after the saved theme is applied (their styles read the colours when they load).
 let HomeScreen: any, CreateScreen: any, SettingsScreen: any, OnboardingScreen: any;
 const loadScreens = () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- screens load after the saved theme is applied, so their styles get the right colours
   HomeScreen = require('./src/screens/HomeScreen').default; CreateScreen = require('./src/screens/CreateScreen').default;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- screens load after the saved theme is applied, so their styles get the right colours
   SettingsScreen = require('./src/screens/SettingsScreen').default; OnboardingScreen = require('./src/screens/OnboardingScreen').default;
 };
 
@@ -26,7 +28,7 @@ function Root() {
   const { s } = useStore();
   useEffect(() => { initAudio(); }, []);
   useEffect(() => { configure(s.settings); }, [s.settings]);
-  useEffect(() => { if (s.ready && s.onboarded) startMusic(); }, [s.ready]);
+  useEffect(() => { if (s.ready && s.onboarded) startMusic(); }, [s.ready, s.onboarded]);
   if (!s.ready) return <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: 'center' }}><ActivityIndicator color={C.blue} /></View>;
   if (!s.onboarded) return <OnboardingScreen />;
   return (
@@ -53,7 +55,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StoreProvider>
-        <StatusBar style={THEMES[(require('./src/theme').THEME as ThemeKey)].bar} />
+        <StatusBar style={THEMES[THEME].bar} />
         <Root />
       </StoreProvider>
     </SafeAreaProvider>

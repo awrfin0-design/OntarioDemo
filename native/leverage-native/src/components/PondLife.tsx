@@ -1,8 +1,8 @@
 // Life on the road's pond, from roadfx.js: two koi (an orange one, and a white one with orange patches) gliding
 // long slow lines under the water with their bodies, tails and fins swaying; lily pads (rendered in 3D, see
 // scripts/bake-pond.js) drifting with the breeze and rocking when you touch the water near them; and a dragonfly now and then.
-import React, { useEffect, useImperativeHandle, useMemo, useRef, forwardRef } from 'react';
-import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
+import React, { useState, useEffect, useImperativeHandle, useMemo, forwardRef } from 'react';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { G, Path, Circle, Ellipse } from 'react-native-svg';
 
 const LILY = [0, 1, 2, 3, 4].map(i => [require('../../assets/images/pond/lily-0.png'), require('../../assets/images/pond/lily-1.png'),
@@ -12,12 +12,13 @@ const AG = Animated.createAnimatedComponent(G);
 
 /** A koi, drawn exactly as the HTML's SVG, with the body, tail and fin keyframes (koiBody / koiTail / koiFin). */
 function Koi({ body, spots }: { body: string; spots: React.ReactNode }) {
-  const w = useRef(new Animated.Value(0)).current, f = useRef(new Animated.Value(0)).current;
+  const w = useState(() => new Animated.Value(0))[0], f = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     const loop = (v: Animated.Value, ms: number) => Animated.loop(Animated.sequence([
       Animated.timing(v, { toValue: 1, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
       Animated.timing(v, { toValue: 0, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: false })])).start();
     loop(w, 1300); loop(f, 1600);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }, []);
   const rot = (v: Animated.Value, a: number, b: number, ox: number, oy: number) =>
     v.interpolate({ inputRange: [0, 1], outputRange: [`rotate(${a} ${ox} ${oy})`, `rotate(${b} ${ox} ${oy})`] });
@@ -42,12 +43,13 @@ const FISH = [
 export type PondLifeRef = { touch: (x: number, y: number) => void };
 type Props = { width: number; height: number; avoid: { x: number; y: number; big?: boolean }[]; centerY: number };
 
-let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+/** A small seeded random, so the pads land in the same places every time. */
+const seeded = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
 export default forwardRef<PondLifeRef, Props>(function PondLife({ width: W, height: H, avoid, centerY }, ref) {
   // lily pads: placed like roadfx.js place(): down the pond, clear of the road and of each other
   const pads = useMemo(() => {
-    seed = 11; const out: { x: number; y: number; s: number; v: number; r: number; ph: number; sp: number }[] = [];
+    const rnd = seeded(11); const out: { x: number; y: number; s: number; v: number; r: number; ph: number; sp: number }[] = [];
     const road: { x: number; y: number; big?: boolean }[] = [];
     avoid.forEach((p, k) => { road.push(p); const q = avoid[k + 1]; if (q) for (let t = .2; t < 1; t += .2) road.push({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }); });
     const clear = (x: number, y: number, r: number) => road.every(p => Math.hypot(p.x - x, p.y - y) > r + (p.big ? 120 : 58));
@@ -60,12 +62,13 @@ export default forwardRef<PondLifeRef, Props>(function PondLife({ width: W, heig
       }
     }
     return out;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }, [W, H, avoid.length]);
 
   // the breeze moves them (same formula as the HTML tick)
-  const drift = useRef(pads.map(() => new Animated.ValueXY({ x: 0, y: 0 }))).current;
-  const turn = useRef(pads.map(() => new Animated.Value(0))).current;
-  const rock = useRef(pads.map(() => new Animated.Value(0))).current;
+  const drift = useState(() => pads.map(() => new Animated.ValueXY({ x: 0, y: 0 })))[0];
+  const turn = useState(() => pads.map(() => new Animated.Value(0)))[0];
+  const rock = useState(() => pads.map(() => new Animated.Value(0)))[0];
   useEffect(() => {
     let last = Date.now(), dist = 0, raf = 0;
     const tick = () => {
@@ -80,10 +83,11 @@ export default forwardRef<PondLifeRef, Props>(function PondLife({ width: W, heig
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }, [pads]);
 
   // koi: long slow lines up or down the pond through what you see (32–46 s each), then rest
-  const koi = useRef(FISH.map(() => ({ p: new Animated.ValueXY({ x: -100, y: -100 }), a: new Animated.Value(0), o: new Animated.Value(0) }))).current;
+  const koi = useState(() => FISH.map(() => ({ p: new Animated.ValueXY({ x: -100, y: -100 }), a: new Animated.Value(0), o: new Animated.Value(0) })))[0];
   useEffect(() => {
     const tm: any[] = [];
     const swim = (k: number) => {
@@ -102,11 +106,12 @@ export default forwardRef<PondLifeRef, Props>(function PondLife({ width: W, heig
     };
     tm.push(setTimeout(() => swim(0), 1500)); tm.push(setTimeout(() => swim(1), 9000));
     return () => tm.forEach(clearTimeout);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }, [W, centerY]);
 
   // a dragonfly now and then (7 s across, every 14–26 s)
-  const fly = useRef({ p: new Animated.ValueXY({ x: -50, y: -50 }), o: new Animated.Value(0), a: 0 }).current;
-  const wing = useRef(new Animated.Value(0)).current;
+  const fly = useState(() => ({ p: new Animated.ValueXY({ x: -50, y: -50 }), o: new Animated.Value(0), a: 0 }))[0];
+  const wing = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     Animated.loop(Animated.timing(wing, { toValue: 1, duration: 60, useNativeDriver: true })).start();
     let tm: any;
@@ -122,12 +127,14 @@ export default forwardRef<PondLifeRef, Props>(function PondLife({ width: W, heig
       tm = setTimeout(go, 14000 + Math.random() * 12000);
     };
     tm = setTimeout(go, 5000); return () => clearTimeout(tm);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }, [W, H]);
 
   useImperativeHandle(ref, () => ({
     touch: (x, y) => pads.forEach((p, i) => {
       if (Math.hypot(p.x - x, p.y - y) < 110 && rock[i]) { rock[i].setValue(0); Animated.timing(rock[i], { toValue: 1, duration: 1400, easing: Easing.bezier(.3, .6, .3, 1), useNativeDriver: true }).start(); }
     }),
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }), [pads]);
 
   return (

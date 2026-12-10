@@ -3,7 +3,7 @@
 // The scene talks to its "host" the way it did in the browser; here the host is a plain object, and onReady gets it,
 // so the screen can call host._water(), host._setStage(n), host._poke(big), host._swap(plantObject), host._react(species).
 import React, { useMemo } from 'react';
-import { View, ViewStyle, Pressable } from 'react-native';
+import { ViewStyle, Pressable } from 'react-native';
 import SceneView from '../three/SceneView';
 // @ts-ignore generated JS
 import { create } from '../three/hero.generated';
@@ -35,10 +35,13 @@ export default function Hero3D({ kind = 'sprout-blue', level = 1, zoom = 1, mini
       addEventListener: (ev: string, f: (e: any) => void) => { (ls[ev] = ls[ev] || []).push(f); },
       __fire: (ev: string, e: any) => (ls[ev] || []).forEach(f => f(e)),
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the listed values change; the animation values and callbacks it uses are stable for the component's life
   }, [kind]);
+  // eslint-disable-next-line react-hooks/immutability -- the 3D scene's host / GL control object is mutable by design: the scene and the screen talk through it
   host.dataset.zoom = String(zoom); host.dataset.mini = mini ? '1' : '0';
 
   const make = (T: any, ENV: any, root: any) => {
+    // eslint-disable-next-line react-hooks/immutability -- the 3D scene's host / GL control object is mutable by design: the scene and the screen talk through it
     host.clientWidth = root.clientWidth; host.clientHeight = root.clientHeight;
     ENV.sfx = (n: string) => sfx(n);
     return create(T, ENV, { ...root, host });
