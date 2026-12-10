@@ -2,16 +2,16 @@
 import React, { useState } from 'react';
 import ThemeFX from '../components/ThemeFX';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { C, F, R } from '../theme';
-import { Bar, Btn, Card, H2, P } from '../components/ui';
+import { Btn, Card, H2, P } from '../components/ui';
 import HeroCarousel from '../components/HeroCarousel';
+import { Aurora, CommitCard as MapCard, CommitHead, Hello, XpRow, longDate } from './home/parts';
 import FinishSheet from './FinishSheet';
 import GardenScreen from './GardenScreen';
 import RoadScreen from './RoadScreen';
 import { useStore, today, State } from '../state/store';
-import { CATCHUP, Commitment, dateOf, dayOf, isOn, lastDay, levelName, md, need, often } from '../logic/model';
+import { CATCHUP, Commitment, dateOf, dayOf, isOn, lastDay, md, often } from '../logic/model';
 import { sfx, buzz } from '../audio/sfx';
 
 
@@ -37,23 +37,23 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
   const active = s.commitments.filter(c => !c.done);
 
   return (
-    <SafeAreaView style={st.wrap} edges={['top']}>
+    <View style={st.wrap}>
+      <Aurora />
       <ThemeFX />
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
-        <View style={st.head}>
-          <Text style={st.hi}>Hi {s.name || 'there'}</Text>
-          <Text style={st.lv}>Level {s.xp.lv} · {levelName(s.xp.lv)}</Text>
-          <Bar v={s.xp.cur / need(s.xp.lv)} color={C.blue} />
-          <Btn small kind="green" title="Garden" sound="folderOpen" style={{ alignSelf: 'flex-end', marginTop: 8 }} onPress={() => setGarden(true)} />
+      <ScrollView contentContainerStyle={{ paddingBottom: 120, paddingTop: 60 }}>
+        <View style={{ paddingHorizontal: 20 }}>
+          <Hello name={s.name || 'there'} lv={s.xp.lv} date={longDate(dateOf(s.epoch, t))} />
+          <XpRow lv={s.xp.lv} cur={s.xp.cur} />
+          <Btn small kind="green" title="Garden" sound="folderOpen" style={{ position: 'absolute', left: 20, top: 92, zIndex: 3 }} onPress={() => setGarden(true)} />
         </View>
-
         <HeroCarousel s={s} />
 
-        <View style={{ padding: 18, gap: 14 }}>
+        <View style={{ paddingHorizontal: 20, paddingTop: 4, gap: 14 }}>
+          {active.length > 0 && <CommitHead n={active.length} />}
           {active.length === 0 && <Card><H2>Nothing on yet</H2><P style={{ marginVertical: 8 }}>Make a commitment and plant its seed.</P>
             <Btn title="Commit to something" onPress={onCreate} /></Card>}
-          {active.length > 0 && <NextSteps s={s} t={t} open={id => { sfx('folderOpen'); setRoad(id); }} />}
-          {active.map(c => <CommitCard key={c.id} c={c} s={s} t={t} onAnswer={a => answer(c, a)} onEnd={() => setPick(c)} onOpen={() => { sfx('folderOpen'); setRoad(c.id); }} />)}
+          {active.length > 1 && <NextSteps s={s} t={t} open={id => { sfx('folderOpen'); setRoad(id); }} />}
+          {active.map(c => <MapCard key={c.id} goal={c.goal} why={c.why} kind={often(c, s.epoch) === 'Once a day' ? 'Every day' : often(c, s.epoch)} stake={'$' + c.pledge} end={c.until != null ? 'Ends ' + md(dateOf(s.epoch, c.until)) : 'No end date'} onPress={() => { sfx('folderOpen'); setRoad(c.id); }} />)}
           {s.dues.length > 0 && <Card style={{ borderColor: C.yellow + '66' }}>
             <H2>Pledges to release</H2>
             {s.dues.map(x => <View key={x.id} style={st.dueRow}>
@@ -90,7 +90,7 @@ export default function HomeScreen({ onCreate }: { onCreate: () => void }) {
       <Modal visible={!!road} animationType="slide" onRequestClose={() => setRoad(null)}>
         {(() => { const rc = s.commitments.find(x => x.id === road); return rc ? <RoadScreen c={rc} s={s} onClose={() => setRoad(null)} onAnswer={(a, n) => { if (a === 'no') setRoad(null); answer(rc, a, n); }} /> : null; })()}
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -116,34 +116,6 @@ function NextSteps({ s, t, open }: { s: State; t: number; open: (id: string) => 
           </Pressable>)}
         </View>;
       })}
-    </Card>
-  );
-}
-
-function CommitCard({ c, s, t, onAnswer, onEnd, onOpen }: { c: Commitment; s: State; t: number; onAnswer: (a: 'yes' | 'no') => void; onEnd: () => void; onOpen: () => void }) {
-  const on = isOn(c, t, s.epoch), ans = c.answers[t];
-  const v = Object.values(c.answers), yes = v.filter(a => a === 'yes').length;
-  const end = lastDay(c);
-  const left = end != null ? Math.max(0, end - t) : null;
-  return (
-    <Card>
-      <Pressable onPress={onOpen}><Text style={st.goal} numberOfLines={3}>{c.goal}  ›</Text></Pressable>
-      <Text style={st.often}>{often(c, s.epoch)}{c.pledge ? ` · $${c.pledge} per miss` : ''}</Text>
-      <Pressable onPress={onEnd} style={st.end}><Text style={st.endT}>
-        {end == null ? 'No end date' : `${c.kind === 'by' ? 'Due' : 'Ends'} ${md(dateOf(s.epoch, end))}`}{left != null ? ` · ${left} days left` : ''} ✎</Text></Pressable>
-      <View style={st.track}>{Array.from({ length: 7 }, (_, k) => t - 6 + k).map(n =>
-        <View key={n} style={[st.dot, c.answers[n] === 'yes' && { backgroundColor: C.green }, c.answers[n] === 'no' && { backgroundColor: C.yellow },
-          n === t && { borderColor: '#fff', borderWidth: 2 }, !isOn(c, n, s.epoch) && n >= c.start && { opacity: .35 }]} />)}</View>
-      {on && !ans && <View style={{ marginTop: 14 }}>
-        <Text style={st.ask}>Did you do it today?</Text>
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-          <Btn title="Yes" kind="green" style={{ flex: 1 }} onPress={() => onAnswer('yes')} sound="tok" />
-          <Btn title="No" kind={c.pledge ? 'red' : 'ghost'} style={{ flex: 1 }} onPress={() => onAnswer('no')} sound="tok" />
-        </View>
-      </View>}
-      {ans && <Text style={[st.ask, { marginTop: 12, color: ans === 'yes' ? C.green : C.yellow }]}>{ans === 'yes' ? 'Done for today ✓' : "That's it for today"}</Text>}
-      {!on && !ans && <Text style={[st.ask, { marginTop: 12, color: C.dim }]}>Nothing due today</Text>}
-      <Text style={st.meta}>{yes} of {v.length} check-ins</Text>
     </Card>
   );
 }

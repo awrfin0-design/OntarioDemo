@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs, react-hooks/set-state-in-effect, react-hooks/immutability -- Animated values and typewriter timers are kept in refs and read while rendering, as React Native's Animated API is designed to be used. */
 // The intro carousel: a line-by-line port of the HTML prototype's [data-ob="car"]
 // (welcome.html markup, onboard.css + later overrides as computed in the browser, onboard.js timing).
 // Pixel values come from the browser's computed styles at a 366×820 screen (see docs/fidelity).
@@ -8,6 +9,8 @@ import Art3D from '../../components/Art3D';
 import { sfx, toggleMute, isMuted } from '../../audio/sfx';
 import { F } from '../../theme';
 import { MAN, PIECES, VIEW } from './party.generated';
+// --ob-* tokens of the light onboarding (computed)
+import { OB } from './kit';
 
 const IMG = {
   bg: require('../../../assets/images/onboarding/ob-bg.png'),
@@ -19,8 +22,6 @@ const IMG = {
   lfL: require('../../../assets/images/onboarding/seed-lf-l.png'),
   lfR: require('../../../assets/images/onboarding/seed-lf-r.png'),
 };
-// --ob-* tokens of the light onboarding (computed)
-import { OB } from './kit';
 const SPRING = Easing.bezier(0.34, 1.56, 0.64, 1), EASE = Easing.bezier(0.2, 0.8, 0.2, 1), INOUT = Easing.bezier(0.42, 0, 0.58, 1);
 const loop = (v: Animated.Value, ms: number, delay = 0) => Animated.loop(Animated.sequence([
   Animated.timing(v, { toValue: 1, duration: ms / 2, easing: INOUT, useNativeDriver: true }),
@@ -77,7 +78,7 @@ const SLIDES: { art: 'star' | 'saw' | 'party' | 'seed'; sound: string; blocks: B
 /* ---------------- the art, each with the HTML's own layers and keyframes ---------------- */
 function ArtIn({ on, children, w, h }: { on: boolean; children: React.ReactNode; w: number; h: number }) {
   // @keyframes artIn{from{opacity:0;transform:translateY(24px) scale(.6) rotateX(30deg)}}  .9s spring, .1s delay
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useState(() => new Animated.Value(0))[0];
   useEffect(() => { if (!on) return; v.setValue(0); later(Animated.timing(v, { toValue: 1, duration: 900, easing: SPRING, useNativeDriver: true }), 100).start(); }, [on, v]);
   return <Animated.View style={{ width: w, height: h, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }),
     transform: [{ perspective: 700 }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) },
@@ -85,7 +86,7 @@ function ArtIn({ on, children, w, h }: { on: boolean; children: React.ReactNode;
 }
 const TW_PATHS = [['M22 34l2.6 6.4L31 43l-6.4 2.6L22 52l-2.6-6.4L13 43l6.4-2.6z', 22, 43, 0], ['M148 24l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z', 148, 31, 600], ['M146 126l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z', 146, 132, 1200]] as const;
 function Twinkle({ d, cx, cy, delay }: { d: string; cx: number; cy: number; delay: number }) {
-  const v = useRef(new Animated.Value(0)).current;   // stTw 1.8s: scale .3→1, opacity .2→1
+  const v = useState(() => new Animated.Value(0))[0];   // stTw 1.8s: scale .3→1, opacity .2→1
   useEffect(() => { const a = later(loop(v, 1800), delay); a.start(); return () => a.stop(); }, [v, delay]);
   return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }),
     transformOrigin: `${cx}px ${cy}px`, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] } as any]}>
@@ -95,7 +96,7 @@ function Star({ on }: { on: boolean }) {
   return <ArtIn on={on} w={170} h={170}><View pointerEvents="none" style={{ position: 'absolute', left: -40, top: -40, width: 250, height: 250 }}><SvgXml width={250} height={250} xml={'<svg viewBox="0 0 250 250"><defs><radialGradient id="g"><stop offset="0" stop-color="rgb(255,205,70)" stop-opacity=".55"/><stop offset=".45" stop-color="rgb(255,205,70)" stop-opacity=".18"/><stop offset="1" stop-color="rgb(255,205,70)" stop-opacity="0"/></radialGradient></defs><circle cx="125" cy="125" r="125" fill="url(#g)"/></svg>'} /></View><Art3D kind="star" />{TW_PATHS.map(([d, x, y, dl]) => <Twinkle key={d} d={d} cx={x} cy={y} delay={dl} />)}</ArtIn>;
 }
 function Saw({ on }: { on: boolean }) {
-  const v = useRef(new Animated.Value(0)).current;   // teeter 3.4s: -13deg ↔ 9deg
+  const v = useState(() => new Animated.Value(0))[0];   // teeter 3.4s: -13deg ↔ 9deg
   useEffect(() => { const a = loop(v, 3400); a.start(); return () => a.stop(); }, [v]);
   return <ArtIn on={on} w={210} h={120}>
     <Animated.Image source={IMG.plank} style={{ position: 'absolute', left: -40, top: 8, width: 290, height: 111, transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['-13deg', '9deg'] }) }] }} />
@@ -103,7 +104,7 @@ function Saw({ on }: { on: boolean }) {
   </ArtIn>;
 }
 function Confetti({ p, k }: { p: typeof PIECES[number]; k: number }) {
-  const v = useRef(new Animated.Value(0)).current;   // ptCf 1.6s: translateY 0→7, rotate 0→25deg, opacity 1→.5
+  const v = useState(() => new Animated.Value(0))[0];   // ptCf 1.6s: translateY 0→7, rotate 0→25deg, opacity 1→.5
   const s = VIEW.box[0] / VIEW.w;
   useEffect(() => { const a = later(loop(v, 1600), p.delay * 1000); a.start(); return () => a.stop(); }, [v, p.delay]);
   return <Animated.View key={k} pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [1, 0.5] }),
@@ -112,7 +113,7 @@ function Confetti({ p, k }: { p: typeof PIECES[number]; k: number }) {
     <SvgXml xml={p.svg} width={VIEW.box[0]} height={VIEW.box[1]} /></Animated.View>;
 }
 function Party({ on }: { on: boolean }) {
-  const v = useRef(new Animated.Value(0)).current;   // ptJump 1.1s: translateY 0 → -10 (svg units)
+  const v = useState(() => new Animated.Value(0))[0];   // ptJump 1.1s: translateY 0 → -10 (svg units)
   useEffect(() => { const a = loop(v, 1100); a.start(); return () => a.stop(); }, [v]);
   return <ArtIn on={on} w={190} h={184}>
     <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -10 * VIEW.box[0] / VIEW.w] }) }] }]}>
@@ -121,7 +122,7 @@ function Party({ on }: { on: boolean }) {
   </ArtIn>;
 }
 function Seed({ on }: { on: boolean }) {
-  const stem = useRef(new Animated.Value(0)).current, lf = useRef(new Animated.Value(0)).current, sway = useRef(new Animated.Value(0)).current;
+  const stem = useState(() => new Animated.Value(0))[0], lf = useState(() => new Animated.Value(0))[0], sway = useState(() => new Animated.Value(0))[0];
   useEffect(() => {
     if (!on) return; stem.setValue(0); lf.setValue(0);
     const a = Animated.parallel([later(Animated.timing(stem, { toValue: 1, duration: 800, easing: SPRING, useNativeDriver: true }), 500),
@@ -157,7 +158,7 @@ export default function Carousel({ onDone }: { onDone: () => void }) {
   const [si, setSi] = useState(0);
   const [n, setN] = useState(0), [cur, setCur] = useState(-1), [held, setHeld] = useState(true), [prog, setProg] = useState(0);
   const run = useRef(0), typing = useRef(false), seen = useRef<Set<number>>(new Set());
-  const track = useRef(new Animated.Value(0)).current, hold = useRef(new Animated.Value(1)).current;
+  const track = useState(() => new Animated.Value(0))[0], hold = useState(() => new Animated.Value(1))[0];
   const dots = useRef(SLIDES.map((_, k) => new Animated.Value(k === 0 ? 1 : 0))).current;
 
   useEffect(() => {      // slide(i): move the track, light the dot, hold the button, type (or reveal) the slide

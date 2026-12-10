@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect -- Animated values and typewriter timers are kept in refs and read while rendering, as React Native's Animated API is designed to be used. */
 // The onboarding building blocks, each a port of the HTML prototype's own element
 // (welcome.html + onboard.css, values as the browser computes them on a 366×820 screen).
 import React, { useEffect, useRef, useState } from 'react';
@@ -75,7 +76,7 @@ export function TW({ line, from, tw, style }: { line: Line; from: number; tw: { 
 
 /* ---------- .ob-late: arrives once the words are written (opacity .45s, translateY 16→0 .6s ease, 110ms apart) ---------- */
 export function Late({ show, k = 0, style, children }: { show: boolean; k?: number; style?: any; children: React.ReactNode }) {
-  const v = useRef(new Animated.Value(show ? 1 : 0)).current;
+  const v = useState(() => new Animated.Value(show ? 1 : 0))[0];
   useEffect(() => { Animated.timing(v, { toValue: show ? 1 : 0, duration: show ? 600 : 0, delay: show ? k * 110 : 0, easing: EASE, useNativeDriver: true }).start(); }, [show, k, v]);
   return <Animated.View pointerEvents={show ? 'auto' : 'none'} style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }]}>{children}</Animated.View>;
 }
@@ -98,7 +99,7 @@ export function ObBg() {
 }
 /** .ob-scr: padding 66 24 34, column. Enters from the right (translateX 46, rotateY -14°) as the HTML does. */
 export function Scr({ children, center, back, onTap, style }: { children: React.ReactNode; center?: boolean; back?: () => void; onTap?: () => void; style?: ViewStyle }) {
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useState(() => new Animated.Value(0))[0];
   useEffect(() => { Animated.timing(v, { toValue: 1, duration: 700, delay: 80, easing: EASE, useNativeDriver: true }).start(); }, [v]);
   return <Animated.View style={[StyleSheet.absoluteFill, { opacity: v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 1, 1] }),
     transform: [{ perspective: 1200 }, { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [46, 0] }) }, { rotateY: v.interpolate({ inputRange: [0, 1], outputRange: ['-14deg', '0deg'] }) }] }]}>

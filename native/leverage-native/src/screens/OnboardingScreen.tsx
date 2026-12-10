@@ -13,7 +13,7 @@ import Art3D from '../components/Art3D';
 import Carousel from './onboarding/Carousel';
 import Flow from './onboarding/Flow';
 import CreateScreen from './CreateScreen';
-import WaterSeedScreen from './WaterSeedScreen';
+import FirstRun from './FirstRun';
 import { useStore } from '../state/store';
 import { sfx, buzz, startMusic } from '../audio/sfx';
 
@@ -79,7 +79,7 @@ export default function OnboardingScreen() {
   const amt = c?.pledge ?? 0;
 
   if (pg === 'create') return <CreateScreen first onDone={next} />;
-  if (pg === 'water') return <WaterSeedScreen onDone={() => { d({ t: 'onboard', name: name.trim() }); startMusic(); }} />;
+  if (pg === 'water') return <FirstRun onDone={n => { d({ t: 'onboard', name: n || name.trim() }); startMusic(); }} />;
   if (pg === 'achieve') return <Carousel onDone={next} />;
   if ((pg as string) === 'flow') return <Flow onFinish={o => { const t = 0; d({ t: 'add', c: { goal: o.goal, why: o.why, kind: o.kind, per: o.per as any, times: o.times, days: o.days, by: o.kind === 'by' ? o.by : null, on: o.kind === 'on' ? o.on : [], until: o.until, pledge: o.pledge, plant: 'sequoia', start: o.start ?? t } as any }); next(); }} />;
   if (pg === 'intro') return <View style={{ flex: 1, backgroundColor: C.bg }}><IntroScene onDone={next} /></View>;

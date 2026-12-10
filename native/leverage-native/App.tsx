@@ -1,4 +1,5 @@
 // Leverage: full React Native app. Tabs Home | Commit | Settings, behind onboarding.
+import { TabBar } from './src/screens/home/parts';
 import React, { useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
@@ -33,7 +34,7 @@ function Root() {
   if (!s.onboarded) return <OnboardingScreen />;
   return (
     <NavigationContainer theme={navTheme()}>
-      <Tab.Navigator screenOptions={{ headerShown: false, tabBarStyle: { backgroundColor: C.bg2, borderTopColor: C.line, height: 84 },
+      <Tab.Navigator tabBar={p => { const r = p.state.routes[p.state.index].name; return r === 'Commit' ? null : <View style={{ height: 92 }}><TabBar on={r === 'Settings' ? 'settings' : 'home'} go={k => p.navigation.navigate(k === 'home' ? 'Home' : k === 'commit' ? 'Commit' : 'Settings')} /></View>; }} screenOptions={{ headerShown: false, tabBarStyle: { backgroundColor: C.bg2, borderTopColor: C.line, height: 84 },
         tabBarActiveTintColor: '#fff', tabBarInactiveTintColor: C.dim, tabBarLabelStyle: { fontFamily: F.sb, fontSize: 12 } }}>
         <Tab.Screen name="Home" options={{ tabBarIcon: ({ focused }) => <Icon t="🌱" on={focused} /> }}>
           {({ navigation }) => <HomeScreen onCreate={() => navigation.navigate('Commit')} />}

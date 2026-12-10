@@ -39,6 +39,8 @@ export type Action =
   | { t: 'letGo'; id: string }
   | { t: 'found'; k: keyof State['found'] }
   | { t: 'settings'; s: Partial<State['settings']> }
+  | { t: 'xp'; n: number }
+  | { t: 'name'; name: string }
   | { t: 'nextDay' }
   | { t: 'reset' }
   | { t: 'seen'; k: 'goal' | 'tour' };
@@ -58,6 +60,8 @@ function reduce(s: State, a: Action): State {
   const upd = (id: string, f: (c: Commitment) => Commitment) => s.commitments.map(c => (c.id === id ? f(c) : c));
   switch (a.t) {
     case 'load': return { ...s, ...a.s, ready: true };
+    case 'xp': { const x = addXp(s.xp, a.n); return { ...s, xp: { lv: x.lv, cur: x.cur } }; }
+    case 'name': return { ...s, name: a.name };
     case 'onboard': return { ...s, name: a.name, onboarded: true };
     case 'add': {
       const c: Commitment = { ...a.c, id: Math.random().toString(36).slice(2, 10), start: a.c.start ?? today(s), answers: {}, care: { pts: 0, run: 0, lastD: null, droop: false } };

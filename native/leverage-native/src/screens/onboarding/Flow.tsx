@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs, react-hooks/static-components -- Animated values and typewriter timers are kept in refs and read while rendering, as React Native's Animated API is designed to be used. */
 // The onboarding after the carousel: a port of the HTML prototype's onboard.js screens and rules
 // (will → times/every/by/on → short → why → remind → quote → science → pledge → share → cookies → the seed).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -31,6 +32,7 @@ const WHYS: [RegExp, string[]][] = [
   [/read|meditat|journal|phone|mind/i, ['feel calmer', 'focus better', 'learn more', 'sleep better', 'feel good']],
   [/save|money|takeout|spend|budget|debt/i, ['build my savings', 'get out of debt', 'feel secure', 'stop stressing about money']]];
 const MAX: Record<string, number> = { day: 5, week: 7, fortnight: 14, month: 30 }, PERW: Record<string, string> = { day: 'day', week: 'week', fortnight: '2 weeks', month: 'month' };
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- holiday names, kept from onboard.js for the date suggestions
 const HOL: [string, number, number][] = [['Christmas Eve', 11, 24], ['Christmas', 11, 25], ['New Year’s Eve', 11, 31], ['New Year’s Day', 0, 1], ['Valentine’s Day', 1, 14], ['Halloween', 9, 31], ['Independence Day', 6, 4]];
 
 export type Ob = { start: number | null; until: number | null; goal: string; neg: boolean; kind: 'times' | 'every' | 'by' | 'on'; days: number[]; by: number | null; on: number[]; names: Record<number, string>;
@@ -104,7 +106,7 @@ function Will({ ob, up, go, back }: P) {
     <TW line={L[0]} from={0} tw={tw} style={T.h} />
     <Late show={tw.done}>
       <Field value={v} onChange={setV} placeholder="Sleep by 10pm" />
-      <Text style={T.hint}>(Don't worry, you can change it later)</Text>
+      <Text style={T.hint}>(Don&apos;t worry, you can change it later)</Text>
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, height: 32 }}>
           <Pressable onPress={() => { sfx('tok'); setCi((ci + CATS.length - 1) % CATS.length); }} style={{ width: 36, height: 32, alignItems: 'center', justifyContent: 'center' }}><SvgXml xml={CHEV('M15 6l-6 6 6 6').replace('20', '18').replace('20', '18').replace('2.6', '2.8')} width={18} height={18} /></Pressable>
@@ -295,7 +297,7 @@ function Remind({ go, ask }: P) {
   </Scr>;
 }
 function StarArms() {   // the 3D star with its waving arm and ringing bell (.art-star.with-arms)
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useState(() => new Animated.Value(0))[0];
   useEffect(() => { const a = Animated.loop(Animated.sequence([Animated.timing(v, { toValue: 1, duration: 700, useNativeDriver: true }), Animated.timing(v, { toValue: 0, duration: 700, useNativeDriver: true })])); a.start(); return () => a.stop(); }, [v]);
   return <View style={{ width: 170, height: 170 }}>
     <Art3D kind="star" />
@@ -331,7 +333,7 @@ function Science({ go, back }: P) {
   const tw = useTypewriter(L, 'science');
   const [p, setP] = useState(0), [playing, setPlaying] = useState(false);
   const play = () => { if (playing) return; setPlaying(true); const t0 = Date.now(); const id = setInterval(() => { const q = Math.min(1, (Date.now() - t0) / 12000); setP(q); if (q >= 1) { clearInterval(id); setPlaying(false); } }, 50); };
-  const teeter = useRef(new Animated.Value(0)).current;
+  const teeter = useState(() => new Animated.Value(0))[0];
   useEffect(() => { const a = Animated.loop(Animated.sequence([Animated.timing(teeter, { toValue: 1, duration: 1700, useNativeDriver: true }), Animated.timing(teeter, { toValue: 0, duration: 1700, useNativeDriver: true })])); a.start(); return () => a.stop(); }, [teeter]);
   return <Scr back={back} onTap={tw.finish}>
     <TW line={L[0]} from={0} tw={tw} style={[T.kick]} />
@@ -407,13 +409,13 @@ function Typed({ line, n, style }: { line: Line; n: number; style: any }) {
   let i = 0; return <Text style={style}>{line.map((s, k) => <Text key={k} style={s.s}>{[...s.t].map((c, j) => <Text key={j} style={i++ < n ? undefined : { color: 'transparent' }}>{c}</Text>)}</Text>)}</Text>;
 }
 function Slide({ show, children, style }: { show: boolean; children: React.ReactNode; style?: any }) {   // pzSlide .55s ease
-  const v = useRef(new Animated.Value(0)).current;
+  const v = useState(() => new Animated.Value(0))[0];
   useEffect(() => { if (show) Animated.timing(v, { toValue: 1, duration: 550, easing: EASE, useNativeDriver: true }).start(); }, [show, v]);
   return <Animated.View pointerEvents={show ? 'auto' : 'none'} style={[style, { opacity: v, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-24, 0] }) }] }]}>{children}</Animated.View>;
 }
 function SlideToAgree({ onDone }: { onDone: () => void }) {
   const W = 318, K = 50, PAD = 9, MAXX = W - K - 2 * PAD;
-  const x = useRef(new Animated.Value(0)).current, [ok, setOk] = useState(false), done = useRef(false);
+  const x = useState(() => new Animated.Value(0))[0], [ok, setOk] = useState(false), done = useRef(false);
   const end = (dx: number) => { if (done.current) return; if (dx > MAXX * 0.82) { done.current = true; Animated.timing(x, { toValue: MAXX, duration: 120, useNativeDriver: false }).start(); setOk(true); sfx('stamp'); buzz.ok(); setTimeout(onDone, 700); } else Animated.timing(x, { toValue: 0, duration: 400, easing: SPRING, useNativeDriver: false }).start(); };
   const pr = useRef(PanResponder.create({ onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: () => true, onPanResponderTerminationRequest: () => false,
     onPanResponderMove: (_, g) => { if (!done.current) x.setValue(Math.max(0, Math.min(MAXX, g.dx))); }, onPanResponderRelease: (_, g) => end(g.dx), onPanResponderTerminate: (_, g) => end(g.dx) })).current;
