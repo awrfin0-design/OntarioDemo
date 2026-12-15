@@ -241,7 +241,7 @@
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the stop it leaves (see render). The neon is on from the start: a rebuilt road never comes up dark.
     const svg = `<svg class="trail ignited" viewBox="${VERT ? `0 0 ${W} ${H}` : `0 0 ${H} ${PH}`}" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" ${VERT ? `x1="0" y1="${H}" x2="0" y2="0"` : `x1="0" y1="0" x2="${H}" y2="0"`}><stop offset="0" stop-color="#BFF3FF"/><stop offset=".35" stop-color="#8DB8FF"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
+      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" ${VERT ? `x1="0" y1="${H}" x2="0" y2="0"` : `x1="0" y1="0" x2="${H}" y2="0"`}><stop offset="0" stop-color="#C9D8FF"/><stop offset=".35" stop-color="#8DB8FF"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
       <path class="base" d="${segs.join(' ')}"/>
       ${segs.map((d, i) => `<path class="seg todo" data-seg="${i + 1}" pathLength="100" d="${d}"/>`).join('')}</svg>`;
     const K = KIND(C());

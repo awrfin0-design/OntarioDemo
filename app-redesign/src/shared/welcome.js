@@ -163,11 +163,11 @@
   const tierSvg = i => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TIER_ICO[i]}</svg>`;
   const xp = { lv: 1, cur: 0, celebrated: new Set([1]) };
   function paintXP(animate) {
-    const pct = Math.min(100, xp.cur / need(xp.lv) * 100);
+    const LV = xp.hold ? xp.lv - 1 : xp.lv, pct = xp.hold ? 100 : Math.min(100, xp.cur / need(xp.lv) * 100);
     const mo = q('[data-motto]'); if (mo) { const show = xp.lv >= 4; if (mo.hidden && show && animate) { mo.hidden = false; mo.classList.remove('pop'); void mo.offsetWidth; mo.classList.add('pop'); } else mo.hidden = !show; }
-    qa('[data-lv]').forEach(e => { e.textContent = xp.lv; });
-    qa('[data-lv-name]').forEach(e => { e.textContent = nameOf(xp.lv); });
-    qa('[data-xp-need]').forEach(e => { e.textContent = need(xp.lv); });
+    qa('[data-lv]').forEach(e => { e.textContent = LV; });
+    qa('[data-lv-name]').forEach(e => { e.textContent = nameOf(LV); });
+    qa('[data-xp-need]').forEach(e => { e.textContent = need(LV); });
     qa('.xp-bar').forEach(b => b.setAttribute('aria-valuenow', Math.round(pct)));
     qa('[data-xp-fill]').forEach(f => {
       if (!animate) f.style.transition = 'none';
@@ -240,9 +240,12 @@
       const b = peek ? peekEl.querySelector('.xp-bar') : liveBar(); if (b) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
       await wait(750);
       if (xp.cur >= need(xp.lv)) {
-        xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0;
+        qa('.xp-bar').forEach(b => { b.classList.remove('full'); void b.offsetWidth; b.classList.add('full'); });   // the bar is full: a little shine before the new level
+        await wait(reduce ? 0 : 900);
+        xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0; xp.hold = true;                  // the screen keeps showing the full old level until the popup is done
         { const L = xp.lv; await (scr.__fxGate ? scr.__fxGate(() => levelUp(L)) : levelUp(L)); }
-        paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = 0; });
+        xp.hold = false; qa('.xp-bar').forEach(b => b.classList.remove('full'));
+        paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = 0; });   // then level 2 starts from 0 and fills up
       }
     }
   }
@@ -260,6 +263,7 @@
     q('[data-lu-name]').textContent = nameOf(lv);
     q('[data-lu-mod]').textContent = modText(lv);
     q('[data-lu-note]').textContent = `${need(lv)} XP to level ${lv + 1}`;
+    if (!lvl.querySelector('.lu-tap')) { const h = document.createElement('span'); h.className = 'lu-tap'; h.textContent = 'Tap to continue'; lvl.appendChild(h); }
     lvl.hidden = false; lvl.classList.remove('on', 'out', 'grown'); void lvl.offsetWidth; lvl.classList.add('on');
     const gl = sproutGl(), home = gl ? gl.parentNode : q('[data-hero-slot]');
     await wait(1050);                                                       // the screen has filled
@@ -270,7 +274,7 @@
     // rings ripple out from the plant, like a drop landing in still water
     if (!reduce) [0, .35, .7].forEach(d => { const r = document.createElement('span'); r.className = 'lu-rip'; r.style.setProperty('--d', d + 's'); luStage.appendChild(r); setTimeout(() => r.remove(), 2700); });
     qa('[data-lvl-chip]').forEach(c => { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
-    await new Promise(r => { const done = () => { lvl.removeEventListener('click', done); clearTimeout(t); r(); }; const t = setTimeout(done, reduce ? 300 : 3400); lvl.addEventListener('click', done); });
+    await new Promise(r => { const done = () => { lvl.removeEventListener('click', done); clearTimeout(t); r(); }; const t = reduce ? setTimeout(done, 300) : 0; lvl.addEventListener('click', done); });   // waits for a tap
     lvl.classList.add('out');
     await wait(650);
     if (gl) { gl.classList.remove('lu-in'); home.appendChild(gl); gl.classList.remove('settle'); void gl.offsetWidth; gl.classList.add('settle'); }
@@ -508,7 +512,7 @@
     const lb = card.querySelector('[data-steps-lbl]'); if (lb) lb.hidden = stepsMode !== 'live';      // the label comes once the welcome is over
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       // while the hub is still to unlock, step 2 carries the button
-      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><span>Take me to the project folder</span></span></button>' : '';
+      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><span>Go to project folder</span></span></button>' : '';
       return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
         <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
         <div class="s-body">${go || (stepsMode === 'intro' ? `<span class="st-pill${o.done ? ' done' : ''}"><span>${esc(o.text)}</span>${o.done ? `<i class="st-ck" aria-label="Done">${TICK}</i>` : ''}</span>` : `<b class="s-t">${esc(o.text)}</b>`)}</div>${o.done && stepsMode !== 'intro' ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
@@ -537,7 +541,7 @@
       li.classList.remove('next', 'has-go'); li.classList.add('done');
       const cal = li.querySelector('.cal'); if (cal) cal.hidden = false;
       // the same done pill as step 1, ticked off with the same pop
-      body.innerHTML = `<span class="st-pill done st-new"><span>Take me to the project folder</span><i class="st-ck" aria-label="Done">${TICK}</i></span>`;
+      body.innerHTML = `<span class="st-pill done st-new"><span>Go to project folder</span><i class="st-ck" aria-label="Done">${TICK}</i></span>`;
     }
     q('[data-steps-card]').classList.add('acked');
     await award(20, li || btn, 'Next steps');

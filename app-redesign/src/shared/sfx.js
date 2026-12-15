@@ -94,7 +94,15 @@
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
     // a soap bubble popping: a tiny, high, quick blip, never harsh
     bubble: () => tone(900 + Math.random() * 500, .035, { type: 'sine', vol: .045, to: 1800 + Math.random() * 600 }),
-    tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
+    tick: () => noise(.018, { vol: .08, f: 4200, q: 6 }),   // the original key tick (restored, Dec 15 feedback #003)
+    // ----- Dec 15 feedback: alternatives (typing, cookie, unlock) -----
+    tickOrig: () => noise(.018, { vol: .08, f: 4200, q: 6 }),
+    crunchA: () => { noise(.05, { vol: .06, f: 900, type: 'lowpass', att: .004 }); tone(R(560, 620), .09, { vol: .06, to: 420, att: .003 }); tone(hz(84), .35, { vol: .02, at: .06 }); },
+    crunchB: () => { noise(.018, { vol: .05, f: 1900, q: 1.2, att: .002 }); noise(.018, { vol: .04, f: 2300, q: 1.2, at: .07, att: .002 }); tone(300, .06, { vol: .07, to: 220, at: .01 }); tone(hz(79), .4, { vol: .02, at: .12 }); },
+    crunchC: () => { drop(820, 0, .08); bell(hz(84), .05, .04, .9); bell(hz(88), .13, .03, .8); },
+    giftA: () => { [72, 76, 79].forEach((n, i) => bell(hz(n), .05 + i * .1, .028, 1.6)); sparkle(.5, 3, .014); },
+    giftB: () => { tone(hz(60), 1.3, { vol: .03, att: .25 }); tone(hz(67), 1.3, { vol: .022, att: .3 }); [79, 83].forEach((n, i) => bell(hz(n), .3 + i * .16, .024, 1.5)); },
+    giftC: () => { [76, 79, 84].forEach((n, i) => chime(hz(n), i * .12, .03, 2)); airy(hz(79), .4, 1.8, 0, .015); },
     page: () => noise(.36, { vol: .03, f: 260, to: 900, q: .7, att: .14, type: 'lowpass' }),
     reveal: () => { tone(R(780, 880), .16, { vol: .045 }); noise(.12, { vol: .015, f: 5000, type: 'highpass' }); },
     back: () => noise(.32, { vol: .028, f: 900, to: 260, q: .7, att: .12, type: 'lowpass' }),
@@ -125,9 +133,9 @@
     bellring: () => { bell(hz(86), 0, .05, 2.4); bell(hz(86), .34, .03, 2.6); },
     lever: () => { for (let i = 0; i < 5; i++) noise(.03, { vol: .03, f: R(600, 900), q: 2, at: i * .06 }); thud(.36, .2); },
     // the 100% Free page: the original buzzy rising vibrato, only its first part (no click, no coins after it)
-    party: () => { tone(330, .5, { type: 'sawtooth', vol: .06, to: 520, glide: .25, vib: 9, lp: 2200 }); tone(331, .5, { type: 'square', vol: .03, to: 522, glide: .25, lp: 1600 }); },
+    party: () => { [72, 76, 79, 84].forEach((n, i) => { tone(hz(n), .32 - i * .03, { vol: .05, at: i * .09, att: .006 }); tone(hz(n) * 2, .2, { vol: .014, at: i * .09 }); }); },   // soft rising bells (was the buzzy jump)
     // the cookie: one crisp bite (a snap, then fine crumbs), and a soft chew after
-    crunch: () => { noise(.025, { vol: .06, f: 2600, q: .9, att: .002 }); for (let i = 0; i < 14; i++) noise(R(.008, .02), { vol: R(.015, .035), f: R(2500, 6000), q: R(2, 4), at: .02 + i * R(.012, .022), att: .001 }); noise(.12, { vol: .02, f: 700, q: .8, at: .42, att: .03 }); noise(.1, { vol: .015, f: 650, q: .8, at: .66, att: .03 }); },
+    crunch: () => { noise(.05, { vol: .06, f: 900, type: 'lowpass', att: .004 }); tone(R(560, 620), .09, { vol: .06, to: 420, att: .003 }); tone(hz(84), .35, { vol: .02, at: .06 }); },
     seed: () => { thud(0, .16); noise(.18, { vol: .03, f: 900, q: .6, at: .02 }); },
     swoosh: () => { noise(.4, { vol: .045, f: 500, to: 3000, q: .9, att: .16 }); bell(hz(88), .25, .025, .8); },
     stamp: () => { noise(.28, { vol: .035, f: 600, to: 2400, q: 1, att: .18 }); thud(.3, .3); drop(700, .34, .08); },
@@ -162,7 +170,7 @@
     trophy: () => { sting(true); for (let i = 0; i < 6; i++) drop(R(600, 1300), .7 + i * .08, .05); },
     cheer: () => { drop(800, 0, .07); [79, 84].forEach((n, i) => bell(hz(n), .06 + i * .1, .03, 1)); },
     fire: () => noise(.8, { vol: .05, f: 380, q: .5, att: .15 }),
-    gift: () => { for (let i = 0; i < 4; i++) noise(.05, { vol: .05, f: R(900, 1500), q: 2, at: i * .09 }); noise(.1, { vol: .06, f: 2600, q: .8, at: .5 }); [72, 76, 79].forEach((n, i) => bell(hz(n), .55 + i * .1, .035, 1.4)); sparkle(.7, 5, .025); },
+    gift: () => { [72, 76, 79].forEach((n, i) => bell(hz(n), .05 + i * .1, .028, 1.6)); sparkle(.5, 3, .014); },
     claim: () => { noise(.26, { vol: .03, f: 2400, to: 600, q: .8, att: .1 }); thud(.3, .15); drop(800, .32, .07); },
     release: () => { bell(hz(76), 0, .05, 1.6); bell(hz(83), .12, .04, 1.6); tone(hz(64), 1.2, { vol: .03, at: .1 }); },
     coinsOut: () => { for (let i = 0; i < 7; i++) drop(1200 - i * 110, i * .08, .05 * (1 - i / 10)); },

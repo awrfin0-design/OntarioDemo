@@ -89,7 +89,7 @@
         <button class="td-b ok" type="button" data-td-log="${it.j}" data-a="${over ? 'no' : 'yes'}" aria-label="${esc(it.name)}: log it">${over ? RING : CHK}</button>`;
     } else {
       const opt = t.opt && t.opt[it.j] && it.kind.k === 'check', nyd = opt && t.nyet && t.nyet[it.j];
-      ctl = `<button class="td-b x ${opt ? 'ny' : 'req'}" type="button" data-td-log="${it.j}" data-a="no" aria-label="${esc(it.name)}: no">${RING}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
+      ctl = `<button class="td-b x ${opt || !(t.due && t.due[it.j] != null && t.d >= t.due[it.j]) ? 'ny' : 'req'}" type="button" data-td-log="${it.j}" data-a="no" aria-label="${esc(it.name)}: no">${RING}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
     }
     const pct = K.k === 'count' && !st ? Math.min(100, c / K.goal * 100) : 0;
     return `<li class="td-row ${st || ''} k-${K.k}" data-td-row="${it.j}" style="--p:${pct}%"><span class="td-ico">${esc(letter(it.name))}</span>

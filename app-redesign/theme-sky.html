@@ -2418,8 +2418,8 @@ button.card3d:active{translate:0 4px}
 .commit-sec h3{margin-right:auto;white-space:nowrap}
 .commit-sec .org-btn~[data-today],.commit-sec .org-btn{flex-shrink:0}
 .commit-sec:has(.org-btn) [data-active]{display:none}
-.org-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:800;color:#DCE8FF;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(141,184,255,.3)}
-.org-btn:hover{background:rgba(255,255,255,.14)}
+.org-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:800;color:#DCE8FF;background:rgba(47,111,237,.22);box-shadow:inset 0 0 0 1px rgba(141,184,255,.3)}
+.org-btn:hover{background:rgba(47,111,237,.36)}
 .org-btn.new{animation:lvlPop .7s var(--spring);box-shadow:inset 0 0 0 1.5px #8DB8FF,0 0 18px rgba(94,148,250,.6)}
 .fold{border-radius:22px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(141,184,255,.14);animation:riseIn .7s var(--ease) backwards;animation-delay:calc(var(--k,0) * 120ms + 100ms)}
 .fold-h{display:flex;align-items:center;gap:8px;width:100%;height:50px;padding:0 14px;font-size:15px;font-weight:800;color:#DCE8FF}
@@ -3011,6 +3011,19 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 .cs-row span{display:block;font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.06em}.cs-row b{font-size:15px}
 .cs-why{margin:14px 0 0;font-size:13px;font-style:italic;opacity:.8}
 .light .cs-card{background:linear-gradient(170deg,#FFFDF4,#F6EED6);color:#2A2210}.light .cs-row{background:rgba(0,0,0,.05)}.light .cs-card h3{color:#9A6A00}
+
+/* Dec 15 feedback */
+.xp-bar.full{animation:xpFull .9s ease-out}
+@keyframes xpFull{0%{filter:none}40%{filter:brightness(1.5) drop-shadow(0 0 8px rgba(141,184,255,.9))}100%{filter:none}}
+.lu-tap{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:13px;font-weight:700;color:rgba(234,241,255,.75);letter-spacing:.02em;animation:luTap 1.6s ease-in-out infinite}
+@keyframes luTap{0%,100%{opacity:.35}50%{opacity:1}}
+.btn.ack:not(.ok){animation:ackCall 1.7s ease-in-out infinite}
+.btn.ack:not(.ok) .face{box-shadow:0 0 0 0 rgba(141,184,255,.55);animation:ackGlow 1.7s ease-out infinite}
+@keyframes ackCall{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-3px) scale(1.035)}}
+@keyframes ackGlow{0%{box-shadow:0 0 0 0 rgba(141,184,255,.6)}80%,100%{box-shadow:0 0 0 14px rgba(141,184,255,0)}}
+@media (prefers-reduced-motion:reduce){.btn.ack:not(.ok),.btn.ack:not(.ok) .face,.lu-tap,.xp-bar.full{animation:none!important}}
+.map-card .r .c-stake,.map-card .r .c-due{height:24px;min-width:0;max-width:none;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700;line-height:24px}
+.map-card .t .kind{row-gap:6px}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -4582,7 +4595,7 @@ html[data-btn="clash"] :is(.lu-kicker,.ns-k,.fin-k){text-shadow:none}
    One fill everywhere, a darker blue running into a darker purple, always the same direction and the same stops,
    so the white text pops and no two buttons look different. Green / amber / red keep their meaning, in the same flat cut.
    This file loads last and wins in every look (the game-button variation included). */
-:root{--b2a:#1D43C2;--b2b:#3B32B0;--b2:linear-gradient(135deg,var(--b2a) 0%,var(--b2b) 100%);
+:root{--b2a:#4C86F7;--b2b:#2F6FED;--b2:linear-gradient(135deg,var(--b2a) 0%,var(--b2b) 100%);
   --b2g:linear-gradient(135deg,#16A34A 0%,#12803B 100%);--b2r:linear-gradient(135deg,#DC2626 0%,#B91C1C 100%);--b2y:linear-gradient(135deg,#F59E0B 0%,#D97706 100%);
   --b2off:linear-gradient(135deg,#1C6DAB 0%,#1C6DAC 100%)}
 
@@ -5122,7 +5135,7 @@ html body .scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol but
     <!-- an X that costs you: release the funds, on your honor -->
     <div class="release" data-release role="dialog" aria-modal="true" aria-labelledby="rl-h" hidden>
       <div class="rl-card card3d">
-        <span class="rl-ico" aria-hidden="true"><span class="rl-rays"></span><span class="rl-gem"><svg class="gem" viewBox="0 0 40 46"><path d="M10 3h20l8 12-18 28L2 15z" fill="#E6EDF7"/><path d="M10 3h20l-4 12H14z" fill="#FFFFFF"/><path d="M2 15l8-12 4 12z" fill="#D3DDEC"/><path d="M38 15l-8-12-4 12z" fill="#BCCAE0"/><path d="M2 15h12l6 28z" fill="#DAE3F1"/><path d="M14 15h12l-6 28z" fill="#F5F8FC"/><path d="M26 15h12L20 43z" fill="#A9BAD6"/><path d="M10 3h20l8 12-18 28L2 15z" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><i class="rl-shine"></i></span></span>
+        <span class="rl-ico" aria-hidden="true"><span class="rl-rays"></span><span class="rl-gem"><svg class="gem" viewBox="0 0 40 46"><path d="M12 21v-6a8 8 0 0 1 15.4-3" fill="none" stroke="#DCE8FF" stroke-width="4.2" stroke-linecap="round"/><rect x="6" y="21" width="28" height="21" rx="6" fill="#E6EDF7"/><rect x="6" y="21" width="28" height="9" rx="4.5" fill="#FFFFFF" opacity=".7"/><circle cx="20" cy="31" r="3.2" fill="#8DB8FF"/><rect x="18.6" y="31" width="2.8" height="6" rx="1.4" fill="#8DB8FF"/></svg><i class="rl-shine"></i></span></span>
         <span class="rl-kick" data-rl-kick>Missed</span>
         <h3 id="rl-h" data-rl-h>Release $5</h3>
         <p data-rl-p></p>
@@ -6077,13 +6090,13 @@ html body .scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol but
       leafGeo.computeVertexNormals();
       const leafTex = (() => {                                           // a darker base, a pale midrib and fine side veins
         const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d');
-        const c0 = blue && !pano ? '#1d4ed8' : pano ? '#0B7A24' : '#1f7a2c', c1 = blue && !pano ? '#6fa0ff' : pano ? '#36D94A' : '#86dc69', vein = blue && !pano ? 'rgba(220,232,255,.55)' : pano ? 'rgba(150,245,140,.5)' : 'rgba(230,252,214,.6)';
+        const c0 = blue && !pano ? '#1d4ed8' : pano ? '#06761B' : '#1f7a2c', c1 = blue && !pano ? '#6fa0ff' : pano ? '#24D23C' : '#86dc69', vein = blue && !pano ? 'rgba(220,232,255,.55)' : pano ? 'rgba(96,232,104,.34)' : 'rgba(230,252,214,.6)';
         const gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
         g.strokeStyle = vein; g.lineCap = 'round'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 64); g.quadraticCurveTo(128, 62, 240, 64); g.stroke();
         g.lineWidth = 1.4; for (let i = 1; i < 6; i++) { const x = i * 38; [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + 18, 64 + sd * 22, x + 40, 64 + sd * 44); g.stroke(); }); }
         const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; t.repeat.set(1 / 1.1, 1); t.offset.set(0, .5); return t;
       })();
-      const leafMat = new T3.MeshPhysicalMaterial({ map: leafTex, roughness: .5, clearcoat: pano ? .1 : .35, clearcoatRoughness: .35, envMapIntensity: pano ? .15 : .35, side: T3.DoubleSide });
+      const leafMat = new T3.MeshPhysicalMaterial({ map: leafTex, roughness: .5, clearcoat: pano ? .03 : .35, clearcoatRoughness: .35, envMapIntensity: pano ? .15 : .35, side: T3.DoubleSide });
       const cot = new T3.Group(); plant.add(cot);                       // the first two leaves ride on the stem's tip
       const mkLeaf = (side, turn, parent) => {
         const pv = new T3.Group(), m = new T3.Mesh(leafGeo, leafMat);
@@ -6570,7 +6583,7 @@ html body .scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol but
     const segs = pos.slice(1).map((b, i) => seg(pos[i], b));
     // each stretch of road takes the colour of the stop it leaves (see render). The neon is on from the start: a rebuilt road never comes up dark.
     const svg = `<svg class="trail ignited" viewBox="${VERT ? `0 0 ${W} ${H}` : `0 0 ${H} ${PH}`}" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" ${VERT ? `x1="0" y1="${H}" x2="0" y2="0"` : `x1="0" y1="0" x2="${H}" y2="0"`}><stop offset="0" stop-color="#BFF3FF"/><stop offset=".35" stop-color="#8DB8FF"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
+      <defs><linearGradient id="gNeon" gradientUnits="userSpaceOnUse" ${VERT ? `x1="0" y1="${H}" x2="0" y2="0"` : `x1="0" y1="0" x2="${H}" y2="0"`}><stop offset="0" stop-color="#C9D8FF"/><stop offset=".35" stop-color="#8DB8FF"/><stop offset=".7" stop-color="#4C86F7"/><stop offset="1" stop-color="#8DB8FF"/></linearGradient></defs>
       <path class="base" d="${segs.join(' ')}"/>
       ${segs.map((d, i) => `<path class="seg todo" data-seg="${i + 1}" pathLength="100" d="${d}"/>`).join('')}</svg>`;
     const K = KIND(C());
@@ -8062,11 +8075,11 @@ void main(){
   const tierSvg = i => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TIER_ICO[i]}</svg>`;
   const xp = { lv: 1, cur: 0, celebrated: new Set([1]) };
   function paintXP(animate) {
-    const pct = Math.min(100, xp.cur / need(xp.lv) * 100);
+    const LV = xp.hold ? xp.lv - 1 : xp.lv, pct = xp.hold ? 100 : Math.min(100, xp.cur / need(xp.lv) * 100);
     const mo = q('[data-motto]'); if (mo) { const show = xp.lv >= 4; if (mo.hidden && show && animate) { mo.hidden = false; mo.classList.remove('pop'); void mo.offsetWidth; mo.classList.add('pop'); } else mo.hidden = !show; }
-    qa('[data-lv]').forEach(e => { e.textContent = xp.lv; });
-    qa('[data-lv-name]').forEach(e => { e.textContent = nameOf(xp.lv); });
-    qa('[data-xp-need]').forEach(e => { e.textContent = need(xp.lv); });
+    qa('[data-lv]').forEach(e => { e.textContent = LV; });
+    qa('[data-lv-name]').forEach(e => { e.textContent = nameOf(LV); });
+    qa('[data-xp-need]').forEach(e => { e.textContent = need(LV); });
     qa('.xp-bar').forEach(b => b.setAttribute('aria-valuenow', Math.round(pct)));
     qa('[data-xp-fill]').forEach(f => {
       if (!animate) f.style.transition = 'none';
@@ -8139,9 +8152,12 @@ void main(){
       const b = peek ? peekEl.querySelector('.xp-bar') : liveBar(); if (b) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
       await wait(750);
       if (xp.cur >= need(xp.lv)) {
-        xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0;
+        qa('.xp-bar').forEach(b => { b.classList.remove('full'); void b.offsetWidth; b.classList.add('full'); });   // the bar is full: a little shine before the new level
+        await wait(reduce ? 0 : 900);
+        xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0; xp.hold = true;                  // the screen keeps showing the full old level until the popup is done
         { const L = xp.lv; await (scr.__fxGate ? scr.__fxGate(() => levelUp(L)) : levelUp(L)); }
-        paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = 0; });
+        xp.hold = false; qa('.xp-bar').forEach(b => b.classList.remove('full'));
+        paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = 0; });   // then level 2 starts from 0 and fills up
       }
     }
   }
@@ -8159,6 +8175,7 @@ void main(){
     q('[data-lu-name]').textContent = nameOf(lv);
     q('[data-lu-mod]').textContent = modText(lv);
     q('[data-lu-note]').textContent = `${need(lv)} XP to level ${lv + 1}`;
+    if (!lvl.querySelector('.lu-tap')) { const h = document.createElement('span'); h.className = 'lu-tap'; h.textContent = 'Tap to continue'; lvl.appendChild(h); }
     lvl.hidden = false; lvl.classList.remove('on', 'out', 'grown'); void lvl.offsetWidth; lvl.classList.add('on');
     const gl = sproutGl(), home = gl ? gl.parentNode : q('[data-hero-slot]');
     await wait(1050);                                                       // the screen has filled
@@ -8169,7 +8186,7 @@ void main(){
     // rings ripple out from the plant, like a drop landing in still water
     if (!reduce) [0, .35, .7].forEach(d => { const r = document.createElement('span'); r.className = 'lu-rip'; r.style.setProperty('--d', d + 's'); luStage.appendChild(r); setTimeout(() => r.remove(), 2700); });
     qa('[data-lvl-chip]').forEach(c => { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); });
-    await new Promise(r => { const done = () => { lvl.removeEventListener('click', done); clearTimeout(t); r(); }; const t = setTimeout(done, reduce ? 300 : 3400); lvl.addEventListener('click', done); });
+    await new Promise(r => { const done = () => { lvl.removeEventListener('click', done); clearTimeout(t); r(); }; const t = reduce ? setTimeout(done, 300) : 0; lvl.addEventListener('click', done); });   // waits for a tap
     lvl.classList.add('out');
     await wait(650);
     if (gl) { gl.classList.remove('lu-in'); home.appendChild(gl); gl.classList.remove('settle'); void gl.offsetWidth; gl.classList.add('settle'); }
@@ -8407,7 +8424,7 @@ void main(){
     const lb = card.querySelector('[data-steps-lbl]'); if (lb) lb.hidden = stepsMode !== 'live';      // the label comes once the welcome is over
     q('[data-steps]').innerHTML = rows.map((o, i) => {
       // while the hub is still to unlock, step 2 carries the button
-      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><span>Take me to the project folder</span></span></button>' : '';
+      const go = stepsMode === 'intro' && i === 1 ? '<button class="btn ack" type="button" data-ack><span class="face"><span>Go to project folder</span></span></button>' : '';
       return `<li class="step3 ${o.cls}${go ? ' has-go' : ''}" style="--k:${i}">
         <button class="cal" type="button" data-cal="${o.d}" data-cal-j="${o.j}" data-cal-k="${o.kind || 'day'}" aria-label="Step ${i + 1}: ${esc(o.text)}. Open on your path"><b>${i + 1}</b></button>
         <div class="s-body">${go || (stepsMode === 'intro' ? `<span class="st-pill${o.done ? ' done' : ''}"><span>${esc(o.text)}</span>${o.done ? `<i class="st-ck" aria-label="Done">${TICK}</i>` : ''}</span>` : `<b class="s-t">${esc(o.text)}</b>`)}</div>${o.done && stepsMode !== 'intro' ? `<span class="s-ck" aria-label="Done">${TICK}</span>` : ''}</li>`;
@@ -8436,7 +8453,7 @@ void main(){
       li.classList.remove('next', 'has-go'); li.classList.add('done');
       const cal = li.querySelector('.cal'); if (cal) cal.hidden = false;
       // the same done pill as step 1, ticked off with the same pop
-      body.innerHTML = `<span class="st-pill done st-new"><span>Take me to the project folder</span><i class="st-ck" aria-label="Done">${TICK}</i></span>`;
+      body.innerHTML = `<span class="st-pill done st-new"><span>Go to project folder</span><i class="st-ck" aria-label="Done">${TICK}</i></span>`;
     }
     q('[data-steps-card]').classList.add('acked');
     await award(20, li || btn, 'Next steps');
@@ -9168,7 +9185,7 @@ void main(){
         <button class="td-b ok" type="button" data-td-log="${it.j}" data-a="${over ? 'no' : 'yes'}" aria-label="${esc(it.name)}: log it">${over ? RING : CHK}</button>`;
     } else {
       const opt = t.opt && t.opt[it.j] && it.kind.k === 'check', nyd = opt && t.nyet && t.nyet[it.j];
-      ctl = `<button class="td-b x ${opt ? 'ny' : 'req'}" type="button" data-td-log="${it.j}" data-a="no" aria-label="${esc(it.name)}: no">${RING}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
+      ctl = `<button class="td-b x ${opt || !(t.due && t.due[it.j] != null && t.d >= t.due[it.j]) ? 'ny' : 'req'}" type="button" data-td-log="${it.j}" data-a="no" aria-label="${esc(it.name)}: no">${RING}</button><button class="td-b ok" type="button" data-td-log="${it.j}" data-a="yes" aria-label="${esc(it.name)}: yes">${CHK}</button>`;
     }
     const pct = K.k === 'count' && !st ? Math.min(100, c / K.goal * 100) : 0;
     return `<li class="td-row ${st || ''} k-${K.k}" data-td-row="${it.j}" style="--p:${pct}%"><span class="td-ico">${esc(letter(it.name))}</span>
@@ -12980,7 +12997,15 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
     // a soap bubble popping: a tiny, high, quick blip, never harsh
     bubble: () => tone(900 + Math.random() * 500, .035, { type: 'sine', vol: .045, to: 1800 + Math.random() * 600 }),
-    tick: () => noise(.012, { vol: .03, f: R(3800, 4600), q: 8 }),
+    tick: () => noise(.018, { vol: .08, f: 4200, q: 6 }),   // the original key tick (restored, Dec 15 feedback #2e9ce5)
+    // ----- Dec 15 feedback: alternatives (typing, cookie, unlock) -----
+    tickOrig: () => noise(.018, { vol: .08, f: 4200, q: 6 }),
+    crunchA: () => { noise(.05, { vol: .06, f: 900, type: 'lowpass', att: .004 }); tone(R(560, 620), .09, { vol: .06, to: 420, att: .003 }); tone(hz(84), .35, { vol: .02, at: .06 }); },
+    crunchB: () => { noise(.018, { vol: .05, f: 1900, q: 1.2, att: .002 }); noise(.018, { vol: .04, f: 2300, q: 1.2, at: .07, att: .002 }); tone(300, .06, { vol: .07, to: 220, at: .01 }); tone(hz(79), .4, { vol: .02, at: .12 }); },
+    crunchC: () => { drop(820, 0, .08); bell(hz(84), .05, .04, .9); bell(hz(88), .13, .03, .8); },
+    giftA: () => { [72, 76, 79].forEach((n, i) => bell(hz(n), .05 + i * .1, .028, 1.6)); sparkle(.5, 3, .014); },
+    giftB: () => { tone(hz(60), 1.3, { vol: .03, att: .25 }); tone(hz(67), 1.3, { vol: .022, att: .3 }); [79, 83].forEach((n, i) => bell(hz(n), .3 + i * .16, .024, 1.5)); },
+    giftC: () => { [76, 79, 84].forEach((n, i) => chime(hz(n), i * .12, .03, 2)); airy(hz(79), .4, 1.8, 0, .015); },
     page: () => noise(.36, { vol: .03, f: 260, to: 900, q: .7, att: .14, type: 'lowpass' }),
     reveal: () => { tone(R(780, 880), .16, { vol: .045 }); noise(.12, { vol: .015, f: 5000, type: 'highpass' }); },
     back: () => noise(.32, { vol: .028, f: 900, to: 260, q: .7, att: .12, type: 'lowpass' }),
@@ -13011,9 +13036,9 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     bellring: () => { bell(hz(86), 0, .05, 2.4); bell(hz(86), .34, .03, 2.6); },
     lever: () => { for (let i = 0; i < 5; i++) noise(.03, { vol: .03, f: R(600, 900), q: 2, at: i * .06 }); thud(.36, .2); },
     // the 100% Free page: the original buzzy rising vibrato, only its first part (no click, no coins after it)
-    party: () => { tone(330, .5, { type: 'sawtooth', vol: .06, to: 520, glide: .25, vib: 9, lp: 2200 }); tone(331, .5, { type: 'square', vol: .03, to: 522, glide: .25, lp: 1600 }); },
+    party: () => { [72, 76, 79, 84].forEach((n, i) => { tone(hz(n), .32 - i * .03, { vol: .05, at: i * .09, att: .006 }); tone(hz(n) * 2, .2, { vol: .014, at: i * .09 }); }); },   // soft rising bells (was the buzzy jump)
     // the cookie: one crisp bite (a snap, then fine crumbs), and a soft chew after
-    crunch: () => { noise(.025, { vol: .06, f: 2600, q: .9, att: .002 }); for (let i = 0; i < 14; i++) noise(R(.008, .02), { vol: R(.015, .035), f: R(2500, 6000), q: R(2, 4), at: .02 + i * R(.012, .022), att: .001 }); noise(.12, { vol: .02, f: 700, q: .8, at: .42, att: .03 }); noise(.1, { vol: .015, f: 650, q: .8, at: .66, att: .03 }); },
+    crunch: () => { noise(.05, { vol: .06, f: 900, type: 'lowpass', att: .004 }); tone(R(560, 620), .09, { vol: .06, to: 420, att: .003 }); tone(hz(84), .35, { vol: .02, at: .06 }); },
     seed: () => { thud(0, .16); noise(.18, { vol: .03, f: 900, q: .6, at: .02 }); },
     swoosh: () => { noise(.4, { vol: .045, f: 500, to: 3000, q: .9, att: .16 }); bell(hz(88), .25, .025, .8); },
     stamp: () => { noise(.28, { vol: .035, f: 600, to: 2400, q: 1, att: .18 }); thud(.3, .3); drop(700, .34, .08); },
@@ -13048,7 +13073,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     trophy: () => { sting(true); for (let i = 0; i < 6; i++) drop(R(600, 1300), .7 + i * .08, .05); },
     cheer: () => { drop(800, 0, .07); [79, 84].forEach((n, i) => bell(hz(n), .06 + i * .1, .03, 1)); },
     fire: () => noise(.8, { vol: .05, f: 380, q: .5, att: .15 }),
-    gift: () => { for (let i = 0; i < 4; i++) noise(.05, { vol: .05, f: R(900, 1500), q: 2, at: i * .09 }); noise(.1, { vol: .06, f: 2600, q: .8, at: .5 }); [72, 76, 79].forEach((n, i) => bell(hz(n), .55 + i * .1, .035, 1.4)); sparkle(.7, 5, .025); },
+    gift: () => { [72, 76, 79].forEach((n, i) => bell(hz(n), .05 + i * .1, .028, 1.6)); sparkle(.5, 3, .014); },
     claim: () => { noise(.26, { vol: .03, f: 2400, to: 600, q: .8, att: .1 }); thud(.3, .15); drop(800, .32, .07); },
     release: () => { bell(hz(76), 0, .05, 1.6); bell(hz(83), .12, .04, 1.6); tone(hz(64), 1.2, { vol: .03, at: .1 }); },
     coinsOut: () => { for (let i = 0; i < 7; i++) drop(1200 - i * 110, i * .08, .05 * (1 - i / 10)); },

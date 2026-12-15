@@ -2,7 +2,7 @@
    One fill everywhere, a darker blue running into a darker purple, always the same direction and the same stops,
    so the white text pops and no two buttons look different. Green / amber / red keep their meaning, in the same flat cut.
    This file loads last and wins in every look (the game-button variation included). */
-:root{--b2a:#1D43C2;--b2b:#3B32B0;--b2:linear-gradient(135deg,var(--b2a) 0%,var(--b2b) 100%);
+:root{--b2a:#4C86F7;--b2b:#2F6FED;--b2:linear-gradient(135deg,var(--b2a) 0%,var(--b2b) 100%);
   --b2g:linear-gradient(135deg,#16A34A 0%,#12803B 100%);--b2r:linear-gradient(135deg,#DC2626 0%,#B91C1C 100%);--b2y:linear-gradient(135deg,#F59E0B 0%,#D97706 100%);
   --b2off:linear-gradient(135deg,#2A3866 0%,#2C2F62 100%)}
 
