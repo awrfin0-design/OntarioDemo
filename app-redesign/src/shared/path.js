@@ -1453,4 +1453,17 @@
   if (scr.id === 'pscr') setTimeout(ignite, 400);
   render(false);
   if (scr.id === 'pscr') kickoff();
+  // Dec 15: the first day bubble is the only thing tappable until it is logged: point at it so the screen never looks frozen
+  let arw = null;
+  const arrowTick = () => {
+    const t = scr.querySelector('.pnode.day.today');
+    const on = t && !scr.querySelector('.pnode.day.yes, .pnode.day.no') && !scr.querySelector('.pp-intro') && t.offsetWidth > 0;
+    if (on) {
+      if (!arw) { arw = document.createElement('div'); arw.className = 'pn-arrow'; arw.setAttribute('aria-hidden', 'true'); scr.appendChild(arw); }
+      const r = t.getBoundingClientRect(), s = scr.getBoundingClientRect(), k = s.width ? scr.offsetWidth / s.width : 1;
+      arw.style.left = ((r.left - s.left + r.width / 2) * k) + 'px'; arw.style.top = ((r.top - s.top) * k - 62) + 'px';
+    } else if (arw) { arw.remove(); arw = null; }
+    requestAnimationFrame(arrowTick);
+  };
+  requestAnimationFrame(arrowTick);
 })();

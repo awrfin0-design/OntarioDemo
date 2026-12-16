@@ -94,7 +94,7 @@
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
     // a soap bubble popping: a tiny, high, quick blip, never harsh
     bubble: () => tone(900 + Math.random() * 500, .035, { type: 'sine', vol: .045, to: 1800 + Math.random() * 600 }),
-    tick: () => noise(.018, { vol: .08, f: 4200, q: 6 }),   // the original key tick (restored, Dec 15 feedback #003)
+    tick: () => { tone(R(560, 640), .055, { vol: .05, to: R(300, 340), att: .004 }); noise(.015, { vol: .012, f: 3000, q: 2, att: .002 }); },   // Dec 15 pick
     // ----- Dec 15 feedback: alternatives (typing, cookie, unlock) -----
     tickOrig: () => noise(.018, { vol: .08, f: 4200, q: 6 }),
     crunchA: () => { noise(.05, { vol: .06, f: 900, type: 'lowpass', att: .004 }); tone(R(560, 620), .09, { vol: .06, to: 420, att: .003 }); tone(hz(84), .35, { vol: .02, at: .06 }); },
@@ -148,9 +148,9 @@
     bellring: () => { bell(hz(86), 0, .05, 2.4); bell(hz(86), .34, .03, 2.6); },
     lever: () => { for (let i = 0; i < 5; i++) noise(.03, { vol: .03, f: R(600, 900), q: 2, at: i * .06 }); thud(.36, .2); },
     // the 100% Free page: the original buzzy rising vibrato, only its first part (no click, no coins after it)
-    party: () => { [72, 76, 79, 84].forEach((n, i) => { tone(hz(n), .32 - i * .03, { vol: .05, at: i * .09, att: .006 }); tone(hz(n) * 2, .2, { vol: .014, at: i * .09 }); }); },   // soft rising bells (was the buzzy jump)
+    party: () => { tone(240, .5, { vol: .06, to: 420, att: .05, lp: 1400 }); tone(360, .5, { vol: .02, to: 630, att: .06, lp: 1800 }); noise(.5, { vol: .018, f: 600, to: 3200, q: .9, att: .08 }); tone(880, .25, { vol: .02, at: .38, att: .005 }); },   // Dec 15 pick
     // the cookie: one crisp bite (a snap, then fine crumbs), and a soft chew after
-    crunch: () => { noise(.05, { vol: .06, f: 900, type: 'lowpass', att: .004 }); tone(R(560, 620), .09, { vol: .06, to: 420, att: .003 }); tone(hz(84), .35, { vol: .02, at: .06 }); },
+    crunch: () => { noise(.03, { vol: .05, f: 1200, type: 'lowpass', att: .003 }); tone(R(440, 500), .07, { vol: .05, to: 340 }); },   // Dec 15 pick
     seed: () => { thud(0, .16); noise(.18, { vol: .03, f: 900, q: .6, at: .02 }); },
     swoosh: () => { noise(.4, { vol: .045, f: 500, to: 3000, q: .9, att: .16 }); bell(hz(88), .25, .025, .8); },
     stamp: () => { noise(.28, { vol: .035, f: 600, to: 2400, q: 1, att: .18 }); thud(.3, .3); drop(700, .34, .08); },
@@ -185,7 +185,7 @@
     trophy: () => { sting(true); for (let i = 0; i < 6; i++) drop(R(600, 1300), .7 + i * .08, .05); },
     cheer: () => { drop(800, 0, .07); [79, 84].forEach((n, i) => bell(hz(n), .06 + i * .1, .03, 1)); },
     fire: () => noise(.8, { vol: .05, f: 380, q: .5, att: .15 }),
-    gift: () => { [72, 76, 79].forEach((n, i) => bell(hz(n), .05 + i * .1, .028, 1.6)); sparkle(.5, 3, .014); },
+    gift: () => { [76, 79, 84].forEach((n, i) => chime(hz(n), i * .12, .03, 2)); airy(hz(79), .4, 1.8, 0, .015); },   // Dec 15 pick
     claim: () => { noise(.26, { vol: .03, f: 2400, to: 600, q: .8, att: .1 }); thud(.3, .15); drop(800, .32, .07); },
     release: () => { bell(hz(76), 0, .05, 1.6); bell(hz(83), .12, .04, 1.6); tone(hz(64), 1.2, { vol: .03, at: .1 }); },
     coinsOut: () => { for (let i = 0; i < 7; i++) drop(1200 - i * 110, i * .08, .05 * (1 - i / 10)); },

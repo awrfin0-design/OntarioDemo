@@ -440,8 +440,8 @@ button.card3d:active{translate:0 4px}
 .commit-sec h3{margin-right:auto;white-space:nowrap}
 .commit-sec .org-btn~[data-today],.commit-sec .org-btn{flex-shrink:0}
 .commit-sec:has(.org-btn) [data-active]{display:none}
-.org-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:800;color:#DCE8FF;background:rgba(47,111,237,.22);box-shadow:inset 0 0 0 1px rgba(141,184,255,.3)}
-.org-btn:hover{background:rgba(47,111,237,.36)}
+.org-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:99px;font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 2px 0 #1B43A8}
+.org-btn:hover{filter:brightness(1.1)}
 .org-btn.new{animation:lvlPop .7s var(--spring);box-shadow:inset 0 0 0 1.5px #8DB8FF,0 0 18px rgba(94,148,250,.6)}
 .fold{border-radius:22px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(141,184,255,.14);animation:riseIn .7s var(--ease) backwards;animation-delay:calc(var(--k,0) * 120ms + 100ms)}
 .fold-h{display:flex;align-items:center;gap:8px;width:100%;height:50px;padding:0 14px;font-size:15px;font-weight:800;color:#DCE8FF}

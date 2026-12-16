@@ -1974,6 +1974,12 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .c-end{position:relative;display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#DCE8FF;background:rgba(47,111,237,.28);box-shadow:inset 0 0 0 1px rgba(141,184,255,.4);cursor:pointer;width:max-content}
 .c-end input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 .scr.light .c-end{color:#1D4ED8;background:rgba(47,111,237,.1)}
+
+/* Dec 15: when the first day bubble is the only thing you can tap, an arrow bobs above it so nobody thinks the app froze */
+@keyframes pnArrow{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.pn-arrow{position:absolute;margin-left:-23px;width:46px;height:52px;pointer-events:none;z-index:90;animation:pnArrow 1s ease-in-out infinite;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='52' viewBox='0 0 46 52'%3E%3Cpath d='M23 48 6 26h11V4h12v22h11z' fill='%23fff' stroke='%238DB8FF' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 10px rgba(141,184,255,.9)) drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+@media (prefers-reduced-motion:reduce){.pn-arrow{animation:none}}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -2418,8 +2424,8 @@ button.card3d:active{translate:0 4px}
 .commit-sec h3{margin-right:auto;white-space:nowrap}
 .commit-sec .org-btn~[data-today],.commit-sec .org-btn{flex-shrink:0}
 .commit-sec:has(.org-btn) [data-active]{display:none}
-.org-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:800;color:#DCE8FF;background:rgba(47,111,237,.22);box-shadow:inset 0 0 0 1px rgba(141,184,255,.3)}
-.org-btn:hover{background:rgba(47,111,237,.36)}
+.org-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:99px;font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 2px 0 #1B43A8}
+.org-btn:hover{filter:brightness(1.1)}
 .org-btn.new{animation:lvlPop .7s var(--spring);box-shadow:inset 0 0 0 1.5px #8DB8FF,0 0 18px rgba(94,148,250,.6)}
 .fold{border-radius:22px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(141,184,255,.14);animation:riseIn .7s var(--ease) backwards;animation-delay:calc(var(--k,0) * 120ms + 100ms)}
 .fold-h{display:flex;align-items:center;gap:8px;width:100%;height:50px;padding:0 14px;font-size:15px;font-weight:800;color:#DCE8FF}
@@ -3119,7 +3125,7 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:88px;align-content:flex-start}
 .sg{height:38px;padding:0 14px;border-radius:13px;font-size:14.5px;font-weight:700;color:var(--ob-ink);background:var(--ob-chip);box-shadow:inset 0 0 0 1px var(--ob-chipb),0 3px 0 var(--ob-coin-edge);
   animation:sgIn .45s var(--spring) backwards;animation-delay:calc(var(--k,0) * 45ms);transition:background .2s,box-shadow .2s,transform .2s var(--spring)}
-.sg:not(.on){background:rgba(141,184,255,.26);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.55),0 3px 0 var(--ob-coin-edge)}
+.sg:not(.on){background:rgba(255,255,255,.9);color:#1D73B4;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),0 3px 0 #9DB6E4}
 .sg:hover{transform:translateY(-1px)}
 .sg:active{transform:translateY(2px)}
 .sg.on{color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 0 0 2px var(--ob-acc),0 3px 0 #1B43A8}
@@ -4698,9 +4704,12 @@ html[data-btnv="c"] body .scr :is(.btn.dim,.ob-cta.dim) .face.face{background:va
 html[data-btnv="c"] body .scr .ob-cta.dim{opacity:1!important;filter:none!important;background:none!important;box-shadow:none!important}
 html[data-btnv="c"] body .scr:not(.fab-live) .fab.wide.wide{opacity:.8!important}
 /* selected vs not: unselected options sit back (darker, muted text), the selected one is bright with a white ring */
-html body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button):not(.on):not(.on):not(.on){filter:saturate(.55) brightness(.68);color:rgba(220,230,255,.72)!important}
+html body .scr :is(.ob-per,.ob-coin,.ob-wdays button,.pl-b,.ob-pol button):not(.on):not(.on):not(.on){filter:saturate(.55) brightness(.68);color:rgba(220,230,255,.72)!important}
 html body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button).on.on.on{filter:brightness(1.12) saturate(1.15);color:#fff!important;box-shadow:0 0 0 2.5px #fff,0 0 18px rgba(120,160,255,.55),inset 0 1px 0 rgba(255,255,255,.45)!important}
 html body .scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button):not(.on):not(.on):not(.on){filter:saturate(.6) brightness(1.04);opacity:.7}
+
+/* Dec 15 #8: suggestion chips that are not picked must still read as tappable, so they stay bright instead of greying out */
+html body .scr .sg.sg:not(.on):not(.on):not(.on):not(.on){filter:none!important;background:rgba(255,255,255,.92)!important;color:#1D73B4!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),0 3px 0 #9DB6E4!important}
 </style>
 </head>
 <body>
@@ -7799,6 +7808,19 @@ html body .scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol but
   if (scr.id === 'pscr') setTimeout(ignite, 400);
   render(false);
   if (scr.id === 'pscr') kickoff();
+  // Dec 15: the first day bubble is the only thing tappable until it is logged: point at it so the screen never looks frozen
+  let arw = null;
+  const arrowTick = () => {
+    const t = scr.querySelector('.pnode.day.today');
+    const on = t && !scr.querySelector('.pnode.day.yes, .pnode.day.no') && !scr.querySelector('.pp-intro') && t.offsetWidth > 0;
+    if (on) {
+      if (!arw) { arw = document.createElement('div'); arw.className = 'pn-arrow'; arw.setAttribute('aria-hidden', 'true'); scr.appendChild(arw); }
+      const r = t.getBoundingClientRect(), s = scr.getBoundingClientRect(), k = s.width ? scr.offsetWidth / s.width : 1;
+      arw.style.left = ((r.left - s.left + r.width / 2) * k) + 'px'; arw.style.top = ((r.top - s.top) * k - 62) + 'px';
+    } else if (arw) { arw.remove(); arw = null; }
+    requestAnimationFrame(arrowTick);
+  };
+  requestAnimationFrame(arrowTick);
 })();
 </script>
 <script>
@@ -13003,7 +13025,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     soft: () => tone(520, .05, { type: 'triangle', vol: .06, to: 400 }),
     // a soap bubble popping: a tiny, high, quick blip, never harsh
     bubble: () => tone(900 + Math.random() * 500, .035, { type: 'sine', vol: .045, to: 1800 + Math.random() * 600 }),
-    tick: () => noise(.018, { vol: .08, f: 4200, q: 6 }),   // the original key tick (restored, Dec 15 feedback #2e9ce5)
+    tick: () => { tone(R(560, 640), .055, { vol: .05, to: R(300, 340), att: .004 }); noise(.015, { vol: .012, f: 3000, q: 2, att: .002 }); },   // Dec 15 pick
     // ----- Dec 15 feedback: alternatives (typing, cookie, unlock) -----
     tickOrig: () => noise(.018, { vol: .08, f: 4200, q: 6 }),
     crunchA: () => { noise(.05, { vol: .06, f: 900, type: 'lowpass', att: .004 }); tone(R(560, 620), .09, { vol: .06, to: 420, att: .003 }); tone(hz(84), .35, { vol: .02, at: .06 }); },
@@ -13057,9 +13079,9 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     bellring: () => { bell(hz(86), 0, .05, 2.4); bell(hz(86), .34, .03, 2.6); },
     lever: () => { for (let i = 0; i < 5; i++) noise(.03, { vol: .03, f: R(600, 900), q: 2, at: i * .06 }); thud(.36, .2); },
     // the 100% Free page: the original buzzy rising vibrato, only its first part (no click, no coins after it)
-    party: () => { [72, 76, 79, 84].forEach((n, i) => { tone(hz(n), .32 - i * .03, { vol: .05, at: i * .09, att: .006 }); tone(hz(n) * 2, .2, { vol: .014, at: i * .09 }); }); },   // soft rising bells (was the buzzy jump)
+    party: () => { tone(240, .5, { vol: .06, to: 420, att: .05, lp: 1400 }); tone(360, .5, { vol: .02, to: 630, att: .06, lp: 1800 }); noise(.5, { vol: .018, f: 600, to: 3200, q: .9, att: .08 }); tone(880, .25, { vol: .02, at: .38, att: .005 }); },   // Dec 15 pick
     // the cookie: one crisp bite (a snap, then fine crumbs), and a soft chew after
-    crunch: () => { noise(.05, { vol: .06, f: 900, type: 'lowpass', att: .004 }); tone(R(560, 620), .09, { vol: .06, to: 420, att: .003 }); tone(hz(84), .35, { vol: .02, at: .06 }); },
+    crunch: () => { noise(.03, { vol: .05, f: 1200, type: 'lowpass', att: .003 }); tone(R(440, 500), .07, { vol: .05, to: 340 }); },   // Dec 15 pick
     seed: () => { thud(0, .16); noise(.18, { vol: .03, f: 900, q: .6, at: .02 }); },
     swoosh: () => { noise(.4, { vol: .045, f: 500, to: 3000, q: .9, att: .16 }); bell(hz(88), .25, .025, .8); },
     stamp: () => { noise(.28, { vol: .035, f: 600, to: 2400, q: 1, att: .18 }); thud(.3, .3); drop(700, .34, .08); },
@@ -13094,7 +13116,7 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     trophy: () => { sting(true); for (let i = 0; i < 6; i++) drop(R(600, 1300), .7 + i * .08, .05); },
     cheer: () => { drop(800, 0, .07); [79, 84].forEach((n, i) => bell(hz(n), .06 + i * .1, .03, 1)); },
     fire: () => noise(.8, { vol: .05, f: 380, q: .5, att: .15 }),
-    gift: () => { [72, 76, 79].forEach((n, i) => bell(hz(n), .05 + i * .1, .028, 1.6)); sparkle(.5, 3, .014); },
+    gift: () => { [76, 79, 84].forEach((n, i) => chime(hz(n), i * .12, .03, 2)); airy(hz(79), .4, 1.8, 0, .015); },   // Dec 15 pick
     claim: () => { noise(.26, { vol: .03, f: 2400, to: 600, q: .8, att: .1 }); thud(.3, .15); drop(800, .32, .07); },
     release: () => { bell(hz(76), 0, .05, 1.6); bell(hz(83), .12, .04, 1.6); tone(hz(64), 1.2, { vol: .03, at: .1 }); },
     coinsOut: () => { for (let i = 0; i < 7; i++) drop(1200 - i * 110, i * .08, .05 * (1 - i / 10)); },
