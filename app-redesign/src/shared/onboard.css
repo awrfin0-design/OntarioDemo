@@ -88,6 +88,7 @@
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:88px;align-content:flex-start}
 .sg{height:38px;padding:0 14px;border-radius:13px;font-size:14.5px;font-weight:700;color:var(--ob-ink);background:var(--ob-chip);box-shadow:inset 0 0 0 1px var(--ob-chipb),0 3px 0 var(--ob-coin-edge);
   animation:sgIn .45s var(--spring) backwards;animation-delay:calc(var(--k,0) * 45ms);transition:background .2s,box-shadow .2s,transform .2s var(--spring)}
+.sg:not(.on){background:rgba(141,184,255,.26);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.55),0 3px 0 var(--ob-coin-edge)}
 .sg:hover{transform:translateY(-1px)}
 .sg:active{transform:translateY(2px)}
 .sg.on{color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 0 0 2px var(--ob-acc),0 3px 0 #1B43A8}

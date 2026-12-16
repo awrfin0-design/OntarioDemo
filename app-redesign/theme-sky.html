@@ -2462,16 +2462,16 @@ button.card3d:active{translate:0 4px}
 .rl-card{width:100%;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 20px 16px;text-align:center}
 .release.on .rl-card{animation:rwIn .6s var(--spring) both}
 /* honesty's crystal: it glints while you decide, and shines big when you keep your word */
-.rl-ico{position:relative;display:grid;place-items:center;width:72px;height:76px;margin-bottom:2px}
-.rl-gem{position:relative;width:50px;height:58px;animation:gemIdle 3.4s ease-in-out infinite}
-.rl-gem .gem{display:block;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(220,232,255,.5)) drop-shadow(0 6px 12px rgba(0,0,0,.45))}
-.rl-shine{position:absolute;inset:0;pointer-events:none;clip-path:polygon(25% 6.5%,75% 6.5%,95% 32.6%,50% 93.5%,5% 32.6%);
+.rl-ico{position:relative;display:grid;place-items:center;width:96px;height:104px;margin-bottom:4px}
+.rl-gem{position:relative;width:84px;height:96px;animation:gemIdle 3.4s ease-in-out infinite}
+.rl-gem .gem{display:block;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,214,102,.55)) drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+.rl-shine{position:absolute;inset:0;pointer-events:none;border-radius:44% 44% 40% 40%;opacity:0;
   background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%) no-repeat;background-size:300% 100%;background-position:120% 0;animation:shineSweep 3.4s ease-in-out infinite}
 .rl-rays{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;pointer-events:none;opacity:0;
   background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0 3deg,transparent 3deg 20deg);
   -webkit-mask:radial-gradient(circle,#000 12%,transparent 66%);mask:radial-gradient(circle,#000 12%,transparent 66%)}
 .release.done .rl-gem{animation:gemBig 1.2s var(--spring) both}
-.release.done .rl-shine{animation:shineSweep 1s ease-out .25s 2 both}
+.release.done .rl-shine{opacity:1;animation:shineSweep 1s ease-out .25s 2 both}
 .release.done .rl-rays{animation:raysIn 2.2s ease-out both}
 @keyframes gemIdle{50%{transform:translateY(-3px) rotate(2deg)}}
 @keyframes shineSweep{0%,55%{background-position:120% 0}100%{background-position:-20% 0}}
@@ -3024,6 +3024,9 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 @media (prefers-reduced-motion:reduce){.btn.ack:not(.ok),.btn.ack:not(.ok) .face,.lu-tap,.xp-bar.full{animation:none!important}}
 .map-card .r .c-stake,.map-card .r .c-due{height:24px;min-width:0;max-width:none;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700;line-height:24px}
 .map-card .t .kind{row-gap:6px}
+
+.lu-go{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:3;height:48px;min-width:190px;padding:0 28px;border-radius:99px;font:inherit;font-size:16px;font-weight:800;letter-spacing:.01em;color:#1F79BE;background:linear-gradient(180deg,#FFFFFF,#DCE8FF);box-shadow:0 4px 0 rgba(141,184,255,.55),0 10px 26px rgba(0,0,0,.28);cursor:pointer;transition:transform .2s var(--spring)}
+.lu-go:active{transform:translateX(-50%) translateY(2px)}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -3116,6 +3119,7 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:88px;align-content:flex-start}
 .sg{height:38px;padding:0 14px;border-radius:13px;font-size:14.5px;font-weight:700;color:var(--ob-ink);background:var(--ob-chip);box-shadow:inset 0 0 0 1px var(--ob-chipb),0 3px 0 var(--ob-coin-edge);
   animation:sgIn .45s var(--spring) backwards;animation-delay:calc(var(--k,0) * 45ms);transition:background .2s,box-shadow .2s,transform .2s var(--spring)}
+.sg:not(.on){background:rgba(141,184,255,.26);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(141,184,255,.55),0 3px 0 var(--ob-coin-edge)}
 .sg:hover{transform:translateY(-1px)}
 .sg:active{transform:translateY(2px)}
 .sg.on{color:#fff;background:linear-gradient(180deg,#5E94FA,#2F6FED);box-shadow:0 0 0 2px var(--ob-acc),0 3px 0 #1B43A8}
@@ -5135,7 +5139,7 @@ html body .scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol but
     <!-- an X that costs you: release the funds, on your honor -->
     <div class="release" data-release role="dialog" aria-modal="true" aria-labelledby="rl-h" hidden>
       <div class="rl-card card3d">
-        <span class="rl-ico" aria-hidden="true"><span class="rl-rays"></span><span class="rl-gem"><svg class="gem" viewBox="0 0 40 46"><path d="M12 21v-6a8 8 0 0 1 15.4-3" fill="none" stroke="#DCE8FF" stroke-width="4.2" stroke-linecap="round"/><rect x="6" y="21" width="28" height="21" rx="6" fill="#E6EDF7"/><rect x="6" y="21" width="28" height="9" rx="4.5" fill="#FFFFFF" opacity=".7"/><circle cx="20" cy="31" r="3.2" fill="#8DB8FF"/><rect x="18.6" y="31" width="2.8" height="6" rx="1.4" fill="#8DB8FF"/></svg><i class="rl-shine"></i></span></span>
+        <span class="rl-ico" aria-hidden="true"><span class="rl-rays"></span><span class="rl-gem"><svg class="gem" viewBox="0 0 40 46"><defs><linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A3"/><stop offset=".55" stop-color="#F5B83D"/><stop offset="1" stop-color="#C98512"/></linearGradient><linearGradient id="bgC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#E0A21B"/></linearGradient></defs><ellipse cx="9" cy="42" rx="5" ry="2.2" fill="url(#bgC)"/><ellipse cx="31" cy="42.4" rx="4.6" ry="2" fill="url(#bgC)"/><path d="M13 12c-1.6-3-2.4-5.4-1.6-7.4 1.6 1.4 3.2 1.8 4.6.8 1.2 1.2 2.4 1.2 3.6.2 1.4 1.2 3 .8 4.6-.6.8 2 0 4.4-1.6 7-.5-1-.8-1.8-.4-2.7-2 .9-4.6.9-6.6 0 .3.9 0 1.7-.6 2.7z" fill="#D99A1C"/><path d="M13.5 12.2c-5.6 4-10 10.8-10 17.2 0 7.6 5.8 11.8 16.5 11.8S36.5 37 36.5 29.4c0-6.4-4.4-13.2-10-17.2-3.6 1.6-9.4 1.6-13 0z" fill="url(#bgG)"/><path d="M13.5 12.2c3.6 1.6 9.4 1.6 13 0" fill="none" stroke="#9B6410" stroke-width="2.2" stroke-linecap="round"/><path d="M8 24c1.6-3.4 4-6 6.6-8" fill="none" stroke="#FFF6D0" stroke-width="2.4" stroke-linecap="round" opacity=".75"/><text x="20" y="35" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-size="19" font-weight="900" fill="#8A5608">$</text></svg><i class="rl-shine"></i></span></span>
         <span class="rl-kick" data-rl-kick>Missed</span>
         <h3 id="rl-h" data-rl-h>Release $5</h3>
         <p data-rl-p></p>
@@ -8154,10 +8158,12 @@ void main(){
       if (xp.cur >= need(xp.lv)) {
         qa('.xp-bar').forEach(b => { b.classList.remove('full'); void b.offsetWidth; b.classList.add('full'); });   // the bar is full: a little shine before the new level
         await wait(reduce ? 0 : 900);
-        xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0; xp.hold = true;                  // the screen keeps showing the full old level until the popup is done
+        xp.lv = Math.min(99, xp.lv + 1); xp.hold = true;                              // the screen keeps showing the full old level until the popup is done
+        { const m = window.__xpMode || 'B'; let c = 0;                                // the XP you earned past the top carries into the new level: the bar never drops to empty
+          if (m !== 'A') { c = Math.min(left, need(xp.lv) - 1); left -= c; xpQueued = Math.max(0, xpQueued - c); } xp.cur = c; }
         { const L = xp.lv; await (scr.__fxGate ? scr.__fxGate(() => levelUp(L)) : levelUp(L)); }
         xp.hold = false; qa('.xp-bar').forEach(b => b.classList.remove('full'));
-        paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = 0; });   // then level 2 starts from 0 and fills up
+        paintXP((window.__xpMode || 'B') === 'C'); qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });   // the new level starts with what you carried over
       }
     }
   }
@@ -8175,7 +8181,7 @@ void main(){
     q('[data-lu-name]').textContent = nameOf(lv);
     q('[data-lu-mod]').textContent = modText(lv);
     q('[data-lu-note]').textContent = `${need(lv)} XP to level ${lv + 1}`;
-    if (!lvl.querySelector('.lu-tap')) { const h = document.createElement('span'); h.className = 'lu-tap'; h.textContent = 'Tap to continue'; lvl.appendChild(h); }
+    if (!lvl.querySelector('.lu-go')) { const h = document.createElement('button'); h.type = 'button'; h.className = 'lu-go'; h.textContent = 'Continue'; lvl.appendChild(h); }
     lvl.hidden = false; lvl.classList.remove('on', 'out', 'grown'); void lvl.offsetWidth; lvl.classList.add('on');
     const gl = sproutGl(), home = gl ? gl.parentNode : q('[data-hero-slot]');
     await wait(1050);                                                       // the screen has filled
@@ -13017,6 +13023,9 @@ uniform vec2 R;uniform float T;uniform vec4 P[6];
     giftD: () => { [72, 79].forEach((n, i) => bell(hz(n), .05 + i * .14, .026, 1.8)); airy(hz(84), .35, 1.6, 0, .012); },
     giftE: () => { tone(hz(55), 1.2, { vol: .03, att: .2 }); [76, 81, 84].forEach((n, i) => bell(hz(n), .2 + i * .13, .022, 1.7)); },
     giftF: () => { [79, 84, 88].forEach((n, i) => chime(hz(n), i * .1, .026, 1.8)); sparkle(.4, 3, .01); },
+    giftG: () => { [72, 76, 79, 84].forEach((n, i) => { tone(hz(n), .9, { vol: .05, at: .04 + i * .11, att: .006, lp: 1800 }); tone(hz(n + 12), .35, { vol: .012, at: .04 + i * .11, att: .004, lp: 2400 }); }); },
+    giftH: () => { [67, 72, 76].forEach((n, i) => tone(hz(n), 1.5, { type: 'triangle', vol: .035, at: .05 + i * .09, att: .18, lp: 1300 })); tone(hz(48), 1.4, { vol: .03, att: .2, lp: 400 }); },
+    giftI: () => { [79, 83, 86].forEach((n, i) => { tone(hz(n), .22, { vol: .06, at: .03 + i * .1, att: .003, to: hz(n) * 1.01, lp: 2200 }); tone(hz(n - 12), .5, { vol: .025, at: .03 + i * .1, att: .004, lp: 900 }); }); airy(hz(84), .4, 1.3, 0, .008); },
     giftC: () => { [76, 79, 84].forEach((n, i) => chime(hz(n), i * .12, .03, 2)); airy(hz(79), .4, 1.8, 0, .015); },
     page: () => noise(.36, { vol: .03, f: 260, to: 900, q: .7, att: .14, type: 'lowpass' }),
     reveal: () => { tone(R(780, 880), .16, { vol: .045 }); noise(.12, { vol: .015, f: 5000, type: 'highpass' }); },

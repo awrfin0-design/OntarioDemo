@@ -484,16 +484,16 @@ button.card3d:active{translate:0 4px}
 .rl-card{width:100%;max-width:330px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 20px 16px;text-align:center}
 .release.on .rl-card{animation:rwIn .6s var(--spring) both}
 /* honesty's crystal: it glints while you decide, and shines big when you keep your word */
-.rl-ico{position:relative;display:grid;place-items:center;width:72px;height:76px;margin-bottom:2px}
-.rl-gem{position:relative;width:50px;height:58px;animation:gemIdle 3.4s ease-in-out infinite}
-.rl-gem .gem{display:block;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(220,232,255,.5)) drop-shadow(0 6px 12px rgba(0,0,0,.45))}
-.rl-shine{position:absolute;inset:0;pointer-events:none;clip-path:polygon(25% 6.5%,75% 6.5%,95% 32.6%,50% 93.5%,5% 32.6%);
+.rl-ico{position:relative;display:grid;place-items:center;width:96px;height:104px;margin-bottom:4px}
+.rl-gem{position:relative;width:84px;height:96px;animation:gemIdle 3.4s ease-in-out infinite}
+.rl-gem .gem{display:block;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(255,214,102,.55)) drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+.rl-shine{position:absolute;inset:0;pointer-events:none;border-radius:44% 44% 40% 40%;opacity:0;
   background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%) no-repeat;background-size:300% 100%;background-position:120% 0;animation:shineSweep 3.4s ease-in-out infinite}
 .rl-rays{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;pointer-events:none;opacity:0;
   background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.55) 0 3deg,transparent 3deg 20deg);
   -webkit-mask:radial-gradient(circle,#000 12%,transparent 66%);mask:radial-gradient(circle,#000 12%,transparent 66%)}
 .release.done .rl-gem{animation:gemBig 1.2s var(--spring) both}
-.release.done .rl-shine{animation:shineSweep 1s ease-out .25s 2 both}
+.release.done .rl-shine{opacity:1;animation:shineSweep 1s ease-out .25s 2 both}
 .release.done .rl-rays{animation:raysIn 2.2s ease-out both}
 @keyframes gemIdle{50%{transform:translateY(-3px) rotate(2deg)}}
 @keyframes shineSweep{0%,55%{background-position:120% 0}100%{background-position:-20% 0}}
@@ -1046,3 +1046,6 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 @media (prefers-reduced-motion:reduce){.btn.ack:not(.ok),.btn.ack:not(.ok) .face,.lu-tap,.xp-bar.full{animation:none!important}}
 .map-card .r .c-stake,.map-card .r .c-due{height:24px;min-width:0;max-width:none;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700;line-height:24px}
 .map-card .t .kind{row-gap:6px}
+
+.lu-go{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:3;height:48px;min-width:190px;padding:0 28px;border-radius:99px;font:inherit;font-size:16px;font-weight:800;letter-spacing:.01em;color:#0B1A45;background:linear-gradient(180deg,#FFFFFF,#DCE8FF);box-shadow:0 4px 0 rgba(141,184,255,.55),0 10px 26px rgba(0,0,0,.28);cursor:pointer;transition:transform .2s var(--spring)}
+.lu-go:active{transform:translateX(-50%) translateY(2px)}

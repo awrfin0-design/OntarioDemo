@@ -242,10 +242,12 @@
       if (xp.cur >= need(xp.lv)) {
         qa('.xp-bar').forEach(b => { b.classList.remove('full'); void b.offsetWidth; b.classList.add('full'); });   // the bar is full: a little shine before the new level
         await wait(reduce ? 0 : 900);
-        xp.lv = Math.min(99, xp.lv + 1); xp.cur = 0; xp.hold = true;                  // the screen keeps showing the full old level until the popup is done
+        xp.lv = Math.min(99, xp.lv + 1); xp.hold = true;                              // the screen keeps showing the full old level until the popup is done
+        { const m = window.__xpMode || 'B'; let c = 0;                                // the XP you earned past the top carries into the new level: the bar never drops to empty
+          if (m !== 'A') { c = Math.min(left, need(xp.lv) - 1); left -= c; xpQueued = Math.max(0, xpQueued - c); } xp.cur = c; }
         { const L = xp.lv; await (scr.__fxGate ? scr.__fxGate(() => levelUp(L)) : levelUp(L)); }
         xp.hold = false; qa('.xp-bar').forEach(b => b.classList.remove('full'));
-        paintXP(false); qa('[data-xp-now]').forEach(e => { e.textContent = 0; });   // then level 2 starts from 0 and fills up
+        paintXP((window.__xpMode || 'B') === 'C'); qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });   // the new level starts with what you carried over
       }
     }
   }
@@ -263,7 +265,7 @@
     q('[data-lu-name]').textContent = nameOf(lv);
     q('[data-lu-mod]').textContent = modText(lv);
     q('[data-lu-note]').textContent = `${need(lv)} XP to level ${lv + 1}`;
-    if (!lvl.querySelector('.lu-tap')) { const h = document.createElement('span'); h.className = 'lu-tap'; h.textContent = 'Tap to continue'; lvl.appendChild(h); }
+    if (!lvl.querySelector('.lu-go')) { const h = document.createElement('button'); h.type = 'button'; h.className = 'lu-go'; h.textContent = 'Continue'; lvl.appendChild(h); }
     lvl.hidden = false; lvl.classList.remove('on', 'out', 'grown'); void lvl.offsetWidth; lvl.classList.add('on');
     const gl = sproutGl(), home = gl ? gl.parentNode : q('[data-hero-slot]');
     await wait(1050);                                                       // the screen has filled
