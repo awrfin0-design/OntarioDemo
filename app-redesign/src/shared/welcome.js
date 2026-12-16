@@ -170,9 +170,10 @@
     qa('[data-xp-need]').forEach(e => { e.textContent = need(LV); });
     qa('.xp-bar').forEach(b => b.setAttribute('aria-valuenow', Math.round(pct)));
     qa('[data-xp-fill]').forEach(f => {
-      if (!animate) f.style.transition = 'none';
-      f.style.width = pct + '%';
-      if (!animate) { void f.offsetWidth; f.style.transition = ''; }
+      const back = f._pct != null && pct < f._pct - .01;   // the bar only ever moves forward: a lower value snaps instead of sliding back
+      if (!animate || back) f.style.transition = 'none';
+      f.style.width = pct + '%'; f._pct = pct;
+      if (!animate || back) { void f.offsetWidth; f.style.transition = ''; }
     });
   }
   function countUp(a, b) {
@@ -247,7 +248,8 @@
           if (m !== 'A') { c = Math.min(left, need(xp.lv) - 1); left -= c; xpQueued = Math.max(0, xpQueued - c); } xp.cur = c; }
         { const L = xp.lv; await (scr.__fxGate ? scr.__fxGate(() => levelUp(L)) : levelUp(L)); }
         xp.hold = false; qa('.xp-bar').forEach(b => b.classList.remove('full'));
-        paintXP((window.__xpMode || 'B') === 'C'); qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });   // the new level starts with what you carried over
+        paintXP(true); qa('[data-lvl-chip]').forEach(c => { c.classList.remove('lvhot'); void c.offsetWidth; c.classList.add('lvhot'); setTimeout(() => c.classList.remove('lvhot'), 2600); });   // the new level number pops in the corner
+    qa('[data-xp-now]').forEach(e => { e.textContent = xp.cur; });   // the new level starts with what you carried over
       }
     }
   }
@@ -269,6 +271,7 @@
     lvl.hidden = false; lvl.classList.remove('on', 'out', 'grown'); void lvl.offsetWidth; lvl.classList.add('on');
     const gl = sproutGl(), home = gl ? gl.parentNode : q('[data-hero-slot]');
     await wait(1050);                                                       // the screen has filled
+    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'none'; f.style.width = '0%'; f._pct = 0; void f.offsetWidth; f.style.transition = ''; }); qa('.xp-bar').forEach(b => b.classList.remove('full'));   // under the level-up screen the bar quietly empties, so it only ever fills forward
     if (gl) { luStage.appendChild(gl); gl.classList.remove('lu-in'); void gl.offsetWidth; gl.classList.add('lu-in'); }
     await wait(900);
     if (gl) { gl._setStage && gl._setStage(stageFor(lv)); gl._poke && gl._poke(true); }
@@ -281,6 +284,7 @@
     await wait(650);
     if (gl) { gl.classList.remove('lu-in'); home.appendChild(gl); gl.classList.remove('settle'); void gl.offsetWidth; gl.classList.add('settle'); }
     lvl.hidden = true; lvl.classList.remove('on', 'out', 'grown');
+    paintXP(true);                                                          // the emptied bar fills forward to where you really are
     if (xp.cur + xpQueued < need(xp.lv)) scr.__luBusy = false;
     scr.dispatchEvent(new CustomEvent('lv:up', { detail: { lv } }));
   }
@@ -662,7 +666,7 @@
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
     return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}${c.done ? (c.failed ? ' failed' : ' gold') : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        <span class="t">${c.done ? (c.failed ? `<i class="gold-k fail-k">Not completed · ${c.pct}%</i>` : '<i class="gold-k">🏆 Completed</i>') : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind"><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span>${endChip(c, j)}</span>
+        <span class="t">${c.done ? (c.failed ? `<i class="gold-k fail-k">Not completed · ${c.pct}%</i>` : '<i class="gold-k">🏆 Completed</i>') : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind kstrip"><span class="ks"><small>Repeats</small><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span><span class="ks ks-act"><small>${due ? 'Due' : 'Stake'}</small>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span>${(() => { const e = endChip(c, j, 1); return e ? `<span class="ks ks-act"><small>${c.kind === 'by' ? 'Due' : 'Ends'}</small>${e}</span>` : ''; })()}</span></span>
         <span class="r">${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
   }
@@ -671,11 +675,12 @@
   const trophies = [];
   // the end date, on the card: tap it to move it. "Every..." and "# times..." end on c.until, "By..." is due on c.by
   const isoOf = n => { const d = dOf(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-  function endChip(c, j) {
+  function endChip(c, j, short) {
     if (c.done || c.kind === 'on') return '';
     const n = c.kind === 'by' ? c.by : c.until, today = scr.__pathDay ? scr.__pathDay() : 0, min = isoOf(Math.max(today, c.start || 0) + 1);
     const lbl = n == null ? 'No end date' : `${c.kind === 'by' ? 'Due' : 'Ends'} ${mdOf(n)}${dOf(n).getFullYear() !== 2026 ? ', ' + dOf(n).getFullYear() : ''}`;
-    return `<label class="c-end" aria-label="${esc(lbl)}. Tap to change the end date."><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${esc(lbl)}<input type="date" data-end-pick="${j}" min="${min}" max="2028-12-31"${n != null ? ` value="${isoOf(n)}"` : ''}></label>`;
+    const shown = !short ? lbl : n == null ? 'No end date' : `${mdOf(n)}${dOf(n).getFullYear() !== 2026 ? ', ' + dOf(n).getFullYear() : ''}`;
+    return `<label class="c-end" aria-label="${esc(lbl)}. Tap to change the end date."><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${esc(shown)}<input type="date" data-end-pick="${j}" min="${min}" max="2028-12-31"${n != null ? ` value="${isoOf(n)}"` : ''}></label>`;
   }
   scr.addEventListener('change', e => {
     const el = e.target.closest && e.target.closest('[data-end-pick]'); if (!el || !el.value) return;
