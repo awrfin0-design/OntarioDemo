@@ -84,6 +84,7 @@
      +10 per check-in on the plant's own commitment, x1.5 from 3 days in a row, x2 from 7 in a row; +25 when its week or month goal is hit.
      A miss takes nothing away: the plant droops a little until the next check-in. Each stage takes a little longer than the one before. */
   window.__speciesName = sp => SP[sp] && SP[sp].name;
+  window.__plantKit = async () => { await three(); T = T || THREE; return { plant, SP, envFor, growth, T }; };   // for the evolution printouts
   const careNeed = lv => 30 + (lv - 1) * 15;
   const care = c => c.care || (c.care = { pts: 0, run: 0, lastD: null, droop: false });
   const careLv = c => { let p = care(c).pts, lv = 1; while (p >= careNeed(lv) && lv < 40) { p -= careNeed(lv); lv++; } return lv; };
