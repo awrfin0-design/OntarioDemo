@@ -106,4 +106,4 @@ html body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button).o
 html body .scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button):not(.on):not(.on):not(.on){filter:saturate(.6) brightness(1.04);opacity:.7}
 
 /* Dec 15 #8: suggestion chips that are not picked must still read as tappable, so they stay bright instead of greying out */
-html body .scr .sg.sg:not(.on):not(.on):not(.on):not(.on){filter:none!important;background:rgba(255,255,255,.92)!important;color:#1B2B57!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),0 3px 0 #9DB6E4!important}
+html body .scr .sg.sg:not(.on):not(.on):not(.on):not(.on){filter:none!important;background:linear-gradient(135deg,#2E5FC0,#3B36AE)!important;color:#fff!important;box-shadow:inset 0 0 0 1.5px rgba(191,219,254,.6),0 3px 0 #1B2F7A!important}

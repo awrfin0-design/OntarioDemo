@@ -1421,7 +1421,7 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .pnode.next::before{display:none}
 .pp-plane .pband.w0{background:linear-gradient(90deg,rgba(26,26,26,.16),rgba(26,26,26,.06) 50%,rgba(26,26,26,.16))}
 /* the question pill: No white, Yes green */
-.ptag .pt-b .act.rd.x .face{color:#141414;background:#fff;box-shadow:0 3px 0 #D3C8BD}
+.ptag .pt-b .act.rd.x .face{color:#fff;background:linear-gradient(135deg,#141414,#141414);box-shadow:inset 0 0 0 1.5px rgba(229,222,216,.32),0 3px 0 #E2450C}
 .ptag .pt-b .act.rd.x.hot .face{color:#fff;background:#EF4444;box-shadow:0 3px 0 #991B1B}
 /* this period's count lives on the map now */
 .pp-ring.in-map{position:absolute;top:10px;left:10px;z-index:6;width:48px;height:48px;border-radius:50%;background:rgba(210,64,11,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer}
@@ -3031,7 +3031,7 @@ html .scr .steps-card .step3 .ack.btn:not(.done) .face{background:linear-gradien
 .map-card .r .c-stake,.map-card .r .c-due{height:24px;min-width:0;max-width:none;padding:0 10px;border-radius:99px;font-size:12px;font-weight:700;line-height:24px}
 .map-card .t .kind{row-gap:6px}
 
-.lu-go{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:3;height:48px;min-width:190px;padding:0 28px;border-radius:99px;font:inherit;font-size:16px;font-weight:800;letter-spacing:.01em;color:#CE3F0B;background:linear-gradient(180deg,#FFFFFF,#F1EEEA);box-shadow:0 4px 0 rgba(209,198,187,.55),0 10px 26px rgba(0,0,0,.28);cursor:pointer;transition:transform .2s var(--spring)}
+.lu-go{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:3;height:56px;min-width:220px;padding:0 32px;border-radius:99px;font:inherit;font-size:17px;font-weight:800;letter-spacing:.01em;color:#fff;border:0;background:linear-gradient(135deg,#191919,#191919);box-shadow:inset 0 0 0 1.5px rgba(229,222,216,.55),0 8px 22px -8px rgba(25,25,25,.8);text-shadow:0 1px 2px rgba(0,0,0,.25);cursor:pointer;transition:transform .2s var(--spring)}
 .lu-go:active{transform:translateX(-50%) translateY(2px)}
 
 /* Dec 15: the level number in the corner pops when you level up, so you see it changed */
@@ -3088,6 +3088,12 @@ html[data-btnv="c"] body .scr .map-card .t .kind.kstrip.pills .ks .c-stake,html[
 /* the level chip's pop uses transform and outline, because the theme forces its box-shadow */
 @keyframes lvHot{0%{transform:scale(1);outline:0 solid rgba(28,28,28,.9);filter:drop-shadow(0 0 0 rgba(28,28,28,0))}25%{transform:scale(1.3);outline:4px solid rgba(28,28,28,.8);filter:drop-shadow(0 0 14px rgba(28,28,28,.95))}60%{transform:scale(1.12);outline:10px solid rgba(28,28,28,0);filter:drop-shadow(0 0 10px rgba(28,28,28,.5))}100%{transform:scale(1);outline:0 solid rgba(28,28,28,0);filter:drop-shadow(0 0 0 rgba(28,28,28,0))}}
 .lvl-chip.lvhot{outline-offset:2px;border-radius:99px}
+
+/* Dec 17 #86: the level name sits above the plant's soil (it was hidden under the canvas) and pops when the plant grows */
+.lu-core{z-index:3;margin-top:10px}
+.lu-name{color:#fff;text-shadow:0 0 18px rgba(213,203,192,.85),0 2px 0 rgba(218,67,11,.55)}
+@keyframes luNamePop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.lvlup.grown .lu-name{opacity:1;animation:luNamePop .9s var(--spring) both;display:block}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -4304,7 +4310,6 @@ html[data-theme="light"] .demo-xp.day{color:#fff;background:linear-gradient(180d
 .scr .rw-xp{color:#DE440C;background:#EDE9E5}
 .scr .rw-hub{background:linear-gradient(160deg,#E5460C,#D2400B);box-shadow:0 6px 0 #FF4D00,0 0 30px rgba(210,64,11,.45)}
 .scr .commit-sec [data-active],.scr .fold-h span{color:#E2DBD3;background:rgba(255,255,255,.1)}
-.scr .lu-name{color:#CE3F0B}
 .scr .rp-d.now b{color:#fff;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px #fff}
 .scr .rp-d b{color:#E2DBD3;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 .scr .rp-d.open b{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
@@ -4764,7 +4769,7 @@ html body .scr :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button).o
 html body .scr.light :is(.ob-per,.ob-coin,.sg,.ob-wdays button,.pl-b,.ob-pol button):not(.on):not(.on):not(.on){filter:saturate(.6) brightness(1.04);opacity:.7}
 
 /* Dec 15 #8: suggestion chips that are not picked must still read as tappable, so they stay bright instead of greying out */
-html body .scr .sg.sg:not(.on):not(.on):not(.on):not(.on){filter:none!important;background:rgba(255,255,255,.92)!important;color:#D8420B!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),0 3px 0 #CDC0B4!important}
+html body .scr .sg.sg:not(.on):not(.on):not(.on):not(.on){filter:none!important;background:linear-gradient(135deg,#141414,#141414)!important;color:#fff!important;box-shadow:inset 0 0 0 1.5px rgba(229,222,216,.6),0 3px 0 #E2450C!important}
 </style>
 </head>
 <body>
