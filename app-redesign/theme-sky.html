@@ -1975,11 +1975,13 @@ button.v4-dl{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16
 .c-end input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 .scr.light .c-end{color:#1D4ED8;background:rgba(47,111,237,.1)}
 
-/* Dec 15: when the first day bubble is the only thing you can tap, an arrow bobs above it so nobody thinks the app froze */
-@keyframes pnArrow{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-.pn-arrow{position:absolute;margin-left:-23px;width:46px;height:52px;pointer-events:none;z-index:90;animation:pnArrow 1s ease-in-out infinite;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='52' viewBox='0 0 46 52'%3E%3Cpath d='M23 48 6 26h11V4h12v22h11z' fill='%23fff' stroke='%238DB8FF' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 10px rgba(141,184,255,.9)) drop-shadow(0 3px 4px rgba(0,0,0,.5))}
-@media (prefers-reduced-motion:reduce){.pn-arrow{animation:none}}
+/* Dec 15/17: when the first day bubble is the only thing you can tap, pulsing rings and a tapping hand point at it so nobody thinks the app froze */
+@keyframes pnRing{0%{transform:scale(.7);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+@keyframes pnTap{0%,100%{transform:translate(0,0)}40%{transform:translate(-6px,-12px)}60%{transform:translate(-6px,-12px) scale(.92)}}
+.pn-arrow{position:absolute;margin-left:-35px;width:70px;height:70px;pointer-events:none;z-index:90}
+.pn-ring{position:absolute;left:0;top:0;width:70px;height:70px;border-radius:50%;border:3px solid #8DB8FF;animation:pnRing 1.4s ease-out infinite}
+.pn-hand{position:absolute;left:34px;top:38px;animation:pnTap 1.4s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(141,184,255,.8)) drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+@media (prefers-reduced-motion:reduce){.pn-ring,.pn-hand{animation:none}}
 </style>
 <style>
 /* ===================== Welcome: full-screen seed -> home -> name -> next steps -> gift -> project hub (blue, dark blue and white only) ===================== */
@@ -3094,6 +3096,12 @@ html[data-btnv="c"] body .scr .map-card .t .kind.kstrip.pills .ks .c-stake,html[
 .lu-name{color:#fff;text-shadow:0 0 18px rgba(150,190,255,.85),0 2px 0 rgba(29,113,177,.55)}
 @keyframes luNamePop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
 .lvlup.grown .lu-name{opacity:1;animation:luNamePop .9s var(--spring) both;display:block}
+
+
+/* Dec 17 #74C: the seven-line "How you earn XP" list is one column so each line reads on its own */
+.earn{display:grid;grid-template-columns:1fr;overflow:visible}.earn li{min-width:0}
+/* Dec 17 #98B: a "No" that is not missing a deadline is a filled amber button */
+html body .scr .td-b.x.ny:not(.on){background:linear-gradient(180deg,#FBBF24,#F59E0B)!important;color:#3B2A00!important;box-shadow:0 3px 0 #B45309!important}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -5167,7 +5175,7 @@ html body .scr .sg.sg:not(.on):not(.on):not(.on):not(.on){filter:none!important;
         <span class="steps-lbl lv-ach-lbl">Trophies and Stats</span>
         <div class="mo-achs lv-achs" data-lv-achs></div>
         <span class="steps-lbl">How you earn XP</span>
-        <ul class="earn"><li><b>+25</b>Log a day</li><li><b>+10</b>An honest no</li><li><b>+60</b>Hit your week</li><li><b>+120</b>Meet a deadline</li></ul>
+        <ul class="earn"><li><b>+25</b>Yes on a day</li><li><b>+10</b>An honest no</li><li><b>+5</b>Each dose of a several-times-a-day goal</li><li><b>+60</b>Week or month goal hit</li><li><b>+120</b>Deadline met</li><li><b>+40</b>Add another commitment</li><li><b>+15</b>Keep your word</li></ul>
       </div>
     </div>
     <div class="levels today-sheet" data-today-sheet role="dialog" aria-modal="true" aria-label="Today" hidden>
@@ -7874,9 +7882,9 @@ html body .scr .sg.sg:not(.on):not(.on):not(.on):not(.on){filter:none!important;
     const t = scr.querySelector('.pnode.day.today');
     const on = t && !scr.querySelector('.pnode.day.yes, .pnode.day.no') && !scr.querySelector('.pp-intro') && t.offsetWidth > 0;
     if (on) {
-      if (!arw) { arw = document.createElement('div'); arw.className = 'pn-arrow'; arw.setAttribute('aria-hidden', 'true'); scr.appendChild(arw); }
+      if (!arw) { arw = document.createElement('div'); arw.className = 'pn-arrow'; arw.setAttribute('aria-hidden', 'true'); arw.innerHTML = '<i class="pn-ring"></i><i class="pn-ring" style="animation-delay:.7s"></i><svg class="pn-hand" width="44" height="52" viewBox="0 0 44 52"><path d="M16 4c3 0 5 2 5 5v14l3-1c3-1 6 1 6 4l3-1c3-1 6 1 6 4v12c0 7-5 12-12 12h-6c-5 0-8-3-11-8L6 33c-1-3 1-6 4-6l2 2V9c0-3 1-5 4-5z" fill="#fff" stroke="#8DB8FF" stroke-width="2.5" stroke-linejoin="round"/></svg>'; scr.appendChild(arw); }
       const r = t.getBoundingClientRect(), s = scr.getBoundingClientRect(), k = s.width ? scr.offsetWidth / s.width : 1;
-      arw.style.left = ((r.left - s.left + r.width / 2) * k) + 'px'; arw.style.top = ((r.top - s.top) * k - 62) + 'px';
+      arw.style.left = ((r.left - s.left + r.width / 2) * k) + 'px'; arw.style.top = ((r.top - s.top + r.height / 2) * k - 35) + 'px';
     } else if (arw) { arw.remove(); arw = null; }
     requestAnimationFrame(arrowTick);
   };

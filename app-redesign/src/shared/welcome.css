@@ -1110,3 +1110,9 @@ html[data-btnv="c"] body .scr .map-card .t .kind.kstrip.pills .ks .c-stake,html[
 .lu-name{color:#fff;text-shadow:0 0 18px rgba(150,190,255,.85),0 2px 0 rgba(13,38,110,.55)}
 @keyframes luNamePop{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
 .lvlup.grown .lu-name{opacity:1;animation:luNamePop .9s var(--spring) both;display:block}
+
+
+/* Dec 17 #74C: the seven-line "How you earn XP" list is one column so each line reads on its own */
+.earn{display:grid;grid-template-columns:1fr;overflow:visible}.earn li{min-width:0}
+/* Dec 17 #98B: a "No" that is not missing a deadline is a filled amber button */
+html body .scr .td-b.x.ny:not(.on){background:linear-gradient(180deg,#FBBF24,#F59E0B)!important;color:#3B2A00!important;box-shadow:0 3px 0 #B45309!important}

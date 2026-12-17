@@ -1459,9 +1459,9 @@
     const t = scr.querySelector('.pnode.day.today');
     const on = t && !scr.querySelector('.pnode.day.yes, .pnode.day.no') && !scr.querySelector('.pp-intro') && t.offsetWidth > 0;
     if (on) {
-      if (!arw) { arw = document.createElement('div'); arw.className = 'pn-arrow'; arw.setAttribute('aria-hidden', 'true'); scr.appendChild(arw); }
+      if (!arw) { arw = document.createElement('div'); arw.className = 'pn-arrow'; arw.setAttribute('aria-hidden', 'true'); arw.innerHTML = '<i class="pn-ring"></i><i class="pn-ring" style="animation-delay:.7s"></i><svg class="pn-hand" width="44" height="52" viewBox="0 0 44 52"><path d="M16 4c3 0 5 2 5 5v14l3-1c3-1 6 1 6 4l3-1c3-1 6 1 6 4v12c0 7-5 12-12 12h-6c-5 0-8-3-11-8L6 33c-1-3 1-6 4-6l2 2V9c0-3 1-5 4-5z" fill="#fff" stroke="#8DB8FF" stroke-width="2.5" stroke-linejoin="round"/></svg>'; scr.appendChild(arw); }
       const r = t.getBoundingClientRect(), s = scr.getBoundingClientRect(), k = s.width ? scr.offsetWidth / s.width : 1;
-      arw.style.left = ((r.left - s.left + r.width / 2) * k) + 'px'; arw.style.top = ((r.top - s.top) * k - 62) + 'px';
+      arw.style.left = ((r.left - s.left + r.width / 2) * k) + 'px'; arw.style.top = ((r.top - s.top + r.height / 2) * k - 35) + 'px';
     } else if (arw) { arw.remove(); arw = null; }
     requestAnimationFrame(arrowTick);
   };
