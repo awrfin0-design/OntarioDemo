@@ -3120,8 +3120,8 @@ html body .scr .map-card .t .kind.kstrip.hasdue{grid-template-columns:minmax(0,2
 .xp-pipe path{fill:none;stroke-linecap:butt}
 /* the pipe is made of the XP bar's own parts: the same 12 px dark track with its light rim, and the same blue-to-white fill */
 .xp-pipe .pp-rim{stroke:rgba(209,198,187,.16);stroke-width:14;stroke-dasharray:1 2;stroke-dashoffset:1}
-.xp-pipe .pp-track{stroke:#D03F0B;stroke-width:12;stroke-dasharray:1 2;stroke-dashoffset:1}
-.xp-pipe .pp-fill{stroke:url(#xpg);stroke-width:12;stroke-dasharray:1 2;stroke-dashoffset:1;filter:drop-shadow(0 0 6px rgba(209,198,187,.7))}
+.xp-pipe .pp-track{stroke:#D4410B;stroke-width:12;stroke-dasharray:1 2;stroke-dashoffset:1}
+.xp-pipe .pp-fill{stroke:url(#xpg);stroke-width:12;stroke-dasharray:1 2;stroke-dashoffset:1}
 .xp-pipe.show .pp-rim,.xp-pipe.show .pp-track{stroke-dashoffset:0;transition:stroke-dashoffset .45s cubic-bezier(.3,.7,.3,1)}
 .xp-pipe.flow .pp-fill{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s cubic-bezier(.45,0,.6,1)}
 .xp-pipe.away .pp-fill{stroke-dashoffset:-1;transition:stroke-dashoffset .5s cubic-bezier(.5,0,.8,.5)}
@@ -3158,8 +3158,17 @@ html body .scr .map-card .t .kstrip .ks.ks-sch{display:flex!important;flex-direc
 
 .lvl-chip.swell.brim{filter:drop-shadow(0 0 22px rgba(217,208,198,1)) brightness(1.25);transition:filter .25s}
 
-.xp-bar.stem .xp-fill{background:linear-gradient(90deg,#151515,#181818 45%,#1E1E1E);box-shadow:0 0 12px rgba(209,198,187,.7)}
+.xp-bar.stem .xp-fill{background:#1E1E1E;box-shadow:none}
 .xp-bar.stem .xp-fill::after{display:none}
+
+.xp-pipe path{stroke-linecap:round}
+.xp-pipe .pp-rim{stroke-dasharray:none;stroke-dashoffset:0}
+.xp-pipe .pp-track{stroke-dasharray:none;stroke-dashoffset:0}
+.xp-pipe .pp-pip{stroke-dasharray:1 2;stroke-dashoffset:1}
+.xp-pipe.show .pp-pip{stroke-dashoffset:0;transition:stroke-dashoffset .45s cubic-bezier(.3,.7,.3,1)}
+.xp-pipe .pp-fill{stroke:#1E1E1E;stroke-width:12;stroke-dashoffset:0}
+.xp-pipe.away .pp-fill,.xp-pipe.away .pp-pip,.xp-pipe.away .pp-bar{stroke-dashoffset:0}
+.xp-pipe.away{opacity:0;transition:opacity .35s ease-in}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -8309,23 +8318,30 @@ void main(){
     if (numEl) { numEl.style.transition = 'margin-left .5s cubic-bezier(.3,.7,.3,1)'; numEl.style.marginLeft = SH + 'px'; }
     await wait(520);
     const s0 = scr.getBoundingClientRect(), k = s0.width ? scr.offsetWidth / s0.width : 1, rb = bar.getBoundingClientRect(), rc = chip.getBoundingClientRect();
-    const bx = (rb.right - s0.left) * k - 0.5, by = (rb.top + rb.height / 2 - s0.top) * k;
+    const x0 = (rb.left - s0.left) * k + 6, xe = (rb.right - s0.left) * k, by = (rb.top + rb.height / 2 - s0.top) * k;
     const cx = (rc.left + rc.width / 2 - s0.left) * k, cb = (rc.bottom - s0.top) * k - 3, cy = (rc.top + rc.height / 2 - s0.top) * k;
     const px = (rc.left + 42 - s0.left) * k;                              // it enters the chip's lower left, clear of the XP number
-    const d = `M${bx} ${by} C${bx + 40} ${by} ${px} ${cb + 40} ${px} ${cb}`;
+    const dBar = `M${x0} ${by} H${xe}`, dPipe = `M${xe - 3} ${by} H${xe} C${xe + 40} ${by} ${px} ${cb + 40} ${px} ${cb}`, dAll = `M${x0} ${by} H${xe} C${xe + 40} ${by} ${px} ${cb + 40} ${px} ${cb}`;
     const nextLv = Math.min(99, xp.lv + 1);
     const pipe = document.createElement('div'); pipe.className = 'xp-pipe'; pipe.setAttribute('aria-hidden', 'true');
     const W = scr.offsetWidth, H = scr.offsetHeight;
-    pipe.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="xpg" gradientUnits="userSpaceOnUse" x1="${bx}" y1="${by}" x2="${px}" y2="${cb}"><stop offset="0" stop-color="#1E1E1E"/><stop offset="1" stop-color="#1E1E1E"/></linearGradient></defs>
-      <path class="pp-rim" d="${d}" pathLength="1"/><path class="pp-track" d="${d}" pathLength="1"/><path class="pp-fill" d="${d}" pathLength="1"/></svg>`;
+    pipe.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+      <path class="pp-rim pp-bar" d="${dBar}"/><path class="pp-rim pp-pip" d="${dPipe}" pathLength="1"/>
+      <path class="pp-track pp-bar" d="${dBar}"/><path class="pp-track pp-pip" d="${dPipe}" pathLength="1"/>
+      <path class="pp-fill" d="${dAll}"/></svg>`;
     scr.appendChild(pipe);
+    // one single stroke of liquid: it starts exactly where the bar's fill is, then is pushed along the bar and up the pipe, so old and new are the same body
+    const fillP = pipe.querySelector('.pp-fill'), total = fillP.getTotalLength() || 1;
+    const fr = xe - x0 + 26;                                             // the liquid is exactly as long as the bar was full
+    fillP.style.strokeDasharray = `${fr} ${total * 3}`; fillP.style.strokeDashoffset = '0';
+    qa('[data-xp-fill]').forEach(f => { f.style.opacity = '0'; });
     const water = document.createElement('i'); water.className = 'chip-water'; chip.appendChild(water);
     void pipe.offsetWidth; pipe.classList.add('show');                                   // the pipe is revealed
     bar.classList.add('rumble');
     await wait(520);
     window.SFX && SFX('xp');
-    chip.classList.add('swell'); pipe.classList.add('flow'); water.classList.add('rise'); // the water starts to move; the chip swells as it fills
-    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'transform 1.4s cubic-bezier(.45,0,.6,1)'; f.style.transform = 'translateX(104%)'; });
+    chip.classList.add('swell'); water.classList.add('rise'); // the water starts to move; the chip swells as it fills
+    fillP.style.transition = 'stroke-dashoffset 1.5s cubic-bezier(.45,0,.6,1)'; fillP.style.strokeDashoffset = String(-(total + fr + 8));
     await wait(1560);
     bar.classList.remove('rumble'); qa('.xp-bar').forEach(b => b.classList.remove('full'));
     chip.classList.add('brim'); await wait(420);                                          // the chip is full to the brim and holds its swell: only now does it tip over into the next level
@@ -8333,12 +8349,12 @@ void main(){
     const m = document.createElement('div'); m.className = 'xp-morph'; m.textContent = nextLv; m.setAttribute('aria-hidden', 'true');
     m.style.left = cx + 'px'; m.style.top = cy + 'px'; scr.appendChild(m);
     chip.style.visibility = 'hidden'; scr.__coverFrom = { x: cx, y: cy };
-    pipe.classList.remove('flow'); pipe.classList.add('away');
+    pipe.classList.add('away');
     await wait(560);
     pipe.remove();
     bar.style.width = w0 + 'px'; bar.classList.remove('stem'); if (numEl) numEl.style.marginLeft = '';
     setTimeout(() => { bar.style.flex = ''; bar.style.width = ''; if (numEl) numEl.style.transition = ''; }, 600);
-    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'none'; f.style.transform = ''; f.style.width = '0%'; f._pct = 0; void f.offsetWidth; f.style.transition = ''; });
+    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'none'; f.style.transform = ''; f.style.opacity = ''; f.style.width = '0%'; f._pct = 0; void f.offsetWidth; f.style.transition = ''; });
   }
   // the chip comes back once the level screen covers it
   const restoreChip = () => qa('[data-lvl-chip]').forEach(c => { c.style.visibility = ''; c.classList.remove('swell'); c.querySelectorAll('.chip-water').forEach(w => w.remove()); });
