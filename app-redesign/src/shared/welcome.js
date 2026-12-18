@@ -230,31 +230,47 @@
     if (peek) await peekOpen();
     try { await grant0(n, from, label, peek); } finally { if (peek) { await wait(900); await peekClose(); } }
   }
-  /* Level-up lead-in: a hidden pipe slides out of the full XP bar and runs up to the level chip, the bar's water is sucked through it and the chip swells, then the pipe retracts and the new level arrives. The bar only ever fills afterwards. */
+  /* Level-up lead-in. A pipe is revealed between the full XP bar and the level chip: its water is sucked out of the bar's right end, through the pipe,
+     and fills the chip, which swells and wobbles. The chip then turns into the NEW level number and the level screen opens out of it as a circle of water.
+     The bar only ever fills afterwards. */
   async function drainToChip() {
     const bar = liveBar(), view = bar && bar.closest('[data-view]');
     const chip = bar && qa('[data-lvl-chip]').find(c => c.offsetParent && (!view || view.contains(c) || !c.closest('[data-view]')));
     if (!bar || !chip || reduce) return;
-    const s = scr.getBoundingClientRect(), k = s.width ? scr.offsetWidth / s.width : 1, rb = bar.getBoundingClientRect(), rc = chip.getBoundingClientRect();
-    const bx = (rb.right - s.left) * k - 14, by = (rb.top + rb.height / 2 - s.top) * k;
-    const cx = (rc.left + rc.width / 2 - s.left) * k, cb = (rc.bottom - s.top) * k - 2;
-    const my = (by + cb) / 2;
-    const d = `M${bx} ${by} C${bx} ${by - 34} ${cx} ${cb + 34} ${cx} ${cb}`;
+    const NS = 'http://www.w3.org/2000/svg';
+    const s0 = scr.getBoundingClientRect(), k = s0.width ? scr.offsetWidth / s0.width : 1, rb = bar.getBoundingClientRect(), rc = chip.getBoundingClientRect();
+    const bx = (rb.right - s0.left) * k - 14, by = (rb.top + rb.height / 2 - s0.top) * k;
+    const cx = (rc.left + rc.width / 2 - s0.left) * k, cb = (rc.bottom - s0.top) * k - 3, cy = (rc.top + rc.height / 2 - s0.top) * k;
+    const d = `M${bx} ${by} C${bx} ${by - 36} ${cx} ${cb + 36} ${cx} ${cb}`;
+    const nextLv = Math.min(99, xp.lv + 1);
     const pipe = document.createElement('div'); pipe.className = 'xp-pipe'; pipe.setAttribute('aria-hidden', 'true');
-    pipe.innerHTML = `<svg width="${scr.offsetWidth}" height="${scr.offsetHeight}" viewBox="0 0 ${scr.offsetWidth} ${scr.offsetHeight}"><path class="pp-out" d="${d}" pathLength="1"/><path class="pp-in" d="${d}" pathLength="1"/><path class="pp-flow" d="${d}" pathLength="1"/></svg>`;
+    const W = scr.offsetWidth, H = scr.offsetHeight;
+    pipe.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><path id="xpp" d="${d}"/></defs>
+      <path class="pp-out" d="${d}" pathLength="1"/><path class="pp-in" d="${d}" pathLength="1"/><path class="pp-glass" d="${d}" pathLength="1"/><path class="pp-flow" d="${d}" pathLength="1"/>
+      <g class="pp-bub">${[0, .25, .5, .75].map(t => `<circle r="${2 + (t * 4 % 2)}" fill="#E6F0FF"><animateMotion dur=".9s" begin="${t}s" repeatCount="indefinite"><mpath href="#xpp"/></animateMotion></circle>`).join('')}</g>
+      <g class="pp-col" style="transform-origin:${bx}px ${by}px"><circle cx="${bx}" cy="${by}" r="10"/><circle cx="${bx}" cy="${by}" r="4.5"/></g>
+      <g class="pp-col" style="transform-origin:${cx}px ${cb}px"><circle cx="${cx}" cy="${cb}" r="10"/><circle cx="${cx}" cy="${cb}" r="4.5"/></g></svg>`;
     scr.appendChild(pipe);
+    const water = document.createElement('i'); water.className = 'chip-water'; chip.appendChild(water);
     void pipe.offsetWidth; pipe.classList.add('show');                                   // the pipe is revealed
-    await wait(460);
+    bar.classList.add('rumble');
+    await wait(520);
     window.SFX && SFX('xp');
-    chip.classList.add('swell'); pipe.classList.add('flow');                            // the chip starts to swell, the water starts to move
-    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'transform 1.35s cubic-bezier(.55,0,.9,.45)'; f.style.transform = 'translateX(104%)'; });   // the water slides out of the bar's right end, into the pipe
-    await wait(1400);
-    qa('.xp-bar').forEach(b => b.classList.remove('full'));
-    pipe.classList.remove('flow'); pipe.classList.add('away');                           // the pipe withdraws
-    await wait(420);
-    pipe.remove(); chip.classList.remove('swell');
+    chip.classList.add('swell'); pipe.classList.add('flow'); water.classList.add('rise'); // the water starts to move; the chip swells as it fills
+    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'transform 1.5s cubic-bezier(.5,0,.85,.4)'; f.style.transform = 'translateX(104%)'; });
+    await wait(1560);
+    bar.classList.remove('rumble'); qa('.xp-bar').forEach(b => b.classList.remove('full'));
+    // the chip turns into the new level number, and the screen will open out of it
+    const m = document.createElement('div'); m.className = 'xp-morph'; m.textContent = nextLv; m.setAttribute('aria-hidden', 'true');
+    m.style.left = cx + 'px'; m.style.top = cy + 'px'; scr.appendChild(m);
+    chip.style.visibility = 'hidden'; scr.__coverFrom = { x: cx, y: cy };
+    pipe.classList.remove('flow'); pipe.classList.add('away');
+    await wait(560);
+    pipe.remove();
     qa('[data-xp-fill]').forEach(f => { f.style.transition = 'none'; f.style.transform = ''; f.style.width = '0%'; f._pct = 0; void f.offsetWidth; f.style.transition = ''; });
   }
+  // the chip comes back once the level screen covers it
+  const restoreChip = () => qa('[data-lvl-chip]').forEach(c => { c.style.visibility = ''; c.classList.remove('swell'); c.querySelectorAll('.chip-water').forEach(w => w.remove()); });
   async function grant0(n, from, label, peek) {
     const bar = peek ? peekEl.querySelector('.xp-bar') : liveBar();
     if (bar && from && !reduce) await fly(n, label, from, bar);
@@ -294,6 +310,8 @@
     q('[data-lu-mod]').textContent = modText(lv);
     q('[data-lu-note]').textContent = `${need(lv)} XP to level ${lv + 1}`;
     if (!lvl.querySelector('.lu-go')) { const h = document.createElement('button'); h.type = 'button'; h.className = 'lu-go'; h.textContent = 'Continue'; lvl.appendChild(h); }
+    const cf = scr.__coverFrom; scr.__coverFrom = null;
+    lvl.classList.toggle('fromchip', !!cf); if (cf) { lvl.style.setProperty('--cx', cf.x + 'px'); lvl.style.setProperty('--cy', cf.y + 'px'); setTimeout(() => { qa('.xp-morph').forEach(m => m.remove()); restoreChip(); }, 1100); }
     lvl.hidden = false; lvl.classList.remove('on', 'out', 'grown'); void lvl.offsetWidth; lvl.classList.add('on');
     const gl = sproutGl(), home = gl ? gl.parentNode : q('[data-hero-slot]');
     await wait(1050);                                                       // the screen has filled
