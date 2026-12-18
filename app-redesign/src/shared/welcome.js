@@ -252,7 +252,7 @@
     const nextLv = Math.min(99, xp.lv + 1);
     const pipe = document.createElement('div'); pipe.className = 'xp-pipe'; pipe.setAttribute('aria-hidden', 'true');
     const W = scr.offsetWidth, H = scr.offsetHeight;
-    pipe.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="xpg" gradientUnits="userSpaceOnUse" x1="${bx}" y1="${by}" x2="${px}" y2="${cb}"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#8DB8FF"/><stop offset="1" stop-color="#5E94FA"/></linearGradient></defs>
+    pipe.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="xpg" gradientUnits="userSpaceOnUse" x1="${bx}" y1="${by}" x2="${px}" y2="${cb}"><stop offset="0" stop-color="#6FA3FF"/><stop offset="1" stop-color="#6FA3FF"/></linearGradient></defs>
       <path class="pp-rim" d="${d}" pathLength="1"/><path class="pp-track" d="${d}" pathLength="1"/><path class="pp-fill" d="${d}" pathLength="1"/></svg>`;
     scr.appendChild(pipe);
     const water = document.createElement('i'); water.className = 'chip-water'; chip.appendChild(water);
@@ -261,7 +261,7 @@
     await wait(520);
     window.SFX && SFX('xp');
     chip.classList.add('swell'); pipe.classList.add('flow'); water.classList.add('rise'); // the water starts to move; the chip swells as it fills
-    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'transform 1.5s cubic-bezier(.5,0,.85,.4)'; f.style.transform = 'translateX(104%)'; });
+    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'transform 1.4s cubic-bezier(.45,0,.6,1)'; f.style.transform = 'translateX(104%)'; });
     await wait(1560);
     bar.classList.remove('rumble'); qa('.xp-bar').forEach(b => b.classList.remove('full'));
     chip.classList.add('brim'); await wait(420);                                          // the chip is full to the brim and holds its swell: only now does it tip over into the next level
