@@ -3117,23 +3117,15 @@ html body .scr .map-card .t .kind.kstrip.hasdue{grid-template-columns:minmax(0,2
 /* Dec 18 #85: the secret pipe that drains the XP bar into the level chip, the chip filling and swelling, then turning into the new number */
 .xp-pipe{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:85}
 .xp-pipe svg{position:absolute;left:0;top:0;overflow:visible}
-.xp-pipe path{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
-.xp-pipe .pp-out{stroke:#7F3BB8;stroke-width:17;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
-.xp-pipe .pp-in{stroke:#2B0B40;stroke-width:11}
-.xp-pipe .pp-glass{stroke:rgba(255,255,255,.55);stroke-width:2;transform:translate(-3px,-2px)}
-.xp-pipe .pp-flow{stroke:#C79CFF;stroke-width:7;stroke-dasharray:.05 .05;opacity:0}
-.xp-pipe .pp-bub{opacity:0}
-.xp-pipe .pp-col{transform:scale(0);transform-box:view-box}
-.xp-pipe .pp-col circle:first-child{fill:#7F3BB8;stroke:#C18DFF;stroke-width:2.5}
-.xp-pipe .pp-col circle:last-child{fill:#2B0B40}
-.xp-pipe.show .pp-out,.xp-pipe.show .pp-in,.xp-pipe.show .pp-glass{stroke-dashoffset:0;transition:stroke-dashoffset .5s cubic-bezier(.3,.7,.3,1)}
-.xp-pipe.show .pp-col{transform:scale(1);transition:transform .35s cubic-bezier(.3,1.6,.5,1) .35s}
-.xp-pipe.flow .pp-flow{stroke-dashoffset:0;opacity:1;animation:ppFlow .45s linear infinite}
-.xp-pipe.flow .pp-bub{opacity:1}
-.xp-pipe.away .pp-out,.xp-pipe.away .pp-in,.xp-pipe.away .pp-glass{stroke-dashoffset:1;transition:stroke-dashoffset .5s ease-in}
-.xp-pipe.away .pp-flow,.xp-pipe.away .pp-bub{opacity:0}
-.xp-pipe.away .pp-col{transform:scale(0);transition:transform .3s ease-in .15s}
-@keyframes ppFlow{to{stroke-dashoffset:-.1}}
+.xp-pipe path{fill:none;stroke-linecap:round}
+/* the pipe is made of the XP bar's own parts: the same 12 px dark track with its light rim, and the same blue-to-white fill */
+.xp-pipe .pp-rim{stroke:rgba(193,141,255,.34);stroke-width:14;stroke-dasharray:1 2;stroke-dashoffset:1}
+.xp-pipe .pp-track{stroke:#2D0D40;stroke-width:12;stroke-dasharray:1 2;stroke-dashoffset:1}
+.xp-pipe .pp-fill{stroke:url(#xpg);stroke-width:8;stroke-dasharray:1 2;stroke-dashoffset:1;filter:drop-shadow(0 0 5px rgba(193,141,255,.8))}
+.xp-pipe.show .pp-rim,.xp-pipe.show .pp-track{stroke-dashoffset:0;transition:stroke-dashoffset .45s cubic-bezier(.3,.7,.3,1)}
+.xp-pipe.flow .pp-fill{stroke-dashoffset:0;transition:stroke-dashoffset .9s cubic-bezier(.4,0,.5,1)}
+.xp-pipe.away .pp-fill{stroke-dashoffset:-1;transition:stroke-dashoffset .5s cubic-bezier(.5,0,.8,.5)}
+.xp-pipe.away .pp-rim,.xp-pipe.away .pp-track{stroke-dashoffset:-1;transition:stroke-dashoffset .45s ease-in .35s}
 .xp-bar.rumble{animation:barRumble .09s linear infinite}
 @keyframes barRumble{0%,100%{transform:translateX(0)}25%{transform:translateX(-1px)}75%{transform:translateX(1px)}}
 .lvl-chip{overflow:hidden}
@@ -8308,11 +8300,8 @@ void main(){
     const nextLv = Math.min(99, xp.lv + 1);
     const pipe = document.createElement('div'); pipe.className = 'xp-pipe'; pipe.setAttribute('aria-hidden', 'true');
     const W = scr.offsetWidth, H = scr.offsetHeight;
-    pipe.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><path id="xpp" d="${d}"/></defs>
-      <path class="pp-out" d="${d}" pathLength="1"/><path class="pp-in" d="${d}" pathLength="1"/><path class="pp-glass" d="${d}" pathLength="1"/><path class="pp-flow" d="${d}" pathLength="1"/>
-      <g class="pp-bub">${[0, .25, .5, .75].map(t => `<circle r="${2 + (t * 4 % 2)}" fill="#F1E6FF"><animateMotion dur=".9s" begin="${t}s" repeatCount="indefinite"><mpath href="#xpp"/></animateMotion></circle>`).join('')}</g>
-      <g class="pp-col" style="transform-origin:${bx}px ${by}px"><circle cx="${bx}" cy="${by}" r="10"/><circle cx="${bx}" cy="${by}" r="4.5"/></g>
-      <g class="pp-col" style="transform-origin:${cx}px ${cb}px"><circle cx="${cx}" cy="${cb}" r="10"/><circle cx="${cx}" cy="${cb}" r="4.5"/></g></svg>`;
+    pipe.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="xpg" gradientUnits="userSpaceOnUse" x1="${bx}" y1="${by}" x2="${cx}" y2="${cb}"><stop offset="0" stop-color="#8D2FED"/><stop offset=".55" stop-color="#C18DFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>
+      <path class="pp-rim" d="${d}" pathLength="1"/><path class="pp-track" d="${d}" pathLength="1"/><path class="pp-fill" d="${d}" pathLength="1"/></svg>`;
     scr.appendChild(pipe);
     const water = document.createElement('i'); water.className = 'chip-water'; chip.appendChild(water);
     void pipe.offsetWidth; pipe.classList.add('show');                                   // the pipe is revealed

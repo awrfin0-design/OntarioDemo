@@ -245,11 +245,8 @@
     const nextLv = Math.min(99, xp.lv + 1);
     const pipe = document.createElement('div'); pipe.className = 'xp-pipe'; pipe.setAttribute('aria-hidden', 'true');
     const W = scr.offsetWidth, H = scr.offsetHeight;
-    pipe.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><path id="xpp" d="${d}"/></defs>
-      <path class="pp-out" d="${d}" pathLength="1"/><path class="pp-in" d="${d}" pathLength="1"/><path class="pp-glass" d="${d}" pathLength="1"/><path class="pp-flow" d="${d}" pathLength="1"/>
-      <g class="pp-bub">${[0, .25, .5, .75].map(t => `<circle r="${2 + (t * 4 % 2)}" fill="#E6F0FF"><animateMotion dur=".9s" begin="${t}s" repeatCount="indefinite"><mpath href="#xpp"/></animateMotion></circle>`).join('')}</g>
-      <g class="pp-col" style="transform-origin:${bx}px ${by}px"><circle cx="${bx}" cy="${by}" r="10"/><circle cx="${bx}" cy="${by}" r="4.5"/></g>
-      <g class="pp-col" style="transform-origin:${cx}px ${cb}px"><circle cx="${cx}" cy="${cb}" r="10"/><circle cx="${cx}" cy="${cb}" r="4.5"/></g></svg>`;
+    pipe.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="xpg" gradientUnits="userSpaceOnUse" x1="${bx}" y1="${by}" x2="${cx}" y2="${cb}"><stop offset="0" stop-color="#2F6FED"/><stop offset=".55" stop-color="#8DB8FF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>
+      <path class="pp-rim" d="${d}" pathLength="1"/><path class="pp-track" d="${d}" pathLength="1"/><path class="pp-fill" d="${d}" pathLength="1"/></svg>`;
     scr.appendChild(pipe);
     const water = document.createElement('i'); water.className = 'chip-water'; chip.appendChild(water);
     void pipe.offsetWidth; pipe.classList.add('show');                                   // the pipe is revealed
