@@ -3102,6 +3102,40 @@ html[data-btnv="c"] body .scr .map-card .t .kind.kstrip.pills .ks .c-stake,html[
 .earn{display:grid;grid-template-columns:1fr;overflow:visible}.earn li{min-width:0}
 /* Dec 17 #1B1B1B: a "No" that is not missing a deadline is a filled amber button */
 html body .scr .td-b.x.ny:not(.on){background:linear-gradient(180deg,#FBBF24,#F59E0B)!important;color:#3B2A00!important;box-shadow:0 3px 0 #B45309!important}
+
+
+/* Dec 18 #43 E: schedule (plain cell) / Ends / Pledge. A due amount swaps the pledge for a red "Due" cell. Names stop at two lines. */
+.map-card .t > b{-webkit-line-clamp:2}
+html body .scr .map-card .t .kind.kstrip{grid-template-columns:minmax(0,2.3fr) minmax(0,2fr) minmax(0,1.05fr);gap:8px}
+html body .scr .map-card .t .kind.kstrip.hasdue{grid-template-columns:minmax(0,2.5fr) minmax(0,2.1fr) minmax(0,1fr)}
+.kstrip .ks-sch{background:rgba(255,255,255,.07);box-shadow:none;align-items:flex-start;justify-content:flex-end;padding:9px 12px}
+.kstrip .ks-sch .kd{font-size:13.5px;line-height:1.25}
+.kstrip .ks-due{background:rgba(239,68,68,.14);box-shadow:inset 0 0 0 1.5px rgba(248,113,113,.6)}
+.kstrip .ks-due small,html body .scr .map-card .t .kstrip .ks-due .c-due{color:#F87171!important}
+
+
+/* Dec 18 #85: the secret pipe that drains the XP bar into the level chip */
+.xp-pipe{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:85}
+.xp-pipe svg{position:absolute;left:0;top:0;overflow:visible}
+.xp-pipe path{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.xp-pipe .pp-out{stroke:#E6460C;stroke-width:15;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+.xp-pipe .pp-in{stroke:#FF4D00;stroke-width:9}
+.xp-pipe .pp-flow{stroke:#D1C6BB;stroke-width:5;stroke-dasharray:.045 .06;opacity:0}
+.xp-pipe.show .pp-out,.xp-pipe.show .pp-in{stroke-dashoffset:0;transition:stroke-dashoffset .42s cubic-bezier(.3,.7,.3,1)}
+.xp-pipe.flow .pp-flow{stroke-dashoffset:0;opacity:1;animation:ppFlow .5s linear infinite}
+.xp-pipe.away .pp-out,.xp-pipe.away .pp-in{stroke-dashoffset:1;transition:stroke-dashoffset .4s ease-in}
+.xp-pipe.away .pp-flow{opacity:0}
+@keyframes ppFlow{to{stroke-dashoffset:-.105}}
+@keyframes chipSwell{0%{transform:scale(1);filter:none}70%{transform:scale(1.3);filter:brightness(1.3) saturate(1.2)}100%{transform:scale(1.24);filter:brightness(1.25) saturate(1.15)}}
+.lvl-chip.swell{animation:chipSwell 1.4s ease-in forwards;transform-origin:50% 100%;position:relative;z-index:86}
+@media (prefers-reduced-motion:reduce){.lvl-chip.swell{animation:none}}
+html body .scr .map-card .t .kstrip .ks-sch .kd{min-height:0!important;align-items:flex-end!important;margin-top:auto;font-size:14px}
+html body .scr .map-card .t .kstrip .ks.ks-sch{justify-content:flex-end!important;padding-bottom:10px!important}
+html body .scr .map-card .t .kstrip .ks.ks-sch .kd{min-height:0!important;height:auto!important;line-height:1.2}
+html body .scr .map-card .t .kstrip .ks.ks-sch{display:flex!important;flex-direction:column;padding:9px 12px 10px!important}
+
+/* Dec 18 #37 B: the plant's green is a touch more saturated */
+.gl{filter:saturate(1.3)}
 </style>
 <style>
 /* ===================== Onboarding: intro -> I will... -> times -> why -> permissions -> pledge -> share, then the seed ===================== */
@@ -8236,6 +8270,31 @@ void main(){
     if (peek) await peekOpen();
     try { await grant0(n, from, label, peek); } finally { if (peek) { await wait(900); await peekClose(); } }
   }
+  /* Level-up lead-in: a hidden pipe slides out of the full XP bar and runs up to the level chip, the bar's water is sucked through it and the chip swells, then the pipe retracts and the new level arrives. The bar only ever fills afterwards. */
+  async function drainToChip() {
+    const bar = liveBar(), view = bar && bar.closest('[data-view]');
+    const chip = bar && qa('[data-lvl-chip]').find(c => c.offsetParent && (!view || view.contains(c) || !c.closest('[data-view]')));
+    if (!bar || !chip || reduce) return;
+    const s = scr.getBoundingClientRect(), k = s.width ? scr.offsetWidth / s.width : 1, rb = bar.getBoundingClientRect(), rc = chip.getBoundingClientRect();
+    const bx = (rb.right - s.left) * k - 14, by = (rb.top + rb.height / 2 - s.top) * k;
+    const cx = (rc.left + rc.width / 2 - s.left) * k, cb = (rc.bottom - s.top) * k - 2;
+    const my = (by + cb) / 2;
+    const d = `M${bx} ${by} C${bx} ${by - 34} ${cx} ${cb + 34} ${cx} ${cb}`;
+    const pipe = document.createElement('div'); pipe.className = 'xp-pipe'; pipe.setAttribute('aria-hidden', 'true');
+    pipe.innerHTML = `<svg width="${scr.offsetWidth}" height="${scr.offsetHeight}" viewBox="0 0 ${scr.offsetWidth} ${scr.offsetHeight}"><path class="pp-out" d="${d}" pathLength="1"/><path class="pp-in" d="${d}" pathLength="1"/><path class="pp-flow" d="${d}" pathLength="1"/></svg>`;
+    scr.appendChild(pipe);
+    void pipe.offsetWidth; pipe.classList.add('show');                                   // the pipe is revealed
+    await wait(460);
+    window.SFX && SFX('xp');
+    chip.classList.add('swell'); pipe.classList.add('flow');                            // the chip starts to swell, the water starts to move
+    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'transform 1.35s cubic-bezier(.55,0,.9,.45)'; f.style.transform = 'translateX(104%)'; });   // the water slides out of the bar's right end, into the pipe
+    await wait(1400);
+    qa('.xp-bar').forEach(b => b.classList.remove('full'));
+    pipe.classList.remove('flow'); pipe.classList.add('away');                           // the pipe withdraws
+    await wait(420);
+    pipe.remove(); chip.classList.remove('swell');
+    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'none'; f.style.transform = ''; f.style.width = '0%'; f._pct = 0; void f.offsetWidth; f.style.transition = ''; });
+  }
   async function grant0(n, from, label, peek) {
     const bar = peek ? peekEl.querySelector('.xp-bar') : liveBar();
     if (bar && from && !reduce) await fly(n, label, from, bar);
@@ -8249,6 +8308,7 @@ void main(){
       if (xp.cur >= need(xp.lv)) {
         qa('.xp-bar').forEach(b => { b.classList.remove('full'); void b.offsetWidth; b.classList.add('full'); });   // the bar is full: a little shine before the new level
         await wait(reduce ? 0 : 900);
+        if (!peek) await drainToChip();
         xp.lv = Math.min(99, xp.lv + 1); xp.hold = true;                              // the screen keeps showing the full old level until the popup is done
         { const m = window.__xpMode || 'B'; let c = 0;                                // the XP you earned past the top carries into the new level: the bar never drops to empty
           if (m !== 'A') { c = Math.min(left, need(xp.lv) - 1); left -= c; xpQueued = Math.max(0, xpQueued - c); } xp.cur = c; }
@@ -8672,7 +8732,7 @@ void main(){
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
     return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}${c.done ? (c.failed ? ' failed' : ' gold') : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        <span class="t">${c.done ? (c.failed ? `<i class="gold-k fail-k">Not completed · ${c.pct}%</i>` : '<i class="gold-k">🏆 Completed</i>') : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind kstrip"><span class="ks"><small>Repeats</small><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span><span class="ks ks-act"><small>${due ? 'Due' : 'Stake'}</small>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span>${(() => { const e = endChip(c, j, 1); return e ? `<span class="ks ks-act"><small>${c.kind === 'by' ? 'Due' : 'Ends'}</small>${e}</span>` : ''; })()}</span></span>
+        <span class="t">${c.done ? (c.failed ? `<i class="gold-k fail-k">Not completed · ${c.pct}%</i>` : '<i class="gold-k">🏆 Completed</i>') : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind kstrip${due ? ' hasdue' : ''}"><span class="ks ks-sch"><i class="kd">${esc(often(c))}</i></span>${(() => { const e = endChip(c, j, 1); return e ? `<span class="ks ks-act"><small>${c.kind === 'by' ? 'Due' : 'Ends'}</small>${e}</span>` : ''; })()}<span class="ks ks-act${due ? ' ks-due' : ''}"><small>${due ? 'Due' : 'Pledge'}</small>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due}</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span></span>
         <span class="r">${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
   }

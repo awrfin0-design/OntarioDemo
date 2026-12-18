@@ -230,6 +230,31 @@
     if (peek) await peekOpen();
     try { await grant0(n, from, label, peek); } finally { if (peek) { await wait(900); await peekClose(); } }
   }
+  /* Level-up lead-in: a hidden pipe slides out of the full XP bar and runs up to the level chip, the bar's water is sucked through it and the chip swells, then the pipe retracts and the new level arrives. The bar only ever fills afterwards. */
+  async function drainToChip() {
+    const bar = liveBar(), view = bar && bar.closest('[data-view]');
+    const chip = bar && qa('[data-lvl-chip]').find(c => c.offsetParent && (!view || view.contains(c) || !c.closest('[data-view]')));
+    if (!bar || !chip || reduce) return;
+    const s = scr.getBoundingClientRect(), k = s.width ? scr.offsetWidth / s.width : 1, rb = bar.getBoundingClientRect(), rc = chip.getBoundingClientRect();
+    const bx = (rb.right - s.left) * k - 14, by = (rb.top + rb.height / 2 - s.top) * k;
+    const cx = (rc.left + rc.width / 2 - s.left) * k, cb = (rc.bottom - s.top) * k - 2;
+    const my = (by + cb) / 2;
+    const d = `M${bx} ${by} C${bx} ${by - 34} ${cx} ${cb + 34} ${cx} ${cb}`;
+    const pipe = document.createElement('div'); pipe.className = 'xp-pipe'; pipe.setAttribute('aria-hidden', 'true');
+    pipe.innerHTML = `<svg width="${scr.offsetWidth}" height="${scr.offsetHeight}" viewBox="0 0 ${scr.offsetWidth} ${scr.offsetHeight}"><path class="pp-out" d="${d}" pathLength="1"/><path class="pp-in" d="${d}" pathLength="1"/><path class="pp-flow" d="${d}" pathLength="1"/></svg>`;
+    scr.appendChild(pipe);
+    void pipe.offsetWidth; pipe.classList.add('show');                                   // the pipe is revealed
+    await wait(460);
+    window.SFX && SFX('xp');
+    chip.classList.add('swell'); pipe.classList.add('flow');                            // the chip starts to swell, the water starts to move
+    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'transform 1.35s cubic-bezier(.55,0,.9,.45)'; f.style.transform = 'translateX(104%)'; });   // the water slides out of the bar's right end, into the pipe
+    await wait(1400);
+    qa('.xp-bar').forEach(b => b.classList.remove('full'));
+    pipe.classList.remove('flow'); pipe.classList.add('away');                           // the pipe withdraws
+    await wait(420);
+    pipe.remove(); chip.classList.remove('swell');
+    qa('[data-xp-fill]').forEach(f => { f.style.transition = 'none'; f.style.transform = ''; f.style.width = '0%'; f._pct = 0; void f.offsetWidth; f.style.transition = ''; });
+  }
   async function grant0(n, from, label, peek) {
     const bar = peek ? peekEl.querySelector('.xp-bar') : liveBar();
     if (bar && from && !reduce) await fly(n, label, from, bar);
@@ -243,6 +268,7 @@
       if (xp.cur >= need(xp.lv)) {
         qa('.xp-bar').forEach(b => { b.classList.remove('full'); void b.offsetWidth; b.classList.add('full'); });   // the bar is full: a little shine before the new level
         await wait(reduce ? 0 : 900);
+        if (!peek) await drainToChip();
         xp.lv = Math.min(99, xp.lv + 1); xp.hold = true;                              // the screen keeps showing the full old level until the popup is done
         { const m = window.__xpMode || 'B'; let c = 0;                                // the XP you earned past the top carries into the new level: the bar never drops to empty
           if (m !== 'A') { c = Math.min(left, need(xp.lv) - 1); left -= c; xpQueued = Math.max(0, xpQueued - c); } xp.cur = c; }
@@ -666,7 +692,7 @@
   function card(c, j, k) {
     const due = c.due.reduce((n, x) => n + x.amount, 0);
     return `<div class="mc-wrap" data-wrap="${j}"><div class="card3d commit map-card k-${c.kind === 'times' ? c.per : c.kind}${hubNew && j === 0 ? ' shine' : ''}${c.fresh ? ' shine fresh' : ''}${c.done ? (c.failed ? ' failed' : ' gold') : ''}" role="button" tabindex="0" data-open-path="${j}" data-tilt3d style="--k:${k}" aria-expanded="false" aria-label="Show the path for ${esc(c.goal)}">
-        <span class="t">${c.done ? (c.failed ? `<i class="gold-k fail-k">Not completed · ${c.pct}%</i>` : '<i class="gold-k">🏆 Completed</i>') : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind kstrip"><span class="ks"><small>Repeats</small><i class="kd">${kindIco(c.kind === 'times' ? c.per : c.kind)}${esc(often(c))}</i></span><span class="ks ks-act"><small>${due ? 'Due' : 'Stake'}</small>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due} due</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span>${(() => { const e = endChip(c, j, 1); return e ? `<span class="ks ks-act"><small>${c.kind === 'by' ? 'Due' : 'Ends'}</small>${e}</span>` : ''; })()}</span></span>
+        <span class="t">${c.done ? (c.failed ? `<i class="gold-k fail-k">Not completed · ${c.pct}%</i>` : '<i class="gold-k">🏆 Completed</i>') : ''}<b>${esc(c.goal)}</b>${c.why && c.why !== 'Just started' ? `<i class="why">${esc(c.why)}</i>` : ''}<span class="kind kstrip${due ? ' hasdue' : ''}"><span class="ks ks-sch"><i class="kd">${esc(often(c))}</i></span>${(() => { const e = endChip(c, j, 1); return e ? `<span class="ks ks-act"><small>${c.kind === 'by' ? 'Due' : 'Ends'}</small>${e}</span>` : ''; })()}<span class="ks ks-act${due ? ' ks-due' : ''}"><small>${due ? 'Due' : 'Pledge'}</small>${due ? `<button class="c-due" type="button" data-release-open="${j}" aria-label="Release $${due} for ${esc(c.goal)}">$${due}</button>` : `<button class="c-stake" type="button" data-edit-pledge="${j}" aria-label="Pledge for ${esc(c.goal)}: $${c.pledge}. Tap to change.">$${c.pledge}</button>`}</span></span>
         <span class="r">${CHEV}</span>
       </div><div class="mc-drop"></div></div>`;
   }
