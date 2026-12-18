@@ -1131,11 +1131,11 @@ html body .scr .map-card .t .kind.kstrip.hasdue{grid-template-columns:minmax(0,2
 /* Dec 18 #85: the secret pipe that drains the XP bar into the level chip, the chip filling and swelling, then turning into the new number */
 .xp-pipe{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:85}
 .xp-pipe svg{position:absolute;left:0;top:0;overflow:visible}
-.xp-pipe path{fill:none;stroke-linecap:round}
+.xp-pipe path{fill:none;stroke-linecap:butt}
 /* the pipe is made of the XP bar's own parts: the same 12 px dark track with its light rim, and the same blue-to-white fill */
-.xp-pipe .pp-rim{stroke:rgba(141,184,255,.34);stroke-width:14;stroke-dasharray:1 2;stroke-dashoffset:1}
-.xp-pipe .pp-track{stroke:#0D1840;stroke-width:12;stroke-dasharray:1 2;stroke-dashoffset:1}
-.xp-pipe .pp-fill{stroke:url(#xpg);stroke-width:8;stroke-dasharray:1 2;stroke-dashoffset:1;filter:drop-shadow(0 0 5px rgba(141,184,255,.8))}
+.xp-pipe .pp-rim{stroke:rgba(141,184,255,.16);stroke-width:14;stroke-dasharray:1 2;stroke-dashoffset:1}
+.xp-pipe .pp-track{stroke:#121B44;stroke-width:12;stroke-dasharray:1 2;stroke-dashoffset:1}
+.xp-pipe .pp-fill{stroke:url(#xpg);stroke-width:12;stroke-dasharray:1 2;stroke-dashoffset:1;filter:drop-shadow(0 0 5px rgba(141,184,255,.8))}
 .xp-pipe.show .pp-rim,.xp-pipe.show .pp-track{stroke-dashoffset:0;transition:stroke-dashoffset .45s cubic-bezier(.3,.7,.3,1)}
 .xp-pipe.flow .pp-fill{stroke-dashoffset:0;transition:stroke-dashoffset .9s cubic-bezier(.4,0,.5,1)}
 .xp-pipe.away .pp-fill{stroke-dashoffset:-1;transition:stroke-dashoffset .5s cubic-bezier(.5,0,.8,.5)}
@@ -1146,7 +1146,7 @@ html body .scr .map-card .t .kind.kstrip.hasdue{grid-template-columns:minmax(0,2
 .lvl-chip>*{position:relative;z-index:1}
 .chip-water{position:absolute!important;left:0;top:0;right:0;bottom:0;z-index:0!important;border-radius:inherit;transform:translateY(105%);background:linear-gradient(180deg,#7FB0FF,#3B82F6 55%,#2F62D6);opacity:.95}
 .chip-water::before{content:"";position:absolute;left:-10%;right:-10%;top:-5px;height:7px;background:radial-gradient(9px 6px at 9px 7px,#9CC4FF 98%,transparent) 0 0/18px 7px repeat-x;animation:wave 1s linear infinite}
-.chip-water.rise{transform:translateY(0);transition:transform 1.5s cubic-bezier(.5,0,.85,.4)}
+.chip-water.rise{transform:translateY(0);transition:transform 1.4s cubic-bezier(.35,0,.7,.6)}
 @keyframes chipSwell{0%{transform:scale(1) rotate(0)}18%{transform:scale(1.1) rotate(-2.2deg)}34%{transform:scale(1.06) rotate(2deg)}50%{transform:scale(1.2) rotate(-1.6deg)}66%{transform:scale(1.14) rotate(1.4deg)}82%{transform:scale(1.3) rotate(-1deg)}100%{transform:scale(1.34) rotate(0)}}
 .lvl-chip.swell{animation:chipSwell 1.56s ease-in-out forwards;transform-origin:50% 100%;position:relative;z-index:86;filter:drop-shadow(0 0 14px rgba(120,170,255,.9))}
 .xp-morph{position:absolute;z-index:88;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fff;letter-spacing:-.04em;
@@ -1165,3 +1165,9 @@ html body .scr .map-card .t .kstrip .ks.ks-sch{display:flex!important;flex-direc
 
 /* Dec 18 #37 B: the plant's green is a touch more saturated */
 .gl{filter:saturate(1.3)}
+
+.xp-bar{transition:width .5s cubic-bezier(.3,.7,.3,1)}
+.xp-bar.stem,.xp-bar.stem .xp-fill{border-top-right-radius:0;border-bottom-right-radius:0}
+.xp-bar.stem{box-shadow:inset 0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px rgba(141,184,255,.16)}
+
+.lvl-chip.swell.brim{filter:drop-shadow(0 0 22px rgba(160,200,255,1)) brightness(1.25);transition:filter .25s}

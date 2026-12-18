@@ -238,14 +238,21 @@
     const chip = bar && qa('[data-lvl-chip]').find(c => c.offsetParent && (!view || view.contains(c) || !c.closest('[data-view]')));
     if (!bar || !chip || reduce) return;
     const NS = 'http://www.w3.org/2000/svg';
+    // the bar itself gets shorter, and the pipe stems from its new end: same height, same colours, flush
+    const SH = 64, w0 = bar.getBoundingClientRect().width, numEl = bar.nextElementSibling;
+    bar.style.flex = 'none'; bar.style.width = w0 + 'px'; void bar.offsetWidth;
+    bar.classList.add('stem'); bar.style.width = (w0 - SH) + 'px';
+    if (numEl) { numEl.style.transition = 'margin-left .5s cubic-bezier(.3,.7,.3,1)'; numEl.style.marginLeft = SH + 'px'; }
+    await wait(520);
     const s0 = scr.getBoundingClientRect(), k = s0.width ? scr.offsetWidth / s0.width : 1, rb = bar.getBoundingClientRect(), rc = chip.getBoundingClientRect();
-    const bx = (rb.right - s0.left) * k - 14, by = (rb.top + rb.height / 2 - s0.top) * k;
+    const bx = (rb.right - s0.left) * k - 0.5, by = (rb.top + rb.height / 2 - s0.top) * k;
     const cx = (rc.left + rc.width / 2 - s0.left) * k, cb = (rc.bottom - s0.top) * k - 3, cy = (rc.top + rc.height / 2 - s0.top) * k;
-    const d = `M${bx} ${by} C${bx} ${by - 36} ${cx} ${cb + 36} ${cx} ${cb}`;
+    const px = (rc.left + 42 - s0.left) * k;                              // it enters the chip's lower left, clear of the XP number
+    const d = `M${bx} ${by} C${bx + 40} ${by} ${px} ${cb + 40} ${px} ${cb}`;
     const nextLv = Math.min(99, xp.lv + 1);
     const pipe = document.createElement('div'); pipe.className = 'xp-pipe'; pipe.setAttribute('aria-hidden', 'true');
     const W = scr.offsetWidth, H = scr.offsetHeight;
-    pipe.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="xpg" gradientUnits="userSpaceOnUse" x1="${bx}" y1="${by}" x2="${cx}" y2="${cb}"><stop offset="0" stop-color="#2F6FED"/><stop offset=".55" stop-color="#8DB8FF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>
+    pipe.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="xpg" gradientUnits="userSpaceOnUse" x1="${bx}" y1="${by}" x2="${px}" y2="${cb}"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#8DB8FF"/><stop offset="1" stop-color="#5E94FA"/></linearGradient></defs>
       <path class="pp-rim" d="${d}" pathLength="1"/><path class="pp-track" d="${d}" pathLength="1"/><path class="pp-fill" d="${d}" pathLength="1"/></svg>`;
     scr.appendChild(pipe);
     const water = document.createElement('i'); water.className = 'chip-water'; chip.appendChild(water);
@@ -257,6 +264,7 @@
     qa('[data-xp-fill]').forEach(f => { f.style.transition = 'transform 1.5s cubic-bezier(.5,0,.85,.4)'; f.style.transform = 'translateX(104%)'; });
     await wait(1560);
     bar.classList.remove('rumble'); qa('.xp-bar').forEach(b => b.classList.remove('full'));
+    chip.classList.add('brim'); await wait(420);                                          // the chip is full to the brim and holds its swell: only now does it tip over into the next level
     // the chip turns into the new level number, and the screen will open out of it
     const m = document.createElement('div'); m.className = 'xp-morph'; m.textContent = nextLv; m.setAttribute('aria-hidden', 'true');
     m.style.left = cx + 'px'; m.style.top = cy + 'px'; scr.appendChild(m);
@@ -264,6 +272,8 @@
     pipe.classList.remove('flow'); pipe.classList.add('away');
     await wait(560);
     pipe.remove();
+    bar.style.width = w0 + 'px'; bar.classList.remove('stem'); if (numEl) numEl.style.marginLeft = '';
+    setTimeout(() => { bar.style.flex = ''; bar.style.width = ''; if (numEl) numEl.style.transition = ''; }, 600);
     qa('[data-xp-fill]').forEach(f => { f.style.transition = 'none'; f.style.transform = ''; f.style.width = '0%'; f._pct = 0; void f.offsetWidth; f.style.transition = ''; });
   }
   // the chip comes back once the level screen covers it
