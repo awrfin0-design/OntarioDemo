@@ -33,7 +33,7 @@
       const aL = lerp(A0, A1, eio(seg(1.6, 1.55, 1.75))), S0 = at(aL, -36, -6), C = [112, -150], f = seg(t, 1.6, 2.75);   // it rides the end as the plank starts to turn, then is thrown clear: a straight-time parabola is a true ballistic arc, and it leaves faster than the plank rises   // launched from the raised end once the plank has flipped let sx, sy;
       { const u = f, v = 1 - u; sx = v * v * S0[0] + 2 * v * u * C[0] + u * u * E[0]; sy = v * v * S0[1] + 2 * v * u * C[1] + u * u * E[1]; }
       if (t < 1.6) { const p = at(a, -36, -6); sx = p[0]; sy = p[1]; }
-      return { a, mx, my, pose, sx, sy, f, seedOn: t < 2.95 ? 1 : 1 - seg(t, 2.95, 3.2), grow: eio(seg(t, 3.0, 5.2)), land: seg(t, 2.75, 3.6) };
+      return { a, mx, my, pose, sx, sy, ly: S0[1], f, seedOn: t < 2.95 ? 1 : 1 - seg(t, 2.95, 3.2), grow: eio(seg(t, 3.0, 5.2)), land: seg(t, 2.75, 3.6) };
     }
 
     // ---------- the world: sunset sky, stars, three ridges of hills ----------
@@ -208,7 +208,8 @@
       fig.visible = t > .95; pose(s.pose); fig.position.set(X(s.mx), Y(s.my), 0);
       seed.visible = s.seedOn > .01; seed.position.set(X(s.sx), Y(s.sy) + .3 - seg(t, 2.75, 3.1) * .3, 0); seed.rotation.z = s.f * 9; seedMat.opacity = s.seedOn;
       seedLight.position.copy(seed.position); seedLight.intensity = eo(seg(t, .2, .5)) * s.seedOn * 1.1 + (s.land > 0 && s.land < 1 ? (1 - s.land) * 2 : 0);
-      trail.forEach((m, i) => { const tt = t - (i + 1) * .018; if (tt < 1.6 || s.seedOn <= 0) { m.visible = false; return; } const q = state(tt); m.visible = true; m.position.set(X(q.sx), Y(q.sy) + .3, 0); m.material.opacity = (1 - i / trail.length) * .6 * s.seedOn; });
+      trail.forEach((m, i) => { const tt = t - (i + 1) * .018; if (tt < 1.6 || s.seedOn <= 0) { m.visible = false; return; } const q = state(tt); if (q.sy > q.ly - 46) { m.visible = false; return; }   // no trail until the seed is clear above the plank
+        m.visible = true; m.position.set(X(q.sx), Y(q.sy) + .3, 0); m.material.opacity = (1 - i / trail.length) * .6 * s.seedOn; });
       ring.visible = s.land > 0 && s.land < 1; ring.scale.setScalar(.4 + eo(s.land) * 4.2); ring.material.opacity = (1 - s.land) * .8;
       const G = s.grow * TREE.end;
       TREE.br.forEach(b => { const p = eo(cl((G - b.st) / (b.en - b.st))); b.m.visible = p > 0; b.m.scale.set(.5 + .5 * p, Math.max(.001, b.len * p), .5 + .5 * p); });
